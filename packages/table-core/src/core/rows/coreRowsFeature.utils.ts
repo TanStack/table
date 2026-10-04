@@ -83,8 +83,12 @@ export function row_getValue<
     return cache[columnId]
   }
 
+  // Evaluate the accessor before touching either cache entry: if it throws,
+  // both entries keep their previous state so a later call retries the
+  // accessor instead of serving a stale value.
+  const value = column.accessorFn(row.original, row.index)
   row._accessorFnsCache[columnId] = column.accessorFn
-  cache[columnId] = column.accessorFn(row.original, row.index)
+  cache[columnId] = value
 
   // Read it back, because a reactive row returns its own version of an object
   return cache[columnId]
