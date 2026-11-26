@@ -1,3 +1,4 @@
+import { getIsPlaceholderRow } from '../../core/featureStubs'
 import { createValueReader, uniqueValuesKey } from '../../core/rows/rowValue'
 import { tableMemo } from '../../utils'
 import { getFacetedColumnIds, getFacetedFlatRows } from './facetedValues'
@@ -58,6 +59,7 @@ function _createFacetedUniqueValues<
   for (let i = 0; i < flatRows.length; i++) {
     const row = flatRows[i]!
     const isCoreRow =
+      !getIsPlaceholderRow(row) &&
       row.getUniqueValues === (table as any)._coreGetUniqueValues &&
       row.getValue === (table as any)._coreGetValue
 

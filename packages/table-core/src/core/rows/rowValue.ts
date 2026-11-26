@@ -1,4 +1,5 @@
 import { hasOwn } from '../../utils'
+import { getIsPlaceholderRow } from '../featureStubs'
 import type { Column } from '../../types/Column'
 import type { Row } from '../../types/Row'
 import type { TableFeatures } from '../../types/TableFeatures'
@@ -60,7 +61,7 @@ export function createValueReader<
     if (getValue !== method) return getValue.call(row, id)
     const cache = row._valuesCache
     if (hasOwn(cache, id)) return cache[id]
-    if (!column.accessorFn) return undefined
+    if (!column.accessorFn || getIsPlaceholderRow(row)) return undefined
     cache[id] = column.accessorFn(row.original, row.index)
     // Read it back, because a reactive row returns its own version of an object
     return cache[id]

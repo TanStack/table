@@ -1,3 +1,4 @@
+import { getIsPlaceholderRow } from '../../core/featureStubs'
 import { hasOwn } from '../../utils'
 import type { Row } from '../../types/Row'
 import type { Table_Internal } from '../../types/Table'
@@ -47,6 +48,8 @@ export function canSelect<
   row: Row<TFeatures, TData>,
   options: Table_Internal<TFeatures, TData>['options'],
 ) {
+  if (getIsPlaceholderRow(row)) return false
+
   return typeof options.enableRowSelection === 'function'
     ? options.enableRowSelection(row)
     : (options.enableRowSelection ?? true)

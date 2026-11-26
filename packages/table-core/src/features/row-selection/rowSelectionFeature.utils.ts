@@ -1,3 +1,4 @@
+import { getIsPlaceholderRow } from '../../core/featureStubs'
 import { cloneRowWithSubRows } from '../../core/rows/cloneRow'
 import { callMemoOrStaticFn, hasOwn, makeObjectMap } from '../../utils'
 import {
@@ -139,7 +140,9 @@ export function table_toggleAllRowsSelected<
     ) {
       const remaining: RowSelectionState = makeObjectMap()
       for (const id of Object.keys(update.old)) {
-        if (!hasOwn(rowsById, id)) remaining[id] = old[id]!
+        if (!hasOwn(rowsById, id) || getIsPlaceholderRow(rowsById[id]!)) {
+          remaining[id] = old[id]!
+        }
       }
       return remaining
     }
@@ -438,9 +441,11 @@ function allRowsSelected<
   // Single pass, cheap map lookup first: an unselected row only matters if
   // select-all could have reached it, and once one selected eligible row is
   // seen the remaining selected rows skip the capability checks entirely.
-  let sawSelectableRow = !requireSelectable
+  let sawSelectableRow = false
   for (let i = 0; i < rows.length; i++) {
     const row = rows[i]!
+    if (getIsPlaceholderRow(row)) continue
+    sawSelectableRow ||= !requireSelectable
     if (!selectedInMap(row, rowSelection, direct)) {
       if (isSelectable(row)) return false
     } else {
@@ -491,6 +496,7 @@ export function table_getIsSomePageRowsSelected<
   const allSelectable = options.enableRowSelection === true
   for (let i = 0; i < flatRows.length; i++) {
     const row = flatRows[i]!
+    if (getIsPlaceholderRow(row)) continue
     const local = row.table === table
     const selectable = local && allSelectable
     if (!selectable && !canSelect(row, local ? options : row.table.options)) {
@@ -578,6 +584,8 @@ export function row_toggleSelected<
   TFeatures extends TableFeatures,
   TData extends RowData,
 >(row: Row<TFeatures, TData>, value?: boolean, opts?: ToggleSelectedOptions) {
+  if (getIsPlaceholderRow(row)) return
+
   const selected = value === undefined ? !row_getIsSelected(row) : value
 
   table_setRowSelection(row.table, (old) => {
@@ -693,6 +701,8 @@ function canSelectSubRows<
   row: Row<TFeatures, TData>,
   options: Table_Internal<TFeatures, TData>['options'],
 ) {
+  if (getIsPlaceholderRow(row)) return false
+
   return typeof options.enableSubRowSelection === 'function'
     ? options.enableSubRowSelection(row)
     : (options.enableSubRowSelection ?? true)
@@ -720,6 +730,8 @@ function canMultiSelect<TFeatures extends TableFeatures, TData extends RowData>(
   row: Row<TFeatures, TData>,
   options: Table_Internal<TFeatures, TData>['options'],
 ) {
+  if (getIsPlaceholderRow(row)) return false
+
   return typeof options.enableMultiRowSelection === 'function'
     ? options.enableMultiRowSelection(row)
     : (options.enableMultiRowSelection ?? true)
@@ -912,6 +924,8 @@ function createRowSelector<
   const { options } = table
   const selectRow = (rowId: string) => {
     const row = rowsById?.[rowId] ?? table.getRow(rowId, true)
+
+    if (getIsPlaceholderRow(row)) return
 
     const rowOptions = row.table === table ? options : row.table.options
     if (value) {
