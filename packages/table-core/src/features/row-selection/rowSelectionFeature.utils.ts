@@ -1026,7 +1026,8 @@ function selectRowsRecursively<
 
   for (let i = 0; i < rows.length; i++) {
     const row = rows[i]!
-    const isSelected = selectedInMap(row, rowSelection, direct)
+    const isSelected =
+      !getIsPlaceholderRow(row) && selectedInMap(row, rowSelection, direct)
 
     if (isSelected) {
       selectedFlatRows.push(row)
