@@ -141,7 +141,11 @@ export const sortFn_basic = /* @__PURE__ */ constructSortFn({
 // Utils
 
 function compareBasic(a: any, b: any) {
-  return a === b ? 0 : a > b ? 1 : -1
+  if (a === b) return 0
+  const aNaN = typeof a === 'number' && Number.isNaN(a)
+  const bNaN = typeof b === 'number' && Number.isNaN(b)
+  if (aNaN || bNaN) return aNaN === bNaN ? 0 : aNaN ? 1 : -1
+  return a > b ? 1 : -1
 }
 
 function toDateSortValue(value: any) {
