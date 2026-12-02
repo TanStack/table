@@ -1,7 +1,3 @@
-// Cleans up the ng-packagr output in dist. The package is published from its
-// root package.json, so the package.json ng-packagr writes to dist is removed.
-// ng-packagr always emits source maps for the FESM bundles and has no option
-// to turn them off, so the maps and their sourceMappingURL comments are removed.
 import { readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
