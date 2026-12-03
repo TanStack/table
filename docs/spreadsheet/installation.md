@@ -2,37 +2,47 @@
 title: Installation
 ---
 
-> **Not yet on npm.** Every package is `0.0.0` and `private`, so there is no
-> `npm install` to run yet. For now, clone the repository and build from source
-> (see [Build from source](#build-from-source) below). The package names below
-> are the ones the published packages will carry.
+> **Experimental.** The spreadsheet packages ship alongside TanStack Table and
+> share its version line, but the API is still settling — expect changes between
+> minor releases.
 
 ## The packages
 
 Start with `@tanstack/spreadsheet-core`; add the others only as you need them.
 
-| Package                             | Install it when you need…                                                                         |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `@tanstack/spreadsheet-core`        | The engine itself — addressing, parser, dependency graph, evaluator. Always.                      |
-| `@tanstack/spreadsheet-table-v9`    | To project a sheet into a TanStack Table **v9** grid, with the `spreadsheetFeature`.              |
-| `@tanstack/spreadsheet-table-utils` | Internal projection helpers for the v9 adapter — a transitive dependency, not installed directly. |
-| `@tanstack/react-spreadsheet`       | React bindings (hooks) over workbook subscriptions.                                               |
-| `@tanstack/spreadsheet-xlsx`        | To import/export `.xlsx` workbooks (values + formulas).                                           |
-| `@tanstack/spreadsheet-packs`       | Async function packs: a mock decision model (`JEV.*`) and a REST data pack.                       |
-| `@tanstack/spreadsheet-store`       | TanStack Store interop: cell/range facades, virtual sheets, Tier-1 staging.                       |
-| `@tanstack/spreadsheet-codemode`    | Code Mode cell functions authored on the fly, plus an AI read/build toolkit.                      |
+```bash
+npm install @tanstack/spreadsheet-core
+```
+
+| Package                             | Install it when you need…                                                            |
+| ----------------------------------- | ------------------------------------------------------------------------------------ |
+| `@tanstack/spreadsheet-core`        | The engine itself — addressing, parser, dependency graph, evaluator. Always.         |
+| `@tanstack/spreadsheet-table-v9`    | To project a sheet into a TanStack Table **v9** grid, with the `spreadsheetFeature`. |
+| `@tanstack/spreadsheet-table-utils` | Projection helpers shared by the table adapter — a transitive dependency.            |
+| `@tanstack/react-spreadsheet`       | React bindings (hooks) over workbook subscriptions.                                  |
+| `@tanstack/spreadsheet-xlsx`        | To import/export `.xlsx` workbooks (values + formulas).                              |
+| `@tanstack/spreadsheet-packs`       | Async function packs: a mock decision model and a REST data pack.                    |
+| `@tanstack/spreadsheet-store`       | TanStack Store interop: cell/range facades, virtual sheets, Tier-1 staging.          |
+| `@tanstack/spreadsheet-codemode`    | Code Mode cell functions authored on the fly, plus an AI read/build toolkit.         |
+| `@tanstack/spreadsheet-agent`       | A framework-agnostic agent toolkit (read/write/explain/verify) over a workbook.      |
+
+The React bindings also need their peers:
+
+```bash
+npm install @tanstack/react-spreadsheet @tanstack/table-core react react-dom
+```
 
 ## Build from source
 
+The packages live in the TanStack Table monorepo.
+
 ```bash
-git clone <this-repo>
-cd spreadsheet
-nvm use          # Node version from .nvmrc
-corepack enable  # use the pinned pnpm
+git clone https://github.com/TanStack/table.git
+cd table
 pnpm install
-pnpm build       # builds all packages (ESM + CJS + .d.ts via tsup)
+pnpm build        # builds all packages (ESM + .d.ts via tsdown)
 ```
 
-Then reference a package by its workspace path, or wire the built `dist/`
-outputs into your app. See [Quick Start](./quick-start.md) for first usage and
-[Contributing](../CONTRIBUTING.md) for the full development loop.
+See [Quick Start](./quick-start.md) for first usage, and the repository's
+[Contributing guide](https://github.com/TanStack/table/blob/main/CONTRIBUTING.md)
+for the full development loop.

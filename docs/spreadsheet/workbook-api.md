@@ -1,3 +1,7 @@
+---
+title: Workbook API
+---
+
 # `Workbook` API — `@tanstack/spreadsheet-core`
 
 The `Workbook` is the whole model. It has **no UI, framework, or Table
@@ -50,7 +54,7 @@ sub.unsubscribe()
 ```ts
 wb.addSheet(id: SheetId): Sheet
 wb.removeSheet(id: SheetId): boolean
-wb.getSheet(id: SheetId): Sheet | undefined   // sparse cell store for that sheet
+wb.getSheet(id: SheetId): ReadonlySheet | undefined   // read-only view of that sheet's cells
 ```
 
 ## Reading
@@ -190,7 +194,7 @@ off() // unsubscribe
 
 ---
 
-## Function registry (M8)
+## Function registry
 
 The workbook carries a `FunctionRegistry` (the builtins by default). Packs are
 namespaced sets of functions; registering a pack whose name collides with an
@@ -216,7 +220,7 @@ interface FormulaValidation {
 }
 ```
 
-## Workbook-defined functions (M11)
+## Workbook-defined functions
 
 Register or replace a single custom function — e.g. a Code Mode function. A
 version bump re-evaluates every call site, so replacing a definition
@@ -227,7 +231,7 @@ wb.upsertFunction(def: FunctionDef): CommitResult // register/replace; recalcs c
 wb.removeFunction(name: string): CommitResult // remove; call sites re-evaluate to #NAME?
 ```
 
-## Async cell equations (M9)
+## Async cell equations
 
 An async function returns a `pending` value until its result arrives, and
 pending propagates through dependents (`isBlocking`). Supply an `asyncPort` at
@@ -248,7 +252,7 @@ await wb.settle()
 wb.getCell(ref)?.value // → the resolved value
 ```
 
-## Display formats (M11-era)
+## Display formats
 
 A display number-format code attached to a cell. Purely descriptive — the
 engine ignores it; adapters render with it via `formatValue`. It is independent
@@ -259,7 +263,7 @@ wb.setFormat(ref: Ref, code: string | undefined): void // pass undefined to clea
 wb.getFormat(ref: Ref): string | undefined
 ```
 
-## Virtual sheets (M12)
+## Virtual sheets
 
 Register a read-only external sheet (e.g. backed by a Store). Formulas
 reference it by name (`ExtSheet!A1`) and the workbook treats its cells as
@@ -325,12 +329,12 @@ interface ErrorValue {
 }
 interface PendingValue {
   kind: 'pending'
-} // a not-yet-arrived async value (M9); propagates through dependents
+} // a not-yet-arrived async value; propagates through dependents
 // ErrorCode: '#DIV/0!' | '#VALUE!' | '#REF!' | '#NAME?' | '#N/A' | '#NUM!' | '#NULL!' | '#CIRCULAR'
 ```
 
 > **Exhaustiveness:** `PendingValue` has been a first-class `CellValue` since
-> M9. A `switch` over `CellValue` must handle the `{ kind: 'pending' }` case
+> A `switch` over `CellValue` must handle the `{ kind: 'pending' }` case
 > (use `isPending` / `isBlocking`).
 
 ## Related exports (all framework-free)

@@ -6,8 +6,6 @@ title: Projecting a Sheet into TanStack Table
 Table v9** grid. v9 is the only adapter — there is no v8. The projection is thin
 on purpose: the workbook stays the source of truth, and the table is a view.
 
-![The demo grid: a formula bar, computed totals, and a runFormula panel evaluating against the model with no cell involved.](./media/grid.png)
-
 The demo's `/grid` route is this projection in action — selection, the formula
 bar, fill, and clipboard all flow through the table instance while React only
 renders. The `runFormula(…)` panel at the bottom evaluates against the same model

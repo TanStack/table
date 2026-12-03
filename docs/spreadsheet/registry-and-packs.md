@@ -7,8 +7,6 @@ registry. A pack is a registration convenience; there is no second manifest, no
 sidecar, and no separate lifecycle. This page is how you register a function,
 bundle a pack, wire an async route, and read the manifest view.
 
-![The function registry catalog in the demo, with a namespaced ACME pack registered alongside the builtins.](./media/functions.png)
-
 The demo's `/functions` route renders the catalog straight off the workbook: one
 descriptor per function drives validation, help text, the `origin` chip, and the
 row you see. Bare names are reserved for builtins; packs are namespaced (e.g.

@@ -16,8 +16,6 @@ read as an equation.
 > published to npm yet. See [Installation](./installation.md) for clone-and-build
 > instructions.
 
-![The Fluid Budget capstone — a runway dashboard, an editable spreadsheet, and an async-classified feed, all on one live workbook.](./media/budget.png)
-
 ## Two roles in one dependency
 
 TanStack Spreadsheet plays two roles at once, and they are the same object seen

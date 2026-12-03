@@ -7,8 +7,6 @@ workbook. It is A1-addressed, reads the real dependency graph (no formula
 re-parsing), returns plain data, and composes into any agent framework. There is
 no second, library-shaped toolkit — this is the single door.
 
-![A live Claude agent writing a Code Mode program that calls set_cells to build a budget tracker.](./media/agent-codemode.png)
-
 Above: the demo's `/agent` route. Claude writes a **Code Mode** program (TypeScript
 run in a QuickJS-WASM sandbox in the browser) that calls this very tool surface —
 `set_cells`, `read_sheet`, `verify` — to build and check the sheet. The model
