@@ -8,8 +8,8 @@ import { sampleXlsxBytes } from '../sample'
 import { SEED_SHEET, isError, seedWorkbook } from '../seed'
 import type { CellValue, Clipboard, Workbook } from '@tanstack/spreadsheet-core'
 
-export const Route = createFileRoute('/grid')({
-  component: Grid,
+export const Route = createFileRoute('/simple-spreadsheet')({
+  component: SimpleSpreadsheet,
 })
 
 const ROWS = 16
@@ -20,7 +20,7 @@ const cellId = (row: number, col: number) => ({
   columnId: sheetColumnId(col),
 })
 
-function Grid() {
+function SimpleSpreadsheet() {
   const [wb, setWb] = useState<Workbook>(seedWorkbook)
   const [sheet, setSheet] = useState<string>(SEED_SHEET)
 
@@ -38,6 +38,21 @@ function Grid() {
   const dirty = useRef(false)
   const clip = useRef<Clipboard | null>(null)
   const fxRef = useRef<HTMLInputElement>(null)
+  // Pending rAF that focuses the formula bar after a click, so a double-click
+  // into the in-cell editor can cancel it before it steals focus.
+  const fxFocusRaf = useRef<number | null>(null)
+
+  // In-cell editing. The editor is a second view over the same `draft`/`commit`
+  // the formula bar uses — so a cell edit takes the identical, proven commit path
+  // (grid recompute + selection move) and only differs in where you type. `null`
+  // means no cell is being edited inline.
+  const [editing, setEditing] = useState<{ row: number; col: number } | null>(
+    null,
+  )
+  const editRef = useRef<HTMLInputElement>(null)
+  // Whether the next editor mount should select-all (double-click) vs. place the
+  // caret at the end (seeded by a typed character).
+  const editSelect = useRef(true)
 
   const sheets = wb.atoms.sheets.get()
 
@@ -84,7 +99,14 @@ function Grid() {
       focusRowId: id.rowId,
       focusColumnId: id.columnId,
     })
-    requestAnimationFrame(() => fxRef.current?.focus())
+    // Focus the formula bar on the next frame so a single click lets you type
+    // there. Held in a ref so an immediately-following double-click (which opens
+    // the in-cell editor) can cancel it — otherwise it would steal focus back.
+    if (fxFocusRaf.current != null) cancelAnimationFrame(fxFocusRaf.current)
+    fxFocusRaf.current = requestAnimationFrame(() => {
+      fxFocusRaf.current = null
+      fxRef.current?.focus()
+    })
   }
 
   const commit = useCallback(
@@ -96,6 +118,60 @@ function Grid() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [table, draft, focus],
   )
+
+  // Open an in-cell editor on the given cell. `initial` seeds the draft (e.g. the
+  // first typed character); omitted, it loads the cell's editable content and
+  // selects it, matching the formula bar. Focus/selection of the editor is done
+  // by the mount effect below, so it is reliable before the first keystroke.
+  const beginEdit = (row: number, col: number, initial?: string) => {
+    // Cancel the pending formula-bar focus from the opening click, so it does
+    // not steal focus away from the editor we are about to mount.
+    if (fxFocusRaf.current != null) {
+      cancelAnimationFrame(fxFocusRaf.current)
+      fxFocusRaf.current = null
+    }
+    const id = cellId(row, col)
+    table.setFocusedCell(id.rowId, id.columnId)
+    table.selectCellRange({
+      anchorRowId: id.rowId,
+      anchorColumnId: id.columnId,
+      focusRowId: id.rowId,
+      focusColumnId: id.columnId,
+    })
+    editSelect.current = initial === undefined
+    if (initial !== undefined) {
+      dirty.current = true
+      setDraft(initial)
+    } else {
+      dirty.current = false
+      setDraft(table.getFormulaBarValue())
+    }
+    setEditing({ row, col })
+  }
+
+  // Close the editor after committing (via the shared `commit`) or cancelling.
+  const endEdit = () => setEditing(null)
+
+  const cancelEdit = () => {
+    dirty.current = false
+    setDraft(table.getFormulaBarValue())
+    endEdit()
+  }
+
+  // Focus (and optionally select) the in-cell editor when it opens. Keyed on the
+  // editing cell, so it runs once per edit session — not on every keystroke.
+  useEffect(() => {
+    if (!editing) return
+    const el = editRef.current
+    if (!el) return
+    el.focus()
+    if (editSelect.current) el.select()
+    else {
+      const end = el.value.length
+      el.setSelectionRange(end, end)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editing])
 
   const onImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -156,7 +232,7 @@ function Grid() {
   return (
     <div className="page">
       <header className="page-head">
-        <h1>Grid</h1>
+        <h1>Simple Spreadsheet</h1>
         <p>
           The agnostic v9 interaction layer (<code>createSpreadsheetTable</code>
           ) driven through <code>useInteriorTableComponent</code>. Selection,
@@ -276,6 +352,8 @@ function Grid() {
                     const v = cell.getValue() as CellValue
                     const selected =
                       focus?.row === sheetRow && focus.col === col
+                    const isEditing =
+                      editing?.row === sheetRow && editing.col === col
                     const raw = wb.getCell({ sheet, row: sheetRow, col })
                     return (
                       <td
@@ -283,6 +361,7 @@ function Grid() {
                         className={[
                           'cell',
                           selected ? 'selected' : '',
+                          isEditing ? 'editing' : '',
                           !selected && inSelection(sheetRow, col)
                             ? 'in-range'
                             : '',
@@ -291,11 +370,50 @@ function Grid() {
                           raw?.kind === 'formula' ? 'formula' : '',
                         ].join(' ')}
                         title={raw?.kind === 'formula' ? raw.input : undefined}
-                        onMouseDown={() => selectCell(sheetRow, col)}
+                        onMouseDown={() => {
+                          if (!isEditing) selectCell(sheetRow, col)
+                        }}
+                        onDoubleClick={() => beginEdit(sheetRow, col)}
                       >
-                        {formatValue(
-                          v,
-                          wb.getFormat({ sheet, row: sheetRow, col }),
+                        {isEditing ? (
+                          <input
+                            ref={editRef}
+                            className="editor"
+                            value={draft}
+                            spellCheck={false}
+                            onMouseDown={(e) => e.stopPropagation()}
+                            onChange={(e) => {
+                              dirty.current = true
+                              setDraft(e.target.value)
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') {
+                                e.preventDefault()
+                                // Same commit path as the formula bar. The extra
+                                // `refresh()` rebuilds the row model that the
+                                // editor-close render would otherwise race, so the
+                                // grid shows the recomputed values immediately.
+                                commit(true)
+                                table.refresh()
+                                endEdit()
+                              } else if (e.key === 'Escape') {
+                                e.preventDefault()
+                                cancelEdit()
+                              }
+                            }}
+                            onBlur={() => {
+                              if (dirty.current) {
+                                commit(false)
+                                table.refresh()
+                              }
+                              endEdit()
+                            }}
+                          />
+                        ) : (
+                          formatValue(
+                            v,
+                            wb.getFormat({ sheet, row: sheetRow, col }),
+                          )
                         )}
                       </td>
                     )

@@ -24,7 +24,16 @@ export const Route = createRootRoute({
 /** One route per capability (§8.0): the demo is a tour, not a mega-screen. */
 const NAV: Array<{ to: string; label: string; blurb: string }> = [
   { to: '/', label: 'Tour', blurb: 'start here' },
-  { to: '/grid', label: 'Grid', blurb: 'the spreadsheet (M1–M7)' },
+  {
+    to: '/simple-spreadsheet',
+    label: 'Simple Spreadsheet',
+    blurb: 'the spreadsheet (M1–M7)',
+  },
+  {
+    to: '/state-manager',
+    label: 'State Manager',
+    blurb: 'form in → sheet → values out',
+  },
   { to: '/functions', label: 'Functions', blurb: 'registry + catalog (M8)' },
   { to: '/async', label: 'Async', blurb: 'pending → resolved (M9)' },
   {

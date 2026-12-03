@@ -11,10 +11,16 @@ const CARDS: Array<{
   body: string
 }> = [
   {
-    to: '/grid',
+    to: '/simple-spreadsheet',
     title: 'The spreadsheet',
     milestone: 'M1–M7',
     body: 'The headless engine itself — parser, dependency graph, evaluator. Import a real .xlsx, edit a total, watch everything recompute live.',
+  },
+  {
+    to: '/state-manager',
+    title: 'Spreadsheet as state manager',
+    milestone: 'M1–M7',
+    body: 'The headless engine as your app’s compute layer. A plain form writes input cells; derived numbers read straight back out of the workbook — the spreadsheet is the state, with a live read-only preview of the cells and formulae.',
   },
   {
     to: '/functions',
