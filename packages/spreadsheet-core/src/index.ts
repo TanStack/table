@@ -41,6 +41,10 @@ export type {
   ExtractFeatureMapTypes,
   IsAny,
 } from './capability'
+export { clipboardCapability } from './capabilities/clipboardCapability'
+export type { Workbook_Clipboard } from './capabilities/clipboardCapability'
+export { fillCapability } from './capabilities/fillCapability'
+export type { Workbook_Fill } from './capabilities/fillCapability'
 export { formatsCapability } from './capabilities/formatsCapability'
 export type { Workbook_Formats } from './capabilities/formatsCapability'
 export { mergesCapability } from './capabilities/mergesCapability'

@@ -32,12 +32,6 @@ import { ParseError, parse, refsOf } from './parser'
 import { Sheet } from './sheet'
 import { makeCell } from './tx'
 import { validateCalls } from './validate'
-import {
-  buildPastePatches as buildPastePatchesImpl,
-  copyRange as copyRangeImpl,
-  rangeToTSV as rangeToTSVImpl,
-} from './clipboard'
-import { buildFillPatches as buildFillPatchesImpl } from './fill'
 import type { ReadonlySheet } from './sheet'
 import type { Clipboard } from './clipboard'
 import type {
@@ -317,6 +311,23 @@ export class WorkbookKernelBase {
     row: number,
     col: number,
   ) => Rect | undefined
+
+  /** @see Workbook_Clipboard.rangeToTSV (clipboardCapability) */
+  declare rangeToTSV: (sheet: SheetId, rect: Rect) => string
+  /** @see Workbook_Clipboard.copyRange (clipboardCapability) */
+  declare copyRange: (sheet: SheetId, rect: Rect) => Clipboard
+  /** @see Workbook_Clipboard.buildPastePatches (clipboardCapability) */
+  declare buildPastePatches: (
+    target: Ref,
+    clip: Clipboard | string,
+    into?: Rect,
+  ) => Array<Patch>
+  /** @see Workbook_Fill.buildFillPatches (fillCapability) */
+  declare buildFillPatches: (
+    sheet: SheetId,
+    source: Rect,
+    target: Rect,
+  ) => Array<Patch>
 
   // -------------------------------------------------------------------------
   // Function registry (M8)
@@ -843,38 +854,6 @@ export class WorkbookKernelBase {
     return this.applyPatches(
       edits.flatMap((e) => this.setInput(this.toRef(e.ref), e.input)),
     )
-  }
-
-  /**
-   * Serialize a rectangle to TSV (the clipboard interchange form) — named
-   * `rangeToTSV` to disambiguate from `serialize` (AST → formula text). Throws
-   * if the sheet does not exist (an invalid operation, per the error convention)
-   * rather than silently returning blanks.
-   */
-  rangeToTSV(sheet: SheetId, rect: Rect): string {
-    this.requireSheet(sheet)
-    return rangeToTSVImpl(this, sheet, rect)
-  }
-
-  /** Copy a rectangle, capturing its origin so pasted formulas re-anchor. */
-  copyRange(sheet: SheetId, rect: Rect): Clipboard {
-    this.requireSheet(sheet)
-    return copyRangeImpl(this, sheet, rect)
-  }
-
-  /** Build patches to paste a clipboard/TSV at `target` (optionally into a rect). */
-  buildPastePatches(
-    target: Ref,
-    clip: Clipboard | string,
-    into?: Rect,
-  ): Array<Patch> {
-    return buildPastePatchesImpl(this, target, clip, into)
-  }
-
-  /** Build patches to fill `target` from `source` (series inference + ref translation). */
-  buildFillPatches(sheet: SheetId, source: Rect, target: Rect): Array<Patch> {
-    this.requireSheet(sheet)
-    return buildFillPatchesImpl(this, sheet, source, target)
   }
 
   // -------------------------------------------------------------------------

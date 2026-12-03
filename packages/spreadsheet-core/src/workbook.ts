@@ -15,6 +15,8 @@
 
 import { builtins } from './functions'
 import { WorkbookKernelBase } from './kernel'
+import { clipboardCapability } from './capabilities/clipboardCapability'
+import { fillCapability } from './capabilities/fillCapability'
 import { formatsCapability } from './capabilities/formatsCapability'
 import { mergesCapability } from './capabilities/mergesCapability'
 import { provenanceCapability } from './capabilities/provenanceCapability'
@@ -46,6 +48,8 @@ export type {
  */
 export function defaultCapabilities(): AllCapabilities {
   return {
+    clipboardCapability,
+    fillCapability,
     formatsCapability,
     mergesCapability,
     provenanceCapability,
@@ -54,6 +58,8 @@ export function defaultCapabilities(): AllCapabilities {
 
 /** The capabilities record type covering every built-in capability. */
 export interface AllCapabilities {
+  clipboardCapability: WorkbookCapability
+  fillCapability: WorkbookCapability
   formatsCapability: WorkbookCapability
   mergesCapability: WorkbookCapability
   provenanceCapability: WorkbookCapability
