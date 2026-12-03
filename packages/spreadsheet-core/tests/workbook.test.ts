@@ -113,6 +113,32 @@ describe('subscribeRegion', () => {
     expect(cb).not.toHaveBeenCalled()
   })
 
+  it('setFormat bumps the revision and notifies the cell region', () => {
+    const w = wb()
+    const cb = vi.fn()
+    w.subscribeRegion('s1', { r0: 0, c0: 0, r1: 0, c1: 0 }, cb)
+    const start = w.atoms.revision.get()
+
+    w.setFormat(ref(0, 0), '0%')
+    expect(w.atoms.revision.get()).toBe(start + 1)
+    expect(cb).toHaveBeenCalledTimes(1)
+
+    // No-op writes don't bump or notify.
+    w.setFormat(ref(0, 0), '0%')
+    expect(w.atoms.revision.get()).toBe(start + 1)
+    expect(cb).toHaveBeenCalledTimes(1)
+
+    // Clearing an existing format is a change: it bumps and notifies.
+    w.setFormat(ref(0, 0), undefined)
+    expect(w.atoms.revision.get()).toBe(start + 2)
+    expect(cb).toHaveBeenCalledTimes(2)
+
+    // Clearing an already-absent format is a no-op.
+    w.setFormat(ref(0, 0), undefined)
+    expect(w.atoms.revision.get()).toBe(start + 2)
+    expect(cb).toHaveBeenCalledTimes(2)
+  })
+
   it('stops firing after unsubscribe', () => {
     const w = wb()
     const cb = vi.fn()

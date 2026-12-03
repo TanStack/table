@@ -700,12 +700,21 @@ export class Workbook {
   setFormat(ref: Ref, code: string | undefined): void {
     const key = pack(ref.row, ref.col)
     if (code === undefined) {
-      this.formats.get(ref.sheet)?.delete(key)
-      return
+      const map = this.formats.get(ref.sheet)
+      if (!map?.has(key)) return // nothing to clear → no change, no notification
+      map.delete(key)
+    } else {
+      let map = this.formats.get(ref.sheet)
+      if (!map) this.formats.set(ref.sheet, (map = new Map()))
+      if (map.get(key) === code) return // unchanged → no notification
+      map.set(key, code)
     }
-    let map = this.formats.get(ref.sheet)
-    if (!map) this.formats.set(ref.sheet, (map = new Map()))
-    map.set(key, code)
+    // A format is display-affecting state. Bump revision and notify the cell's
+    // region so subscribed views (e.g. useCell's `display`) re-render — the
+    // same path mergeCells uses via notifyMergeChange. Previously a format-only
+    // edit was silently invisible until the next value commit bumped revision.
+    this.baseAtoms.revision.set((r) => r + 1)
+    this.notifyRegions(new Map([[ref.sheet, new Set([key])]]))
   }
 
   /** The display number-format code for a cell, if any. */
