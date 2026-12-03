@@ -84,6 +84,13 @@ export interface RestPortOptions {
  * Each request is an independent fetch (distinct URLs can't share a round trip),
  * but the scheduler still dedupes identical (url, path) call keys and caches
  * results, so only a changed URL cell refires.
+ *
+ * **SSRF warning.** The URL comes from a spreadsheet cell — i.e. from whoever
+ * can edit the workbook. If you wire `fetcher` to a real `fetch` on a server,
+ * you have built a server-side request proxy that will fetch any URL a cell
+ * names (internal metadata endpoints, `file://`, localhost, …). On a server,
+ * pass a `fetcher` that validates/allowlists the URL (scheme, host, port) before
+ * fetching; keep unrestricted `fetch` to trusted/client-side use only.
  */
 export function restPort(
   fetcher: JsonFetcher,

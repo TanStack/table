@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest'
 import { createElement as h } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { act, cleanup, render } from '@testing-library/react'
 import { Workbook } from '@tanstack/spreadsheet-core'
 import {
@@ -8,9 +9,11 @@ import {
   useCellValue,
   useRevision,
   useSheetValues,
+  useSpreadsheet,
 } from '../src/index'
 import { useSpreadsheetTable } from '../src/table'
 import type { Ref } from '@tanstack/spreadsheet-core'
+import type { SpreadsheetApi } from '../src/index'
 
 afterEach(cleanup)
 
@@ -119,6 +122,78 @@ describe('useRevision', () => {
     const start = Number(getByTestId('rev').textContent)
     commit(wb, 0, 0, 'a')
     expect(Number(getByTestId('rev').textContent)).toBe(start + 1)
+  })
+})
+
+describe('useSpreadsheet', () => {
+  it('wraps a prebuilt workbook: revision bumps, getCellValue reads', () => {
+    const wb = makeWb()
+    wb.applyPatches(wb.setInput(ref(0, 0), '41'))
+    let api: SpreadsheetApi | undefined
+    function View({ wb }: { wb: Workbook }) {
+      api = useSpreadsheet(wb)
+      return h('span', { 'data-testid': 'rev' }, String(api.revision))
+    }
+    const { getByTestId } = render(h(View, { wb }))
+    expect(api!.workbook).toBe(wb)
+    expect(api!.getCellValue(ref(0, 0))).toBe(41)
+    const before = Number(getByTestId('rev').textContent)
+
+    commit(wb, 0, 0, '42')
+    expect(Number(getByTestId('rev').textContent)).toBe(before + 1)
+    expect(api!.getCellValue(ref(0, 0))).toBe(42)
+  })
+
+  it('constructs and owns a workbook from options (useReactTable-style)', () => {
+    let api: SpreadsheetApi | undefined
+    function View() {
+      api = useSpreadsheet({})
+      return null
+    }
+    render(h(View))
+    // A full default workbook — every default capability's method is present.
+    expect(typeof api!.workbook.addSheet).toBe('function')
+    expect(typeof api!.workbook.mergeCells).toBe('function')
+    api!.workbook.addSheet('s1')
+    api!.workbook.applyPatches(
+      api!.workbook.setInput({ sheet: 's1', row: 0, col: 0 }, '=1+1'),
+    )
+    expect(api!.getCellValue({ sheet: 's1', row: 0, col: 0 })).toBe(2)
+  })
+})
+
+describe('server rendering', () => {
+  it('renders a cell to static markup with no DOM', () => {
+    const wb = makeWb()
+    wb.applyPatches(wb.setInput(ref(0, 0), '=6*7'))
+    function Cell({ wb }: { wb: Workbook }) {
+      return h('span', null, String(useCellValue(wb, ref(0, 0))))
+    }
+    expect(renderToStaticMarkup(h(Cell, { wb }))).toBe('<span>42</span>')
+  })
+})
+
+describe('useSpreadsheetTable cleanup', () => {
+  it('tears down its workbook subscription on unmount', () => {
+    const wb = makeWb()
+    wb.applyPatches(wb.setInput(ref(0, 0), '1'))
+    let renders = 0
+    function Grid() {
+      renders++
+      const table = useSpreadsheetTable(wb, { sheet: 's1', rows: 2, cols: 2 })
+      return h(
+        'span',
+        null,
+        String(table.getRowModel().rows[0]!.getValue('col:0')),
+      )
+    }
+    const { unmount } = render(h(Grid))
+    const before = renders
+    unmount()
+    // After unmount the revision subscription is gone: an external commit must
+    // not re-render the unmounted component (and must not throw).
+    commit(wb, 0, 0, '99')
+    expect(renders).toBe(before)
   })
 })
 
