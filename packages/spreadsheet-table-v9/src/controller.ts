@@ -102,15 +102,61 @@ function rowOfIndex(table: BaseTable, i: number): number | undefined {
   return table.getRowModel().rows[i]?.original.sheetRow
 }
 
+/**
+ * The sheet-coordinate span of a set of distinct indices, plus whether they are
+ * contiguous (a gapless run). Distinct inputs are contiguous iff
+ * `max - min + 1 === count`. Computed with a loop, not `Math.min(...xs)`, so a
+ * whole-window selection can't overflow the argument limit.
+ */
+function extent(values: Array<number>): {
+  min: number
+  max: number
+  contiguous: boolean
+} {
+  let min = values[0]!
+  let max = values[0]!
+  for (const v of values) {
+    if (v < min) min = v
+    if (v > max) max = v
+  }
+  return { min, max, contiguous: max - min + 1 === values.length }
+}
+
+/**
+ * The current cell selection as a sheet-coordinate rectangle, or null.
+ *
+ * `getCellSelectionBounds()` reports *display*-order index bounds. Mapping only
+ * the endpoints to sheet rows is wrong under an active sort, where a
+ * display-contiguous selection is not contiguous in sheet space. So every
+ * selected display row/column is mapped to its sheet coordinate and the true
+ * extent taken. A range verb (fill/copy/paste/merge) only has a well-defined
+ * meaning on a solid rectangle, so a selection that maps to a non-contiguous
+ * set of sheet rows/columns (a sorted scramble) yields null rather than
+ * silently operating on the unselected cells inside its bounding box.
+ */
 function selectionRect(table: BaseTable): Rect | null {
   let rect: Rect | null = null
   for (const b of table.getCellSelectionBounds()) {
-    const r0 = rowOfIndex(table, b.minRowIndex)
-    const r1 = rowOfIndex(table, b.maxRowIndex)
-    const c0 = colOfIndex(table, b.minColumnIndex)
-    const c1 = colOfIndex(table, b.maxColumnIndex)
-    if (r0 == null || r1 == null || c0 == null || c1 == null) continue
-    const rr = makeRect(r0, c0, r1, c1)
+    const rows: Array<number> = []
+    for (let i = b.minRowIndex; i <= b.maxRowIndex; i++) {
+      const r = rowOfIndex(table, i)
+      if (r != null) rows.push(r)
+    }
+    const cols: Array<number> = []
+    for (let i = b.minColumnIndex; i <= b.maxColumnIndex; i++) {
+      const c = colOfIndex(table, i)
+      if (c != null) cols.push(c)
+    }
+    if (rows.length === 0 || cols.length === 0) continue
+    const rowExtent = extent(rows)
+    const colExtent = extent(cols)
+    if (!rowExtent.contiguous || !colExtent.contiguous) return null
+    const rr = makeRect(
+      rowExtent.min,
+      colExtent.min,
+      rowExtent.max,
+      colExtent.max,
+    )
     rect = rect ? unionRect(rect, rr) : rr
   }
   return rect

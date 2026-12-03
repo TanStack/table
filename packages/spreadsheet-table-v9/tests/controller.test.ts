@@ -3,12 +3,12 @@ import { Workbook } from '@tanstack/spreadsheet-core'
 import { createSpreadsheetTable } from '../src/index'
 import type { Ref } from '@tanstack/spreadsheet-core'
 
-function setup(entries: Array<[number, number, string]> = []) {
+function setup(entries: Array<[number, number, string]> = [], rows = 10) {
   const wb = new Workbook()
   wb.addSheet('s1')
   const ref = (row: number, col: number): Ref => ({ sheet: 's1', row, col })
   wb.applyPatches(entries.flatMap(([r, c, i]) => wb.setInput(ref(r, c), i)))
-  const table = createSpreadsheetTable(wb, { sheet: 's1', rows: 10, cols: 6 })
+  const table = createSpreadsheetTable(wb, { sheet: 's1', rows, cols: 6 })
   return { wb, table, ref }
 }
 
@@ -44,6 +44,51 @@ describe('selection -> sheet rectangle', () => {
     const { table } = setup()
     select(table, 1, 2, 3, 4) // C2:E4 in sheet space
     expect(table.getSelectionRect()).toEqual({ r0: 1, c0: 2, r1: 3, c1: 4 })
+  })
+})
+
+describe('selection -> sheet rectangle under an active sort', () => {
+  it('uses the true sheet extent of the selection, not the display endpoints', () => {
+    // Computed values 20,10,30 at sheet rows 0,1,2. Sorting col A ascending
+    // reorders the display to r1(10), r0(20), r2(30).
+    const { table } = setup(
+      [
+        [0, 0, '20'],
+        [1, 0, '10'],
+        [2, 0, '30'],
+      ],
+      3,
+    )
+    table.setSorting([{ id: 'col:0', desc: false }])
+    expect(table.getRowModel().rows.map((r) => r.original.sheetRow)).toEqual([
+      1, 0, 2,
+    ])
+    // Select the whole display range. Its endpoints are sheet rows 1 and 2, but
+    // the selection actually covers sheet rows {1,0,2}; the rect must be the
+    // true extent 0..2 (the endpoint-only mapping would wrongly give 1..2).
+    select(table, 1, 0, 2, 0) // anchor r1 (top of display), focus r2 (bottom)
+    expect(table.getSelectionRect()).toEqual({ r0: 0, c0: 0, r1: 2, c1: 0 })
+  })
+
+  it('refuses a selection that is non-contiguous in sheet space', () => {
+    // asc by value → display r3(5), r1(10), r0(20), r2(30) = sheet rows 3,1,0,2.
+    const { table } = setup(
+      [
+        [0, 0, '20'],
+        [1, 0, '10'],
+        [2, 0, '30'],
+        [3, 0, '5'],
+      ],
+      4,
+    )
+    table.setSorting([{ id: 'col:0', desc: false }])
+    expect(table.getRowModel().rows.map((r) => r.original.sheetRow)).toEqual([
+      3, 1, 0, 2,
+    ])
+    // Display rows 0..2 → sheet rows {3,1,0}: a bounding box 0..3 with a gap at
+    // row 2, so it is not a solid rectangle — a range verb must not act on it.
+    select(table, 3, 0, 0, 0) // anchor r3 (display 0), focus r0 (display 2)
+    expect(table.getSelectionRect()).toBeNull()
   })
 })
 
