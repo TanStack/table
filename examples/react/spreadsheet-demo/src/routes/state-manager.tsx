@@ -40,13 +40,59 @@ interface OutputSpec {
 }
 
 const INPUTS: Array<InputSpec> = [
-  { key: 'distance', row: 1, label: 'Round-trip distance', value: 900, unit: 'mi', min: 0, step: 10 },
-  { key: 'mpg', row: 2, label: 'Fuel efficiency', value: 28, unit: 'mpg', min: 1, step: 1 },
-  { key: 'gas', row: 3, label: 'Gas price', value: 3.85, prefix: '$', unit: '/gal', min: 0, step: 0.05, fmt: '$0.00' },
+  {
+    key: 'distance',
+    row: 1,
+    label: 'Round-trip distance',
+    value: 900,
+    unit: 'mi',
+    min: 0,
+    step: 10,
+  },
+  {
+    key: 'mpg',
+    row: 2,
+    label: 'Fuel efficiency',
+    value: 28,
+    unit: 'mpg',
+    min: 1,
+    step: 1,
+  },
+  {
+    key: 'gas',
+    row: 3,
+    label: 'Gas price',
+    value: 3.85,
+    prefix: '$',
+    unit: '/gal',
+    min: 0,
+    step: 0.05,
+    fmt: '$0.00',
+  },
   { key: 'travelers', row: 4, label: 'Travelers', value: 4, min: 1, step: 1 },
   { key: 'nights', row: 5, label: 'Nights away', value: 3, min: 0, step: 1 },
-  { key: 'lodging', row: 6, label: 'Lodging', value: 140, prefix: '$', unit: '/night', min: 0, step: 5, fmt: '$#,##0' },
-  { key: 'food', row: 7, label: 'Food', value: 35, prefix: '$', unit: '/person·day', min: 0, step: 5, fmt: '$#,##0' },
+  {
+    key: 'lodging',
+    row: 6,
+    label: 'Lodging',
+    value: 140,
+    prefix: '$',
+    unit: '/night',
+    min: 0,
+    step: 5,
+    fmt: '$#,##0',
+  },
+  {
+    key: 'food',
+    row: 7,
+    label: 'Food',
+    value: 35,
+    prefix: '$',
+    unit: '/person·day',
+    min: 0,
+    step: 5,
+    fmt: '$#,##0',
+  },
 ]
 
 const OUTPUTS: Array<OutputSpec> = [
@@ -90,7 +136,10 @@ function buildWorkbook(values: Values): Workbook {
   for (const i of INPUTS) {
     edits.push({ ref: ref(i.row, 0), input: i.label })
     // Empty field → 0 so a mid-edit blank never produces a parse error.
-    edits.push({ ref: ref(i.row, 1), input: values[i.key] === '' ? '0' : values[i.key] })
+    edits.push({
+      ref: ref(i.row, 1),
+      input: values[i.key] === '' ? '0' : values[i.key],
+    })
   }
   for (const o of OUTPUTS) {
     edits.push({ ref: ref(o.row, 0), input: o.label })
@@ -226,7 +275,10 @@ function StateManager() {
           </label>
         </div>
 
-        <div className="grid-wrap" style={{ borderRadius: 8, borderTop: '1px solid var(--line-strong)' }}>
+        <div
+          className="grid-wrap"
+          style={{ borderRadius: 8, borderTop: '1px solid var(--line-strong)' }}
+        >
           <table className="grid ssm-grid">
             <thead>
               <tr>

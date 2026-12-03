@@ -30,16 +30,9 @@ import type {
   Workbook_FeatureMap,
 } from './capability'
 
-// Re-export the kernel's public types/values so `./workbook` stays the stable
-// import site these have always lived at.
-export { WorkbookKernelBase } from './kernel'
-export type {
-  WorkbookOptions,
-  WorkbookKernelOptions,
-  FormulaValidation,
-  DefinedName,
-  DefinedNameInfo,
-} from './kernel'
+// `DefinedName` is imported from `./workbook` by the capability modules; the
+// remaining kernel types/values are re-exported from the package index directly.
+export type { DefinedName } from './kernel'
 
 /**
  * The default capability set registered by `new Workbook()` / `createWorkbook()`

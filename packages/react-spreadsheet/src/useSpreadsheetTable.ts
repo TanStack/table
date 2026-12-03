@@ -74,10 +74,3 @@ export function useSpreadsheetTable(
 
   return table
 }
-
-/**
- * @deprecated Renamed to {@link useSpreadsheetTable} to match the TanStack
- * adapter-hook convention (`useReactTable`, `useSpreadsheet`). This alias will
- * be removed in a future major.
- */
-export const useInteriorTableComponent = useSpreadsheetTable

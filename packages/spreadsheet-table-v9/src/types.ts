@@ -1,14 +1,11 @@
-import type { Rect, SheetId, Workbook } from '@tanstack/spreadsheet-core'
+import type { SheetId, Workbook } from '@tanstack/spreadsheet-core'
 
 export type {
   SheetRowProjection,
   SheetColumnMeta,
   SheetTableConfig,
   IndexRange,
-  CellValue,
-  SheetId,
 } from '@tanstack/spreadsheet-table-utils'
-export type { Rect, Workbook }
 
 /**
  * Mutable state shared between the feature, column span fns, and controller.

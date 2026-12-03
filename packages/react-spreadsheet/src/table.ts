@@ -5,7 +5,4 @@
  * pure workbook bindings and a consumer that only reads cells never pulls in
  * `@tanstack/spreadsheet-table-v9`.
  */
-export {
-  useSpreadsheetTable,
-  useInteriorTableComponent,
-} from './useSpreadsheetTable'
+export { useSpreadsheetTable } from './useSpreadsheetTable'

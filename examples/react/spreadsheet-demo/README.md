@@ -5,15 +5,15 @@ spreadsheet engine across one route per capability, all bound to live workbooks.
 
 ## Routes
 
-| Route                 | Demonstrates                                                                              |
-| --------------------- | ----------------------------------------------------------------------------------------- |
-| `/`                   | Landing page and index of the routes below.                                               |
-| `/simple-spreadsheet` | The live grid on the TanStack Table v9 adapter (selection, fill, formulas, xlsx I/O).     |
-| `/state-manager`      | A plain form whose inputs/outputs are workbook cells — the spreadsheet as app state.      |
-| `/functions`          | The function registry and pluggable function packs (toggling a pack rebuilds the sheet).  |
-| `/async`              | Asynchronous cell equations: a `pending` value resolved through the scheduler.            |
-| `/agent`              | A live TanStack AI Code Mode agent that builds a sheet and authors a Code Mode function.  |
-| `/budget`             | The "Fluid Budget" capstone — guardrails-as-formulas, async classification, runway.       |
+| Route                 | Demonstrates                                                                             |
+| --------------------- | ---------------------------------------------------------------------------------------- |
+| `/`                   | Landing page and index of the routes below.                                              |
+| `/simple-spreadsheet` | The live grid on the TanStack Table v9 adapter (selection, fill, formulas, xlsx I/O).    |
+| `/state-manager`      | A plain form whose inputs/outputs are workbook cells — the spreadsheet as app state.     |
+| `/functions`          | The function registry and pluggable function packs (toggling a pack rebuilds the sheet). |
+| `/async`              | Asynchronous cell equations: a `pending` value resolved through the scheduler.           |
+| `/agent`              | A live TanStack AI Code Mode agent that builds a sheet and authors a Code Mode function. |
+| `/budget`             | The "Fluid Budget" capstone — guardrails-as-formulas, async classification, runway.      |
 
 ## Running
 
