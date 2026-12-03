@@ -23,15 +23,7 @@
 
 import { createAtom } from '@tanstack/store'
 
-import {
-  colOf,
-  makeRect,
-  pack,
-  parseA1,
-  rectContains,
-  rectsIntersect,
-  rowOf,
-} from './addr'
+import { colOf, makeRect, pack, parseA1, rectContains, rowOf } from './addr'
 import { DepGraph, decodeNode, nodeId } from './deps'
 import { err, evaluate } from './eval'
 import { Scheduler } from './async'
@@ -312,6 +304,19 @@ export class WorkbookKernelBase {
   declare getStagedExtent: (sheet: SheetId) => Rect | undefined
   /** @see Workbook_Provenance.setStagedExtent (provenanceCapability) */
   declare setStagedExtent: (sheet: SheetId, rect: Rect | undefined) => void
+
+  /** @see Workbook_Merges.mergeCells (mergesCapability) */
+  declare mergeCells: (sheet: SheetId, rect: Rect) => CommitResult
+  /** @see Workbook_Merges.unmergeCells (mergesCapability) */
+  declare unmergeCells: (sheet: SheetId, rect: Rect) => CommitResult
+  /** @see Workbook_Merges.getMerges (mergesCapability) */
+  declare getMerges: (sheet: SheetId) => Array<Rect>
+  /** @see Workbook_Merges.getMergeAt (mergesCapability) */
+  declare getMergeAt: (
+    sheet: SheetId,
+    row: number,
+    col: number,
+  ) => Rect | undefined
 
   // -------------------------------------------------------------------------
   // Function registry (M8)
@@ -910,65 +915,6 @@ export class WorkbookKernelBase {
   private nodeToRef(node: NodeId): Ref {
     const { sheet, key } = decodeNode(node)
     return { sheet, row: rowOf(key), col: colOf(key) }
-  }
-
-  // -------------------------------------------------------------------------
-  // Merges (workbook-owned; read by every view and by export)
-  // -------------------------------------------------------------------------
-
-  /**
-   * Merge the cells of `rect`, replacing any existing merges that overlap it.
-   * Merge state is workbook-owned, so every view and the exporter see the same
-   * merges. Bumps the revision and notifies regions covering the merge.
-   */
-  mergeCells(sheet: SheetId, rect: Rect): CommitResult {
-    this.requireSheet(sheet)
-    const next = (this.merges.get(sheet) ?? []).filter(
-      (m) => !rectsIntersect(m, rect),
-    )
-    next.push({ ...rect })
-    this.merges.set(sheet, next)
-    return this.notifyMergeChange(sheet, rect)
-  }
-
-  /** Clear every merge that intersects `rect`. */
-  unmergeCells(sheet: SheetId, rect: Rect): CommitResult {
-    const list = this.merges.get(sheet)
-    if (!list) return { applied: [], recalculated: [], cycles: [] }
-    const next = list.filter((m) => !rectsIntersect(m, rect))
-    this.merges.set(sheet, next)
-    return this.notifyMergeChange(sheet, rect)
-  }
-
-  /** A copy of every merge rectangle on `sheet` (never a live internal array). */
-  getMerges(sheet: SheetId): Array<Rect> {
-    return (this.merges.get(sheet) ?? []).map((m) => ({ ...m }))
-  }
-
-  /** The merge covering `(row, col)` on `sheet`, or `undefined`. */
-  getMergeAt(sheet: SheetId, row: number, col: number): Rect | undefined {
-    for (const m of this.merges.get(sheet) ?? []) {
-      if (rectContains(m, row, col)) return { ...m }
-    }
-    return undefined
-  }
-
-  private notifyMergeChange(sheet: SheetId, rect: Rect): CommitResult {
-    this.baseAtoms.revision.set((r) => r + 1)
-    const keys = new Set<CellKey>()
-    for (let r = rect.r0; r <= rect.r1; r++) {
-      for (let c = rect.c0; c <= rect.c1; c++) keys.add(pack(r, c))
-    }
-    this.notifyRegions(new Map([[sheet, keys]]))
-    return {
-      applied: [],
-      recalculated: [...keys].map((k) => ({
-        sheet,
-        row: rowOf(k),
-        col: colOf(k),
-      })),
-      cycles: [],
-    }
   }
 
   // -------------------------------------------------------------------------

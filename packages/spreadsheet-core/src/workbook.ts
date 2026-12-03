@@ -16,6 +16,7 @@
 import { builtins } from './functions'
 import { WorkbookKernelBase } from './kernel'
 import { formatsCapability } from './capabilities/formatsCapability'
+import { mergesCapability } from './capabilities/mergesCapability'
 import { provenanceCapability } from './capabilities/provenanceCapability'
 import type { WorkbookKernelOptions, WorkbookOptions } from './kernel'
 import type {
@@ -46,6 +47,7 @@ export type {
 export function defaultCapabilities(): AllCapabilities {
   return {
     formatsCapability,
+    mergesCapability,
     provenanceCapability,
   }
 }
@@ -53,6 +55,7 @@ export function defaultCapabilities(): AllCapabilities {
 /** The capabilities record type covering every built-in capability. */
 export interface AllCapabilities {
   formatsCapability: WorkbookCapability
+  mergesCapability: WorkbookCapability
   provenanceCapability: WorkbookCapability
 }
 
