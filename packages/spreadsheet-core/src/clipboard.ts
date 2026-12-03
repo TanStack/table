@@ -13,7 +13,7 @@ import { pack } from './addr'
 import { isFormula } from './tx'
 import { translateFormula } from './fill'
 import type { Cell, Patch, Rect, Ref, SheetId } from './types'
-import type { Workbook } from './workbook'
+import type { WorkbookKernelBase } from './kernel'
 
 const DANGEROUS = /^[=+@-]/
 
@@ -51,7 +51,7 @@ function escapeField(s: string): string {
 
 /** Serialize a rectangle to TSV (dense, row-major; blanks are empty fields). */
 export function rangeToTSV(
-  workbook: Workbook,
+  workbook: WorkbookKernelBase,
   sheet: SheetId,
   rect: Rect,
 ): string {
@@ -70,7 +70,7 @@ export function rangeToTSV(
 
 /** Copy a rectangle, capturing its origin for formula translation on paste. */
 export function copyRange(
-  workbook: Workbook,
+  workbook: WorkbookKernelBase,
   sheet: SheetId,
   rect: Rect,
 ): Clipboard {
@@ -155,7 +155,7 @@ export function parseTsv(text: string): Array<Array<string>> {
  * - `into` enables single-value-fills-range: a 1×1 clip fills the whole rect.
  */
 export function buildPastePatches(
-  workbook: Workbook,
+  workbook: WorkbookKernelBase,
   target: Ref,
   clip: Clipboard | string,
   into?: Rect,

@@ -13,7 +13,7 @@ import { parse } from './parser'
 import { serialize } from './serialize'
 import { isFormula } from './tx'
 import type { Node, Patch, Rect, Ref, SheetId } from './types'
-import type { Workbook } from './workbook'
+import type { WorkbookKernelBase } from './kernel'
 
 // ---------------------------------------------------------------------------
 // Formula translation
@@ -152,7 +152,7 @@ function fillValueAt(
  * outside `source` are written.
  */
 export function buildFillPatches(
-  workbook: Workbook,
+  workbook: WorkbookKernelBase,
   sheet: SheetId,
   source: Rect,
   target: Rect,
@@ -207,7 +207,7 @@ export function buildFillPatches(
 }
 
 function emit(
-  workbook: Workbook,
+  workbook: WorkbookKernelBase,
   target: Ref,
   seed: Array<string>,
   origin: number,

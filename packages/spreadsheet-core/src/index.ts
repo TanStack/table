@@ -19,13 +19,30 @@ export type { ParsedA1 } from './addr'
 export type { ReadonlySheet, CellHit } from './sheet'
 export { cellValueFacade, rangeFacade, writeCells } from './facades'
 export { coerceLiteral, isFormula, makeCell, invertPatches } from './tx'
-export { Workbook, createWorkbook } from './workbook'
+export { Workbook, createWorkbook, defaultCapabilities } from './workbook'
+export type { AllCapabilities, WorkbookKernel, WorkbookOf } from './workbook'
+export { WorkbookKernelBase } from './kernel'
 export type {
   WorkbookOptions,
+  WorkbookKernelOptions,
   FormulaValidation,
   DefinedName,
   DefinedNameInfo,
-} from './workbook'
+} from './kernel'
+export { constructWorkbook } from './construct'
+export type { ConstructWorkbookOptions } from './construct'
+export { workbookCapabilities } from './capability'
+export type {
+  WorkbookCapability,
+  WorkbookCapabilities,
+  WorkbookInternal,
+  WorkbookPlugins,
+  Workbook_FeatureMap,
+  ExtractFeatureMapTypes,
+  IsAny,
+} from './capability'
+export { formatsCapability } from './capabilities/formatsCapability'
+export type { Workbook_Formats } from './capabilities/formatsCapability'
 export { parse, tokenize, refsOf, ParseError } from './parser'
 export type { ParseOptions, FormulaRef } from './parser'
 export {
