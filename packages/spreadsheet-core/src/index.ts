@@ -17,6 +17,7 @@ export {
 } from './addr'
 export type { ParsedA1 } from './addr'
 export type { ReadonlySheet, CellHit } from './sheet'
+export { cellValueFacade, rangeFacade, writeCells } from './facades'
 export { coerceLiteral, isFormula, makeCell, invertPatches } from './tx'
 export { Workbook, createWorkbook } from './workbook'
 export type {

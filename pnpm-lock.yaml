@@ -16771,6 +16771,9 @@ importers:
 
   packages/react-spreadsheet:
     dependencies:
+      '@tanstack/react-store':
+        specifier: ^0.11.2
+        version: 0.11.2(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       '@tanstack/spreadsheet-core':
         specifier: workspace:*
         version: link:../spreadsheet-core

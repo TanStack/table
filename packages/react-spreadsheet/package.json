@@ -43,6 +43,7 @@
     "build": "tsdown"
   },
   "dependencies": {
+    "@tanstack/react-store": "^0.11.2",
     "@tanstack/spreadsheet-core": "workspace:*",
     "@tanstack/spreadsheet-table-v9": "workspace:*"
   },

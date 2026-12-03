@@ -1,12 +1,16 @@
 /**
- * React bindings: a thin shim over the workbook's reactive surface. Every hook
- * is `useSyncExternalStore` wired to either `workbook.atoms` or
- * `subscribeRegion`, with snapshot caching so re-renders happen only when the
- * observed value actually changes.
+ * React bindings built on `@tanstack/react-store`'s `useSelector` — the same
+ * read primitive `@tanstack/react-table` uses. Each hook selects from a source
+ * that exposes `get`/`subscribe`: either the workbook's `revision` atom (coarse,
+ * every commit) or a `subscribeRegion`-backed source (fine, only the observed
+ * region). `useSelector`'s `compare` keeps a component from re-rendering unless
+ * its selected value actually changed.
  */
 
-import { useCallback, useMemo, useRef, useSyncExternalStore } from 'react'
+import { useMemo } from 'react'
+import { useSelector } from '@tanstack/react-store'
 import { formatValue, isPending } from '@tanstack/spreadsheet-core'
+import type { UseSelectorOptions } from '@tanstack/react-store'
 import type {
   CellValue,
   Rect,
@@ -14,6 +18,16 @@ import type {
   SheetId,
   Workbook,
 } from '@tanstack/spreadsheet-core'
+
+/**
+ * A `useSelector` source: `get()` plus a `subscribe()` whose listener matches
+ * react-store's `SelectionSource` shape (it receives the value, which our
+ * region subscription supplies by re-reading).
+ */
+interface Source<T> {
+  get: () => T
+  subscribe: (listener: (value: T) => void) => { unsubscribe: () => void }
+}
 
 /** Two computed values are equal if identical, or both errors with same code. */
 function cellEqual(a: CellValue, b: CellValue): boolean {
@@ -32,60 +46,47 @@ function cellEqual(a: CellValue, b: CellValue): boolean {
 }
 
 /**
- * Generic subscribe+read hook with snapshot caching. `getSnapshot` must be
- * referentially stable when the value is unchanged, or React loops — the cache
- * enforces that.
+ * A `useSelector` source over a single sheet region: it reads via `read` and
+ * wakes only when `subscribeRegion` fires for that rect — the per-region perf
+ * primitive, so an unrelated commit never re-runs the selector.
  */
-function useSubscribed<T>(
-  subscribe: (onChange: () => void) => () => void,
+function useRegionSource<T>(
+  workbook: Workbook,
+  sheet: SheetId,
+  rect: Rect,
   read: () => T,
-  isEqual: (a: T, b: T) => boolean,
-): T {
-  const cache = useRef<{ has: boolean; value: T }>({
-    has: false,
-    value: undefined as T,
-  })
-  const getSnapshot = useCallback(() => {
-    const next = read()
-    if (cache.current.has && isEqual(cache.current.value, next)) {
-      return cache.current.value
-    }
-    cache.current = { has: true, value: next }
-    return next
-  }, [read, isEqual])
-  return useSyncExternalStore(subscribe, getSnapshot, getSnapshot)
+): Source<T> {
+  const { r0, c0, r1, c1 } = rect
+  return useMemo<Source<T>>(
+    () => ({
+      get: read,
+      subscribe: (listener) => ({
+        unsubscribe: workbook.subscribeRegion(sheet, { r0, c0, r1, c1 }, () =>
+          listener(read()),
+        ),
+      }),
+    }),
+    // `read` closes over the same (workbook, sheet, coords); rebuild with them.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [workbook, sheet, r0, c0, r1, c1],
+  )
 }
 
 /** The workbook's monotonically-increasing revision. Re-renders on any commit. */
 export function useRevision(workbook: Workbook): number {
-  const subscribe = useCallback(
-    (cb: () => void) => {
-      const sub = workbook.atoms.revision.subscribe(cb)
-      return () => sub.unsubscribe()
-    },
-    [workbook],
-  )
-  const read = useCallback(() => workbook.atoms.revision.get(), [workbook])
-  return useSyncExternalStore(subscribe, read, read)
+  return useSelector(workbook.atoms.revision)
 }
 
 /** The computed value of one cell. Re-renders only when that value changes. */
 export function useCellValue(workbook: Workbook, ref: Ref): CellValue {
   const { sheet, row, col } = ref
-  const subscribe = useCallback(
-    (cb: () => void) =>
-      workbook.subscribeRegion(
-        sheet,
-        { r0: row, c0: col, r1: row, c1: col },
-        cb,
-      ),
-    [workbook, sheet, row, col],
-  )
-  const read = useCallback(
+  const source = useRegionSource<CellValue>(
+    workbook,
+    sheet,
+    { r0: row, c0: col, r1: row, c1: col },
     () => workbook.getCell({ sheet, row, col })?.value ?? null,
-    [workbook, sheet, row, col],
   )
-  return useSubscribed(subscribe, read, cellEqual)
+  return useSelector(source, (v) => v, { compare: cellEqual })
 }
 
 /** The whole-cell view a custom-UI builder renders from (not values-only). */
@@ -102,6 +103,16 @@ export interface CellView {
   pending: boolean
 }
 
+function cellViewEqual(a: CellView, b: CellView): boolean {
+  return (
+    a.input === b.input &&
+    a.kind === b.kind &&
+    a.display === b.display &&
+    a.pending === b.pending &&
+    cellEqual(a.value, b.value)
+  )
+}
+
 /**
  * The whole cell at `ref` — input/formula text, computed value, a format-aware
  * display string (honouring `wb.getFormat`), and a pending flag — re-rendering
@@ -111,42 +122,46 @@ export interface CellView {
  */
 export function useCell(workbook: Workbook, ref: Ref): CellView {
   const { sheet, row, col } = ref
-  const subscribe = useCallback(
-    (cb: () => void) =>
-      workbook.subscribeRegion(
-        sheet,
-        { r0: row, c0: col, r1: row, c1: col },
-        cb,
-      ),
-    [workbook, sheet, row, col],
+  const source = useRegionSource<CellView>(
+    workbook,
+    sheet,
+    { r0: row, c0: col, r1: row, c1: col },
+    () => {
+      const cell = workbook.getCell({ sheet, row, col })
+      const value = cell?.value ?? null
+      return {
+        input: cell?.input ?? '',
+        kind: cell?.kind,
+        value,
+        display: formatValue(value, workbook.getFormat({ sheet, row, col })),
+        pending: isPending(value),
+      }
+    },
   )
-  const read = useCallback((): CellView => {
-    const cell = workbook.getCell({ sheet, row, col })
-    const value = cell?.value ?? null
-    return {
-      input: cell?.input ?? '',
-      kind: cell?.kind,
-      value,
-      display: formatValue(value, workbook.getFormat({ sheet, row, col })),
-      pending: isPending(value),
+  return useSelector(source, (v) => v, { compare: cellViewEqual })
+}
+
+function gridEqual(
+  a: Array<Array<CellValue>>,
+  b: Array<Array<CellValue>>,
+): boolean {
+  if (a.length !== b.length) return false
+  for (let r = 0; r < a.length; r++) {
+    const ra = a[r]!
+    const rb = b[r]!
+    if (ra.length !== rb.length) return false
+    for (let c = 0; c < ra.length; c++) {
+      if (!cellEqual(ra[c]!, rb[c]!)) return false
     }
-  }, [workbook, sheet, row, col])
-  const isEqual = useCallback(
-    (a: CellView, b: CellView) =>
-      a.input === b.input &&
-      a.kind === b.kind &&
-      a.display === b.display &&
-      a.pending === b.pending &&
-      cellEqual(a.value, b.value),
-    [],
-  )
-  return useSubscribed(subscribe, read, isEqual)
+  }
+  return true
 }
 
 /**
  * A dense 2D snapshot of computed values across `rect`, rebuilt when any cell in
- * the region changes. Handy for rendering a virtualized window. Identity is
- * stable between commits that don't touch the region.
+ * the region changes. Handy for rendering a virtualized window. `gridEqual`
+ * keeps the returned grid referentially stable between commits that don't change
+ * the region's values.
  */
 export function useSheetValues(
   workbook: Workbook,
@@ -154,24 +169,11 @@ export function useSheetValues(
 ): Array<Array<CellValue>> {
   const { sheet, rect } = options
   const { r0, c0, r1, c1 } = rect
-  // The cached grid is only rebuilt when the region subscription fires, so
-  // getSnapshot stays referentially stable between relevant commits.
-  const cache = useRef<{ dirty: boolean; grid: Array<Array<CellValue>> }>({
-    dirty: true,
-    grid: [],
-  })
-
-  const subscribe = useCallback(
-    (onChange: () => void) =>
-      workbook.subscribeRegion(sheet, { r0, c0, r1, c1 }, () => {
-        cache.current.dirty = true
-        onChange()
-      }),
-    [workbook, sheet, r0, c0, r1, c1],
-  )
-
-  const getSnapshot = useCallback((): Array<Array<CellValue>> => {
-    if (cache.current.dirty) {
+  const source = useRegionSource<Array<Array<CellValue>>>(
+    workbook,
+    sheet,
+    rect,
+    () => {
       const grid: Array<Array<CellValue>> = []
       for (let r = r0; r <= r1; r++) {
         const row: Array<CellValue> = []
@@ -180,12 +182,13 @@ export function useSheetValues(
         }
         grid.push(row)
       }
-      cache.current = { dirty: false, grid }
-    }
-    return cache.current.grid
-  }, [workbook, sheet, r0, c0, r1, c1])
-
-  return useSyncExternalStore(subscribe, getSnapshot, getSnapshot)
+      return grid
+    },
+  )
+  const options2: UseSelectorOptions<Array<Array<CellValue>>> = {
+    compare: gridEqual,
+  }
+  return useSelector(source, (g) => g, options2)
 }
 
 /** The workbook-centric front door: revision + point readers in one object. */
