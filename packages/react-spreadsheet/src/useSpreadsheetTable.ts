@@ -1,12 +1,14 @@
 /**
- * React wrapper for the agnostic v9 interaction layer — the hook for the
- * **interior table component** of a spreadsheet view (the grid itself), as
+ * React wrapper for the v9 table adapter — the hook for the grid itself, as
  * opposed to `useSpreadsheet`, the workbook-level hook. It owns a
  * `createSpreadsheetTable` instance across renders and re-renders the component
  * whenever the table's state (selection, focus, spans) changes. The v9 adapter
- * now subscribes to the workbook itself and rebuilds its row model on every
- * commit, so external edits (another view, an agent tool, an async settle) flow
- * through `table.store` here without this hook also watching the workbook.
+ * subscribes to the workbook itself and rebuilds its row model on every commit,
+ * so external edits (another view, an agent tool, an async settle) flow through
+ * `table.store` here without this hook also watching the workbook.
+ *
+ * Lives behind the `@tanstack/react-spreadsheet/table` entry so the root hooks
+ * don't pull in `@tanstack/spreadsheet-table-v9`.
  */
 
 import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react'
@@ -28,7 +30,7 @@ function rangeKey(range: SheetTableConfig['rows']): string {
  * its workbook subscription is torn down (`table.destroy()`) when that happens
  * or the component unmounts.
  */
-export function useInteriorTableComponent(
+export function useSpreadsheetTable(
   workbook: Workbook,
   config: SheetTableConfig,
 ): SpreadsheetTable {
@@ -72,3 +74,10 @@ export function useInteriorTableComponent(
 
   return table
 }
+
+/**
+ * @deprecated Renamed to {@link useSpreadsheetTable} to match the TanStack
+ * adapter-hook convention (`useReactTable`, `useSpreadsheet`). This alias will
+ * be removed in a future major.
+ */
+export const useInteriorTableComponent = useSpreadsheetTable

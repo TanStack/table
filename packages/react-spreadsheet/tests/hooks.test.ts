@@ -6,10 +6,10 @@ import { Workbook } from '@tanstack/spreadsheet-core'
 import {
   useCell,
   useCellValue,
-  useInteriorTableComponent,
   useRevision,
   useSheetValues,
 } from '../src/index'
+import { useInteriorTableComponent, useSpreadsheetTable } from '../src/table'
 import type { Ref } from '@tanstack/spreadsheet-core'
 
 afterEach(cleanup)
@@ -86,9 +86,9 @@ describe('useCell (whole cell)', () => {
   })
 })
 
-describe('useInteriorTableComponent reactivity bridge', () => {
+describe('useSpreadsheetTable reactivity bridge', () => {
   function Grid({ wb }: { wb: Workbook }) {
-    const table = useInteriorTableComponent(wb, {
+    const table = useSpreadsheetTable(wb, {
       sheet: 's1',
       rows: 3,
       cols: 3,
@@ -96,6 +96,10 @@ describe('useInteriorTableComponent reactivity bridge', () => {
     const v = table.getRowModel().rows[0]!.getValue('col:0')
     return h('span', { 'data-testid': 'a1' }, String(v))
   }
+
+  it('keeps the deprecated useInteriorTableComponent alias', () => {
+    expect(useInteriorTableComponent).toBe(useSpreadsheetTable)
+  })
 
   it('an external workbook edit appears in an open grid without a table verb', () => {
     const wb = makeWb()

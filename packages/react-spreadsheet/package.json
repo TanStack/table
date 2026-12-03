@@ -24,6 +24,7 @@
   "types": "./dist/index.d.ts",
   "exports": {
     ".": "./dist/index.js",
+    "./table": "./dist/table.js",
     "./package.json": "./package.json"
   },
   "sideEffects": false,

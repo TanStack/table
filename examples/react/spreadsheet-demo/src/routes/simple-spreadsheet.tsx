@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { colToLetter, formatValue } from '@tanstack/spreadsheet-core'
 import { exportXlsx, importXlsx } from '@tanstack/spreadsheet-xlsx'
-import { useInteriorTableComponent } from '@tanstack/react-spreadsheet'
+import { useSpreadsheetTable } from '@tanstack/react-spreadsheet/table'
 import { sheetColumnId, sheetRowId } from '@tanstack/spreadsheet-table-v9'
 import { sampleXlsxBytes } from '../sample'
 import { SEED_SHEET, isError, seedWorkbook } from '../seed'
@@ -26,7 +26,7 @@ function SimpleSpreadsheet() {
 
   // The agnostic v9 controller, wrapped for React. Selection, the formula bar,
   // fill, and clipboard all flow through `table.*` — React only renders.
-  const table = useInteriorTableComponent(wb, {
+  const table = useSpreadsheetTable(wb, {
     sheet,
     rows: ROWS,
     cols: COLS,
@@ -235,9 +235,9 @@ function SimpleSpreadsheet() {
         <h1>Simple Spreadsheet</h1>
         <p>
           The agnostic v9 interaction layer (<code>createSpreadsheetTable</code>
-          ) driven through <code>useInteriorTableComponent</code>. Selection,
-          the formula bar, fill, and clipboard all flow through the table
-          instance — React only renders.
+          ) driven through <code>useSpreadsheetTable</code>. Selection, the
+          formula bar, fill, and clipboard all flow through the table instance —
+          React only renders.
         </p>
       </header>
 

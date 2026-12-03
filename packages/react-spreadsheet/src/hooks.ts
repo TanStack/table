@@ -7,16 +7,21 @@
  * its selected value actually changed.
  */
 
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useSelector } from '@tanstack/react-store'
-import { formatValue, isPending } from '@tanstack/spreadsheet-core'
+import {
+  Workbook,
+  createWorkbook,
+  formatValue,
+  isPending,
+} from '@tanstack/spreadsheet-core'
 import type { UseSelectorOptions } from '@tanstack/react-store'
 import type {
   CellValue,
   Rect,
   Ref,
   SheetId,
-  Workbook,
+  WorkbookOptions,
 } from '@tanstack/spreadsheet-core'
 
 /**
@@ -205,8 +210,25 @@ export interface SpreadsheetApi {
  * the workbook plus its live `revision` (so the component re-renders on commits)
  * and a bound point reader. Reach for the granular `useCellValue`/`useSheetValues`
  * when you need per-cell/per-region subscriptions instead.
+ *
+ * Pass a prebuilt `Workbook` to drive one the caller owns, or pass
+ * `WorkbookOptions` to have the hook construct and own one (like
+ * `useReactTable`); construction happens once and ignores later option changes.
  */
-export function useSpreadsheet(workbook: Workbook): SpreadsheetApi {
+export function useSpreadsheet(workbook: Workbook): SpreadsheetApi
+export function useSpreadsheet(options: WorkbookOptions): SpreadsheetApi
+export function useSpreadsheet(
+  workbookOrOptions: Workbook | WorkbookOptions,
+): SpreadsheetApi {
+  // Construct-and-own when given options; use the instance directly otherwise.
+  // A fresh options object per render must not rebuild the workbook, so the
+  // construction decision is frozen on first render (useState initializer).
+  const [owned] = useState(() =>
+    workbookOrOptions instanceof Workbook
+      ? null
+      : createWorkbook(workbookOrOptions),
+  )
+  const workbook = owned ?? (workbookOrOptions as Workbook)
   const revision = useRevision(workbook)
   return useMemo(
     () => ({
