@@ -9,10 +9,12 @@ import {
   cellSpanningFeature,
   createCoreRowModel,
   createSortedRowModel,
+  metaHelper,
   rowSortingFeature,
   tableFeatures,
 } from '@tanstack/table-core'
 import { storeReactivityBindings } from '@tanstack/table-core/store-reactivity-bindings'
+import type { SheetColumnMeta } from '@tanstack/spreadsheet-table-utils'
 
 /** Construct a fresh feature map (row models are per-table, so build per call). */
 export function makeSpreadsheetFeatures() {
@@ -23,6 +25,11 @@ export function makeSpreadsheetFeatures() {
     rowSortingFeature,
     coreRowModel: createCoreRowModel(),
     sortedRowModel: createSortedRowModel(),
+    // Per-table `columnMeta` slot: types `column.columnDef.meta` as
+    // SheetColumnMeta for THIS table only, so the projection's `col`/`letter`
+    // are fully typed without a global `ColumnMeta` augmentation that would
+    // leak required members onto every unrelated table in a consumer app.
+    columnMeta: metaHelper<SheetColumnMeta>(),
   })
 }
 

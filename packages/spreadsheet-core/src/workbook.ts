@@ -39,6 +39,7 @@ import {
   rangeToTSV as rangeToTSVImpl,
 } from './clipboard'
 import { buildFillPatches as buildFillPatchesImpl } from './fill'
+import type { ReadonlySheet } from './sheet'
 import type { Clipboard } from './clipboard'
 import type {
   AsyncPort,
@@ -58,7 +59,7 @@ import type {
 import type { AsyncCacheSeed, SchedulerStats } from './async'
 import type { Environment } from './eval'
 import type { NodeId, Precedents } from './deps'
-import type { Atom } from '@tanstack/store'
+import type { Atom, ReadonlyAtom } from '@tanstack/store'
 import type { FunctionDiagnostic } from './validate'
 import type {
   Cell,
@@ -145,9 +146,20 @@ export function createWorkbook(opts: WorkbookOptions = {}): Workbook {
 }
 
 export class Workbook {
-  readonly atoms: {
+  /**
+   * Internal writable atoms. Only the workbook mutates these; the public
+   * {@link atoms} facade below exposes the same instances as {@link ReadonlyAtom}
+   * so consumers can read and subscribe but never `.set()` — matching the
+   * baseAtoms→atoms split in table-core.
+   */
+  private readonly baseAtoms: {
     revision: Atom<number>
     sheets: Atom<Array<SheetId>>
+  }
+
+  readonly atoms: {
+    revision: ReadonlyAtom<number>
+    sheets: ReadonlyAtom<Array<SheetId>>
   }
 
   readonly functions: FunctionRegistry
@@ -189,10 +201,12 @@ export class Workbook {
     }
     this.volatileNames = this.functions.volatileNames()
 
-    this.atoms = {
+    this.baseAtoms = {
       revision: createAtom(0),
       sheets: createAtom<Array<SheetId>>([]),
     }
+    // Public facade: same instances, read-only type. Writes go via baseAtoms.
+    this.atoms = this.baseAtoms
 
     this.scheduler = new Scheduler({
       port: opts.asyncPort,
@@ -608,20 +622,20 @@ export class Workbook {
     }
     const sheet = new Sheet(id)
     this.sheetMap.set(id, sheet)
-    this.atoms.sheets.set((prev) => [...prev, id])
+    this.baseAtoms.sheets.set((prev) => [...prev, id])
     return sheet
   }
 
   removeSheet(id: SheetId): boolean {
     if (!this.sheetMap.delete(id)) return false
-    this.atoms.sheets.set((prev) => prev.filter((s) => s !== id))
+    this.baseAtoms.sheets.set((prev) => prev.filter((s) => s !== id))
     this.merges.delete(id)
     this.provenance.delete(id)
     this.stagedExtents.delete(id)
     return true
   }
 
-  getSheet(id: SheetId): Sheet | undefined {
+  getSheet(id: SheetId): ReadonlySheet | undefined {
     return this.sheetMap.get(id)
   }
 
@@ -666,9 +680,15 @@ export class Workbook {
     const provider = this.virtualSheets.get(ref.sheet)
     if (provider) {
       const value = provider.getCell(ref.row, ref.col)
-      return value === null ? undefined : { input: '', kind: 'literal', value }
+      if (value === null) return undefined
+      const view: Cell = { input: '', kind: 'literal', value }
+      return Object.freeze(view)
     }
-    return this.sheetMap.get(ref.sheet)?.get(pack(ref.row, ref.col))
+    const cell = this.sheetMap.get(ref.sheet)?.get(pack(ref.row, ref.col))
+    // Return a frozen shallow copy: recalc mutates the stored cell's `value`
+    // in place, so the live record must never escape — a consumer writing to
+    // it would corrupt the engine.
+    return cell === undefined ? undefined : Object.freeze({ ...cell })
   }
 
   /**
@@ -886,7 +906,7 @@ export class Workbook {
   }
 
   private notifyMergeChange(sheet: SheetId, rect: Rect): CommitResult {
-    this.atoms.revision.set((r) => r + 1)
+    this.baseAtoms.revision.set((r) => r + 1)
     const keys = new Set<CellKey>()
     for (let r = rect.r0; r <= rect.r1; r++) {
       for (let c = rect.c0; c <= rect.c1; c++) keys.add(pack(r, c))
@@ -1020,7 +1040,7 @@ export class Workbook {
       }
     }
 
-    this.atoms.revision.set((r) => r + 1)
+    this.baseAtoms.revision.set((r) => r + 1)
     this.notifyRegions(changedBySheet)
 
     // Fire async requests collected during this pass (dedupe/batch in the scheduler).
@@ -1140,12 +1160,12 @@ export class Workbook {
     }
     this.virtualSheets.set(id, provider)
     // List alongside real sheets (flagged virtual via `listSheets`).
-    this.atoms.sheets.set((prev) => [...prev, id])
+    this.baseAtoms.sheets.set((prev) => [...prev, id])
   }
 
   removeVirtualSheet(id: SheetId): boolean {
     if (!this.virtualSheets.delete(id)) return false
-    this.atoms.sheets.set((prev) => prev.filter((s) => s !== id))
+    this.baseAtoms.sheets.set((prev) => prev.filter((s) => s !== id))
     return true
   }
 

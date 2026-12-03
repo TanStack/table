@@ -16,8 +16,7 @@ export {
   rectsIntersect,
 } from './addr'
 export type { ParsedA1 } from './addr'
-export { Sheet } from './sheet'
-export type { CellHit } from './sheet'
+export type { ReadonlySheet, CellHit } from './sheet'
 export { coerceLiteral, isFormula, makeCell, invertPatches } from './tx'
 export { Workbook, createWorkbook } from './workbook'
 export type {

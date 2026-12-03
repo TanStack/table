@@ -11,40 +11,18 @@ import {
   sheetColumnId,
 } from '@tanstack/spreadsheet-table-utils'
 import type { CellValue } from '@tanstack/spreadsheet-core'
-import type {
-  CellData,
-  ColSpanContext,
-  ColumnDef,
-  RowData,
-  TableFeatures,
-} from '@tanstack/table-core'
+import type { ColSpanContext, ColumnDef } from '@tanstack/table-core'
 import type { SpreadsheetFeatures } from './features'
 import type { IndexRange, SharedState, SheetRowProjection } from './types'
 
 /**
  * A column def specialized to the spreadsheet projection. `TValue` is left at
  * table-core's default (`unknown`) to match the invariant `columns` option;
- * accessors still return {@link CellValue}.
+ * accessors still return {@link CellValue}. `column.columnDef.meta` is typed as
+ * {@link SheetColumnMeta} via the per-table `columnMeta` slot declared in
+ * {@link makeSpreadsheetFeatures} — no global `ColumnMeta` augmentation.
  */
 export type SheetColumnDef = ColumnDef<SpreadsheetFeatures, SheetRowProjection>
-
-// Augment TanStack Table's (intentionally empty) `ColumnMeta` so every
-// `column.columnDef.meta` read is typed end to end — no casts needed. v9's
-// interface carries the feature-map generic, so the type params must match.
-declare module '@tanstack/table-core' {
-  interface ColumnMeta<
-    in out TFeatures extends TableFeatures,
-    in out TData extends RowData,
-    TValue extends CellData = CellData,
-  > {
-    /** 0-based sheet column this table column projects (−1 for the gutter). */
-    col: number
-    /** A1 column letters, e.g. `"A"`, `"AB"`. Empty for the gutter. */
-    letter: string
-    /** True for the row-number gutter column. */
-    isGutter?: boolean
-  }
-}
 
 /** The merge whose top-left anchor is exactly (row, col), or null. */
 export function mergeAnchorAt(

@@ -17,7 +17,22 @@ export interface CellHit {
   cell: Cell
 }
 
-export class Sheet {
+/**
+ * The read-only surface of a {@link Sheet}: cell lookup and range iteration
+ * with no mutators. `Workbook.getSheet` hands this out so callers can read
+ * cells and scan ranges without a path to mutate the engine's stored state.
+ */
+export interface ReadonlySheet {
+  readonly id: SheetId
+  readonly size: number
+  get: (key: CellKey) => Cell | undefined
+  getAt: (row: number, col: number) => Cell | undefined
+  iterateRect: (rect: Rect) => IterableIterator<CellHit>
+  hasCellInRect: (rect: Rect) => boolean
+  keys: () => IterableIterator<CellKey>
+}
+
+export class Sheet implements ReadonlySheet {
   readonly id: SheetId
 
   private readonly cells = new Map<CellKey, Cell>()
