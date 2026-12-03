@@ -41,6 +41,8 @@ export type {
   ExtractFeatureMapTypes,
   IsAny,
 } from './capability'
+export { asyncCapability } from './capabilities/asyncCapability'
+export type { Workbook_Async } from './capabilities/asyncCapability'
 export { clipboardCapability } from './capabilities/clipboardCapability'
 export type { Workbook_Clipboard } from './capabilities/clipboardCapability'
 export { fillCapability } from './capabilities/fillCapability'

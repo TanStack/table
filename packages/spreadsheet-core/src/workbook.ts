@@ -15,6 +15,7 @@
 
 import { builtins } from './functions'
 import { WorkbookKernelBase } from './kernel'
+import { asyncCapability } from './capabilities/asyncCapability'
 import { clipboardCapability } from './capabilities/clipboardCapability'
 import { fillCapability } from './capabilities/fillCapability'
 import { formatsCapability } from './capabilities/formatsCapability'
@@ -49,6 +50,7 @@ export type {
  */
 export function defaultCapabilities(): AllCapabilities {
   return {
+    asyncCapability,
     clipboardCapability,
     fillCapability,
     formatsCapability,
@@ -60,6 +62,7 @@ export function defaultCapabilities(): AllCapabilities {
 
 /** The capabilities record type covering every built-in capability. */
 export interface AllCapabilities {
+  asyncCapability: WorkbookCapability
   clipboardCapability: WorkbookCapability
   fillCapability: WorkbookCapability
   formatsCapability: WorkbookCapability

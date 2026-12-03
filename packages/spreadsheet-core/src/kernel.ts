@@ -231,7 +231,12 @@ export class WorkbookKernelBase {
       seed: opts.asyncCache,
       negativeTtl: opts.asyncNegativeTtl,
       now: () => this.clock.now(),
-      onResolved: (nodes) => this.onAsyncResolved(nodes),
+      // `onAsyncResolved` is assigned by the async capability during
+      // construction (below); the scheduler only invokes this after
+      // construction completes, so it is always defined when the async
+      // capability is registered. Optional-call keeps a capability-less
+      // workbook safe if async results ever resolve without it.
+      onResolved: (nodes) => this.onAsyncResolved?.(nodes),
     })
 
     this.env = {
@@ -348,6 +353,26 @@ export class WorkbookKernelBase {
   ) => DefinedNameInfo | undefined
   /** @see Workbook_Names.listNames (namesCapability) */
   declare listNames: () => Array<DefinedNameInfo>
+
+  /** @see Workbook_Async.settle (asyncCapability) */
+  declare settle: () => Promise<void>
+  /** @see Workbook_Async.asyncStats (asyncCapability) */
+  declare asyncStats: () => SchedulerStats
+  /** @see Workbook_Async.exportAsyncCache (asyncCapability) */
+  declare exportAsyncCache: () => Array<AsyncCacheSeed>
+  /** @see Workbook_Async.resumeAsync (asyncCapability) */
+  declare resumeAsync: (additional?: number) => void
+  /** @see Workbook_Async.refreshAsync (asyncCapability) */
+  declare refreshAsync: (opts?: {
+    key?: string
+    functionName?: string
+  }) => CommitResult
+  /**
+   * Assigned by the async capability; invoked by the scheduler's `onResolved`.
+   * @see Workbook_Async.onAsyncResolved (asyncCapability)
+   * @internal
+   */
+  declare onAsyncResolved?: (nodes: Array<NodeId>) => void
 
   // -------------------------------------------------------------------------
   // Function registry (M8)
@@ -862,101 +887,6 @@ export class WorkbookKernelBase {
     this.scheduler.flush()
 
     return { applied, recalculated, cycles }
-  }
-
-  // -------------------------------------------------------------------------
-  // Async scheduler (M9, §3)
-  // -------------------------------------------------------------------------
-
-  /**
-   * A batch resolved: re-evaluate the owning nodes (their async calls now find a
-   * cached value) and ripple to dependents, through the normal synchronous
-   * recalc. Coalesced per batch to avoid recalc storms when many results land
-   * together. A superseded node simply recomputes to its *current* call key —
-   * the stale cached value is never read.
-   */
-  private onAsyncResolved(nodes: Array<NodeId>): void {
-    if (nodes.length === 0) {
-      this.scheduler.flush()
-      return
-    }
-    this.commit(nodes, [])
-  }
-
-  /**
-   * Resolve once no async requests remain in flight (all resolved, errored, or
-   * budget-paused-and-reported). Required by headless consumers and tests before
-   * reading async-dependent values.
-   */
-  settle(): Promise<void> {
-    return this.scheduler.settle()
-  }
-
-  /** Scheduler counters (cache size, in-flight, dispatched, batches, paused). */
-  asyncStats(): SchedulerStats {
-    return this.scheduler.stats()
-  }
-
-  /** Persist the async result cache (last value + timestamp per call key). */
-  exportAsyncCache(): Array<AsyncCacheSeed> {
-    return this.scheduler.exportCache()
-  }
-
-  /**
-   * Raise the async budget cap and re-dispatch every budget-paused request
-   * (default: lift to unlimited). The released requests flush on the next pass;
-   * their cells resolve through the normal async recalc.
-   */
-  resumeAsync(additional?: number): void {
-    if (this.scheduler.resume(additional)) this.scheduler.flush()
-  }
-
-  /**
-   * Invalidate cached async results so they refire on the next recalc. With no
-   * argument, clears the whole cache; `key` targets one call key; `function`
-   * targets every result for that function name. The affected async call sites
-   * are recomputed (and refire).
-   */
-  refreshAsync(
-    opts: { key?: string; functionName?: string } = {},
-  ): CommitResult {
-    const whole = opts.key === undefined && opts.functionName === undefined
-    this.scheduler.invalidate(
-      whole ? undefined : { key: opts.key, functionName: opts.functionName },
-    )
-    const sites = opts.functionName
-      ? this.callSitesOf(opts.functionName)
-      : this.asyncCallSites()
-    return sites.length
-      ? this.commit(sites, [])
-      : { applied: [], recalculated: [], cycles: [] }
-  }
-
-  /** Nodes of every formula whose AST calls an async function. */
-  private asyncCallSites(): Array<NodeId> {
-    const out: Array<NodeId> = []
-    const callsAsync = (node: Node): boolean => {
-      switch (node.type) {
-        case 'call':
-          return (
-            this.functions.get(node.name)?.kind === 'async' ||
-            node.args.some(callsAsync)
-          )
-        case 'unary':
-          return callsAsync(node.operand)
-        case 'binary':
-          return callsAsync(node.left) || callsAsync(node.right)
-        default:
-          return false
-      }
-    }
-    for (const [sheetId, sheet] of this.sheetMap) {
-      for (const key of sheet.keys()) {
-        const cell = sheet.get(key)
-        if (cell?.ast && callsAsync(cell.ast)) out.push(nodeId(sheetId, key))
-      }
-    }
-    return out
   }
 
   // -------------------------------------------------------------------------
