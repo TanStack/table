@@ -24,6 +24,8 @@
   "types": "./dist/index.d.ts",
   "exports": {
     ".": "./dist/index.js",
+    "./capabilities": "./dist/capabilities/index.js",
+    "./construct": "./dist/construct.js",
     "./package.json": "./package.json"
   },
   "sideEffects": false,
