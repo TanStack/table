@@ -19,6 +19,7 @@ import { clipboardCapability } from './capabilities/clipboardCapability'
 import { fillCapability } from './capabilities/fillCapability'
 import { formatsCapability } from './capabilities/formatsCapability'
 import { mergesCapability } from './capabilities/mergesCapability'
+import { namesCapability } from './capabilities/namesCapability'
 import { provenanceCapability } from './capabilities/provenanceCapability'
 import type { WorkbookKernelOptions, WorkbookOptions } from './kernel'
 import type {
@@ -52,6 +53,7 @@ export function defaultCapabilities(): AllCapabilities {
     fillCapability,
     formatsCapability,
     mergesCapability,
+    namesCapability,
     provenanceCapability,
   }
 }
@@ -62,6 +64,7 @@ export interface AllCapabilities {
   fillCapability: WorkbookCapability
   formatsCapability: WorkbookCapability
   mergesCapability: WorkbookCapability
+  namesCapability: WorkbookCapability
   provenanceCapability: WorkbookCapability
 }
 

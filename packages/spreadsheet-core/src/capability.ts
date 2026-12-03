@@ -128,6 +128,16 @@ export interface WorkbookInternal {
   updateDeps: (sheet: SheetId, key: CellKey) => void
   /** Nodes of every formula whose AST calls `name` (async/function paths). */
   callSitesOf: (name: string) => Array<NodeId>
+  /**
+   * Resolve a defined name to its record (scope fallback applied). Stays in the
+   * kernel because dependency analysis resolves names too; the names capability
+   * reads it for `getName` and its cycle check.
+   */
+  lookupName: (
+    name: string,
+    ownerSheet: SheetId | undefined,
+    explicitScope?: SheetId,
+  ) => DefinedName | undefined
 }
 
 /* -------------------------------------------------------------------------- */
