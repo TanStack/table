@@ -16,6 +16,7 @@
 import { builtins } from './functions'
 import { WorkbookKernelBase } from './kernel'
 import { formatsCapability } from './capabilities/formatsCapability'
+import { provenanceCapability } from './capabilities/provenanceCapability'
 import type { WorkbookKernelOptions, WorkbookOptions } from './kernel'
 import type {
   ExtractFeatureMapTypes,
@@ -45,12 +46,14 @@ export type {
 export function defaultCapabilities(): AllCapabilities {
   return {
     formatsCapability,
+    provenanceCapability,
   }
 }
 
 /** The capabilities record type covering every built-in capability. */
 export interface AllCapabilities {
   formatsCapability: WorkbookCapability
+  provenanceCapability: WorkbookCapability
 }
 
 /**

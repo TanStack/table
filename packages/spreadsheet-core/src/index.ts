@@ -43,6 +43,8 @@ export type {
 } from './capability'
 export { formatsCapability } from './capabilities/formatsCapability'
 export type { Workbook_Formats } from './capabilities/formatsCapability'
+export { provenanceCapability } from './capabilities/provenanceCapability'
+export type { Workbook_Provenance } from './capabilities/provenanceCapability'
 export { parse, tokenize, refsOf, ParseError } from './parser'
 export type { ParseOptions, FormulaRef } from './parser'
 export {

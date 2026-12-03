@@ -301,6 +301,18 @@ export class WorkbookKernelBase {
   /** @see Workbook_Formats.getFormat (formatsCapability) */
   declare getFormat: (ref: Ref) => string | undefined
 
+  /** @see Workbook_Provenance.setSheetProvenance (provenanceCapability) */
+  declare setSheetProvenance: (
+    sheet: SheetId,
+    prov: SheetProvenance | undefined,
+  ) => void
+  /** @see Workbook_Provenance.sheetProvenance (provenanceCapability) */
+  declare sheetProvenance: (sheet: SheetId) => SheetProvenance | undefined
+  /** @see Workbook_Provenance.getStagedExtent (provenanceCapability) */
+  declare getStagedExtent: (sheet: SheetId) => Rect | undefined
+  /** @see Workbook_Provenance.setStagedExtent (provenanceCapability) */
+  declare setStagedExtent: (sheet: SheetId, rect: Rect | undefined) => void
+
   // -------------------------------------------------------------------------
   // Function registry (M8)
   // -------------------------------------------------------------------------
@@ -957,33 +969,6 @@ export class WorkbookKernelBase {
       })),
       cycles: [],
     }
-  }
-
-  // -------------------------------------------------------------------------
-  // Sheet provenance & Tier-1 staged extent (workbook-owned, outside the grid)
-  // -------------------------------------------------------------------------
-
-  /** Record (or clear, with `undefined`) where a sheet's data came from. */
-  setSheetProvenance(sheet: SheetId, prov: SheetProvenance | undefined): void {
-    if (prov === undefined) this.provenance.delete(sheet)
-    else this.provenance.set(sheet, prov)
-  }
-
-  /** The provenance recorded for a sheet, if any. */
-  sheetProvenance(sheet: SheetId): SheetProvenance | undefined {
-    return this.provenance.get(sheet)
-  }
-
-  /** The last staged extent recorded for a source sheet (Tier-1 staging). */
-  getStagedExtent(sheet: SheetId): Rect | undefined {
-    const r = this.stagedExtents.get(sheet)
-    return r && { ...r }
-  }
-
-  /** Record (or clear) the staged extent for a source sheet. */
-  setStagedExtent(sheet: SheetId, rect: Rect | undefined): void {
-    if (rect === undefined) this.stagedExtents.delete(sheet)
-    else this.stagedExtents.set(sheet, { ...rect })
   }
 
   // -------------------------------------------------------------------------
