@@ -1,0 +1,155 @@
+import { describe, expect, it } from 'vitest'
+import { Workbook } from '@tanstack/spreadsheet-core'
+import { createSpreadsheetTable } from '../src/index'
+import type { Ref } from '@tanstack/spreadsheet-core'
+
+function setup(entries: Array<[number, number, string]> = []) {
+  const wb = new Workbook()
+  wb.addSheet('s1')
+  const ref = (row: number, col: number): Ref => ({ sheet: 's1', row, col })
+  wb.applyPatches(entries.flatMap(([r, c, i]) => wb.setInput(ref(r, c), i)))
+  const table = createSpreadsheetTable(wb, { sheet: 's1', rows: 10, cols: 6 })
+  return { wb, table, ref }
+}
+
+// Select a rectangle by A1-style row/col indices (0-based, sheet space).
+function select(table: any, r0: number, c0: number, r1: number, c1: number) {
+  table.selectCellRange({
+    anchorRowId: `r${r0}`,
+    anchorColumnId: `col:${c0}`,
+    focusRowId: `r${r1}`,
+    focusColumnId: `col:${c1}`,
+  })
+}
+const cellVal = (wb: Workbook, r: number, c: number) =>
+  wb.getCell({ sheet: 's1', row: r, col: c })?.value ?? null
+const cellInput = (wb: Workbook, r: number, c: number) =>
+  wb.getCell({ sheet: 's1', row: r, col: c })?.input
+
+describe('v9 table construction & projection', () => {
+  it('builds a headless table whose accessors read computed values', () => {
+    const { table } = setup([
+      [0, 0, '10'],
+      [0, 1, '=A1*2'],
+    ])
+    const rows = table.getRowModel().rows
+    expect(rows).toHaveLength(10)
+    expect(rows[0]!.getValue('col:0')).toBe(10)
+    expect(rows[0]!.getValue('col:1')).toBe(20) // computed
+  })
+})
+
+describe('selection -> sheet rectangle', () => {
+  it('maps the cell selection to sheet coordinates', () => {
+    const { table } = setup()
+    select(table, 1, 2, 3, 4) // C2:E4 in sheet space
+    expect(table.getSelectionRect()).toEqual({ r0: 1, c0: 2, r1: 3, c1: 4 })
+  })
+})
+
+describe('formula bar + commit act on the focused cell', () => {
+  it('reads focused input and commits new input', () => {
+    const { wb, table } = setup([
+      [0, 0, '10'],
+      [0, 1, '=A1*2'],
+    ])
+    table.setFocusedCell('r0', 'col:1')
+    expect(table.getFormulaBarValue()).toBe('=A1*2')
+
+    table.commitFocusedCell('=A1*3')
+    expect(cellInput(wb, 0, 1)).toBe('=A1*3')
+    expect(cellVal(wb, 0, 1)).toBe(30)
+    // the table is a live view: the rebuilt row model reflects the new value
+    expect(table.getRowModel().rows[0]!.getValue('col:1')).toBe(30)
+  })
+})
+
+describe('fill handle over the selection', () => {
+  it('fills a formula to the right, translating relative refs', () => {
+    const { wb, table } = setup([
+      [0, 0, '10'],
+      [0, 1, '=A1*2'], // B1
+    ])
+    select(table, 0, 1, 0, 3) // B1:D1
+    table.fillRight()
+    expect(cellInput(wb, 0, 2)).toBe('=B1*2') // C1
+    expect(cellInput(wb, 0, 3)).toBe('=C1*2') // D1
+  })
+
+  it('fills up and left from the far edge of the selection', () => {
+    const { wb, table } = setup([
+      [3, 0, '5'], // A4 (last row of the selection)
+      [0, 3, '7'], // D1 (last col of the selection)
+    ])
+    select(table, 0, 0, 3, 0) // A1:A4 — fillUp seeds from the last row (A4)
+    table.fillUp()
+    expect(cellVal(wb, 0, 0)).toBe(5) // A1 filled up from A4
+
+    select(table, 0, 0, 0, 3) // A1:D1 — fillLeft seeds from the last col (D1)
+    table.fillLeft()
+    expect(cellVal(wb, 0, 0)).toBe(7) // A1 filled left from D1
+  })
+})
+
+describe('reactivity bridge', () => {
+  it('reflects an external merge made directly on the workbook', () => {
+    const { wb, table } = setup()
+    expect(table.getMerges()).toHaveLength(0)
+    // Merge made directly on the workbook (another view / an agent tool), not
+    // through a table verb — the adapter reads merges from core, live.
+    wb.mergeCells('s1', { r0: 0, c0: 0, r1: 0, c1: 2 })
+    expect(table.getMerges()).toHaveLength(1)
+    expect(table.getMergeAt(0, 1)).toEqual({ r0: 0, c0: 0, r1: 0, c1: 2 })
+  })
+
+  it('exposes destroy() to detach the workbook subscription', () => {
+    const { table } = setup()
+    expect(typeof table.destroy).toBe('function')
+    table.destroy() // no throw; idempotent teardown
+  })
+})
+
+describe('clipboard over the selection', () => {
+  it('copies then pastes with formula translation from the copy origin', () => {
+    const { wb, table } = setup([
+      [0, 0, '100'],
+      [0, 1, '=A1*2'], // B1
+    ])
+    select(table, 0, 1, 0, 1) // copy B1
+    const clip = table.copySelection()
+    expect(clip).not.toBeNull()
+
+    select(table, 4, 1, 4, 1) // paste target B5
+    table.pasteToSelection(clip!)
+    expect(cellInput(wb, 4, 1)).toBe('=A5*2')
+  })
+})
+
+describe('merges', () => {
+  it('stores, queries, and clears merge rectangles', () => {
+    const { table } = setup()
+    select(table, 0, 0, 0, 2) // A1:C1
+    const rect = table.mergeSelection()
+    expect(rect).toEqual({ r0: 0, c0: 0, r1: 0, c1: 2 })
+    expect(table.getMerges()).toHaveLength(1)
+    expect(table.getMergeAt(0, 1)).toEqual({ r0: 0, c0: 0, r1: 0, c1: 2 })
+    expect(table.getMergeAt(5, 5)).toBeNull()
+
+    select(table, 0, 0, 0, 2)
+    table.unmergeSelection()
+    expect(table.getMerges()).toHaveLength(0)
+  })
+
+  it('drives cellSpanningFeature colspan for a horizontal merge', () => {
+    const { table } = setup()
+    select(table, 0, 0, 0, 2) // A1:C1
+    table.mergeSelection()
+
+    const row0 = table.getRowModel().rows[0]!
+    const cells: Array<any> = row0.getAllCells()
+    const anchor = cells.find((c) => c.column.id === 'col:0')
+    const covered = cells.find((c) => c.column.id === 'col:1')
+    expect(anchor.getColSpan()).toBe(3)
+    expect(covered.getIsCovered()).toBe(true)
+  })
+})

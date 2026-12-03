@@ -1,0 +1,11 @@
+# TanStack Start build output + generated route tree
+dist/
+.output/
+.nitro/
+.tanstack/
+src/routeTree.gen.ts
+
+# Local environment files (never commit real keys; see .env.example)
+.env
+.env.local
+.env.*.local

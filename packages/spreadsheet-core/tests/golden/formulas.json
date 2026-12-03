@@ -1,0 +1,126 @@
+{
+  "note": "Hand-authored formula -> value fixtures. Each case seeds the given literal cells (A1-style), then asserts the value of the `formula` placed in a free cell. Cell 'now' is the injected epoch (Excel serial 25569).",
+  "cases": [
+    {
+      "name": "sum-range",
+      "cells": { "A1": "1", "A2": "2", "A3": "3" },
+      "formula": "=SUM(A1:A3)",
+      "expect": 6
+    },
+    {
+      "name": "average-range",
+      "cells": { "A1": "2", "A2": "4", "A3": "6" },
+      "formula": "=AVERAGE(A1:A3)",
+      "expect": 4
+    },
+    {
+      "name": "min-max",
+      "cells": { "A1": "5", "A2": "-3", "A3": "8" },
+      "formula": "=MAX(A1:A3)-MIN(A1:A3)",
+      "expect": 11
+    },
+    {
+      "name": "count-vs-counta",
+      "cells": { "A1": "1", "A2": "x", "A3": "3" },
+      "formula": "=COUNT(A1:A3)+COUNTA(A1:A3)",
+      "expect": 5
+    },
+    {
+      "name": "nested-if",
+      "cells": { "A1": "75" },
+      "formula": "=IF(A1>=90,\"A\",IF(A1>=70,\"B\",\"C\"))",
+      "expect": "B"
+    },
+    {
+      "name": "and-or",
+      "cells": { "A1": "5" },
+      "formula": "=IF(AND(A1>0,A1<10),\"in\",\"out\")",
+      "expect": "in"
+    },
+    { "name": "pow-precedence", "cells": {}, "formula": "=-3^2", "expect": 9 },
+    {
+      "name": "pow-left-assoc",
+      "cells": {},
+      "formula": "=2^3^2",
+      "expect": 64
+    },
+    {
+      "name": "percent",
+      "cells": { "A1": "200" },
+      "formula": "=A1*10%",
+      "expect": 20
+    },
+    {
+      "name": "concat-amp",
+      "cells": { "A1": "foo", "A2": "bar" },
+      "formula": "=A1&\"-\"&A2",
+      "expect": "foo-bar"
+    },
+    {
+      "name": "text-fns",
+      "cells": { "A1": "  Hello World  " },
+      "formula": "=UPPER(TRIM(A1))",
+      "expect": "HELLO WORLD"
+    },
+    {
+      "name": "mid-len",
+      "cells": { "A1": "spreadsheet" },
+      "formula": "=MID(A1,1,LEN(A1)-5)",
+      "expect": "spread"
+    },
+    {
+      "name": "round-half-away",
+      "cells": {},
+      "formula": "=ROUND(-2.5,0)",
+      "expect": -3
+    },
+    {
+      "name": "div-zero",
+      "cells": { "A1": "0" },
+      "formula": "=10/A1",
+      "expect": { "kind": "error", "code": "#DIV/0!" }
+    },
+    {
+      "name": "error-propagation",
+      "cells": { "A1": "1", "A2": "0" },
+      "formula": "=A1/A2+100",
+      "expect": { "kind": "error", "code": "#DIV/0!" }
+    },
+    {
+      "name": "vlookup-approx",
+      "cells": {
+        "A1": "0",
+        "B1": "F",
+        "A2": "60",
+        "B2": "D",
+        "A3": "70",
+        "B3": "C",
+        "A4": "80",
+        "B4": "B",
+        "A5": "90",
+        "B5": "A"
+      },
+      "formula": "=VLOOKUP(85,A1:B5,2,TRUE)",
+      "expect": "B"
+    },
+    {
+      "name": "index-match",
+      "cells": {
+        "A1": "apple",
+        "A2": "banana",
+        "A3": "cherry",
+        "B1": "10",
+        "B2": "20",
+        "B3": "30"
+      },
+      "formula": "=INDEX(B1:B3,MATCH(\"banana\",A1:A3,0))",
+      "expect": 20
+    },
+    {
+      "name": "today-serial",
+      "cells": {},
+      "formula": "=TODAY()",
+      "expect": 25569
+    }
+  ]
+}
