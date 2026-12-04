@@ -13,7 +13,7 @@
  * the previous extent, so stale rows never linger for a formula to read.
  */
 
-import { makeRect, rectContains } from '@tanstack/spreadsheet-core'
+import { makeRect } from '@tanstack/spreadsheet-core'
 import type {
   CellValue,
   Patch,
@@ -51,6 +51,10 @@ export function stageData(
   const patches: Array<Patch> = []
   let maxR = r0 - 1
   let maxC = c0 - 1
+  // The exact coordinates this block supplies. Ragged rows (rows of differing
+  // lengths) leave holes inside the extent rectangle; those holes are *not*
+  // written, so they must still be cleared below if they held prior data.
+  const written = new Set<string>()
   rows.forEach((row, r) => {
     row.forEach((value, c) => {
       const row0 = r0 + r
@@ -58,6 +62,7 @@ export function stageData(
       patches.push(
         ...wb.setInput({ sheet, row: row0, col: col0 }, stagingInput(value)),
       )
+      written.add(`${row0},${col0}`)
       if (row0 > maxR) maxR = row0
       if (col0 > maxC) maxC = col0
     })
@@ -65,12 +70,15 @@ export function stageData(
   const extent =
     maxR >= r0 && maxC >= c0 ? makeRect(r0, c0, maxR, maxC) : undefined
 
-  // Blank the tail of the previous extent that the new block does not cover.
+  // Blank every previously-staged cell the new block did not supply — both the
+  // tail outside the new extent and any hole inside it — so stale data never
+  // lingers for a formula to read. A fully populated rectangle writes every
+  // cell in its extent, so nothing extra is blanked there.
   const prev = wb.getStagedExtent(sheet)
   if (prev) {
     for (let r = prev.r0; r <= prev.r1; r++) {
       for (let c = prev.c0; c <= prev.c1; c++) {
-        if (!extent || !rectContains(extent, r, c)) {
+        if (!written.has(`${r},${c}`)) {
           patches.push(...wb.setInput({ sheet, row: r, col: c }, ''))
         }
       }
