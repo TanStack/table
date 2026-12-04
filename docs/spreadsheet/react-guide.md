@@ -7,27 +7,31 @@ workbook's reactive surface. Pick the hook that matches the job.
 
 ## Which hook for which job
 
-| Hook                                    | Job                                                                                                                       | Re-renders on                              |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
-| `useSpreadsheet(wb)`                    | **Workbook level** — the umbrella front door (mirrors `useReactTable`). Returns `{ workbook, revision, getCellValue }`.   | any commit                                 |
-| `useInteriorTableComponent(wb, config)` | **The interior table component** — owns a v9 `createSpreadsheetTable` for a sheet window and drives the grid.             | table state (selection/focus) + any commit |
-| `useCell(wb, ref)`                      | **Granular, whole-cell** — input/formula text, value, format-aware `display`, `pending`. What a custom cell renders from. | that cell                                  |
-| `useCellValue(wb, ref)`                 | Granular, raw value only (may be a `PendingValue`). The primitive beneath `useCell`.                                      | that cell                                  |
-| `useSheetValues(wb, { sheet, rect })`   | Granular, a dense 2D value grid for a window.                                                                             | any cell in the region                     |
-| `useRevision(wb)`                       | The raw revision counter.                                                                                                 | any commit                                 |
+| Hook                                  | Job                                                                                                                                   | Re-renders on                              |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| `useSpreadsheet(wb)`                  | **Workbook level** — the umbrella front door (mirrors `useReactTable`). Returns `{ workbook, revision, getCellValue }`.               | any commit                                 |
+| `useSpreadsheetTable(wb, config)`     | **The grid hook** — owns a `createSpreadsheetTable` for a sheet window and drives the grid. From `@tanstack/react-spreadsheet/table`. | table state (selection/focus) + any commit |
+| `useCell(wb, ref)`                    | **Granular, whole-cell** — input/formula text, value, format-aware `display`, `pending`. What a custom cell renders from.             | that cell                                  |
+| `useCellValue(wb, ref)`               | Granular, raw value only (may be a `PendingValue`). The primitive beneath `useCell`.                                                  | that cell                                  |
+| `useSheetValues(wb, { sheet, rect })` | Granular, a dense 2D value grid for a window.                                                                                         | any cell in the region                     |
+| `useRevision(wb)`                     | The raw revision counter.                                                                                                             | any commit                                 |
 
-## The interior table component
+## The grid hook
+
+Lives behind the `@tanstack/react-spreadsheet/table` entry so the root hooks
+stay pure workbook bindings — a consumer that only reads cells never pulls in
+`@tanstack/spreadsheet-table`.
 
 ```tsx
-import { useInteriorTableComponent } from '@tanstack/react-spreadsheet'
+import { useSpreadsheetTable } from '@tanstack/react-spreadsheet/table'
 
 function Grid({ workbook }) {
-  const table = useInteriorTableComponent(workbook, {
+  const table = useSpreadsheetTable(workbook, {
     sheet: 's1',
     rows: { from: 0, to: 200 },
     cols: { from: 0, to: 26 },
   })
-  // call the v9 verbs directly — commitFocusedCell, fillDown, copySelection, …
+  // call the table verbs directly — commitFocusedCell, fillDown, copySelection, …
   return <table>{/* render table.getRowModel() */}</table>
 }
 ```

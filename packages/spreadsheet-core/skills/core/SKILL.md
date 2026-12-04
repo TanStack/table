@@ -25,7 +25,7 @@ sources:
 The workbook is a headless calculation kernel: it owns sheets, cell inputs, the
 dependency graph, and recalculation. It has no UI. A renderer, a framework
 adapter (`@tanstack/react-spreadsheet`), or a table projection
-(`@tanstack/spreadsheet-table-v9`) reads computed values out of it and writes
+(`@tanstack/spreadsheet-table`) reads computed values out of it and writes
 input strings back in.
 
 ## Minimal workbook
@@ -145,7 +145,7 @@ call site, not a silent `undefined`.
 - To drive a workbook from React hooks or render a live grid, load
   `@tanstack/react-spreadsheet#core`.
 - To project a sheet onto a TanStack Table v9 instance with selection, fill,
-  and merge verbs, load `@tanstack/spreadsheet-table-v9#core`.
+  and merge verbs, load `@tanstack/spreadsheet-table#core`.
 - To round-trip `.xlsx` bytes with explicit degradation reporting, load
   `@tanstack/spreadsheet-xlsx#core`.
 

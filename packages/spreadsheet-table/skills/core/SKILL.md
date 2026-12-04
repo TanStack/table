@@ -6,16 +6,16 @@ description:
   projection, and the spreadsheet verbs. Use spreadsheet-core for the kernel.
 metadata:
   type: framework
-  library: '@tanstack/spreadsheet-table-v9'
+  library: '@tanstack/spreadsheet-table'
   library_version: '9.3.1'
 requires:
   - '@tanstack/spreadsheet-core#core'
 sources:
-  - TanStack/table:packages/spreadsheet-table-v9/src/index.ts
-  - TanStack/table:packages/spreadsheet-table-v9/src/controller.ts
-  - TanStack/table:packages/spreadsheet-table-v9/src/features.ts
-  - TanStack/table:packages/spreadsheet-table-v9/src/projection.ts
-  - TanStack/table:packages/spreadsheet-table-v9/src/types.ts
+  - TanStack/table:packages/spreadsheet-table/src/index.ts
+  - TanStack/table:packages/spreadsheet-table/src/controller.ts
+  - TanStack/table:packages/spreadsheet-table/src/features.ts
+  - TanStack/table:packages/spreadsheet-table/src/projection.ts
+  - TanStack/table:packages/spreadsheet-table/src/types.ts
 ---
 
 # Spreadsheet Table v9 projection
@@ -37,8 +37,8 @@ Pass the `Workbook` and a `SheetTableConfig`. `rows` and `cols` are each an
 
 ```ts
 import { createWorkbook } from '@tanstack/spreadsheet-core'
-import { createSpreadsheetTable } from '@tanstack/spreadsheet-table-v9'
-import type { SpreadsheetTable } from '@tanstack/spreadsheet-table-v9'
+import { createSpreadsheetTable } from '@tanstack/spreadsheet-table'
+import type { SpreadsheetTable } from '@tanstack/spreadsheet-table'
 
 const workbook = createWorkbook()
 workbook.addSheet('Sheet1')
@@ -100,7 +100,7 @@ col)` — merge rectangles, read from the workbook.
 
 ```ts
 import { createWorkbook } from '@tanstack/spreadsheet-core'
-import { createSpreadsheetTable } from '@tanstack/spreadsheet-table-v9'
+import { createSpreadsheetTable } from '@tanstack/spreadsheet-table'
 
 const workbook = createWorkbook()
 workbook.addSheet('Sheet1')
@@ -119,6 +119,6 @@ table.destroy()
 
 ## API discovery
 
-Inspect `node_modules/@tanstack/spreadsheet-table-v9/dist/index.d.ts`;
+Inspect `node_modules/@tanstack/spreadsheet-table/dist/index.d.ts`;
 `controller.d.ts` carries `SpreadsheetTableApi` and `features.d.ts` carries the
 registered `SpreadsheetFeatures`.

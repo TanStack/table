@@ -2,7 +2,7 @@
 title: Projecting a Sheet into TanStack Table
 ---
 
-`@tanstack/spreadsheet-table-v9` projects a workbook sheet into a **TanStack
+`@tanstack/spreadsheet-table` projects a workbook sheet into a **TanStack
 Table v9** grid. v9 is the only adapter — there is no v8. The projection is thin
 on purpose: the workbook stays the source of truth, and the table is a view.
 
@@ -31,7 +31,7 @@ Two consequences fall out for free:
 ## Building a table
 
 ```ts
-import { createSpreadsheetTable } from '@tanstack/spreadsheet-table-v9'
+import { createSpreadsheetTable } from '@tanstack/spreadsheet-table'
 
 const table = createSpreadsheetTable(workbook, {
   sheet: 's1',
@@ -65,7 +65,7 @@ manual `invalidate()` per verb is gone; `table.refresh()` is the same rebuild,
 exposed for the rare host-driven mutation, and `table.destroy()` detaches the
 subscription when the table is discarded.
 
-In React this is wired for you by `useInteriorTableComponent` (see the
+In React this is wired for you by `useSpreadsheetTable` (see the
 [React guide](./react-guide.md)).
 
 ## Documented deviation: multi-region selection

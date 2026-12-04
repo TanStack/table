@@ -8,16 +8,16 @@
  * `table.store` here without this hook also watching the workbook.
  *
  * Lives behind the `@tanstack/react-spreadsheet/table` entry so the root hooks
- * don't pull in `@tanstack/spreadsheet-table-v9`.
+ * don't pull in `@tanstack/spreadsheet-table`.
  */
 
 import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react'
-import { createSpreadsheetTable } from '@tanstack/spreadsheet-table-v9'
+import { createSpreadsheetTable } from '@tanstack/spreadsheet-table'
 import type { Workbook } from '@tanstack/spreadsheet-core'
 import type {
   SheetTableConfig,
   SpreadsheetTable,
-} from '@tanstack/spreadsheet-table-v9'
+} from '@tanstack/spreadsheet-table'
 
 /** A stable key for an index range, so the table rebuilds when the window changes. */
 function rangeKey(range: SheetTableConfig['rows']): string {

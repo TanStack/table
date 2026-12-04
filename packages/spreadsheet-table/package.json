@@ -1,13 +1,13 @@
 {
-  "name": "@tanstack/spreadsheet-table-v9",
+  "name": "@tanstack/spreadsheet-table",
   "version": "9.3.1",
-  "description": "TanStack Table v9 adapter + spreadsheetFeature for @tanstack/spreadsheet-core.",
+  "description": "TanStack Table adapter + spreadsheetFeature for @tanstack/spreadsheet-core.",
   "author": "Tanner Linsley",
   "license": "MIT",
   "repository": {
     "type": "git",
     "url": "https://github.com/TanStack/table.git",
-    "directory": "packages/spreadsheet-table-v9"
+    "directory": "packages/spreadsheet-table"
   },
   "homepage": "https://tanstack.com/table",
   "funding": {
@@ -45,8 +45,7 @@
     "build": "tsdown"
   },
   "dependencies": {
-    "@tanstack/spreadsheet-core": "workspace:*",
-    "@tanstack/spreadsheet-table-utils": "workspace:*"
+    "@tanstack/spreadsheet-core": "workspace:*"
   },
   "peerDependencies": {
     "@tanstack/table-core": "^9.3.1"

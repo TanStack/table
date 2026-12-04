@@ -962,12 +962,12 @@ skills:
       - TanStack/table:packages/react-spreadsheet/src/hooks.ts
       - TanStack/table:packages/react-spreadsheet/src/table.ts
       - TanStack/table:packages/react-spreadsheet/src/useSpreadsheetTable.ts
-  - name: Spreadsheet Table v9
+  - name: Spreadsheet Table
     slug: core
     type: framework
     domain: spreadsheet
-    path: packages/spreadsheet-table-v9/skills/core/SKILL.md
-    package: packages/spreadsheet-table-v9
+    path: packages/spreadsheet-table/skills/core/SKILL.md
+    package: packages/spreadsheet-table
     description:
       Project a TanStack Spreadsheet workbook onto a TanStack Table v9 instance
       with createSpreadsheetTable. Route the registered features, the
@@ -976,11 +976,11 @@ skills:
     requires:
       - '@tanstack/spreadsheet-core#core'
     sources:
-      - TanStack/table:packages/spreadsheet-table-v9/src/index.ts
-      - TanStack/table:packages/spreadsheet-table-v9/src/controller.ts
-      - TanStack/table:packages/spreadsheet-table-v9/src/features.ts
-      - TanStack/table:packages/spreadsheet-table-v9/src/projection.ts
-      - TanStack/table:packages/spreadsheet-table-v9/src/types.ts
+      - TanStack/table:packages/spreadsheet-table/src/index.ts
+      - TanStack/table:packages/spreadsheet-table/src/controller.ts
+      - TanStack/table:packages/spreadsheet-table/src/features.ts
+      - TanStack/table:packages/spreadsheet-table/src/projection.ts
+      - TanStack/table:packages/spreadsheet-table/src/types.ts
   - name: Spreadsheet XLSX
     slug: core
     type: integration

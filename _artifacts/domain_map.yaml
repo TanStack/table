@@ -2681,7 +2681,7 @@ skills:
     requires:
       - '@tanstack/spreadsheet-core#core'
   - slug: core
-    package: '@tanstack/spreadsheet-table-v9'
+    package: '@tanstack/spreadsheet-table'
     domain: spreadsheet
     type: framework
     purpose:
@@ -2689,11 +2689,11 @@ skills:
       createSpreadsheetTable, the registered feature set, and the selection,
       fill, clipboard, and merge verbs.
     sources:
-      - TanStack/table:packages/spreadsheet-table-v9/src/index.ts
-      - TanStack/table:packages/spreadsheet-table-v9/src/controller.ts
-      - TanStack/table:packages/spreadsheet-table-v9/src/features.ts
-      - TanStack/table:packages/spreadsheet-table-v9/src/projection.ts
-      - TanStack/table:packages/spreadsheet-table-v9/src/types.ts
+      - TanStack/table:packages/spreadsheet-table/src/index.ts
+      - TanStack/table:packages/spreadsheet-table/src/controller.ts
+      - TanStack/table:packages/spreadsheet-table/src/features.ts
+      - TanStack/table:packages/spreadsheet-table/src/projection.ts
+      - TanStack/table:packages/spreadsheet-table/src/types.ts
     failure_modes:
       - Mutating the projected rows instead of editing through the verbs or the
         workbook, which is the single source of truth.

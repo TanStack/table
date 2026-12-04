@@ -89,16 +89,12 @@ export const packages = [
     packageDir: 'packages/react-spreadsheet',
   },
   {
-    name: '@tanstack/spreadsheet-table-v9',
-    packageDir: 'packages/spreadsheet-table-v9',
+    name: '@tanstack/spreadsheet-table',
+    packageDir: 'packages/spreadsheet-table',
   },
   {
     name: '@tanstack/spreadsheet-xlsx',
     packageDir: 'packages/spreadsheet-xlsx',
-  },
-  {
-    name: '@tanstack/spreadsheet-table-utils',
-    packageDir: 'packages/spreadsheet-table-utils',
   },
 ]
 

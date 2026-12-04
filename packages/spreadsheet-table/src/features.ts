@@ -14,7 +14,7 @@ import {
   tableFeatures,
 } from '@tanstack/table-core'
 import { storeReactivityBindings } from '@tanstack/table-core/store-reactivity-bindings'
-import type { SheetColumnMeta } from '@tanstack/spreadsheet-table-utils'
+import type { SheetColumnMeta } from './types'
 
 /** Construct a fresh feature map (row models are per-table, so build per call). */
 export function makeSpreadsheetFeatures() {

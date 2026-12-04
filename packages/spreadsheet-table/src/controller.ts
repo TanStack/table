@@ -9,10 +9,9 @@
 import { constructTable } from '@tanstack/table-core'
 
 import { makeRect } from '@tanstack/spreadsheet-core'
-import { buildSheetRows, sheetRowId } from '@tanstack/spreadsheet-table-utils'
 
 import { makeSpreadsheetFeatures } from './features'
-import { buildSheetColumns } from './projection'
+import { buildSheetColumns, buildSheetRows, sheetRowId } from './projection'
 import type { SpreadsheetFeatures } from './features'
 import type {
   Clipboard,

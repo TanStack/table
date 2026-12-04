@@ -208,8 +208,7 @@ overrides:
   '@tanstack/spreadsheet-core': workspace:*
   '@tanstack/spreadsheet-packs': workspace:*
   '@tanstack/spreadsheet-store': workspace:*
-  '@tanstack/spreadsheet-table-utils': workspace:*
-  '@tanstack/spreadsheet-table-v9': workspace:*
+  '@tanstack/spreadsheet-table': workspace:*
   '@tanstack/spreadsheet-xlsx': workspace:*
   '@tanstack/svelte-table': workspace:*
   '@tanstack/table-core': workspace:*
@@ -11719,9 +11718,9 @@ importers:
       '@tanstack/spreadsheet-store':
         specifier: workspace:*
         version: link:../../../packages/spreadsheet-store
-      '@tanstack/spreadsheet-table-v9':
+      '@tanstack/spreadsheet-table':
         specifier: workspace:*
-        version: link:../../../packages/spreadsheet-table-v9
+        version: link:../../../packages/spreadsheet-table
       '@tanstack/spreadsheet-xlsx':
         specifier: workspace:*
         version: link:../../../packages/spreadsheet-xlsx
@@ -16789,9 +16788,9 @@ importers:
       '@tanstack/spreadsheet-core':
         specifier: workspace:*
         version: link:../spreadsheet-core
-      '@tanstack/spreadsheet-table-v9':
+      '@tanstack/spreadsheet-table':
         specifier: workspace:*
-        version: link:../spreadsheet-table-v9
+        version: link:../spreadsheet-table
     devDependencies:
       '@eslint-react/eslint-plugin':
         specifier: ^5.30.2
@@ -16975,20 +16974,11 @@ importers:
         specifier: ^0.11.2
         version: 0.11.2
 
-  packages/spreadsheet-table-utils:
+  packages/spreadsheet-table:
     dependencies:
       '@tanstack/spreadsheet-core':
         specifier: workspace:*
         version: link:../spreadsheet-core
-
-  packages/spreadsheet-table-v9:
-    dependencies:
-      '@tanstack/spreadsheet-core':
-        specifier: workspace:*
-        version: link:../spreadsheet-core
-      '@tanstack/spreadsheet-table-utils':
-        specifier: workspace:*
-        version: link:../spreadsheet-table-utils
     devDependencies:
       '@tanstack/table-core':
         specifier: workspace:*

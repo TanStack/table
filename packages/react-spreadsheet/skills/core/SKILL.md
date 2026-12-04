@@ -94,7 +94,7 @@ export function FormulaBar(props: { workbook: Workbook }) {
 ## The /table grid entry
 
 `useSpreadsheetTable` lives behind `@tanstack/react-spreadsheet/table` so cell
-readers never pull in `@tanstack/spreadsheet-table-v9`. It takes the same
+readers never pull in `@tanstack/spreadsheet-table`. It takes the same
 `(workbook, config)` as `createSpreadsheetTable`, manages the instance across
 renders, subscribes to both the table store and the workbook revision, and
 tears the subscription down on unmount.
@@ -130,7 +130,7 @@ export function SheetGrid(props: { workbook: Workbook }) {
 
 The returned object is a TanStack Table v9 instance with the spreadsheet verbs
 (`getFormulaBarValue`, `commitFocusedCell`, `fillDown`, `copySelection`,
-`mergeSelection`, …). Load `@tanstack/spreadsheet-table-v9#core` for the verb
+`mergeSelection`, …). Load `@tanstack/spreadsheet-table#core` for the verb
 semantics, the projection, and the registered features.
 
 ## API discovery

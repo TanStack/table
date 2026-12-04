@@ -6,14 +6,17 @@ export type {
 } from './controller'
 export { makeSpreadsheetFeatures } from './features'
 export type { SpreadsheetFeatures } from './features'
-export { buildSheetColumns, mergeAnchorAt, mergeCovering } from './projection'
-export type { SheetColumnDef } from './projection'
 export {
+  buildSheetColumns,
   buildSheetRows,
-  formatCellValue,
+  mergeAnchorAt,
+  mergeCovering,
+  normalizeRange,
   sheetColumnId,
   sheetRowId,
-} from '@tanstack/spreadsheet-table-utils'
+} from './projection'
+export type { SheetColumnDef } from './projection'
+export { formatCellValue } from './format'
 export type {
   SheetRowProjection,
   SheetColumnMeta,

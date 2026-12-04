@@ -26,7 +26,7 @@
     "@tanstack/spreadsheet-core": "workspace:*",
     "@tanstack/spreadsheet-packs": "workspace:*",
     "@tanstack/spreadsheet-store": "workspace:*",
-    "@tanstack/spreadsheet-table-v9": "workspace:*",
+    "@tanstack/spreadsheet-table": "workspace:*",
     "@tanstack/spreadsheet-xlsx": "workspace:*",
     "@tanstack/table-core": "workspace:*",
     "fflate": "^0.8.3",

@@ -1,4 +1,4 @@
-import type { CellValue, SheetId } from '@tanstack/spreadsheet-core'
+import type { SheetId, Workbook } from '@tanstack/spreadsheet-core'
 
 /**
  * The entire row object. A spreadsheet row is not a record — it is just a
@@ -11,9 +11,9 @@ export interface SheetRowProjection {
 }
 
 /**
- * Column metadata carried on each generated column definition. Both table
- * adapters augment TanStack Table's `ColumnMeta` with exactly this shape so
- * `column.columnDef.meta` is typed end to end.
+ * Column metadata carried on each generated column definition. The adapter
+ * augments TanStack Table's per-table `columnMeta` slot with exactly this shape
+ * so `column.columnDef.meta` is typed end to end.
  */
 export interface SheetColumnMeta {
   /** 0-based sheet column this table column projects (−1 for the gutter). */
@@ -35,4 +35,12 @@ export interface SheetTableConfig {
   gutter?: boolean
 }
 
-export type { CellValue, SheetId }
+/**
+ * Mutable state shared between the feature, column span fns, and controller.
+ * Merge state is owned by the workbook (core), not copied here — every view
+ * reads one source of truth.
+ */
+export interface SharedState {
+  workbook: Workbook
+  sheet: SheetId
+}
