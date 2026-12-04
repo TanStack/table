@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "lint": "eslint ./src",
-    "test:types": "tsc"
+    "test:types": "tsc",
+    "test:lib": "vitest run"
   },
   "dependencies": {
     "@tanstack/ai": "^1.1.0",
@@ -43,6 +44,7 @@
     "@vitejs/plugin-react": "^6.1.1",
     "babel-plugin-react-compiler": "^1.0.0",
     "typescript": "6.0.3",
-    "vite": "^8.3.2"
+    "vite": "^8.3.2",
+    "vitest": "^4.1.11"
   }
 }
