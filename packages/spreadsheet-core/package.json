@@ -18,7 +18,8 @@
     "tanstack",
     "spreadsheet",
     "formula",
-    "headless"
+    "headless",
+    "tanstack-intent"
   ],
   "type": "module",
   "types": "./dist/index.d.ts",
@@ -33,7 +34,8 @@
     "node": ">=20"
   },
   "files": [
-    "dist"
+    "dist",
+    "skills"
   ],
   "scripts": {
     "clean": "rimraf ./build && rimraf ./dist",

@@ -2616,6 +2616,115 @@ skills:
       thresholds, accessors, bounds, and diacritic handling. Routes TanStack
       Table filterMeta wiring to filtering skills.
     requires: []
+  - slug: core
+    package: '@tanstack/spreadsheet-core'
+    domain: spreadsheet
+    type: core
+    purpose:
+      Establish the headless workbook kernel, the input-patch commit pipeline,
+      errors and pending as first-class cell values, region subscriptions, and
+      the opt-in capability model.
+    sources:
+      - TanStack/table:packages/spreadsheet-core/src/index.ts
+      - TanStack/table:packages/spreadsheet-core/src/types.ts
+      - TanStack/table:packages/spreadsheet-core/src/workbook.ts
+      - TanStack/table:packages/spreadsheet-core/src/kernel.ts
+      - TanStack/table:packages/spreadsheet-core/src/construct.ts
+      - TanStack/table:packages/spreadsheet-core/src/capability.ts
+      - TanStack/table:packages/spreadsheet-core/src/eval.ts
+      - TanStack/table:packages/spreadsheet-core/src/capabilities/index.ts
+    failure_modes:
+      - Treating an error or pending result as an exception or null instead of
+        narrowing the CellValue with isErr, isPending, or isBlocking.
+      - Mutating cells directly or storing computed values in patches rather
+        than committing input strings through setInput and applyPatches.
+      - Reaching for every capability by default instead of constructing a
+        lean workbook with only the capabilities the task needs.
+    description:
+      Use the TanStack Spreadsheet workbook kernel and capability model. Route
+      cell input, patches, computed reads, errors and pending as values, region
+      subscriptions, and opt-in capabilities. Load before the react, table-v9,
+      or xlsx spreadsheet skills.
+    requires: []
+  - slug: core
+    package: '@tanstack/react-spreadsheet'
+    domain: spreadsheet
+    type: framework
+    framework: react
+    purpose: Drive a workbook from React with owned or provided instances,
+      revision-tracked cell and region reads, and the /table grid entry.
+    sources:
+      - TanStack/table:packages/react-spreadsheet/src/index.ts
+      - TanStack/table:packages/react-spreadsheet/src/hooks.ts
+      - TanStack/table:packages/react-spreadsheet/src/table.ts
+      - TanStack/table:packages/react-spreadsheet/src/useSpreadsheetTable.ts
+    failure_modes:
+      - Rendering a raw CellValue that may be an error or pending object into
+        JSX instead of narrowing and formatting it first.
+      - Expecting later useSpreadsheet option changes to rebuild the workbook
+        when construction is frozen on first render.
+      - Importing the /table grid hook into cell-only views and pulling in the
+        table-v9 projection unnecessarily.
+    description:
+      Drive a TanStack Spreadsheet workbook from React. Route owned vs. provided
+      workbooks, revision-tracked cell and region reads, and the /table grid
+      entry. Use spreadsheet-core for the kernel and value model.
+    requires:
+      - '@tanstack/spreadsheet-core#core'
+  - slug: core
+    package: '@tanstack/spreadsheet-table-v9'
+    domain: spreadsheet
+    type: framework
+    purpose:
+      Project a workbook sheet window onto a TanStack Table v9 instance with
+      createSpreadsheetTable, the registered feature set, and the selection,
+      fill, clipboard, and merge verbs.
+    sources:
+      - TanStack/table:packages/spreadsheet-table-v9/src/index.ts
+      - TanStack/table:packages/spreadsheet-table-v9/src/controller.ts
+      - TanStack/table:packages/spreadsheet-table-v9/src/features.ts
+      - TanStack/table:packages/spreadsheet-table-v9/src/projection.ts
+      - TanStack/table:packages/spreadsheet-table-v9/src/types.ts
+    failure_modes:
+      - Mutating the projected rows instead of editing through the verbs or the
+        workbook, which is the single source of truth.
+      - Forgetting to call destroy and leaking the workbook revision
+        subscription when the table is discarded.
+      - Treating the result as a plain object rather than a v9 Table whose
+        standard row-model APIs coexist with the spreadsheet verbs.
+    description:
+      Project a TanStack Spreadsheet workbook onto a TanStack Table v9 instance
+      with createSpreadsheetTable. Route the registered features, the
+      sheet-to-rows/columns projection, and the spreadsheet verbs. Use
+      spreadsheet-core for the kernel.
+    requires:
+      - '@tanstack/spreadsheet-core#core'
+  - slug: core
+    package: '@tanstack/spreadsheet-xlsx'
+    domain: spreadsheet
+    type: integration
+    purpose:
+      Round-trip .xlsx bytes through a workbook with importXlsx and exportXlsx,
+      surfacing the structured issues model and the fixed dropped-feature list.
+    sources:
+      - TanStack/table:packages/spreadsheet-xlsx/src/index.ts
+      - TanStack/table:packages/spreadsheet-xlsx/src/importer.ts
+      - TanStack/table:packages/spreadsheet-xlsx/src/exporter.ts
+      - TanStack/table:packages/spreadsheet-xlsx/src/drops.ts
+    failure_modes:
+      - Assuming a clean import instead of reading ImportResult.issues and
+        summary.byKind for degraded cells and dropped features.
+      - Expecting an unsupported formula to throw rather than keeping its cached
+        value and recording an issue.
+      - Exporting without warning users via DROPPED_FEATURES or
+        DROPPED_FEATURES_SENTENCE about features that cannot cross over.
+    description:
+      Round-trip .xlsx bytes through a TanStack Spreadsheet workbook with
+      importXlsx and exportXlsx. Route the issues/degradation model and the
+      fixed dropped-feature list. Use spreadsheet-core for the workbook and
+      value model.
+    requires:
+      - '@tanstack/spreadsheet-core#core'
 
 cross_references:
   - from: core
