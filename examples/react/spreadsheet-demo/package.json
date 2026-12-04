@@ -18,9 +18,9 @@
     "@tanstack/ai-code-mode": "^1.1.0",
     "@tanstack/ai-isolate-quickjs": "^1.1.0",
     "@tanstack/ai-react": "^1.0.2",
-    "@tanstack/react-router": "^1.170.41",
+    "@tanstack/react-router": "^1.170.46",
     "@tanstack/react-spreadsheet": "workspace:*",
-    "@tanstack/react-start": "^1.168.60",
+    "@tanstack/react-start": "^1.169.5",
     "@tanstack/spreadsheet-agent": "workspace:*",
     "@tanstack/spreadsheet-codemode": "workspace:*",
     "@tanstack/spreadsheet-core": "workspace:*",
@@ -31,20 +31,20 @@
     "@tanstack/table-core": "workspace:*",
     "fflate": "^0.8.3",
     "quickjs-emscripten": "^0.32.0",
-    "react": "^19.3.0",
-    "react-dom": "^19.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "react-markdown": "^10.1.0",
     "remark-gfm": "^4.0.1",
-    "zod": "^4.6.5"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@rolldown/plugin-babel": "^0.2.4",
+    "@rolldown/plugin-babel": "^0.3.1",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.1.1",
+    "@vitejs/plugin-react": "^6.3.0",
     "babel-plugin-react-compiler": "^1.0.0",
     "typescript": "6.0.3",
-    "vite": "^8.3.2",
-    "vitest": "^4.1.11"
+    "vite": "^8.3.8",
+    "vitest": "^5.1.0"
   }
 }
