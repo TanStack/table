@@ -80,6 +80,22 @@ export const packages = [
     name: '@tanstack/match-sorter-utils',
     packageDir: 'packages/match-sorter-utils',
   },
+  {
+    name: '@tanstack/spreadsheet-core',
+    packageDir: 'packages/spreadsheet-core',
+  },
+  {
+    name: '@tanstack/react-spreadsheet',
+    packageDir: 'packages/react-spreadsheet',
+  },
+  {
+    name: '@tanstack/spreadsheet-table',
+    packageDir: 'packages/spreadsheet-table',
+  },
+  {
+    name: '@tanstack/spreadsheet-xlsx',
+    packageDir: 'packages/spreadsheet-xlsx',
+  },
 ]
 
 const __dirname = fileURLToPath(new URL('.', import.meta.url))
