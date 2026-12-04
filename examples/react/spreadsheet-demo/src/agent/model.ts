@@ -8,8 +8,7 @@
  */
 
 import { createWorkbook } from '@tanstack/spreadsheet-core'
-import type { Workbook } from '@tanstack/spreadsheet-core'
-import type { CellValue, Ref } from '@tanstack/spreadsheet-core'
+import type { CellValue, Ref, Workbook } from '@tanstack/spreadsheet-core'
 import type { CodeFunctionSpec, Example } from '@tanstack/spreadsheet-codemode'
 
 export const AGENT_SHEET = 's1'

@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { createWorkbook, formatValue } from '@tanstack/spreadsheet-core'
-import type { Workbook } from '@tanstack/spreadsheet-core'
 import { useRevision } from '@tanstack/react-spreadsheet'
 import { CATEGORIES, jevPack, restDataPack } from '../model'
 import { serverAsyncPort } from '../decide'
 import { isError, isPendingValue } from '../seed'
-import type { CellValue } from '@tanstack/spreadsheet-core'
+import type { CellValue, Workbook } from '@tanstack/spreadsheet-core'
 
 export const Route = createFileRoute('/async')({
   component: AsyncLab,

@@ -6,12 +6,14 @@ import {
   restPort,
 } from '@tanstack/spreadsheet-packs'
 import { CANNED_ENDPOINTS, decisionModel } from './model'
-import type { AsyncPort, CellValue } from '@tanstack/spreadsheet-core'
+import type { AsyncArgValue, AsyncPort } from '@tanstack/spreadsheet-core'
 
 interface Payload {
   name: string
   version: string
-  requests: Array<{ key: string; args: Array<CellValue> }>
+  // Async args include range grids (CellValue[][]), so this is AsyncArgValue,
+  // not CellValue — matching what AsyncRequest.args carries.
+  requests: Array<{ key: string; args: Array<AsyncArgValue> }>
 }
 
 /**

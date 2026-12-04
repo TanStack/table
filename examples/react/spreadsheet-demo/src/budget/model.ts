@@ -10,13 +10,12 @@
  */
 
 import { createWorkbook } from '@tanstack/spreadsheet-core'
-import type { Workbook } from '@tanstack/spreadsheet-core'
 import { decisionPack, decisionPort } from '@tanstack/spreadsheet-packs'
 import {
   compileCodeFunction,
   registerCompiled,
 } from '@tanstack/spreadsheet-codemode'
-import type { Ref } from '@tanstack/spreadsheet-core'
+import type { Ref, Workbook } from '@tanstack/spreadsheet-core'
 import type { DecisionRule } from '@tanstack/spreadsheet-packs'
 
 export const BUDGET = 'budget'

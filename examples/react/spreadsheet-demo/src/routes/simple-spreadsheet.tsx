@@ -76,14 +76,12 @@ function SimpleSpreadsheet() {
       focusRowId: id.rowId,
       focusColumnId: id.columnId,
     })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [table])
 
   // Keep the formula-bar draft in sync with the focused cell unless being edited.
   const focusKey = focus ? `${focus.row}:${focus.col}` : ''
   useEffect(() => {
     if (!dirty.current) setDraft(table.getFormulaBarValue())
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focusKey, table])
 
   const selectCell = (row: number, col: number) => {
@@ -115,7 +113,6 @@ function SimpleSpreadsheet() {
       dirty.current = false
       if (moveDown && focus) selectCell(clampRow(focus.row + 1), focus.col)
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [table, draft, focus],
   )
 
@@ -170,7 +167,6 @@ function SimpleSpreadsheet() {
       const end = el.value.length
       el.setSelectionRange(end, end)
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editing])
 
   const onImport = async (e: React.ChangeEvent<HTMLInputElement>) => {

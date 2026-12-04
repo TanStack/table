@@ -1,6 +1,9 @@
-import { createWorkbook } from '@tanstack/spreadsheet-core'
-import type { Workbook } from '@tanstack/spreadsheet-core'
-import type { CellValue, WorkbookOptions } from '@tanstack/spreadsheet-core'
+import { createWorkbook, isErr } from '@tanstack/spreadsheet-core'
+import type {
+  CellValue,
+  Workbook,
+  WorkbookOptions,
+} from '@tanstack/spreadsheet-core'
 
 export const SEED_SHEET = 's1'
 
@@ -50,9 +53,8 @@ export function seedWorkbook(opts?: WorkbookOptions): Workbook {
   return wb
 }
 
-export function isError(v: CellValue): v is { kind: 'error'; code: string } {
-  return v !== null && typeof v === 'object' && v.kind === 'error'
-}
+/** Re-export core's error guard under the demo's historical name. */
+export const isError = isErr
 export function isPendingValue(v: CellValue): boolean {
   return v !== null && typeof v === 'object' && v.kind === 'pending'
 }

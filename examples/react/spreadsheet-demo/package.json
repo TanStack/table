@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite dev",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "lint": "eslint ./src",
+    "test:types": "tsc"
   },
   "dependencies": {
     "@tanstack/ai": "^1.1.0",
@@ -36,8 +38,11 @@
   },
   "devDependencies": {
     "@rolldown/plugin-babel": "^0.2.4",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.1",
     "babel-plugin-react-compiler": "^1.0.0",
+    "typescript": "6.0.3",
     "vite": "^8.3.2"
   }
 }
