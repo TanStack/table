@@ -27,15 +27,18 @@ function rangeKey(range: SheetTableConfig['rows']): string {
 /**
  * Construct (and hold) a spreadsheet table for a workbook sheet window. The
  * table is rebuilt only when the workbook identity or the window changes, and
- * its workbook subscription is torn down (`table.destroy()`) when that happens
- * or the component unmounts.
+ * its workbook subscription is acquired in an effect and torn down
+ * (`table.destroy()`) when that happens or the component unmounts.
  */
 export function useSpreadsheetTable(
   workbook: Workbook,
   config: SheetTableConfig,
 ): SpreadsheetTable {
+  // Construct with no side effect: `useMemo` must be pure, since React may call
+  // it twice and discard a result (StrictMode, suspension) without ever running
+  // cleanup. The workbook subscription is acquired in the effect below instead.
   const table = useMemo(
-    () => createSpreadsheetTable(workbook, config),
+    () => createSpreadsheetTable(workbook, config, { autoConnect: false }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
       workbook,
@@ -46,8 +49,12 @@ export function useSpreadsheetTable(
     ],
   )
 
-  // Tear down the table's own workbook subscription on rebuild/unmount.
-  useEffect(() => () => table.destroy(), [table])
+  // Acquire the table's workbook subscription after commit and tear it down on
+  // rebuild/unmount — so a discarded (uncommitted) table never leaks a listener.
+  useEffect(() => {
+    table.connect()
+    return () => table.destroy()
+  }, [table])
 
   // Re-render on either signal: the table's own state (selection/focus/spans)
   // and the workbook's revision (so an external edit — another view, an agent

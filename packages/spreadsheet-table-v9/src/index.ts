@@ -1,5 +1,9 @@
 export { createSpreadsheetTable } from './controller'
-export type { SpreadsheetTable, SpreadsheetTableApi } from './controller'
+export type {
+  SpreadsheetTable,
+  SpreadsheetTableApi,
+  CreateSpreadsheetTableOptions,
+} from './controller'
 export { makeSpreadsheetFeatures } from './features'
 export type { SpreadsheetFeatures } from './features'
 export { buildSheetColumns, mergeAnchorAt, mergeCovering } from './projection'

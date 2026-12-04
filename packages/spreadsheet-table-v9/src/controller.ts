@@ -66,6 +66,13 @@ export interface SpreadsheetTableApi {
    * edits) — but available when a host mutates outside the workbook.
    */
   refresh: () => void
+  /**
+   * Start the workbook subscription if it is not already running. Idempotent.
+   * The factory calls this automatically unless constructed with
+   * `{ autoConnect: false }` — the opt-out React bindings use so the
+   * subscription is acquired in an effect rather than during render.
+   */
+  connect: () => void
   /** Tear down the workbook subscription. Call when the table is discarded. */
   destroy: () => void
 }
@@ -289,6 +296,18 @@ function makeSpreadsheetFeature(shared: SharedState): TableFeature {
   }
 }
 
+/** Options for {@link createSpreadsheetTable}. */
+export interface CreateSpreadsheetTableOptions {
+  /**
+   * Subscribe to the workbook immediately (default `true`). Pass `false` to
+   * construct the table without any side effect and acquire the subscription
+   * later via `table.connect()` — the React bindings do this so the
+   * subscription lives in an effect, not in render (where React may discard a
+   * memoized table without ever running its cleanup).
+   */
+  autoConnect?: boolean
+}
+
 /**
  * Build a headless v9 table over a workbook sheet window. The returned table is
  * a standard TanStack Table instance with the spreadsheet verbs attached.
@@ -296,6 +315,7 @@ function makeSpreadsheetFeature(shared: SharedState): TableFeature {
 export function createSpreadsheetTable(
   workbook: Workbook,
   config: SheetTableConfig,
+  opts: CreateSpreadsheetTableOptions = {},
 ): SpreadsheetTable {
   const shared: SharedState = { workbook, sheet: config.sheet }
 
@@ -317,9 +337,17 @@ export function createSpreadsheetTable(
   // rebuilds the row model on every commit — so an external edit (another view,
   // an agent tool, an async settle) reaches this open table without waiting for
   // one of its own verbs. `refresh` is the same rebuild, exposed for host use.
-  const sub = workbook.atoms.revision.subscribe(() => invalidate(table))
+  let sub: { unsubscribe: () => void } | null = null
   api.refresh = () => invalidate(table)
-  api.destroy = () => sub.unsubscribe()
+  api.connect = () => {
+    sub ??= workbook.atoms.revision.subscribe(() => invalidate(table))
+  }
+  api.destroy = () => {
+    sub?.unsubscribe()
+    sub = null
+  }
+
+  if (opts.autoConnect !== false) api.connect()
 
   return api
 }

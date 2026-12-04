@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { Workbook } from '@tanstack/spreadsheet-core'
 import { createSpreadsheetTable } from '../src/index'
 import type { Ref } from '@tanstack/spreadsheet-core'
@@ -151,6 +151,41 @@ describe('reactivity bridge', () => {
     const { table } = setup()
     expect(typeof table.destroy).toBe('function')
     table.destroy() // no throw; idempotent teardown
+  })
+
+  it('autoConnect:false constructs without subscribing until connect()', () => {
+    const wb = new Workbook()
+    wb.addSheet('s1')
+    const subscribe = vi.spyOn(wb.atoms.revision, 'subscribe')
+
+    // Construction must be side-effect free: React may build and discard this
+    // table (StrictMode / suspension) without ever running cleanup.
+    const table = createSpreadsheetTable(
+      wb,
+      { sheet: 's1', rows: 5, cols: 6 },
+      { autoConnect: false },
+    )
+    expect(subscribe).not.toHaveBeenCalled()
+
+    table.connect()
+    expect(subscribe).toHaveBeenCalledTimes(1)
+    table.connect() // idempotent — no second subscription
+    expect(subscribe).toHaveBeenCalledTimes(1)
+
+    // A StrictMode cleanup→setup cycle: destroy then reconnect.
+    table.destroy()
+    table.connect()
+    expect(subscribe).toHaveBeenCalledTimes(2)
+    table.destroy()
+  })
+
+  it('subscribes immediately by default (headless callers unchanged)', () => {
+    const wb = new Workbook()
+    wb.addSheet('s1')
+    const subscribe = vi.spyOn(wb.atoms.revision, 'subscribe')
+    const table = createSpreadsheetTable(wb, { sheet: 's1', rows: 5, cols: 6 })
+    expect(subscribe).toHaveBeenCalledTimes(1)
+    table.destroy()
   })
 })
 
