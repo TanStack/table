@@ -7,5 +7,11 @@ export default defineConfig({
     dir: './tests',
     watch: false,
     globals: true,
+    coverage: {
+      // report-only: no coverage thresholds are enforced (matches table-core)
+      provider: 'v8',
+      include: ['src/**'],
+      reporter: ['text-summary', 'json-summary'],
+    },
   },
 })
