@@ -187,6 +187,28 @@ describe('reactivity bridge', () => {
     expect(subscribe).toHaveBeenCalledTimes(1)
     table.destroy()
   })
+
+  it('reconciles a revision missed between construct and connect()', () => {
+    const wb = new Workbook()
+    wb.addSheet('s1')
+    const ref = (row: number, col: number): Ref => ({ sheet: 's1', row, col })
+    wb.applyPatches(wb.setInput(ref(0, 0), '10'))
+
+    const table = createSpreadsheetTable(
+      wb,
+      { sheet: 's1', rows: 5, cols: 6 },
+      { autoConnect: false },
+    )
+    // Populate the row model before the external edit, so a stale cache would
+    // survive if connect() did not rebuild.
+    expect(table.getRowModel().rows[0]!.getValue('col:0')).toBe(10)
+
+    // Edit the workbook while disconnected: the subscription is not live, so
+    // nothing invalidates — connect() must catch this revision up.
+    wb.applyPatches(wb.setInput(ref(0, 0), '42'))
+    table.connect()
+    expect(table.getRowModel().rows[0]!.getValue('col:0')).toBe(42)
+  })
 })
 
 describe('clipboard over the selection', () => {

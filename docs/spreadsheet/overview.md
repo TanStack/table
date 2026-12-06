@@ -12,9 +12,9 @@ that reads, explains, builds, and generates UI over the workbook — all proven 
 a fluid-budgeting demo in which every number on screen can be flipped over and
 read as an equation.
 
-> **Status: unreleased.** Every package is `0.0.0` and `private`; nothing is
-> published to npm yet. See [Installation](./installation.md) for clone-and-build
-> instructions.
+> **Status: experimental.** The packages ride TanStack Table's linked `9.x`
+> release train and ship in lockstep with it. APIs may still change between
+> minors. See [Installation](./installation.md).
 
 ## Two roles in one dependency
 

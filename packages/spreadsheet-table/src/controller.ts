@@ -339,7 +339,13 @@ export function createSpreadsheetTable(
   let sub: { unsubscribe: () => void } | null = null
   api.refresh = () => invalidate(table)
   api.connect = () => {
-    sub ??= workbook.atoms.revision.subscribe(() => invalidate(table))
+    if (sub) return
+    sub = workbook.atoms.revision.subscribe(() => invalidate(table))
+    // Reconcile any revision that landed between construction and connect():
+    // the subscription was not live for it, so rebuild once to catch up. In the
+    // React path there is a construct→effect gap; the default path connects
+    // synchronously and this is a harmless no-op rebuild.
+    invalidate(table)
   }
   api.destroy = () => {
     sub?.unsubscribe()
