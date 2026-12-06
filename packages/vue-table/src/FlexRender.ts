@@ -28,12 +28,22 @@ export interface FlexRenderHeader {
  * @example flexRender(cell.column.columnDef.cell, cell.getContext())
  */
 export function flexRender(render: any, props: any): any {
+  // Vue SSR renders nothing for '' while the client creates an empty text
+  // node, which is a hydration mismatch. `null` renders the same on both.
+  if (render === '') {
+    return null
+  }
+
   if (render === null || render === undefined) {
     return render
   }
 
   if (typeof render === 'function') {
     const rendered = render(props)
+
+    if (rendered === '') {
+      return null
+    }
 
     if (rendered === null || rendered === undefined) {
       return rendered
