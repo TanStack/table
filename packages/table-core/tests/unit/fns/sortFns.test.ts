@@ -140,6 +140,12 @@ describe('sortFn_basic', () => {
   it('compares strings', () => {
     expect(cmp(sortFn_basic, 'a', 'b')).toBe(-1)
   })
+
+  it('orders NaN after a non-NaN', () => {
+    expect(cmp(sortFn_basic, Number.NaN, 1)).toBe(1)
+    expect(cmp(sortFn_basic, 1, Number.NaN)).toBe(-1)
+    expect(cmp(sortFn_basic, Number.NaN, Number.NaN)).toBe(0)
+  })
 })
 
 describe('compareAlphanumeric boundary chunks (filter-removal regression)', () => {
