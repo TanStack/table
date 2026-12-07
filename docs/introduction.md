@@ -29,7 +29,7 @@ Each approach has subtle tradeoffs. Understanding these subtleties will help you
 
 ### Component-based Table Libraries
 
-Component-based table libraries will typically supply you with a feature-rich drop-in solution and ready-to-use components/markup complete with styles/theming. [AG Grid](https://ag-grid.com/react-data-grid/?utm_source=reacttable&utm_campaign=githubreacttable) is a great example of this type of table library.
+Component-based table libraries will typically supply you with a feature-rich drop-in solution and ready-to-use components/markup complete with styles/theming.
 
 **Pros:**
 
@@ -45,8 +45,6 @@ Component-based table libraries will typically supply you with a feature-rich dr
 - Highly coupled to framework adapters and platforms
 
 **If you want a ready-to-use table and design/bundle-size are not hard requirements**, then you should consider using a component-based table library.
-
-There are a lot of component-based table libraries out there, but we believe [AG Grid](https://ag-grid.com/react-data-grid/?utm_source=reacttable&utm_campaign=githubreacttable) is the gold standard and is by far our favorite grid-sibling (don't tell the others 🤫).
 
 ### Headless Table Libraries
 
