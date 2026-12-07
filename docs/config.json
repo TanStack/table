@@ -388,15 +388,6 @@
       ]
     },
     {
-      "label": "Enterprise",
-      "children": [
-        {
-          "label": "AG Grid",
-          "to": "enterprise/ag-grid"
-        }
-      ]
-    },
-    {
       "label": "Examples",
       "children": [],
       "frameworks": [
