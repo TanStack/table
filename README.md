@@ -65,6 +65,12 @@ A headless table library for building powerful datagrids with full control over 
 - Sorting, filtering, grouping, aggregation & row selection
 - Lightweight, virtualizable & server‑side friendly
 
+> [!NOTE]
+> **TanStack Spreadsheet (experimental)** — a headless, framework-agnostic
+> spreadsheet engine (parser, dependency graph, evaluator) that projects into
+> TanStack Table. See the
+> [Spreadsheet docs](https://tanstack.com/table/latest/docs/spreadsheet/overview).
+
 ### <a href="https://tanstack.com/table">Read the Docs →</a>
 
 ## Using an AI Coding Agent?
