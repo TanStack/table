@@ -1,6 +1,7 @@
 import { describe, expect, test, vi } from 'vitest'
-import { defineComponent, h, isVNode } from 'vue'
-import { flexRender } from '../../src/FlexRender'
+import { createSSRApp, defineComponent, h, isVNode } from 'vue'
+import { renderToString } from 'vue/server-renderer'
+import { FlexRender, flexRender } from '../../src/FlexRender'
 
 describe('flexRender', () => {
   test('returns primitives, callbacks, VNodes, and component objects', () => {
@@ -11,6 +12,8 @@ describe('flexRender', () => {
 
     expect(flexRender(null, props)).toBeNull()
     expect(flexRender(undefined, props)).toBeUndefined()
+    expect(flexRender('', props)).toBeNull()
+    expect(flexRender(() => '', props)).toBeNull()
     expect(flexRender(0, props)).toBe(0)
     expect(flexRender(() => null, props)).toBeNull()
     expect(flexRender('Plain text', props)).toBe('Plain text')
@@ -42,5 +45,22 @@ describe('flexRender', () => {
     expect(isVNode(returnedComponentVNode)).toBe(true)
     expect(returnedComponentVNode.type).toBe(NameComponent)
     expect(returnedComponentVNode.props).toMatchObject(props)
+  })
+
+  test('renders an empty-string cell as an empty comment during SSR', async () => {
+    const app = createSSRApp({
+      render: () =>
+        h('td', [
+          h(FlexRender, {
+            cell: {
+              column: { columnDef: { cell: () => '' } },
+              getContext: () => ({}),
+            },
+          }),
+        ]),
+    })
+
+    // The client renders `null` as a comment node too, so hydration matches.
+    expect(await renderToString(app)).toBe('<td><!----></td>')
   })
 })
