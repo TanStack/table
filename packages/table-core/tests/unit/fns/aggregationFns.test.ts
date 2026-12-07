@@ -78,6 +78,16 @@ describe('aggregation function definitions', () => {
     expect(aggregationFn_median.aggregate(context([3, '2', 1, 2]))).toBe(2)
     expect(aggregationFn_median.aggregate(context([3, 1, 2]))).toBe(2)
     expect(aggregationFn_mean.aggregate(context([]))).toBeUndefined()
+    expect(
+      aggregationFn_mean.aggregate(
+        context([Number.MAX_VALUE, Number.MAX_VALUE]),
+      ),
+    ).toBe(Number.MAX_VALUE)
+    expect(
+      aggregationFn_mean.aggregate(
+        context([Number.MIN_VALUE, Number.MIN_VALUE]),
+      ),
+    ).toBe(Number.MIN_VALUE)
     expect(aggregationFn_median.aggregate(context([]))).toBeUndefined()
     expect(aggregationFn_mean.merge).toBeUndefined()
     expect(aggregationFn_median.merge).toBeUndefined()
