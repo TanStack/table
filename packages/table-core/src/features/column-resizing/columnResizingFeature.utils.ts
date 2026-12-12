@@ -106,6 +106,16 @@ export function header_getResizeHandler<
       if (event.touches.length > 1) {
         return
       }
+    } else if (
+      // Resizing is a primary-button gesture. Ignore middle/right presses so
+      // they neither start a drag nor re-enter the handler while a primary
+      // drag is active (which would attach a second set of listeners). A
+      // mousedown object without a `button` field (some tests construct plain
+      // events) is treated as the primary button.
+      typeof (event as MouseEvent).button === 'number' &&
+      (event as MouseEvent).button !== 0
+    ) {
+      return
     }
 
     const startSize = header_getSize(header)
@@ -240,7 +250,35 @@ export function header_getResizeHandler<
       _contextDocument || (typeof document !== 'undefined' ? document : null)
 
     const mouseEvents = {
-      moveHandler: (e: MouseEvent) => onMove(e.clientX),
+      moveHandler: (e: MouseEvent) => {
+        // A resize can lose its `mouseup`: switching tabs, taking a screenshot,
+        // or any other focus steal stops the release from reaching the page,
+        // and the listeners stay on the document with the drag still active.
+        // The next move is the only place left to notice — the button that
+        // started the gesture is no longer held, so the gesture is over.
+        //
+        // The primary (left) button is bit 0 of `buttons`. The gesture only
+        // lives while that bit is held: a missed mouseup may be revealed by a
+        // move with `buttons: 0`, or with another button still down (`buttons:
+        // 2` for right, `4` for middle). That move carries a position of its
+        // own, but it is not where the drag ended: the pointer travelled on
+        // after the primary button came up. Ending at it would size the column
+        // by how far the pointer drifted, so end at the last position observed
+        // while the primary button was still held.
+        if ((e.buttons & 1) === 0) {
+          mouseEvents.endAtLastHeldPosition()
+          return
+        }
+        onMove(e.clientX)
+      },
+      endAtLastHeldPosition: () => {
+        contextDocument?.removeEventListener(
+          'mousemove',
+          mouseEvents.moveHandler,
+        )
+        contextDocument?.removeEventListener('mouseup', mouseEvents.upHandler)
+        onEnd()
+      },
       upHandler: (e: MouseEvent) => {
         contextDocument?.removeEventListener(
           'mousemove',
