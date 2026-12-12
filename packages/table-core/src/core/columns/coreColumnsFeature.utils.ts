@@ -1,4 +1,4 @@
-import { makeObjectMap } from '../../utils'
+import { hasOwn, makeObjectMap } from '../../utils'
 import { orderLeafColumns } from '../featureStubs'
 import { constructColumn } from './constructColumn'
 import type { Table_Internal } from '../../types/Table'
@@ -137,6 +137,161 @@ function constructColumns<
   return columns
 }
 
+type ColumnCacheKind = 'value' | 'uniqueValue' | 'grouping'
+
+type ColumnDefSnapshot = {
+  accessorSource: unknown
+  getUniqueValues: unknown
+  getGroupingValue: unknown
+}
+
+const tableColumnCacheState = new WeakMap<
+  object,
+  {
+    columns: unknown
+    defaultColumn: unknown
+    defs: Map<string, ColumnDefSnapshot>
+    versions: Record<ColumnCacheKind, Record<string, number>>
+  }
+>()
+
+const rowCacheVersions = new WeakMap<
+  object,
+  Partial<Record<ColumnCacheKind, Record<string, number>>>
+>()
+
+function collectColumnDefs<
+  TFeatures extends TableFeatures,
+  TData extends RowData,
+>(
+  columns: ReadonlyArray<Column<TFeatures, TData, unknown>>,
+  target: Map<string, ColumnDefSnapshot>,
+): void {
+  for (let i = 0; i < columns.length; i++) {
+    const column = columns[i]
+    if (!column) {
+      continue
+    }
+    const def = column.columnDef as any
+    target.set(column.id, {
+      accessorSource: def.accessorFn ?? def.accessorKey,
+      getUniqueValues: def.getUniqueValues,
+      getGroupingValue: def.getGroupingValue,
+    })
+    if (column.columns.length) {
+      collectColumnDefs(column.columns, target)
+    }
+  }
+}
+
+function bumpCacheVersion(
+  versions: Record<string, number>,
+  columnId: string,
+): void {
+  versions[columnId] = (versions[columnId] ?? 0) + 1
+}
+
+function syncTableColumnCacheState<
+  TFeatures extends TableFeatures,
+  TData extends RowData,
+>(
+  table: Table_Internal<TFeatures, TData>,
+  columns: ReadonlyArray<Column<TFeatures, TData, unknown>>,
+): void {
+  const nextDefs = new Map<string, ColumnDefSnapshot>()
+  collectColumnDefs(columns, nextDefs)
+
+  const existing = tableColumnCacheState.get(table)
+  if (!existing) {
+    tableColumnCacheState.set(table, {
+      columns: table.options.columns,
+      defaultColumn: table.options.defaultColumn,
+      defs: nextDefs,
+      versions: {
+        value: makeObjectMap(),
+        uniqueValue: makeObjectMap(),
+        grouping: makeObjectMap(),
+      },
+    })
+    return
+  }
+
+  existing.columns = table.options.columns
+  existing.defaultColumn = table.options.defaultColumn
+
+  nextDefs.forEach((nextDef, id) => {
+    const prevDef = existing.defs.get(id)
+    if (!prevDef) {
+      return
+    }
+    if (prevDef.accessorSource !== nextDef.accessorSource) {
+      bumpCacheVersion(existing.versions.value, id)
+      bumpCacheVersion(existing.versions.uniqueValue, id)
+    } else if (prevDef.getUniqueValues !== nextDef.getUniqueValues) {
+      bumpCacheVersion(existing.versions.uniqueValue, id)
+    }
+    if (prevDef.getGroupingValue !== nextDef.getGroupingValue) {
+      bumpCacheVersion(existing.versions.grouping, id)
+    }
+  })
+
+  existing.defs.forEach((_, id) => {
+    if (!nextDefs.has(id)) {
+      bumpCacheVersion(existing.versions.value, id)
+      bumpCacheVersion(existing.versions.uniqueValue, id)
+      bumpCacheVersion(existing.versions.grouping, id)
+    }
+  })
+
+  existing.defs = nextDefs
+}
+
+export function hasFreshRowCache(
+  row: object,
+  table: Table_Internal<any, any>,
+  cache: Record<string, unknown> | undefined,
+  kind: ColumnCacheKind,
+  columnId: string,
+): boolean {
+  if (!cache || !hasOwn(cache, columnId)) {
+    return false
+  }
+  const state = tableColumnCacheState.get(table)
+  if (
+    !state ||
+    state.columns !== table.options.columns ||
+    state.defaultColumn !== table.options.defaultColumn
+  ) {
+    table.getAllColumns()
+  }
+  const currentVersion =
+    tableColumnCacheState.get(table)?.versions[kind][columnId] ?? 0
+  if (currentVersion === 0) {
+    return true
+  }
+  return rowCacheVersions.get(row)?.[kind]?.[columnId] === currentVersion
+}
+
+export function markRowCacheVersion(
+  row: object,
+  table: Table_Internal<any, any>,
+  kind: ColumnCacheKind,
+  columnId: string,
+): void {
+  const currentVersion =
+    tableColumnCacheState.get(table)?.versions[kind][columnId] ?? 0
+  if (currentVersion === 0) {
+    return
+  }
+  let versionsByKind = rowCacheVersions.get(row)
+  if (!versionsByKind) {
+    versionsByKind = makeObjectMap()
+    rowCacheVersions.set(row, versionsByKind)
+  }
+  const versions = (versionsByKind[kind] ??= makeObjectMap())
+  versions[columnId] = currentVersion
+}
+
 /**
  * Normalizes `options.columns` into the table's nested column tree.
  *
@@ -154,7 +309,9 @@ export function table_getAllColumns<
 >(
   table: Table_Internal<TFeatures, TData>,
 ): Array<Column<TFeatures, TData, unknown>> {
-  return constructColumns(table, table.options.columns)
+  const columns = constructColumns(table, table.options.columns)
+  syncTableColumnCacheState(table, columns)
+  return columns
 }
 
 /**

@@ -1,10 +1,14 @@
-import { makeObjectMap, skipFirstRun, tableMemo } from '../../utils'
+import { makeObjectMap, tableMemo } from '../../utils'
 import { table_getColumn } from '../../core/columns/coreColumnsFeature.utils'
 import {
   autoResetPageIndex,
   getCanGlobalFilter,
   getGlobalFilterFn,
 } from '../../core/featureStubs'
+import {
+  isDefaultColumnOnlyRowModel,
+  markDefaultColumnOnlyRowModel,
+} from '../../core/row-models/coreRowModelsFeature.utils'
 import { filterRows } from './filterRowsUtils'
 import { column_getFilterFn } from './columnFilteringFeature.utils'
 import type { RowData } from '../../types/type-utils'
@@ -35,6 +39,13 @@ export function createFilteredRowModel<
 >(): (table: Table<TFeatures, TData>) => () => RowModel<TFeatures, TData> {
   return (_table) => {
     const table = _table as unknown as Table_Internal<TFeatures, TData>
+    let hasRun = false
+    let previousPreFilteredRowModel: RowModel<TFeatures, TData> | undefined
+    let previousColumnFilters: unknown
+    let previousGlobalFilter: unknown
+    let previousColumns: unknown
+    let pendingAutoReset = false
+
     return tableMemo({
       feature: 'columnFilteringFeature',
       table,
@@ -43,9 +54,47 @@ export function createFilteredRowModel<
         table.getPreFilteredRowModel(),
         table.atoms.columnFilters?.get(),
         table.atoms.globalFilter?.get(),
+        table.options.columns,
+        table.options.defaultColumn,
       ],
-      fn: () => _createFilteredRowModel(table),
-      onAfterUpdate: skipFirstRun(() => autoResetPageIndex(table)),
+      fn: () => {
+        const preFilteredRowModel = table.getPreFilteredRowModel()
+        const columnFilters = table.atoms.columnFilters?.get()
+        const globalFilter = table.atoms.globalFilter?.get()
+        const columns = table.options.columns
+        const hasGlobalFilter =
+          globalFilter !== undefined &&
+          globalFilter !== null &&
+          globalFilter !== ''
+        const isFilterActive = Boolean(columnFilters?.length || hasGlobalFilter)
+        const nonDefaultChanged =
+          !hasRun ||
+          (preFilteredRowModel !== previousPreFilteredRowModel &&
+            !isDefaultColumnOnlyRowModel(preFilteredRowModel)) ||
+          columnFilters !== previousColumnFilters ||
+          globalFilter !== previousGlobalFilter ||
+          (isFilterActive && columns !== previousColumns)
+
+        previousPreFilteredRowModel = preFilteredRowModel
+        previousColumnFilters = columnFilters
+        previousGlobalFilter = globalFilter
+        previousColumns = columns
+
+        const nextRowModel = _createFilteredRowModel(table)
+        if (hasRun && nonDefaultChanged) {
+          pendingAutoReset = true
+        } else if (hasRun && nextRowModel !== preFilteredRowModel) {
+          markDefaultColumnOnlyRowModel(nextRowModel)
+        }
+        hasRun = true
+        return nextRowModel
+      },
+      onAfterUpdate: () => {
+        if (pendingAutoReset) {
+          pendingAutoReset = false
+          autoResetPageIndex(table)
+        }
+      },
     })
   }
 }

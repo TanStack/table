@@ -1,10 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import {
+  columnFilteringFeature,
   columnGroupingFeature,
   columnOrderingFeature,
   columnSizingFeature,
   columnVisibilityFeature,
   constructTable,
+  createFilteredRowModel,
+  createGroupedRowModel,
+  createSortedRowModel,
+  rowSortingFeature,
 } from '../../../../src'
 import {
   column_getFlatColumns,
@@ -347,5 +352,139 @@ describe('table_getDefaultColumnDef', () => {
     expect(
       table.getCoreRowModel().rows[0]?.getAllCells()[0]?.column.columnDef.size,
     ).toBe(50)
+  })
+
+  it('invalidates cached row values, unique values, and grouping values when defaultColumn accessors change', () => {
+    const rowFeatures = testFeatures({
+      columnGroupingFeature,
+      groupedRowModel: createGroupedRowModel(),
+    })
+    const twoRows: Array<Item> = [
+      { a: 'alpha', b: 'b1', c: 'c1' },
+      { a: 'beta', b: 'b2', c: 'c2' },
+    ]
+    const dynamicColumns: Array<ColumnDef<typeof rowFeatures, Item, any>> = [
+      { id: 'dyn' },
+      { accessorKey: 'b', id: 'b' },
+    ]
+    const table = constructTable<typeof rowFeatures, Item>({
+      features: rowFeatures,
+      columns: dynamicColumns,
+      data: twoRows,
+      initialState: { grouping: ['dyn'] },
+      defaultColumn: {
+        accessorFn: (row) => row.a.toUpperCase(),
+        getUniqueValues: (row) => [row.a.toUpperCase()],
+        getGroupingValue: (row) => `g1:${row.a}`,
+      },
+    })
+
+    const rows = table.getCoreRowModel().rows
+    // Read row 0 before changing defaultColumn, leaving row 1 unread.
+    expect(rows[0]?.getValue('dyn')).toBe('ALPHA')
+    expect(rows[0]?.getUniqueValues('dyn')).toEqual(['ALPHA'])
+    expect(rows[0]?.getGroupingValue('dyn')).toBe('g1:alpha')
+    expect(table.getGroupedRowModel().rows.map((r) => r.groupingValue)).toEqual(
+      ['g1:alpha', 'g1:beta'],
+    )
+
+    table.setOptions((prev) => ({
+      ...prev,
+      defaultColumn: {
+        accessorFn: (row) => row.c,
+        getUniqueValues: (row) => [row.c, row.b],
+        getGroupingValue: (row) => `g2:${row.c}`,
+      },
+    }))
+
+    expect(rows[0]?.getValue('dyn')).toBe('c1')
+    expect(rows[1]?.getValue('dyn')).toBe('c2')
+    expect(rows[0]?.getUniqueValues('dyn')).toEqual(['c1', 'b1'])
+    expect(rows[1]?.getUniqueValues('dyn')).toEqual(['c2', 'b2'])
+    expect(rows[0]?.getGroupingValue('dyn')).toBe('g2:c1')
+    expect(rows[1]?.getGroupingValue('dyn')).toBe('g2:c2')
+    expect(table.getGroupedRowModel().rows.map((r) => r.groupingValue)).toEqual(
+      ['g2:c1', 'g2:c2'],
+    )
+  })
+
+  it('recomputes filtered and sorted row models when defaultColumn filterFn or sortFn changes', () => {
+    const rowModelFeatures = testFeatures({
+      columnFilteringFeature,
+      rowSortingFeature,
+      filteredRowModel: createFilteredRowModel(),
+      sortedRowModel: createSortedRowModel(),
+    })
+    const rowsData: Array<Item> = [
+      { a: 'z', b: 'keep', c: '1' },
+      { a: 'a', b: 'drop', c: '2' },
+    ]
+    const cols: Array<ColumnDef<typeof rowModelFeatures, Item, any>> = [
+      { accessorKey: 'a', id: 'a' },
+      { accessorKey: 'b', id: 'b' },
+    ]
+    const table = constructTable<typeof rowModelFeatures, Item>({
+      features: rowModelFeatures,
+      columns: cols,
+      data: rowsData,
+      initialState: {
+        columnFilters: [{ id: 'b', value: 'keep' }],
+        sorting: [{ id: 'a', desc: false }],
+      },
+      defaultColumn: {
+        filterFn: (row, columnId, filterValue) =>
+          row.getValue(columnId) === filterValue,
+        sortFn: (rowA, rowB, columnId) =>
+          String(rowA.getValue(columnId)).localeCompare(
+            String(rowB.getValue(columnId)),
+          ),
+      },
+    })
+
+    expect(table.getFilteredRowModel().rows.map((r) => r.original.a)).toEqual([
+      'z',
+    ])
+    expect(table.getSortedRowModel().rows.map((r) => r.original.a)).toEqual([
+      'z',
+    ])
+
+    // Flip defaultColumn filterFn and sortFn.
+    table.setOptions((prev) => ({
+      ...prev,
+      defaultColumn: {
+        filterFn: () => true,
+        sortFn: (rowA, rowB, columnId) =>
+          String(rowB.getValue(columnId)).localeCompare(
+            String(rowA.getValue(columnId)),
+          ),
+      },
+    }))
+
+    expect(table.getFilteredRowModel().rows.map((r) => r.original.a)).toEqual([
+      'z',
+      'a',
+    ])
+    // Reverse comparator with desc: false puts 'z' before 'a'.
+    expect(table.getSortedRowModel().rows.map((r) => r.original.a)).toEqual([
+      'z',
+      'a',
+    ])
+
+    // Now sort with normal comparator on defaultColumn so 'a' comes first.
+    table.setOptions((prev) => ({
+      ...prev,
+      defaultColumn: {
+        filterFn: () => true,
+        sortFn: (rowA, rowB, columnId) =>
+          String(rowA.getValue(columnId)).localeCompare(
+            String(rowB.getValue(columnId)),
+          ),
+      },
+    }))
+
+    expect(table.getSortedRowModel().rows.map((r) => r.original.a)).toEqual([
+      'a',
+      'z',
+    ])
   })
 })

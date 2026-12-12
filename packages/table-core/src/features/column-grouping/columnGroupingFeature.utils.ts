@@ -1,4 +1,8 @@
-import { cloneState, hasOwn, setStateSlice } from '../../utils'
+import { cloneState, setStateSlice } from '../../utils'
+import {
+  hasFreshRowCache,
+  markRowCacheVersion,
+} from '../../core/columns/coreColumnsFeature.utils'
 import type { Column_Internal } from '../../types/Column'
 import type { CellData, RowData, Updater } from '../../types/type-utils'
 import type { TableFeatures } from '../../types/TableFeatures'
@@ -206,8 +210,16 @@ export function row_getGroupingValue<
   TFeatures extends TableFeatures,
   TData extends RowData,
 >(row: Row<TFeatures, TData> & Partial<Row_ColumnGrouping>, columnId: string) {
-  if (row._groupingValuesCache && hasOwn(row._groupingValuesCache, columnId)) {
-    return row._groupingValuesCache[columnId]
+  if (
+    hasFreshRowCache(
+      row,
+      row.table,
+      row._groupingValuesCache,
+      'grouping',
+      columnId,
+    )
+  ) {
+    return row._groupingValuesCache![columnId]
   }
 
   const column = row.table.getColumn(columnId) as Column_Internal<
@@ -225,6 +237,7 @@ export function row_getGroupingValue<
       row.index,
       row,
     )
+    markRowCacheVersion(row, row.table, 'grouping', columnId)
   }
 
   return row._groupingValuesCache?.[columnId]
