@@ -875,6 +875,91 @@ describe('header_getResizeHandler', () => {
       sizeAtRelease,
     )
   })
+
+  it('should ignore a non-primary mouseup while the primary button is still held', () => {
+    // Review finding (berktugates): the mouseup path ended the drag for any
+    // button. Releasing the right button while the left stays down
+    // (mouseup button:2, buttons:1) must not commit or tear down the gesture;
+    // only the later primary release commits, at its own position.
+    const table = makeTable(1, {
+      columnResizeMode: 'onEnd',
+    })
+    const sizingUpdates: Array<Record<string, number>> = []
+    table.options.onColumnSizingChange = (updater) => {
+      sizingUpdates.push(
+        typeof updater === 'function'
+          ? updater(table.atoms.columnSizing.get())
+          : updater,
+      )
+    }
+
+    const header = createTestResizeHeader(table)
+    const handler = header_getResizeHandler(header as any, document)
+    handler({ type: 'mousedown', clientX: 100, button: 0 })
+
+    document.dispatchEvent(
+      new MouseEvent('mousemove', { clientX: 140, buttons: 1 }),
+    )
+
+    // Right button released while the left button remains held.
+    document.dispatchEvent(
+      new MouseEvent('mouseup', {
+        clientX: 140,
+        button: 2,
+        buttons: 1,
+      }),
+    )
+    expect(table.atoms.columnResizing.get().isResizingColumn).toBe('firstName')
+    expect(sizingUpdates).toHaveLength(0)
+
+    // The real primary release is the only commit (x=195 -> size 245).
+    document.dispatchEvent(
+      new MouseEvent('mouseup', { clientX: 195, button: 0, buttons: 0 }),
+    )
+    expect(table.atoms.columnResizing.get().isResizingColumn).toBe(false)
+    expect(sizingUpdates).toHaveLength(1)
+    expect(sizingUpdates[0]!['firstName']).toBe(245)
+  })
+
+  it('should commit the last held position when a non-primary mouseup reveals a missed primary release', () => {
+    // Review finding (berktugates): with the left mouseup missed, the first
+    // event reporting no primary button can be a non-primary mouseup
+    // (button:2, buttons:0). End at the last primary-held move instead of
+    // the non-primary event's own position.
+    const table = makeTable(1, {
+      columnResizeMode: 'onEnd',
+    })
+    const sizingUpdates: Array<Record<string, number>> = []
+    table.options.onColumnSizingChange = (updater) => {
+      sizingUpdates.push(
+        typeof updater === 'function'
+          ? updater(table.atoms.columnSizing.get())
+          : updater,
+      )
+    }
+
+    const header = createTestResizeHeader(table)
+    const handler = header_getResizeHandler(header as any, document)
+    handler({ type: 'mousedown', clientX: 100, button: 0 })
+
+    // Last position while the primary button was held (x=140 -> size 190).
+    document.dispatchEvent(
+      new MouseEvent('mousemove', { clientX: 140, buttons: 1 }),
+    )
+
+    // A right-button release is the first event with buttons=0, at x=250.
+    document.dispatchEvent(
+      new MouseEvent('mouseup', {
+        clientX: 250,
+        button: 2,
+        buttons: 0,
+      }),
+    )
+
+    expect(table.atoms.columnResizing.get().isResizingColumn).toBe(false)
+    expect(sizingUpdates).toHaveLength(1)
+    expect(sizingUpdates[0]!['firstName']).toBe(190)
+  })
 })
 
 describe('passiveEventSupported', () => {

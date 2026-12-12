@@ -280,6 +280,21 @@ export function header_getResizeHandler<
         onEnd()
       },
       upHandler: (e: MouseEvent) => {
+        // A non-primary release (middle/right) must not end a left-button
+        // resize. While the primary bit is still set the left button remains
+        // held, so ignore this release and keep the listeners. If the primary
+        // bit is already clear, the primary mouseup was missed and this
+        // non-primary event only reveals the end; commit the last position the
+        // primary button held rather than this event's own clientX.
+        if (e.button !== 0) {
+          if ((e.buttons & 1) !== 0) {
+            return
+          }
+
+          mouseEvents.endAtLastHeldPosition()
+          return
+        }
+
         contextDocument?.removeEventListener(
           'mousemove',
           mouseEvents.moveHandler,
