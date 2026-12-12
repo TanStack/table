@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import {
   columnGroupingFeature,
   columnOrderingFeature,
+  columnSizingFeature,
+  columnVisibilityFeature,
   constructTable,
 } from '../../../../src'
 import {
@@ -300,5 +302,50 @@ describe('table_getDefaultColumnDef', () => {
     })
 
     expect(table_getDefaultColumnDef(table).header).toBe('custom header')
+  })
+
+  it('recomputes columns, headers, sizes, and cells when options.defaultColumn changes', () => {
+    const sizedFeatures = testFeatures({
+      columnSizingFeature,
+      columnVisibilityFeature,
+    })
+    const stableColumns: Array<ColumnDef<typeof sizedFeatures, Item, any>> = [
+      { accessorKey: 'a', id: 'a' },
+      { accessorKey: 'b', id: 'b', size: 220 },
+    ]
+    const table = constructTable<typeof sizedFeatures, Item>({
+      features: sizedFeatures,
+      columns: stableColumns,
+      data,
+      defaultColumn: { size: 100 },
+    })
+
+    expect(table.getColumn('a')?.getSize()).toBe(100)
+    expect(table.getColumn('b')?.getSize()).toBe(220)
+    expect(table.getTotalSize()).toBe(320)
+    expect(table.getHeaderGroups()[0]?.headers[0]?.getSize()).toBe(100)
+    expect(
+      table.getCoreRowModel().rows[0]?.getAllCells()[0]?.column.columnDef.size,
+    ).toBe(100)
+
+    table.setOptions((prev) => ({
+      ...prev,
+      defaultColumn: { size: 50 },
+    }))
+
+    expect(table.getColumn('a')?.columnDef.size).toBe(50)
+    expect(table.getColumn('a')?.getSize()).toBe(50)
+    expect(table.getColumn('b')?.getSize()).toBe(220)
+    expect(table.getAllLeafColumns().map((col) => col.getSize())).toEqual([
+      50, 220,
+    ])
+    expect(table.getVisibleLeafColumns().map((col) => col.getSize())).toEqual([
+      50, 220,
+    ])
+    expect(table.getHeaderGroups()[0]?.headers[0]?.getSize()).toBe(50)
+    expect(table.getTotalSize()).toBe(270)
+    expect(
+      table.getCoreRowModel().rows[0]?.getAllCells()[0]?.column.columnDef.size,
+    ).toBe(50)
   })
 })

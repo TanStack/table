@@ -9,6 +9,7 @@ import {
   render as testingLibraryRender,
 } from '@testing-library/react'
 import {
+  columnSizingFeature,
   createPaginatedRowModel,
   rowPaginationFeature,
   tableFeatures,
@@ -880,5 +881,47 @@ describe('useTable state subscriptions', () => {
     const errors = consoleError.mock.calls.flat().map(String).join('\n')
 
     expect(errors).not.toContain('The result of getSnapshot should be cached')
+  })
+
+  it('updates resolved column sizes when defaultColumn changes across renders', () => {
+    const sizingFeatures = tableFeatures({ columnSizingFeature })
+    const stableColumns: ReadonlyArray<
+      ColumnDef<typeof sizingFeatures, TestRow>
+    > = [{ accessorKey: 'id', id: 'id' }]
+    const stableData: ReadonlyArray<TestRow> = [{ id: 1 }]
+
+    function DefaultColumnHarness() {
+      const [defaultColumn, setDefaultColumn] = React.useState({ size: 200 })
+      const table = useTable({
+        features: sizingFeatures,
+        columns: stableColumns,
+        data: stableData,
+        defaultColumn,
+      })
+
+      return (
+        <>
+          <output aria-label="Column size">
+            {table.getHeaderGroups()[0]?.headers[0]?.getSize()}
+          </output>
+          <output aria-label="Total size">{table.getTotalSize()}</output>
+          <button onClick={() => setDefaultColumn({ size: 50 })}>
+            Shrink defaultColumn
+          </button>
+        </>
+      )
+    }
+
+    render(<DefaultColumnHarness />)
+
+    expect(text('Column size')).toBe('200')
+    expect(text('Total size')).toBe('200')
+
+    act(() => {
+      click('Shrink defaultColumn')
+    })
+
+    expect(text('Column size')).toBe('50')
+    expect(text('Total size')).toBe('50')
   })
 })

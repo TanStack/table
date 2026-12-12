@@ -41,6 +41,7 @@ export function createGroupedRowModel<
         table.atoms.grouping?.get(),
         table.getPreGroupedRowModel(),
         table.options.columns,
+        table.options.defaultColumn,
       ],
       fn: () => _createGroupedRowModel(table),
       onAfterUpdate: () => {
