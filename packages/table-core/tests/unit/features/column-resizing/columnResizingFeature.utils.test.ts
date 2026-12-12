@@ -801,13 +801,12 @@ describe('header_getResizeHandler', () => {
     ['middle', 1, 4],
     ['right', 2, 2],
   ])(
-    'should keep resizing while a %s-button drag holds its own button',
+    'should not start a resize on a %s-button mousedown',
     (_name, button, mask) => {
-      // `button` and `buttons` order the non-primary buttons differently: the
-      // middle button is `button: 1` but `buttons: 4`, the right one `button: 2`
-      // and `buttons: 2`. A mask derived by shifting the button value would end
-      // a middle-button drag on its first move and a right-button drag on one
-      // that still holds it.
+      // Column resizing is a primary-button gesture: a middle/right press must
+      // neither begin a drag nor attach listeners. `button` and `buttons` order
+      // the non-primary buttons differently (middle is button:1/buttons:4,
+      // right is button:2/buttons:2), but the gate is the press's own button.
       const table = makeTable(1, {
         columnResizeMode: 'onChange',
       })
@@ -824,22 +823,58 @@ describe('header_getResizeHandler', () => {
       const handler = header_getResizeHandler(header as any, document)
       handler({ type: 'mousedown', clientX: 100, button })
 
+      expect(table.atoms.columnResizing.get().isResizingColumn).toBe(false)
+
+      // Even a move holding that button must not track or size the column.
       document.dispatchEvent(
         new MouseEvent('mousemove', { clientX: 400, buttons: mask }),
       )
-      expect(table.atoms.columnResizing.get().isResizingColumn).toBe(
-        'firstName',
-      )
-      // the drag is still tracking the pointer, not merely still flagged as active
-      expect(table.atoms.columnResizing.get().deltaOffset).toBe(300)
-
-      // the initiating button comes up; nothing of the gesture is left
-      document.dispatchEvent(
-        new MouseEvent('mousemove', { clientX: 600, buttons: 0 }),
-      )
       expect(table.atoms.columnResizing.get().isResizingColumn).toBe(false)
+      expect(table.atoms.columnResizing.get().deltaOffset).toBeNull()
+      expect(sizingUpdates).toHaveLength(0)
     },
   )
+
+  it('should ignore a non-primary mousedown that arrives during a primary drag', () => {
+    // In a browser the right button can be pressed while a left-button resize
+    // is still active (and the left mouseup later goes missing). The second
+    // mousedown must not start a parallel right-button gesture or leak a second
+    // set of listeners; the original left gesture still ends when the primary
+    // bit clears, at the last position the left button held.
+    const table = makeTable(1, {
+      columnResizeMode: 'onChange',
+    })
+    const sizingUpdates: Array<Record<string, number>> = []
+    table.options.onColumnSizingChange = (updater) => {
+      sizingUpdates.push(
+        typeof updater === 'function'
+          ? updater(table.atoms.columnSizing.get())
+          : updater,
+      )
+    }
+
+    const header = createTestResizeHeader(table)
+    const handler = header_getResizeHandler(header as any, document)
+    handler({ type: 'mousedown', clientX: 100, button: 0 })
+
+    document.dispatchEvent(
+      new MouseEvent('mousemove', { clientX: 150, buttons: 1 }),
+    )
+    const sizeAtRelease = sizingUpdates[sizingUpdates.length - 1]!['firstName']
+
+    // A right-button press over the handle re-enters the mousedown handler.
+    handler({ type: 'mousedown', clientX: 150, button: 2 })
+
+    // The left button is gone (its mouseup was missed); only right is held.
+    document.dispatchEvent(
+      new MouseEvent('mousemove', { clientX: 400, buttons: 2 }),
+    )
+
+    expect(table.atoms.columnResizing.get().isResizingColumn).toBe(false)
+    expect(sizingUpdates[sizingUpdates.length - 1]!['firstName']).toBe(
+      sizeAtRelease,
+    )
+  })
 })
 
 describe('passiveEventSupported', () => {
