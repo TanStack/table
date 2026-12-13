@@ -179,13 +179,34 @@ function getAutoAggregationFnName(
   return undefined
 }
 
-/** Resolves the `sum` or `extent` definition inferred from the first core row. */
+/** Resolves the `sum` or `extent` definition inferred from the first non-nullish core row value. */
 export function column_getAutoAggregationFn<
   TFeatures extends TableFeatures,
   TData extends RowData,
   TValue extends CellData = CellData,
 >(column: Column_Internal<TFeatures, TData, TValue>) {
-  const value = column.table.getCoreRowModel().flatRows[0]?.getValue(column.id)
+  const rows = column.table.getCoreRowModel().flatRows
+  let value: unknown
+
+  // Nullable columns should be inferred from their first available value,
+  // rather than losing aggregation based on which row happens to lead.
+  for (let i = 0; i < rows.length; i++) {
+    const row = rows[i]!
+    const valuesCache = row._valuesCache as Record<string, unknown> | undefined
+    const hadCachedValue = valuesCache ? hasOwn(valuesCache, column.id) : false
+    const rowValue = row.getValue(column.id)
+
+    // Avoid leaving probe entries in _valuesCache, which would serve stale
+    // values if a column accessor is replaced with the same id and data.
+    if (valuesCache && !hadCachedValue && hasOwn(valuesCache, column.id)) {
+      delete valuesCache[column.id]
+    }
+
+    if (rowValue !== null && rowValue !== undefined) {
+      value = rowValue
+      break
+    }
+  }
 
   const name = getAutoAggregationFnName(value)
   if (!name) return undefined

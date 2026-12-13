@@ -263,7 +263,7 @@ export interface Column_RowAggregation<
   getAggregationValue: <TResult = ColumnAggregationValue<TFeatures>>(
     options?: AggregationValueOptions<TFeatures, TData>,
   ) => TResult
-  /** Infers `sum` for a numeric first row and `extent` for a Date first row. */
+  /** Infers `sum` or `extent` when the first non-nullish value is a number or valid Date. */
   getAutoAggregationFn: () =>
     AggregationFnDef<TFeatures, TData, any, any> | undefined
 }
