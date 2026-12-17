@@ -77,12 +77,16 @@ function _createGroupedRowModel<
   const rowModel = table.getPreGroupedRowModel()
   const grouping = table.atoms.grouping?.get()
 
-  if (!rowModel.rows.length || !grouping?.length) {
-    // A previous grouped pass rewrote depth/parentId on these shared row
-    // objects, shifting the whole tree down by the number of grouping levels.
-    // Restore the natural relationships all the way down, not just at the
-    // top level.
+  // A previous grouped pass rewrote depth/parentId on these shared row objects.
+  // Restore the natural tree first, including rows that are now filtered out.
+  // Filtering can also copy rows (and their rewritten values), so reset those.
+  const coreRowModel = table.getCoreRowModel()
+  resetRowRelationships(coreRowModel.rows, 0, undefined)
+  if (rowModel !== coreRowModel) {
     resetRowRelationships(rowModel.rows, 0, undefined)
+  }
+
+  if (!rowModel.rows.length || !grouping?.length) {
     return rowModel
   }
 

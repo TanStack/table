@@ -1,10 +1,16 @@
 import { describe, expect, it, vi } from 'vitest'
 import {
   aggregationFns,
+  columnFilteringFeature,
   columnGroupingFeature,
   constructTable,
+  createExpandedRowModel,
+  createFilteredRowModel,
   createGroupedRowModel,
+  filterFn_includesString,
   rowAggregationFeature,
+  rowExpandingFeature,
+  rowPinningFeature,
 } from '../../../../src'
 import { testFeatures } from '../../../fixtures/features'
 import { generateTestData } from '../../../fixtures/data/generateTestData'
@@ -548,5 +554,103 @@ describe('createGroupedRowModel rowsById', () => {
     // rowsById mirrors flatRows one-to-one
     expect(ids.length).toBe(rowModel.flatRows.length)
     expectUniqueFlatRowIds(rowModel)
+  })
+})
+
+describe('createGroupedRowModel rows left out of the current pass', () => {
+  const filterFeatures = testFeatures({
+    columnFilteringFeature,
+    columnGroupingFeature,
+    rowExpandingFeature,
+    rowPinningFeature,
+    filteredRowModel: createFilteredRowModel(),
+    groupedRowModel: createGroupedRowModel(),
+    expandedRowModel: createExpandedRowModel(),
+    filterFns: { includesString: filterFn_includesString },
+  })
+
+  interface StatusRow {
+    id: string
+    status: string
+  }
+
+  const statusColumns: Array<ColumnDef<typeof filterFeatures, StatusRow, any>> =
+    [{ accessorKey: 'status', id: 'status', filterFn: 'includesString' }]
+
+  const statusData: Array<StatusRow> = [
+    { id: 'row-a', status: 'open' },
+    { id: 'row-b', status: 'closed' },
+  ]
+
+  it('keeps a pinned row from a group that a filter removes', () => {
+    const table = constructTable<typeof filterFeatures, StatusRow>({
+      features: filterFeatures,
+      data: statusData,
+      columns: statusColumns,
+      getRowId: (row) => row.id,
+      initialState: {
+        grouping: ['status'],
+        expanded: { 'status:open': true },
+      },
+    })
+
+    table.getRow('row-a').pin('top')
+    expect(table.getTopRows().map((row) => row.id)).toEqual(['row-a'])
+
+    table.setColumnFilters([{ id: 'status', value: 'closed' }])
+
+    // keepPinnedRows defaults to true, so the pinned row stays even though
+    // its group is gone. It must not point at the removed group.
+    expect(table.getTopRows().map((row) => row.id)).toEqual(['row-a'])
+    const pinnedRow = table.getCoreRowModel().rowsById['row-a']!
+    expect(pinnedRow.depth).toBe(0)
+    expect(pinnedRow.parentId).toBeUndefined()
+
+    const grouped = table.getGroupedRowModel()
+    expect(grouped.rows.map((row) => row.id)).toEqual(['status:closed'])
+    expect(grouped.flatRows.map((row) => row.id)).toEqual([
+      'status:closed',
+      'row-b',
+    ])
+    expect(Object.keys(grouped.rowsById).sort()).toEqual([
+      'row-b',
+      'status:closed',
+    ])
+
+    table.setColumnFilters([])
+
+    const restored = table.getGroupedRowModel().rowsById['row-a']!
+    expect(restored.depth).toBe(1)
+    expect(restored.parentId).toBe('status:open')
+  })
+
+  it('clears group parents on filtered row copies when grouping moves to a missing column', () => {
+    const table = constructTable<typeof filterFeatures, StatusRow>({
+      features: filterFeatures,
+      data: statusData,
+      columns: statusColumns,
+      getRowId: (row) => row.id,
+      // Filtering from leaf rows copies every row it keeps, so the grouped
+      // pass sees copies, not the core row objects.
+      filterFromLeafRows: true,
+      initialState: {
+        grouping: ['status'],
+        columnFilters: [{ id: 'status', value: 'o' }],
+      },
+    })
+
+    expect(table.getGroupedRowModel().rowsById['row-a']!.parentId).toBe(
+      'status:open',
+    )
+
+    table.setGrouping(['missing'])
+
+    const rowModel = table.getGroupedRowModel()
+    expect(rowModel.rows.map((row) => row.id)).toEqual(['row-a', 'row-b'])
+    rowModel.rows.forEach((row) => {
+      expect(row.depth).toBe(0)
+      expect(row.parentId).toBeUndefined()
+      expect(row.getParentRow()).toBeUndefined()
+    })
   })
 })
