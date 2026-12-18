@@ -88,6 +88,10 @@ describe('aggregation function definitions', () => {
         context([Number.MIN_VALUE, Number.MIN_VALUE]),
       ),
     ).toBe(Number.MIN_VALUE)
+    expect(aggregationFn_mean.aggregate(context([10, 20, 100]))).toBe(130 / 3)
+    expect(
+      aggregationFn_mean.aggregate(context([Number.MAX_VALUE, Infinity])),
+    ).toBe(Infinity)
     expect(aggregationFn_median.aggregate(context([]))).toBeUndefined()
     expect(aggregationFn_mean.merge).toBeUndefined()
     expect(aggregationFn_median.merge).toBeUndefined()

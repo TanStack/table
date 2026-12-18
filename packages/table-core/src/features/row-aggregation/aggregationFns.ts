@@ -259,6 +259,8 @@ export const aggregationFn_mean = /* @__PURE__ */ constructAggregationFn<
   aggregate: (context) => {
     const rows = context.rows
     let count = 0
+    let sum = 0
+    // Running mean, used only when the sum of finite values overflows.
     let mean = 0
     for (let i = 0; i < rows.length; i++) {
       const value = context.getValue(rows[i]!)
@@ -266,10 +268,12 @@ export const aggregationFn_mean = /* @__PURE__ */ constructAggregationFn<
       const numberValue = typeof value === 'number' ? value : +value
       if (!Number.isNaN(numberValue)) {
         count++
+        sum += numberValue
         mean += (numberValue - mean) / count
       }
     }
-    return count ? mean : undefined
+    if (!count) return undefined
+    return Number.isFinite(sum) || !Number.isFinite(mean) ? sum / count : mean
   },
 })
 
