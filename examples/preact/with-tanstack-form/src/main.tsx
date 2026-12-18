@@ -1,19 +1,19 @@
-import { render } from 'preact'
-import { useCallback, useEffect, useMemo, useState } from 'preact/hooks'
 import { TanStackDevtools } from '@tanstack/preact-devtools'
-import { formDevtoolsPlugin } from '@tanstack/react-form-devtools'
 import { pacerDevtoolsPlugin } from '@tanstack/preact-pacer-devtools'
 import {
   tableDevtoolsPlugin,
   useTanStackTableDevtools,
 } from '@tanstack/preact-table-devtools'
+import { formDevtoolsPlugin } from '@tanstack/react-form-devtools'
+import { render } from 'preact'
+import { useCallback, useEffect, useMemo, useState } from 'preact/hooks'
 import { z } from 'zod'
-import { makeData } from './makeData'
 import { useAppForm } from './form'
+import { makeData } from './makeData'
 import { createAppColumnHelper, useAppTable } from './table'
-import type { appFeatures } from './table'
 import type { Row } from '@tanstack/preact-table'
 import type { Person } from './makeData'
+import type { appFeatures } from './table'
 import './index.css'
 
 /**

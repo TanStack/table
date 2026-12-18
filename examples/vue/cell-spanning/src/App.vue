@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { ref } from 'vue'
 import {
   FlexRender,
   cellSelectionFeature,
@@ -18,6 +17,7 @@ import {
   tableFeatures,
   useTable,
 } from '@tanstack/vue-table'
+import { ref } from 'vue'
 import { makeData, makeSummaryData } from './makeData'
 import type { Cell } from '@tanstack/vue-table'
 import type { Shift, SummaryRow } from './makeData'
@@ -197,7 +197,8 @@ const summaryTable = useTable({
         placeholder="Filter employees..."
         :value="
           (table.getColumn('employee')!.getFilterValue() as
-            string | undefined) ?? ''
+            | string
+            | undefined) ?? ''
         "
         @input="
           table

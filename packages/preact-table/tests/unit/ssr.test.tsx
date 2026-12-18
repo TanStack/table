@@ -1,7 +1,7 @@
 // @vitest-environment node
 
-import { forwardRef, memo } from 'preact/compat'
 import { renderToString } from 'preact-render-to-string'
+import { forwardRef, memo } from 'preact/compat'
 import { describe, expect, test, vi } from 'vitest'
 import { flexRender, stockFeatures, useTable } from '../../src'
 import type { ColumnDef } from '../../src'

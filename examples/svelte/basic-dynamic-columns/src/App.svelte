@@ -42,24 +42,22 @@
     },
   )
 
-  const table = createTable(
-    {
-      features,
-      get data() {
-        return data
-      },
-      get columns() {
-        return columns
-      },
-      debugTable: true,
+  const table = createTable({
+    features,
+    get data() {
+      return data
     },
-  )
+    get columns() {
+      return columns
+    },
+    debugTable: true,
+  })
 </script>
 
 <div class="demo-root">
   <p class="demo-note">
-    Columns, sort fns, filter fns, and filter components are all derived from the
-    data type of each field, not from a hard-coded column definition.
+    Columns, sort fns, filter fns, and filter components are all derived from
+    the data type of each field, not from a hard-coded column definition.
   </p>
   <div class="button-row">
     <button class="demo-button demo-button-sm" onclick={() => refreshData()}>
@@ -85,7 +83,7 @@
                       ? 'Toggle sorting'
                       : undefined}
                   >
-                    <FlexRender header={header} />
+                    <FlexRender {header} />
                     {#if header.column.getIsSorted() === 'asc'}
                       {' 🔼'}
                     {:else if header.column.getIsSorted() === 'desc'}
@@ -106,7 +104,7 @@
           <tr>
             {#each row.getAllCells() as cell (cell.id)}
               <td>
-                <FlexRender cell={cell} />
+                <FlexRender {cell} />
               </td>
             {/each}
           </tr>

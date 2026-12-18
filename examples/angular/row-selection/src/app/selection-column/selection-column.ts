@@ -1,5 +1,5 @@
-import { injectTableCellContext } from '@tanstack/angular-table'
 import { ChangeDetectionStrategy, Component, computed } from '@angular/core'
+import { injectTableCellContext } from '@tanstack/angular-table'
 import {
   injectFlexRenderCellContext,
   injectFlexRenderHeaderContext,

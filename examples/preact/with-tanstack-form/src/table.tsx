@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'preact/hooks'
+import { useDebouncedCallback } from '@tanstack/preact-pacer/debouncer'
 import {
   columnFilteringFeature,
   createFilteredRowModel,
@@ -13,9 +13,9 @@ import {
   sortFn_text,
   tableFeatures,
 } from '@tanstack/preact-table'
-import { useDebouncedCallback } from '@tanstack/preact-pacer/debouncer'
-import type { ComponentProps } from 'preact'
+import { useEffect, useState } from 'preact/hooks'
 import type { Column, PreactTable } from '@tanstack/preact-table'
+import type { ComponentProps } from 'preact'
 
 function SortIndicator() {
   const header = useHeaderContext()

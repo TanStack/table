@@ -1,4 +1,3 @@
-import Alpine from 'alpinejs'
 import {
   FlexRender,
   createColumnHelper,
@@ -12,6 +11,7 @@ import {
   tableFeatures,
 } from '@tanstack/alpine-table'
 import { createAtom } from '@tanstack/store'
+import Alpine from 'alpinejs'
 import { makeData } from './makeData'
 import './index.css'
 import type { PaginationState, SortingState } from '@tanstack/alpine-table'

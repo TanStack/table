@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 
-import { describe, expect, test, vi } from 'vitest'
-import { act, fireEvent, render, screen } from '@testing-library/svelte'
 import { createAtom } from '@tanstack/svelte-store'
+import { act, fireEvent, render, screen } from '@testing-library/svelte'
+import { describe, expect, test, vi } from 'vitest'
 import CallbackHarness from './fixtures/CallbackHarness.svelte'
 import PaginationHarness from './fixtures/PaginationHarness.svelte'
 import ReactivityHarness from './fixtures/ReactivityHarness.svelte'

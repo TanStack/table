@@ -1,6 +1,6 @@
 'use client'
 
-import * as React from 'react'
+import { Button, HStack, Stack } from '@chakra-ui/react'
 import {
   DndContext,
   PointerSensor,
@@ -9,10 +9,8 @@ import {
   useSensors,
 } from '@dnd-kit/core'
 import { arrayMove } from '@dnd-kit/sortable'
-import { Button, HStack, Stack } from '@chakra-ui/react'
 import { IconGripVertical, IconSettings } from '@tabler/icons-react'
-import type { DragEndEvent } from '@dnd-kit/core'
-import { useTableContext } from '@/hooks/table'
+import * as React from 'react'
 import {
   CheckboxField,
   FloatingPanel,
@@ -21,6 +19,8 @@ import {
   TextInput,
   verticalListSortingStrategy,
 } from '@/components/data-table/shared'
+import { useTableContext } from '@/hooks/table'
+import type { DragEndEvent } from '@dnd-kit/core'
 
 export function DataTableViewOptions(): React.ReactNode {
   const table = useTableContext()

@@ -1,4 +1,5 @@
 import { faker } from '@faker-js/faker'
+import { compareItems, rankItem } from '@tanstack/match-sorter-utils'
 import {
   aggregationFn_mean,
   aggregationFn_median,
@@ -21,7 +22,6 @@ import {
   tableFeatures,
 } from '@tanstack/solid-table'
 import { useTanStackTableDevtools } from '@tanstack/solid-table-devtools'
-import { compareItems, rankItem } from '@tanstack/match-sorter-utils'
 import {
   For,
   createEffect,
@@ -31,9 +31,7 @@ import {
   splitProps,
 } from 'solid-js'
 import { makeData } from './makeData'
-import type { JSX } from 'solid-js'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
-import type { Person } from './makeData'
 import type {
   Cell,
   Column,
@@ -43,6 +41,8 @@ import type {
   SortFn,
   TableFeatures,
 } from '@tanstack/solid-table'
+import type { JSX } from 'solid-js'
+import type { Person } from './makeData'
 
 interface FuzzyFilterMeta {
   itemRank?: RankingInfo

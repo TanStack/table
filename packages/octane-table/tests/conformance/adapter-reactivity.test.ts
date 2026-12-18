@@ -1,6 +1,5 @@
 import { flushSync } from 'octane'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { mount, nextPaint } from '../_helpers'
 import {
   ExternalAtomHarness,
   OwnershipHarness,
@@ -16,6 +15,7 @@ import {
   sourceCapture,
   suspendedCapture,
 } from '../_fixtures/adapter-reactivity.tsrx'
+import { mount, nextPaint } from '../_helpers'
 
 async function flush() {
   for (let index = 0; index < 3; index++) {

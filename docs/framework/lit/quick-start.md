@@ -15,10 +15,10 @@ npm install @tanstack/lit-table
 The component below is complete. Paste it into a Lit app and you will see a working table. The `@tanstack/lit-table` adapter is built around `TableController`, a Lit `ReactiveController` that constructs the table once, subscribes the host to state changes, and gives you a fresh table instance on each render pass.
 
 ```ts
+import { FlexRender, TableController, tableFeatures } from '@tanstack/lit-table'
 import { LitElement, html } from 'lit'
 import { customElement, state } from 'lit/decorators.js'
 import { repeat } from 'lit/directives/repeat.js'
-import { FlexRender, TableController, tableFeatures } from '@tanstack/lit-table'
 import type { ColumnDef } from '@tanstack/lit-table'
 
 // 1. Define the shape of your data

@@ -65,25 +65,27 @@
   ])
 
   let data = $state(makeData(10_000))
-  const refreshData = () => { data = makeData(10_000) }
-  const stressTest = () => { data = makeData(1_000_000) }
+  const refreshData = () => {
+    data = makeData(10_000)
+  }
+  const stressTest = () => {
+    data = makeData(1_000_000)
+  }
 
-  const table = createAppTable(
-    {
-      columns,
-      get data() {
-        return data
-      },
-      // initialState: { grouping: ['status'] }, // group by a column on first render
-      // atoms: { grouping: groupingAtom }, // preferred: own grouping state with an external atom
-      // state: { grouping }, // classic controlled state; pair with onGroupingChange
-      // onGroupingChange: setGrouping,
-      // enableGrouping: false, // disable grouping for every column; default true
-      // groupedColumnMode: 'remove', // remove grouped columns instead of moving them to the start; default 'reorder'
-      // manualGrouping: true, // pass rows that are already grouped, for example from a server
-      debugTable: true,
+  const table = createAppTable({
+    columns,
+    get data() {
+      return data
     },
-  )
+    // initialState: { grouping: ['status'] }, // group by a column on first render
+    // atoms: { grouping: groupingAtom }, // preferred: own grouping state with an external atom
+    // state: { grouping }, // classic controlled state; pair with onGroupingChange
+    // onGroupingChange: setGrouping,
+    // enableGrouping: false, // disable grouping for every column; default true
+    // groupedColumnMode: 'remove', // remove grouped columns instead of moving them to the start; default 'reorder'
+    // manualGrouping: true, // pass rows that are already grouped, for example from a server
+    debugTable: true,
+  })
   const pagination = $derived(table.atoms.pagination.get())
 </script>
 
@@ -95,8 +97,7 @@
   <div class="spacer-sm"></div>
   <table>
     <thead>
-      {#each table.getHeaderGroups() as headerGroup (headerGroup.id)
-      }
+      {#each table.getHeaderGroups() as headerGroup (headerGroup.id)}
         <tr>
           {#each headerGroup.headers as header (header.id)}
             <th colSpan={header.colSpan}>
@@ -115,7 +116,7 @@
                     </button>
                   {/if}
                   {' '}
-                  <FlexRender header={header} />
+                  <FlexRender {header} />
                 </div>
               {/if}
             </th>
@@ -131,8 +132,8 @@
               style:background={cell.getIsGrouped()
                 ? '#0aff0082'
                 : cell.getIsPlaceholder()
-                    ? '#ff000042'
-                    : 'white'}
+                  ? '#ff000042'
+                  : 'white'}
             >
               {#if cell.getIsGrouped()}
                 <button
@@ -145,11 +146,11 @@
                     👉
                   {/if}
                   {' '}
-                  <FlexRender cell={cell} />
+                  <FlexRender {cell} />
                   {' '}({row.subRows.length.toLocaleString()})
                 </button>
               {:else if !cell.getIsPlaceholder() && !row.getIsGrouped()}
-                <FlexRender cell={cell} />
+                <FlexRender {cell} />
               {/if}
             </td>
           {/each}
@@ -161,8 +162,7 @@
   <div class="controls">
     <button
       class="demo-button demo-button-sm"
-      onclick={() => table.setPageIndex(0)
-      }
+      onclick={() => table.setPageIndex(0)}
       disabled={!table.getCanPreviousPage()}
     >
       {'<<'}
@@ -213,7 +213,8 @@
     </span>
     <select
       value={pagination.pageSize}
-      onchange={(e) => table.setPageSize(Number((e.target as HTMLSelectElement).value))}
+      onchange={(e) =>
+        table.setPageSize(Number((e.target as HTMLSelectElement).value))}
     >
       {#each [10, 20, 30, 40, 50] as pageSize}
         <option value={pageSize}>Show {pageSize}</option>
@@ -221,5 +222,9 @@
     </select>
   </div>
   <div>{table.getRowModel().rows.length.toLocaleString()} Rows</div>
-  <pre data-testid="table-state">{JSON.stringify(table.store.get(), null, 2)}</pre>
+  <pre data-testid="table-state">{JSON.stringify(
+      table.store.get(),
+      null,
+      2,
+    )}</pre>
 </div>

@@ -18,9 +18,9 @@ import {
   table_resetColumnOrder,
   table_setColumnOrder,
 } from '../../../../src/static-functions'
-import { testFeatures } from '../../../fixtures/features'
 import { generateTestColumnDefs } from '../../../fixtures/data/generateTestColumnDefs'
 import { generateTestData } from '../../../fixtures/data/generateTestData'
+import { testFeatures } from '../../../fixtures/features'
 import { getUpdaterResult } from '../../../helpers/testUtils'
 import type { Table, TableOptions } from '../../../../src'
 import type { Person } from '../../../fixtures/data/types'

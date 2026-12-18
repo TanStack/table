@@ -5,11 +5,11 @@ import {
   makeObjectMap,
   setStateSlice,
 } from '../../utils'
-import type { GroupingState } from '../column-grouping/columnGroupingFeature.types'
-import type { CellData, RowData, Updater } from '../../types/type-utils'
-import type { TableFeatures } from '../../types/TableFeatures'
-import type { Table_Internal } from '../../types/Table'
 import type { Column, Column_Internal } from '../../types/Column'
+import type { Table_Internal } from '../../types/Table'
+import type { TableFeatures } from '../../types/TableFeatures'
+import type { CellData, RowData, Updater } from '../../types/type-utils'
+import type { GroupingState } from '../column-grouping/columnGroupingFeature.types'
 import type { ColumnPinningPosition } from '../column-pinning/columnPinningFeature.types'
 import type {
   ColumnIndexes,

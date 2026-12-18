@@ -7,7 +7,9 @@
   import { Button } from '@/lib/components/ui/button'
   import * as Select from '@/lib/components/ui/select'
 
-  let { pageSizeOptions = [10, 20, 30, 40, 50, Infinity] }: {
+  let {
+    pageSizeOptions = [10, 20, 30, 40, 50, Infinity],
+  }: {
     pageSizeOptions?: Array<number>
   } = $props()
 
@@ -22,7 +24,9 @@
     {table.getFilteredSelectedRowModel().rows.length.toLocaleString()} of{' '}
     {table.getFilteredRowModel().rows.length.toLocaleString()} row(s) selected.
   </div>
-  <div class="flex flex-col-reverse items-center gap-4 sm:flex-row sm:gap-6 lg:gap-8">
+  <div
+    class="flex flex-col-reverse items-center gap-4 sm:flex-row sm:gap-6 lg:gap-8"
+  >
     <div class="flex items-center space-x-2">
       <p class="whitespace-nowrap font-medium text-sm">Rows per page</p>
       <!-- bits-ui's Select has no SelectValue part — the trigger renders the

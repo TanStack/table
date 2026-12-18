@@ -13,12 +13,12 @@ Want to skip to the implementation? Check out these Alpine examples:
 Here's how you set up your table to use cell selection features. Adding the cell selection feature enables the related APIs.
 
 ```ts
-import Alpine from 'alpinejs'
 import {
   createTable,
   tableFeatures,
   cellSelectionFeature,
 } from '@tanstack/alpine-table'
+import Alpine from 'alpinejs'
 
 const features = tableFeatures({ cellSelectionFeature })
 
@@ -92,13 +92,13 @@ Ranges are applied in order. An omitted `operation` is an inclusion for backward
 If you need access to the selection elsewhere in your application, you can own the state slice yourself. The recommended way in v9 is an external atom passed through the `atoms` table option.
 
 ```ts
-import { createAtom } from '@tanstack/store'
 import {
   createTable,
   tableFeatures,
   cellSelectionFeature,
   type CellSelectionState,
 } from '@tanstack/alpine-table'
+import { createAtom } from '@tanstack/store'
 
 const features = tableFeatures({ cellSelectionFeature })
 const cellSelectionAtom = createAtom<CellSelectionState>([])
@@ -274,8 +274,8 @@ Cell selection ships no keyboard handling of its own. Instead it exposes imperat
 `direction` is `'up'`, `'down'`, `'left'`, or `'right'`.
 
 ```ts
-import Alpine from 'alpinejs'
 import { createHotkeysScope, hotkeysPlugin } from '@tanstack/alpine-hotkeys'
+import Alpine from 'alpinejs'
 
 Alpine.plugin(hotkeysPlugin)
 

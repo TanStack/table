@@ -1,6 +1,6 @@
-import React from 'react'
 import { TanStackDevtools } from '@tanstack/react-devtools'
-import ReactDOM from 'react-dom/client'
+import { useDebouncedCallback } from '@tanstack/react-pacer/debouncer'
+import { useCreateAtom } from '@tanstack/react-store'
 import {
   columnFilteringFeature,
   createColumnHelper,
@@ -18,12 +18,12 @@ import {
   tableDevtoolsPlugin,
   useTanStackTableDevtools,
 } from '@tanstack/react-table-devtools'
-import { useDebouncedCallback } from '@tanstack/react-pacer/debouncer'
-import { useCreateAtom } from '@tanstack/react-store'
+import React from 'react'
+import ReactDOM from 'react-dom/client'
 import { makeData } from './makeData'
+import type { Column, RowSelectionState, Table } from '@tanstack/react-table'
 import type { HTMLProps } from 'react'
 import type { Person } from './makeData'
-import type { Column, RowSelectionState, Table } from '@tanstack/react-table'
 import './index.css'
 
 const features = tableFeatures({

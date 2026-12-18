@@ -1,10 +1,8 @@
-import clsx from 'clsx'
-
 import { ActionIcon, Tooltip } from '@mantine/core'
+import clsx from 'clsx'
 import { parseFromValuesOrFunc } from '../../utils/utils'
 import classes from './MRT_ExpandAllButton.module.css'
 import type { ActionIconProps } from '@mantine/core'
-
 import type { MRT_RowData, MRT_TableInstance } from '../../types'
 
 interface Props<TData extends MRT_RowData> extends ActionIconProps {

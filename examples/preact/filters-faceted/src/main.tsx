@@ -1,6 +1,4 @@
-import { render } from 'preact'
-import { useEffect, useMemo, useState } from 'preact/hooks'
-import './index.css'
+import { useDebouncedCallback } from '@tanstack/preact-pacer/debouncer'
 import {
   columnFacetingFeature,
   columnFilteringFeature,
@@ -18,10 +16,12 @@ import {
   tableFeatures,
   useTable,
 } from '@tanstack/preact-table'
-import { useDebouncedCallback } from '@tanstack/preact-pacer/debouncer'
+import './index.css'
+import { render } from 'preact'
+import { useEffect, useMemo, useState } from 'preact/hooks'
 import { makeData } from './makeData'
-import type { JSX } from 'preact'
 import type { Column } from '@tanstack/preact-table'
+import type { JSX } from 'preact'
 import type { Person } from './makeData'
 
 // allows us to define custom properties for our columns

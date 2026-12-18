@@ -72,28 +72,30 @@
   ]
 
   let data = $state(makeData(1_000))
-  const refreshData = () => { data = makeData(1_000) }
-  const stressTest = () => { data = makeData(1_000_000) }
+  const refreshData = () => {
+    data = makeData(1_000)
+  }
+  const stressTest = () => {
+    data = makeData(1_000_000)
+  }
 
   const columns = defaultColumns
 
-  const table = createTable(
-    {
-      features,
-      columns,
-      get data() {
-        return data
-      },
-      // initialState: { columnPinning: { start: ['firstName'], end: [] } }, // `start`/`end` follow layout direction
-      // atoms: { columnPinning: columnPinningAtom }, // preferred: own pinning state with an external atom
-      // state: { columnPinning }, // classic controlled state; pair with onColumnPinningChange
-      // onColumnPinningChange: setColumnPinning,
-      // enableColumnPinning: false, // disable pinning for every column; default true
-      debugTable: true,
-      debugHeaders: true,
-      debugColumns: true,
+  const table = createTable({
+    features,
+    columns,
+    get data() {
+      return data
     },
-  )
+    // initialState: { columnPinning: { start: ['firstName'], end: [] } }, // `start`/`end` follow layout direction
+    // atoms: { columnPinning: columnPinningAtom }, // preferred: own pinning state with an external atom
+    // state: { columnPinning }, // classic controlled state; pair with onColumnPinningChange
+    // onColumnPinningChange: setColumnPinning,
+    // enableColumnPinning: false, // disable pinning for every column; default true
+    debugTable: true,
+    debugHeaders: true,
+    debugColumns: true,
+  })
 
   const randomizeColumns = () => {
     table.setColumnOrder(
@@ -133,7 +135,10 @@
   </div>
   <div class="spacer-md"></div>
   <div class="button-row">
-    <button onclick={() => randomizeColumns()} class="demo-button demo-button-sm">
+    <button
+      onclick={() => randomizeColumns()}
+      class="demo-button demo-button-sm"
+    >
       Shuffle Columns
     </button>
   </div>
@@ -145,14 +150,13 @@
   <div class="split-tables">
     <table class="outlined-table">
       <thead>
-        {#each table.getStartHeaderGroups() as headerGroup (headerGroup.id)
-        }
+        {#each table.getStartHeaderGroups() as headerGroup (headerGroup.id)}
           <tr>
             {#each headerGroup.headers as header (header.id)}
               <th colSpan={header.colSpan}>
                 <div class="nowrap">
                   {#if !header.isPlaceholder}
-                    <FlexRender header={header} />
+                    <FlexRender {header} />
                   {/if}
                 </div>
                 {#if !header.isPlaceholder && header.column.getCanPin()}
@@ -193,7 +197,7 @@
           <tr>
             {#each row.getStartVisibleCells() as cell (cell.id)}
               <td>
-                <FlexRender cell={cell} />
+                <FlexRender {cell} />
               </td>
             {/each}
           </tr>
@@ -202,14 +206,13 @@
     </table>
     <table class="outlined-table">
       <thead>
-        {#each table.getCenterHeaderGroups() as headerGroup (headerGroup.id)
-        }
+        {#each table.getCenterHeaderGroups() as headerGroup (headerGroup.id)}
           <tr>
             {#each headerGroup.headers as header (header.id)}
               <th colSpan={header.colSpan}>
                 <div class="nowrap">
                   {#if !header.isPlaceholder}
-                    <FlexRender header={header} />
+                    <FlexRender {header} />
                   {/if}
                 </div>
                 {#if !header.isPlaceholder && header.column.getCanPin()}
@@ -250,7 +253,7 @@
           <tr>
             {#each row.getCenterVisibleCells() as cell (cell.id)}
               <td>
-                <FlexRender cell={cell} />
+                <FlexRender {cell} />
               </td>
             {/each}
           </tr>
@@ -259,14 +262,13 @@
     </table>
     <table class="outlined-table">
       <thead>
-        {#each table.getEndHeaderGroups() as headerGroup (headerGroup.id)
-        }
+        {#each table.getEndHeaderGroups() as headerGroup (headerGroup.id)}
           <tr>
             {#each headerGroup.headers as header (header.id)}
               <th colSpan={header.colSpan}>
                 <div class="nowrap">
                   {#if !header.isPlaceholder}
-                    <FlexRender header={header} />
+                    <FlexRender {header} />
                   {/if}
                 </div>
                 {#if !header.isPlaceholder && header.column.getCanPin()}
@@ -307,7 +309,7 @@
           <tr>
             {#each row.getEndVisibleCells() as cell (cell.id)}
               <td>
-                <FlexRender cell={cell} />
+                <FlexRender {cell} />
               </td>
             {/each}
           </tr>
@@ -315,6 +317,9 @@
       </tbody>
     </table>
   </div>
-  <pre data-testid="table-state">{JSON.stringify(table.store.get(), null, 2)
-  }</pre>
+  <pre data-testid="table-state">{JSON.stringify(
+      table.store.get(),
+      null,
+      2,
+    )}</pre>
 </div>

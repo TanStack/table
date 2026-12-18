@@ -1,11 +1,11 @@
+import type { Row } from '../../types/Row'
+import type { TableFeatures } from '../../types/TableFeatures'
+import type { RowData } from '../../types/type-utils'
 import type {
   CreatedFilterFn,
   ExtractFilterMeta,
   FilterFnDef,
 } from './columnFilteringFeature.types'
-import type { RowData } from '../../types/type-utils'
-import type { TableFeatures } from '../../types/TableFeatures'
-import type { Row } from '../../types/Row'
 
 /**
  * Builds a `FilterFn` from a value-level comparator plus optional resolvers.

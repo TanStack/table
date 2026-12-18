@@ -1,9 +1,9 @@
 import Paper from '@mui/material/Paper'
 import { useTheme } from '@mui/material/styles'
+import { useMRTContext } from '../../hooks/mrtTableHook'
 import { parseFromValuesOrFunc } from '../../utils/utils'
 import { MRT_BottomToolbar } from '../toolbar/MRT_BottomToolbar'
 import { MRT_TopToolbar } from '../toolbar/MRT_TopToolbar'
-import { useMRTContext } from '../../hooks/mrtTableHook'
 import { MRT_TableContainer } from './MRT_TableContainer'
 import type { PaperProps } from '@mui/material/Paper'
 

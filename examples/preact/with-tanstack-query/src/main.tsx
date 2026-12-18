@@ -1,5 +1,3 @@
-import { render } from 'preact'
-import { useState } from 'preact/hooks'
 import { TanStackDevtools } from '@tanstack/preact-devtools'
 import {
   QueryClient,
@@ -22,6 +20,8 @@ import {
   tableDevtoolsPlugin,
   useTanStackTableDevtools,
 } from '@tanstack/preact-table-devtools'
+import { render } from 'preact'
+import { useState } from 'preact/hooks'
 import { fetchData, fetchInfiniteData } from './fetchData'
 import './index.css'
 import type {

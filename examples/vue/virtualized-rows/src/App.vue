@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import './index.css'
-import { computed, h, ref } from 'vue'
 import {
   FlexRender,
   columnSizingFeature,
@@ -14,6 +13,7 @@ import {
   useTable,
 } from '@tanstack/vue-table'
 import { useVirtualizer } from '@tanstack/vue-virtual'
+import { computed, h, ref } from 'vue'
 import IndeterminateCheckbox from './IndeterminateCheckbox.vue'
 import { makeData } from './makeData'
 import type { ColumnDef, Row } from '@tanstack/vue-table'

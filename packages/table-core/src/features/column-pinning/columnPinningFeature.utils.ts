@@ -1,19 +1,19 @@
-import { buildHeaderGroups } from '../../core/headers/buildHeaderGroups'
 import {
   getIsColumnVisible,
   getVisibleCells,
   getVisibleCellsByColumnId,
   getVisibleLeafColumns,
 } from '../../core/featureStubs'
+import { buildHeaderGroups } from '../../core/headers/buildHeaderGroups'
 import { callMemoOrStaticFn, cloneState, setStateSlice } from '../../utils'
+import type { Cell } from '../../types/Cell'
+import type { Column, Column_Internal } from '../../types/Column'
 import type { Header } from '../../types/Header'
 import type { HeaderGroup } from '../../types/HeaderGroup'
-import type { Cell } from '../../types/Cell'
 import type { Row } from '../../types/Row'
-import type { CellData, RowData, Updater } from '../../types/type-utils'
-import type { TableFeatures } from '../../types/TableFeatures'
 import type { Table_Internal } from '../../types/Table'
-import type { Column, Column_Internal } from '../../types/Column'
+import type { TableFeatures } from '../../types/TableFeatures'
+import type { CellData, RowData, Updater } from '../../types/type-utils'
 import type {
   ColumnPinningPosition,
   ColumnPinningState,

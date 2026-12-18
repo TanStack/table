@@ -37,20 +37,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Setup Node
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version: 22.13.0
-
-      - name: Install pnpm
-        run: npm install --global "$(node -p 'require("./package.json").packageManager')"
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+      - name: Setup Tools
+        uses: tanstack/config/.github/setup@e3cc8e6ec57318842dd54ffba909c99357530f67 # v1.0.0
 
       - name: Validate skills and examples
         run: pnpm test:skills

@@ -1,14 +1,5 @@
 'use client'
 
-import * as React from 'react'
-import {
-  DndContext,
-  PointerSensor,
-  closestCenter,
-  useSensor,
-  useSensors,
-} from '@dnd-kit/core'
-import { arrayMove } from '@dnd-kit/sortable'
 import {
   Badge,
   Button,
@@ -18,12 +9,19 @@ import {
   Text,
 } from '@chakra-ui/react'
 import {
+  DndContext,
+  PointerSensor,
+  closestCenter,
+  useSensor,
+  useSensors,
+} from '@dnd-kit/core'
+import { arrayMove } from '@dnd-kit/sortable'
+import {
   IconArrowsSort,
   IconGripVertical,
   IconTrash,
 } from '@tabler/icons-react'
-import type { DragEndEvent } from '@dnd-kit/core'
-import { useTableContext } from '@/hooks/table'
+import * as React from 'react'
 import {
   FloatingPanel,
   SelectField,
@@ -31,6 +29,8 @@ import {
   SortableFrame,
   verticalListSortingStrategy,
 } from '@/components/data-table/shared'
+import { useTableContext } from '@/hooks/table'
+import type { DragEndEvent } from '@dnd-kit/core'
 
 export function DataTableSortList(): React.ReactNode {
   const table = useTableContext()

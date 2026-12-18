@@ -1,9 +1,9 @@
 <script lang="ts">
   import Check from '@lucide/svelte/icons/check'
-  import type { Snippet } from 'svelte'
   import { CommandItem } from '@/lib/components/ui/command'
   import { cn } from '@/lib/utils'
   import { useFacetedContext } from './faceted-context'
+  import type { Snippet } from 'svelte'
 
   let {
     value,
