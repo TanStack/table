@@ -1245,8 +1245,8 @@ importers:
         specifier: ^10.6.0
         version: 10.6.0
       '@tanstack/angular-devtools':
-        specifier: ^0.0.14
-        version: 0.0.14(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(csstype@3.2.4)
+        specifier: ^0.0.16
+        version: 0.0.16(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(csstype@3.2.4)
       '@tanstack/angular-table':
         specifier: workspace:*
         version: link:../../../packages/angular-table
@@ -1343,8 +1343,8 @@ importers:
         specifier: ^10.6.0
         version: 10.6.0
       '@tanstack/angular-devtools':
-        specifier: ^0.0.14
-        version: 0.0.14(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(csstype@3.2.4)
+        specifier: ^0.0.16
+        version: 0.0.16(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(csstype@3.2.4)
       '@tanstack/angular-store':
         specifier: ^0.11.3
         version: 0.11.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))
@@ -1395,8 +1395,8 @@ importers:
         specifier: ^10.6.0
         version: 10.6.0
       '@tanstack/angular-devtools':
-        specifier: ^0.0.14
-        version: 0.0.14(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(csstype@3.2.4)
+        specifier: ^0.0.16
+        version: 0.0.16(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(csstype@3.2.4)
       '@tanstack/angular-store':
         specifier: ^0.11.3
         version: 0.11.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))
@@ -1450,8 +1450,8 @@ importers:
         specifier: ^10.6.0
         version: 10.6.0
       '@tanstack/angular-devtools':
-        specifier: ^0.0.14
-        version: 0.0.14(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(csstype@3.2.4)
+        specifier: ^0.0.16
+        version: 0.0.16(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(csstype@3.2.4)
       '@tanstack/angular-table':
         specifier: workspace:*
         version: link:../../../packages/angular-table
@@ -1505,8 +1505,8 @@ importers:
         specifier: ^10.6.0
         version: 10.6.0
       '@tanstack/angular-devtools':
-        specifier: ^0.0.14
-        version: 0.0.14(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(csstype@3.2.4)
+        specifier: ^0.0.16
+        version: 0.0.16(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(csstype@3.2.4)
       '@tanstack/angular-hotkeys':
         specifier: ^1.0.0
         version: 1.0.0(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))
@@ -1974,8 +1974,8 @@ importers:
         specifier: ^10.6.0
         version: 10.6.0
       '@tanstack/angular-devtools':
-        specifier: ^0.0.14
-        version: 0.0.14(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(csstype@3.2.4)
+        specifier: ^0.0.16
+        version: 0.0.16(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(csstype@3.2.4)
       '@tanstack/angular-table':
         specifier: workspace:*
         version: link:../../../packages/angular-table
@@ -2495,8 +2495,8 @@ importers:
         specifier: ^10.6.0
         version: 10.6.0
       '@tanstack/angular-devtools':
-        specifier: ^0.0.14
-        version: 0.0.14(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(csstype@3.2.4)
+        specifier: ^0.0.16
+        version: 0.0.16(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(csstype@3.2.4)
       '@tanstack/angular-table':
         specifier: workspace:*
         version: link:../../../packages/angular-table
@@ -2795,8 +2795,8 @@ importers:
         specifier: ^10.6.0
         version: 10.6.0
       '@tanstack/angular-devtools':
-        specifier: ^0.0.14
-        version: 0.0.14(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(csstype@3.2.4)
+        specifier: ^0.0.16
+        version: 0.0.16(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(csstype@3.2.4)
       '@tanstack/angular-table':
         specifier: workspace:*
         version: link:../../../packages/angular-table
@@ -2850,8 +2850,8 @@ importers:
         specifier: ^10.6.0
         version: 10.6.0
       '@tanstack/angular-devtools':
-        specifier: ^0.0.14
-        version: 0.0.14(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(csstype@3.2.4)
+        specifier: ^0.0.16
+        version: 0.0.16(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(csstype@3.2.4)
       '@tanstack/angular-table':
         specifier: workspace:*
         version: link:../../../packages/angular-table
@@ -3190,8 +3190,8 @@ importers:
         specifier: ^10.6.0
         version: 10.6.0
       '@tanstack/angular-devtools':
-        specifier: ^0.0.14
-        version: 0.0.14(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(csstype@3.2.4)
+        specifier: ^0.0.16
+        version: 0.0.16(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(csstype@3.2.4)
       '@tanstack/angular-form':
         specifier: ^1.33.6
         version: 1.33.6(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))
@@ -3248,8 +3248,8 @@ importers:
         specifier: ^10.6.0
         version: 10.6.0
       '@tanstack/angular-devtools':
-        specifier: ^0.0.14
-        version: 0.0.14(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(csstype@3.2.4)
+        specifier: ^0.0.16
+        version: 0.0.16(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(csstype@3.2.4)
       '@tanstack/angular-query-experimental':
         specifier: ^5.107.2
         version: 5.107.2(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(csstype@3.2.4)
@@ -7707,8 +7707,8 @@ importers:
         specifier: ^10.6.0
         version: 10.6.0
       '@tanstack/preact-devtools':
-        specifier: ^0.10.16
-        version: 0.10.16(csstype@3.2.4)(preact@11.3.0)
+        specifier: ^0.10.18
+        version: 0.10.18(csstype@3.2.4)(preact@11.3.0)
       '@tanstack/preact-pacer':
         specifier: ^0.24.2
         version: 0.24.2(preact@11.3.0)
@@ -7741,8 +7741,8 @@ importers:
         specifier: ^10.6.0
         version: 10.6.0
       '@tanstack/preact-devtools':
-        specifier: ^0.10.16
-        version: 0.10.16(csstype@3.2.4)(preact@11.3.0)
+        specifier: ^0.10.18
+        version: 0.10.18(csstype@3.2.4)(preact@11.3.0)
       '@tanstack/preact-store':
         specifier: ^0.13.6
         version: 0.13.6(preact@11.3.0)
@@ -7775,8 +7775,8 @@ importers:
         specifier: ^10.6.0
         version: 10.6.0
       '@tanstack/preact-devtools':
-        specifier: ^0.10.16
-        version: 0.10.16(csstype@3.2.4)(preact@11.3.0)
+        specifier: ^0.10.18
+        version: 0.10.18(csstype@3.2.4)(preact@11.3.0)
       '@tanstack/preact-store':
         specifier: ^0.13.6
         version: 0.13.6(preact@11.3.0)
@@ -7809,8 +7809,8 @@ importers:
         specifier: ^10.6.0
         version: 10.6.0
       '@tanstack/preact-devtools':
-        specifier: ^0.10.16
-        version: 0.10.16(csstype@3.2.4)(preact@11.3.0)
+        specifier: ^0.10.18
+        version: 0.10.18(csstype@3.2.4)(preact@11.3.0)
       '@tanstack/preact-store':
         specifier: ^0.13.6
         version: 0.13.6(preact@11.3.0)
@@ -7840,8 +7840,8 @@ importers:
   examples/preact/basic-use-app-table:
     dependencies:
       '@tanstack/preact-devtools':
-        specifier: ^0.10.16
-        version: 0.10.16(csstype@3.2.4)(preact@11.3.0)
+        specifier: ^0.10.18
+        version: 0.10.18(csstype@3.2.4)(preact@11.3.0)
       '@tanstack/preact-table':
         specifier: workspace:*
         version: link:../../../packages/preact-table
@@ -7868,8 +7868,8 @@ importers:
   examples/preact/basic-use-table:
     dependencies:
       '@tanstack/preact-devtools':
-        specifier: ^0.10.16
-        version: 0.10.16(csstype@3.2.4)(preact@11.3.0)
+        specifier: ^0.10.18
+        version: 0.10.18(csstype@3.2.4)(preact@11.3.0)
       '@tanstack/preact-table':
         specifier: workspace:*
         version: link:../../../packages/preact-table
@@ -7899,8 +7899,8 @@ importers:
         specifier: ^10.6.0
         version: 10.6.0
       '@tanstack/preact-devtools':
-        specifier: ^0.10.16
-        version: 0.10.16(csstype@3.2.4)(preact@11.3.0)
+        specifier: ^0.10.18
+        version: 0.10.18(csstype@3.2.4)(preact@11.3.0)
       '@tanstack/preact-hotkeys':
         specifier: ^1.0.0
         version: 1.0.0(preact@11.3.0)
@@ -8161,8 +8161,8 @@ importers:
         specifier: ^10.6.0
         version: 10.6.0
       '@tanstack/preact-devtools':
-        specifier: ^0.10.16
-        version: 0.10.16(csstype@3.2.4)(preact@11.3.0)
+        specifier: ^0.10.18
+        version: 0.10.18(csstype@3.2.4)(preact@11.3.0)
       '@tanstack/preact-store':
         specifier: ^0.13.6
         version: 0.13.6(preact@11.3.0)
@@ -8441,8 +8441,8 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/match-sorter-utils
       '@tanstack/preact-devtools':
-        specifier: ^0.10.16
-        version: 0.10.16(csstype@3.2.4)(preact@11.3.0)
+        specifier: ^0.10.18
+        version: 0.10.18(csstype@3.2.4)(preact@11.3.0)
       '@tanstack/preact-table':
         specifier: workspace:*
         version: link:../../../packages/preact-table
@@ -8550,8 +8550,8 @@ importers:
         specifier: ^10.6.0
         version: 10.6.0
       '@tanstack/preact-devtools':
-        specifier: ^0.10.16
-        version: 0.10.16(csstype@3.2.4)(preact@11.3.0)
+        specifier: ^0.10.18
+        version: 0.10.18(csstype@3.2.4)(preact@11.3.0)
       '@tanstack/preact-store':
         specifier: ^0.13.6
         version: 0.13.6(preact@11.3.0)
@@ -8634,8 +8634,8 @@ importers:
         specifier: ^10.6.0
         version: 10.6.0
       '@tanstack/preact-devtools':
-        specifier: ^0.10.16
-        version: 0.10.16(csstype@3.2.4)(preact@11.3.0)
+        specifier: ^0.10.18
+        version: 0.10.18(csstype@3.2.4)(preact@11.3.0)
       '@tanstack/preact-form':
         specifier: 1.30.6
         version: 1.30.6(preact@11.3.0)
@@ -8680,8 +8680,8 @@ importers:
         specifier: ^10.6.0
         version: 10.6.0
       '@tanstack/preact-devtools':
-        specifier: ^0.10.16
-        version: 0.10.16(csstype@3.2.4)(preact@11.3.0)
+        specifier: ^0.10.18
+        version: 0.10.18(csstype@3.2.4)(preact@11.3.0)
       '@tanstack/preact-query':
         specifier: ^5.108.7
         version: 5.108.7(preact@11.3.0)
@@ -8760,8 +8760,8 @@ importers:
         specifier: ^10.6.0
         version: 10.6.0
       '@tanstack/react-devtools':
-        specifier: ^0.10.15
-        version: 0.10.15(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^0.10.17
+        version: 0.10.17(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-pacer':
         specifier: ^0.24.1
         version: 0.24.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -8812,8 +8812,8 @@ importers:
         specifier: ^10.6.0
         version: 10.6.0
       '@tanstack/react-devtools':
-        specifier: ^0.10.15
-        version: 0.10.15(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^0.10.17
+        version: 0.10.17(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-store':
         specifier: ^0.11.4
         version: 0.11.4(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -8864,8 +8864,8 @@ importers:
         specifier: ^10.6.0
         version: 10.6.0
       '@tanstack/react-devtools':
-        specifier: ^0.10.15
-        version: 0.10.15(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^0.10.17
+        version: 0.10.17(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-store':
         specifier: ^0.11.4
         version: 0.11.4(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -8916,8 +8916,8 @@ importers:
         specifier: ^10.6.0
         version: 10.6.0
       '@tanstack/react-devtools':
-        specifier: ^0.10.15
-        version: 0.10.15(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^0.10.17
+        version: 0.10.17(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-pacer':
         specifier: ^0.24.1
         version: 0.24.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -8968,8 +8968,8 @@ importers:
   examples/react/basic-use-app-table:
     dependencies:
       '@tanstack/react-devtools':
-        specifier: ^0.10.15
-        version: 0.10.15(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^0.10.17
+        version: 0.10.17(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-table':
         specifier: workspace:*
         version: link:../../../packages/react-table
@@ -9017,8 +9017,8 @@ importers:
         specifier: ^10.6.0
         version: 10.6.0
       '@tanstack/react-devtools':
-        specifier: ^0.10.15
-        version: 0.10.15(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^0.10.17
+        version: 0.10.17(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-pacer':
         specifier: ^0.24.1
         version: 0.24.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -9066,8 +9066,8 @@ importers:
   examples/react/basic-use-table:
     dependencies:
       '@tanstack/react-devtools':
-        specifier: ^0.10.15
-        version: 0.10.15(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^0.10.17
+        version: 0.10.17(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-table':
         specifier: workspace:*
         version: link:../../../packages/react-table
@@ -9115,8 +9115,8 @@ importers:
         specifier: ^10.6.0
         version: 10.6.0
       '@tanstack/react-devtools':
-        specifier: ^0.10.15
-        version: 0.10.15(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^0.10.17
+        version: 0.10.17(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-hotkeys':
         specifier: ^1.0.0
         version: 1.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -9612,8 +9612,8 @@ importers:
         specifier: ^10.6.0
         version: 10.6.0
       '@tanstack/react-devtools':
-        specifier: ^0.10.15
-        version: 0.10.15(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^0.10.17
+        version: 0.10.17(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-store':
         specifier: ^0.11.4
         version: 0.11.4(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -10090,8 +10090,8 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/match-sorter-utils
       '@tanstack/react-devtools':
-        specifier: ^0.10.15
-        version: 0.10.15(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^0.10.17
+        version: 0.10.17(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-hotkeys':
         specifier: ^1.0.0
         version: 1.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -10178,8 +10178,8 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/match-sorter-utils
       '@tanstack/react-devtools':
-        specifier: ^0.10.15
-        version: 0.10.15(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^0.10.17
+        version: 0.10.17(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-pacer':
         specifier: ^0.24.1
         version: 0.24.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -10260,8 +10260,8 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/match-sorter-utils
       '@tanstack/react-devtools':
-        specifier: ^0.10.15
-        version: 0.10.15(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^0.10.17
+        version: 0.10.17(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-pacer':
         specifier: ^0.24.1
         version: 0.24.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -10342,8 +10342,8 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/match-sorter-utils
       '@tanstack/react-devtools':
-        specifier: ^0.10.15
-        version: 0.10.15(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^0.10.17
+        version: 0.10.17(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-pacer':
         specifier: ^0.24.1
         version: 0.24.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -10433,8 +10433,8 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/match-sorter-utils
       '@tanstack/react-devtools':
-        specifier: ^0.10.15
-        version: 0.10.15(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^0.10.17
+        version: 0.10.17(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-pacer':
         specifier: ^0.24.1
         version: 0.24.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -10506,8 +10506,8 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/match-sorter-utils
       '@tanstack/react-devtools':
-        specifier: ^0.10.15
-        version: 0.10.15(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^0.10.17
+        version: 0.10.17(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-pacer':
         specifier: ^0.24.1
         version: 0.24.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -10588,8 +10588,8 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/match-sorter-utils
       '@tanstack/react-devtools':
-        specifier: ^0.10.15
-        version: 0.10.15(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^0.10.17
+        version: 0.10.17(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-pacer':
         specifier: ^0.24.1
         version: 0.24.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -10685,8 +10685,8 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/match-sorter-utils
       '@tanstack/react-devtools':
-        specifier: ^0.10.15
-        version: 0.10.15(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^0.10.17
+        version: 0.10.17(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-pacer':
         specifier: ^0.24.1
         version: 0.24.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -11527,8 +11527,8 @@ importers:
         specifier: ^10.6.0
         version: 10.6.0
       '@tanstack/react-devtools':
-        specifier: ^0.10.15
-        version: 0.10.15(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^0.10.17
+        version: 0.10.17(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-pacer':
         specifier: ^0.24.1
         version: 0.24.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -11953,8 +11953,8 @@ importers:
         specifier: ^10.6.0
         version: 10.6.0
       '@tanstack/react-devtools':
-        specifier: ^0.10.15
-        version: 0.10.15(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^0.10.17
+        version: 0.10.17(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-router':
         specifier: ^1.171.0
         version: 1.171.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -12011,8 +12011,8 @@ importers:
         specifier: ^10.6.0
         version: 10.6.0
       '@tanstack/react-devtools':
-        specifier: ^0.10.15
-        version: 0.10.15(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^0.10.17
+        version: 0.10.17(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-form':
         specifier: ^1.33.6
         version: 1.33.6(45e66c70cc514a55fe7f3d02863e0a8e)
@@ -12075,8 +12075,8 @@ importers:
         specifier: ^10.6.0
         version: 10.6.0
       '@tanstack/react-devtools':
-        specifier: ^0.10.15
-        version: 0.10.15(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^0.10.17
+        version: 0.10.17(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-query':
         specifier: ^5.108.7
         version: 5.108.7(@types/react@19.3.4)(react@19.3.1)
@@ -12127,8 +12127,8 @@ importers:
   examples/react/with-tanstack-router:
     dependencies:
       '@tanstack/react-devtools':
-        specifier: ^0.10.15
-        version: 0.10.15(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^0.10.17
+        version: 0.10.17(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-pacer':
         specifier: ^0.24.1
         version: 0.24.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -12225,8 +12225,8 @@ importers:
         specifier: ^10.6.0
         version: 10.6.0
       '@tanstack/solid-devtools':
-        specifier: ^0.9.0
-        version: 0.9.0(csstype@3.2.4)(solid-js@1.9.21)
+        specifier: ^0.9.2
+        version: 0.9.2(csstype@3.2.4)(solid-js@1.9.21)
       '@tanstack/solid-table':
         specifier: workspace:*
         version: link:../../../packages/solid-table
@@ -12281,8 +12281,8 @@ importers:
   examples/solid/basic-external-atoms:
     dependencies:
       '@tanstack/solid-devtools':
-        specifier: ^0.9.0
-        version: 0.9.0(csstype@3.2.4)(solid-js@1.9.21)
+        specifier: ^0.9.2
+        version: 0.9.2(csstype@3.2.4)(solid-js@1.9.21)
       '@tanstack/solid-store':
         specifier: ^0.11.3
         version: 0.11.3(solid-js@1.9.21)
@@ -12315,8 +12315,8 @@ importers:
   examples/solid/basic-external-state:
     dependencies:
       '@tanstack/solid-devtools':
-        specifier: ^0.9.0
-        version: 0.9.0(csstype@3.2.4)(solid-js@1.9.21)
+        specifier: ^0.9.2
+        version: 0.9.2(csstype@3.2.4)(solid-js@1.9.21)
       '@tanstack/solid-table':
         specifier: workspace:*
         version: link:../../../packages/solid-table
@@ -12346,8 +12346,8 @@ importers:
   examples/solid/basic-use-table:
     dependencies:
       '@tanstack/solid-devtools':
-        specifier: ^0.9.0
-        version: 0.9.0(csstype@3.2.4)(solid-js@1.9.21)
+        specifier: ^0.9.2
+        version: 0.9.2(csstype@3.2.4)(solid-js@1.9.21)
       '@tanstack/solid-table':
         specifier: workspace:*
         version: link:../../../packages/solid-table
@@ -12374,8 +12374,8 @@ importers:
   examples/solid/cell-selection:
     dependencies:
       '@tanstack/solid-devtools':
-        specifier: ^0.9.0
-        version: 0.9.0(csstype@3.2.4)(solid-js@1.9.21)
+        specifier: ^0.9.2
+        version: 0.9.2(csstype@3.2.4)(solid-js@1.9.21)
       '@tanstack/solid-hotkeys':
         specifier: ^0.25.3
         version: 0.25.3(solid-js@1.9.21)
@@ -12633,8 +12633,8 @@ importers:
   examples/solid/composable-tables:
     dependencies:
       '@tanstack/solid-devtools':
-        specifier: ^0.9.0
-        version: 0.9.0(csstype@3.2.4)(solid-js@1.9.21)
+        specifier: ^0.9.2
+        version: 0.9.2(csstype@3.2.4)(solid-js@1.9.21)
       '@tanstack/solid-table':
         specifier: workspace:*
         version: link:../../../packages/solid-table
@@ -12876,8 +12876,8 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/match-sorter-utils
       '@tanstack/solid-devtools':
-        specifier: ^0.9.0
-        version: 0.9.0(csstype@3.2.4)(solid-js@1.9.21)
+        specifier: ^0.9.2
+        version: 0.9.2(csstype@3.2.4)(solid-js@1.9.21)
       '@tanstack/solid-table':
         specifier: workspace:*
         version: link:../../../packages/solid-table
@@ -12982,8 +12982,8 @@ importers:
   examples/solid/row-selection:
     dependencies:
       '@tanstack/solid-devtools':
-        specifier: ^0.9.0
-        version: 0.9.0(csstype@3.2.4)(solid-js@1.9.21)
+        specifier: ^0.9.2
+        version: 0.9.2(csstype@3.2.4)(solid-js@1.9.21)
       '@tanstack/solid-table':
         specifier: workspace:*
         version: link:../../../packages/solid-table
@@ -13184,8 +13184,8 @@ importers:
   examples/solid/with-tanstack-form:
     dependencies:
       '@tanstack/solid-devtools':
-        specifier: ^0.9.0
-        version: 0.9.0(csstype@3.2.4)(solid-js@1.9.21)
+        specifier: ^0.9.2
+        version: 0.9.2(csstype@3.2.4)(solid-js@1.9.21)
       '@tanstack/solid-form':
         specifier: ^1.33.6
         version: 1.33.6(solid-js@1.9.21)
@@ -13224,8 +13224,8 @@ importers:
   examples/solid/with-tanstack-query:
     dependencies:
       '@tanstack/solid-devtools':
-        specifier: ^0.9.0
-        version: 0.9.0(csstype@3.2.4)(solid-js@1.9.21)
+        specifier: ^0.9.2
+        version: 0.9.2(csstype@3.2.4)(solid-js@1.9.21)
       '@tanstack/solid-query':
         specifier: ^5.108.7
         version: 5.108.7(solid-js@1.9.21)
@@ -13261,8 +13261,8 @@ importers:
   examples/solid/with-tanstack-router:
     dependencies:
       '@tanstack/solid-devtools':
-        specifier: ^0.9.0
-        version: 0.9.0(csstype@3.2.4)(solid-js@1.9.21)
+        specifier: ^0.9.2
+        version: 0.9.2(csstype@3.2.4)(solid-js@1.9.21)
       '@tanstack/solid-pacer':
         specifier: ^0.24.0
         version: 0.24.0(solid-js@1.9.21)
@@ -14713,8 +14713,8 @@ importers:
         specifier: ^1.33.6
         version: 1.33.6
       '@tanstack/svelte-devtools':
-        specifier: ^0.1.9
-        version: 0.1.9(csstype@3.2.4)(svelte@5.61.1(@typescript-eslint/types@8.76.0))
+        specifier: ^0.1.11
+        version: 0.1.11(csstype@3.2.4)(svelte@5.61.1(@typescript-eslint/types@8.76.0))
       '@tanstack/svelte-form':
         specifier: ^1.33.6
         version: 1.33.6(svelte@5.61.1(@typescript-eslint/types@8.76.0))
@@ -14762,8 +14762,8 @@ importers:
         specifier: ^5.108.7
         version: 5.108.7
       '@tanstack/svelte-devtools':
-        specifier: ^0.1.9
-        version: 0.1.9(csstype@3.2.4)(svelte@5.61.1(@typescript-eslint/types@8.76.0))
+        specifier: ^0.1.11
+        version: 0.1.11(csstype@3.2.4)(svelte@5.61.1(@typescript-eslint/types@8.76.0))
       '@tanstack/svelte-query':
         specifier: ^6.4.10
         version: 6.4.10(svelte@5.61.1(@typescript-eslint/types@8.76.0))
@@ -14945,8 +14945,8 @@ importers:
         specifier: ^10.6.0
         version: 10.6.0
       '@tanstack/vue-devtools':
-        specifier: ^0.2.29
-        version: 0.2.29(csstype@3.2.4)
+        specifier: ^0.2.31
+        version: 0.2.31(csstype@3.2.4)
       '@tanstack/vue-table':
         specifier: workspace:*
         version: link:../../../packages/vue-table
@@ -14985,8 +14985,8 @@ importers:
         specifier: ^10.6.0
         version: 10.6.0
       '@tanstack/vue-devtools':
-        specifier: ^0.2.29
-        version: 0.2.29(csstype@3.2.4)
+        specifier: ^0.2.31
+        version: 0.2.31(csstype@3.2.4)
       '@tanstack/vue-store':
         specifier: ^0.11.3
         version: 0.11.3(vue@3.5.47(typescript@6.0.3))
@@ -15028,8 +15028,8 @@ importers:
         specifier: ^10.6.0
         version: 10.6.0
       '@tanstack/vue-devtools':
-        specifier: ^0.2.29
-        version: 0.2.29(csstype@3.2.4)
+        specifier: ^0.2.31
+        version: 0.2.31(csstype@3.2.4)
       '@tanstack/vue-table':
         specifier: workspace:*
         version: link:../../../packages/vue-table
@@ -15065,8 +15065,8 @@ importers:
   examples/vue/basic-use-app-table:
     dependencies:
       '@tanstack/vue-devtools':
-        specifier: ^0.2.29
-        version: 0.2.29(csstype@3.2.4)
+        specifier: ^0.2.31
+        version: 0.2.31(csstype@3.2.4)
       '@tanstack/vue-table':
         specifier: workspace:*
         version: link:../../../packages/vue-table
@@ -15102,8 +15102,8 @@ importers:
   examples/vue/basic-use-table:
     dependencies:
       '@tanstack/vue-devtools':
-        specifier: ^0.2.29
-        version: 0.2.29(csstype@3.2.4)
+        specifier: ^0.2.31
+        version: 0.2.31(csstype@3.2.4)
       '@tanstack/vue-table':
         specifier: workspace:*
         version: link:../../../packages/vue-table
@@ -15142,8 +15142,8 @@ importers:
         specifier: ^10.6.0
         version: 10.6.0
       '@tanstack/vue-devtools':
-        specifier: ^0.2.29
-        version: 0.2.29(csstype@3.2.4)
+        specifier: ^0.2.31
+        version: 0.2.31(csstype@3.2.4)
       '@tanstack/vue-hotkeys':
         specifier: ^1.0.0
         version: 1.0.0(vue@3.5.47(typescript@6.0.3))
@@ -15488,8 +15488,8 @@ importers:
   examples/vue/composable-tables:
     dependencies:
       '@tanstack/vue-devtools':
-        specifier: ^0.2.29
-        version: 0.2.29(csstype@3.2.4)
+        specifier: ^0.2.31
+        version: 0.2.31(csstype@3.2.4)
       '@tanstack/vue-store':
         specifier: ^0.11.3
         version: 0.11.3(vue@3.5.47(typescript@6.0.3))
@@ -15809,8 +15809,8 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/match-sorter-utils
       '@tanstack/vue-devtools':
-        specifier: ^0.2.29
-        version: 0.2.29(csstype@3.2.4)
+        specifier: ^0.2.31
+        version: 0.2.31(csstype@3.2.4)
       '@tanstack/vue-table':
         specifier: workspace:*
         version: link:../../../packages/vue-table
@@ -15864,8 +15864,8 @@ importers:
         specifier: ^0.23.1
         version: 0.23.1
       '@tanstack/vue-devtools':
-        specifier: ^0.2.29
-        version: 0.2.29(csstype@3.2.4)
+        specifier: ^0.2.31
+        version: 0.2.31(csstype@3.2.4)
       '@tanstack/vue-table':
         specifier: workspace:*
         version: link:../../../packages/vue-table
@@ -16094,8 +16094,8 @@ importers:
         specifier: ^10.6.0
         version: 10.6.0
       '@tanstack/vue-devtools':
-        specifier: ^0.2.29
-        version: 0.2.29(csstype@3.2.4)
+        specifier: ^0.2.31
+        version: 0.2.31(csstype@3.2.4)
       '@tanstack/vue-table':
         specifier: workspace:*
         version: link:../../../packages/vue-table
@@ -16322,8 +16322,8 @@ importers:
         specifier: ^10.6.0
         version: 10.6.0
       '@tanstack/vue-devtools':
-        specifier: ^0.2.29
-        version: 0.2.29(csstype@3.2.4)
+        specifier: ^0.2.31
+        version: 0.2.31(csstype@3.2.4)
       '@tanstack/vue-form':
         specifier: ^1.33.6
         version: 1.33.6(vue@3.5.47(typescript@6.0.3))
@@ -16371,8 +16371,8 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/match-sorter-utils
       '@tanstack/vue-devtools':
-        specifier: ^0.2.29
-        version: 0.2.29(csstype@3.2.4)
+        specifier: ^0.2.31
+        version: 0.2.31(csstype@3.2.4)
       '@tanstack/vue-query':
         specifier: ^5.108.7
         version: 5.108.7(vue@3.5.47(typescript@6.0.3))
@@ -16715,7 +16715,7 @@ importers:
         version: 0.7.2(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(@types/react@19.3.4)(preact@11.3.0)(react@19.3.1)(solid-js@1.9.21)(svelte@5.61.1(@typescript-eslint/types@8.76.0))(vue@3.5.47(typescript@6.0.3))
       '@tanstack/react-devtools':
         specifier: '>=0.10.0'
-        version: 0.10.15(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 0.10.17(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/table-devtools':
         specifier: workspace:*
         version: link:../table-devtools
@@ -22840,8 +22840,8 @@ packages:
     peerDependencies:
       alpinejs: ^3.13.0
 
-  '@tanstack/angular-devtools@0.0.14':
-    resolution: {integrity: sha512-tFrRecxEZwT17WSyzDJTyZTsFnVTpvB7AFug7kuHOQAiWtB4bIfbM5b7QQRAEJwbJU84fzJ5NptYV0wMKD4hew==}
+  '@tanstack/angular-devtools@0.0.16':
+    resolution: {integrity: sha512-S5C2FQpO54rop9nTvxN9WWl4dUySBDVs+y16oMouTa5T3RNDQypDdx9ZyvK55by9FxswukQo5yCCQl1x/NVeoQ==}
     engines: {node: '>=18'}
     peerDependencies:
       '@angular/core': '>=21.0.0'
@@ -22967,8 +22967,8 @@ packages:
       vue:
         optional: true
 
-  '@tanstack/devtools@0.17.0':
-    resolution: {integrity: sha512-k0ElL62mtlJQ9hY8eSEBH67rG8my0a3WBEoYLH+RaKygqGrkuhtBVEf0WkgxooVsTY9inmBDrjDRL0VY5kUoYw==}
+  '@tanstack/devtools@0.17.2':
+    resolution: {integrity: sha512-Ga64Q5aClZPe7GyhhfHFjs4y5jqB5AVW+1xY5IVwyx2dyY1QF9W8CjbRtNgRK7I2qeqNKPmN9TB1oSeFYX3SMw==}
     engines: {node: '>=18'}
 
   '@tanstack/ember-hotkeys@1.0.0':
@@ -23051,8 +23051,8 @@ packages:
     resolution: {integrity: sha512-ROZj19aPPGYebeRPhFZNRlqNaR2e4vkcLbgiXfbi5uJu8WiW/etsYmkcAcoSQRGOwGZbbioWRX7xssewDRVRhw==}
     engines: {node: '>=20'}
 
-  '@tanstack/preact-devtools@0.10.16':
-    resolution: {integrity: sha512-UcneWyAvWVQJkiHM1j8/dpR1Iz3OzVjViCmkOUEGRHb86iypq0MtHGpik0z+7mByLpTPiyCc4m9R8NrW9L928Q==}
+  '@tanstack/preact-devtools@0.10.18':
+    resolution: {integrity: sha512-T9bCn2k6cWYGcJKO2OZiGw8XS+/qxtMCsuSf5wj5rQadrslmJbNaw/Ih5O2OaYS0TmT1W18ZmQLNakWJ2TtYgQ==}
     engines: {node: '>=18'}
     peerDependencies:
       preact: '>=10.0.0'
@@ -23114,8 +23114,8 @@ packages:
   '@tanstack/query-devtools@5.108.7':
     resolution: {integrity: sha512-DgiE1iKQII3hkONq63F44HsZr+QJ0O/TZSyECP55onl/t5KiiOqjJP7r0sJwBH9UKAOVbZf7ezp4DjIf/VgkKA==}
 
-  '@tanstack/react-devtools@0.10.15':
-    resolution: {integrity: sha512-/PmIRlJfGDfkdgHIEUSw9Q8Eb+2o15MVhFzfujdbR9gj9DR/dDDctz7mWNp1bzy//WYaLFIisXC6SUGtcFPeZA==}
+  '@tanstack/react-devtools@0.10.17':
+    resolution: {integrity: sha512-rOyrMvzGxFvZda6RibQMAQ/1+Duifcvhhfg73rC+ZSB1z//NOAhDZ+qMq0xnul1fsFlzTpW7llFUNpnvxoxbsg==}
     engines: {node: '>=18'}
     peerDependencies:
       '@types/react': '>=16.8'
@@ -23319,8 +23319,8 @@ packages:
     resolution: {integrity: sha512-1n/T35dNJ1ATYXl25zMxY2ZZPVetrZWA/LyCAt0JZVNcnfPlvxfcg+OGbet4DJ12w6Qu8uI7Q+UIJ2D1Peq2Hw==}
     engines: {node: '>=20.19'}
 
-  '@tanstack/solid-devtools@0.9.0':
-    resolution: {integrity: sha512-Su/J/ZvSAiX78GZ41l1GZsdsb3RpNu62V6rmLnZvFyvXTheFGa7snq3ZRZYe5POgboz4ALproCu1JLCCwNwSGg==}
+  '@tanstack/solid-devtools@0.9.2':
+    resolution: {integrity: sha512-xqhRMvC/Apc00OPxxqVFPpXIKucuRLtDpYQLr5PoVFkTPiPjx1N2/uJl01s8JrkXAylxaiqzaMD5cxqFUDpdZg==}
     engines: {node: '>=18'}
     peerDependencies:
       solid-js: ^1.9.13 || ^2.0.0
@@ -23426,8 +23426,8 @@ packages:
   '@tanstack/store@0.9.3':
     resolution: {integrity: sha512-8reSzl/qGWGGVKhBoxXPMWzATSbZLZFWhwBAFO9NAyp0TxzfBP0mIrGb8CP8KrQTmvzXlR/vFPPUrHTLBGyFyw==}
 
-  '@tanstack/svelte-devtools@0.1.9':
-    resolution: {integrity: sha512-V6u6Q6pv2ChyzMnt1r3jAWPigMdFbYQym/4OGrZPiujiSaRx+wfEGR0mupWSgRj6oBAr9eeY8ishFo+ajvMHMA==}
+  '@tanstack/svelte-devtools@0.1.11':
+    resolution: {integrity: sha512-vijXiAveEc5m1/dGp3xJ2kLLdtl6oPH2QIg7bgQDHd9iAAEMzloptGKKN8YMy1K4GnCpxcw2eF0pPgSApeTk+w==}
     engines: {node: '>=18'}
     peerDependencies:
       svelte: '>=5.0.0'
@@ -23475,8 +23475,8 @@ packages:
     resolution: {integrity: sha512-uhOeFyxLcU41HzvrxsGpiWdcMbScY1EDgbZ5K7DVRMYInbLYWAC0EA/kx9wXAoSM8q82bUG2hRl8+EAjE6XAbA==}
     engines: {node: '>=20.19'}
 
-  '@tanstack/vue-devtools@0.2.29':
-    resolution: {integrity: sha512-Y6vkmxAjYQxTfuAuGEhCLXHZ+qpNUGbbLvOmMmr+I+Bq1MYhnkr+kz6aQ/H+TY1k51Z6wYNLBRKuI+uMqWYxAg==}
+  '@tanstack/vue-devtools@0.2.31':
+    resolution: {integrity: sha512-Cjhp8OcMuCwcQfcQkwc64CvyHzANH3u2llY+Oa8mO+aP5J61FZr1Uqd2qo9RPcWHlqecDIlEJ9Sc9o/wEs+e5A==}
     engines: {node: '>=18'}
 
   '@tanstack/vue-form@1.33.6':
@@ -37074,10 +37074,10 @@ snapshots:
       '@tanstack/hotkeys': 1.0.0
       alpinejs: 3.17.6
 
-  '@tanstack/angular-devtools@0.0.14(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(csstype@3.2.4)':
+  '@tanstack/angular-devtools@0.0.16(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(csstype@3.2.4)':
     dependencies:
       '@angular/core': 22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)
-      '@tanstack/devtools': 0.17.0(csstype@3.2.4)
+      '@tanstack/devtools': 0.17.2(csstype@3.2.4)
       tslib: 2.9.1
     transitivePeerDependencies:
       - bufferutil
@@ -37191,7 +37191,7 @@ snapshots:
       svelte: 5.61.1(@typescript-eslint/types@8.76.0)
       vue: 3.5.47(typescript@6.0.3)
 
-  '@tanstack/devtools@0.17.0(csstype@3.2.4)':
+  '@tanstack/devtools@0.17.2(csstype@3.2.4)':
     dependencies:
       '@neodrag/core': 3.0.0-next.11
       '@tanstack/devtools-client': 0.0.8
@@ -37308,9 +37308,9 @@ snapshots:
       '@tanstack/devtools-event-client': 0.5.1
       '@tanstack/store': 0.11.3
 
-  '@tanstack/preact-devtools@0.10.16(csstype@3.2.4)(preact@11.3.0)':
+  '@tanstack/preact-devtools@0.10.18(csstype@3.2.4)(preact@11.3.0)':
     dependencies:
-      '@tanstack/devtools': 0.17.0(csstype@3.2.4)
+      '@tanstack/devtools': 0.17.2(csstype@3.2.4)
       preact: 11.3.0(preact-render-to-string@6.8.4)
     transitivePeerDependencies:
       - bufferutil
@@ -37418,9 +37418,9 @@ snapshots:
       solid-transition-group: 0.2.3(solid-js@1.9.21)
       superjson: 2.2.6
 
-  '@tanstack/react-devtools@0.10.15(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@tanstack/react-devtools@0.10.17(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@tanstack/devtools': 0.17.0(csstype@3.2.4)
+      '@tanstack/devtools': 0.17.2(csstype@3.2.4)
       '@types/react': 19.3.4
       '@types/react-dom': 19.3.0(@types/react@19.3.4)
       react: 19.3.1
@@ -37702,9 +37702,9 @@ snapshots:
       - vite-plugin-solid
       - webpack
 
-  '@tanstack/solid-devtools@0.9.0(csstype@3.2.4)(solid-js@1.9.21)':
+  '@tanstack/solid-devtools@0.9.2(csstype@3.2.4)(solid-js@1.9.21)':
     dependencies:
-      '@tanstack/devtools': 0.17.0(csstype@3.2.4)
+      '@tanstack/devtools': 0.17.2(csstype@3.2.4)
       solid-js: 1.9.21
     transitivePeerDependencies:
       - bufferutil
@@ -37861,9 +37861,9 @@ snapshots:
 
   '@tanstack/store@0.9.3': {}
 
-  '@tanstack/svelte-devtools@0.1.9(csstype@3.2.4)(svelte@5.61.1(@typescript-eslint/types@8.76.0))':
+  '@tanstack/svelte-devtools@0.1.11(csstype@3.2.4)(svelte@5.61.1(@typescript-eslint/types@8.76.0))':
     dependencies:
-      '@tanstack/devtools': 0.17.0(csstype@3.2.4)
+      '@tanstack/devtools': 0.17.2(csstype@3.2.4)
       svelte: 5.61.1(@typescript-eslint/types@8.76.0)
     transitivePeerDependencies:
       - bufferutil
@@ -37915,9 +37915,9 @@ snapshots:
 
   '@tanstack/virtual-file-routes@1.162.0': {}
 
-  '@tanstack/vue-devtools@0.2.29(csstype@3.2.4)':
+  '@tanstack/vue-devtools@0.2.31(csstype@3.2.4)':
     dependencies:
-      '@tanstack/devtools': 0.17.0(csstype@3.2.4)
+      '@tanstack/devtools': 0.17.2(csstype@3.2.4)
     transitivePeerDependencies:
       - bufferutil
       - csstype

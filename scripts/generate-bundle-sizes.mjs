@@ -538,8 +538,12 @@ await writeFile(outputPath, source)
 await writeFile(validationPath, JSON.stringify(validation))
 // Format with the repository's oxfmt config
 execFileSync(
-  resolve(rootDir, 'node_modules/.bin/oxfmt'),
-  [outputPath, validationPath],
+  process.execPath,
+  [
+    resolve(rootDir, 'node_modules/oxfmt/bin/oxfmt'),
+    outputPath,
+    validationPath,
+  ],
   { cwd: rootDir, stdio: 'inherit' },
 )
 

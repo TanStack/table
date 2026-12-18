@@ -12,7 +12,7 @@
   "dependencies": {
     "@faker-js/faker": "^10.6.0",
     "@tanstack/match-sorter-utils": "^9.2.6",
-    "@tanstack/vue-devtools": "^0.2.29",
+    "@tanstack/vue-devtools": "^0.2.31",
     "@tanstack/vue-table": "^9.3.1",
     "@tanstack/vue-table-devtools": "^9.3.2",
     "vue": "^3.5.47"

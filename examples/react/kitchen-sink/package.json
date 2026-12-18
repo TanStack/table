@@ -18,7 +18,7 @@
     "@dnd-kit/utilities": "^3.2.2",
     "@faker-js/faker": "^10.6.0",
     "@tanstack/match-sorter-utils": "^9.2.6",
-    "@tanstack/react-devtools": "^0.10.15",
+    "@tanstack/react-devtools": "^0.10.17",
     "@tanstack/react-hotkeys": "^1.0.0",
     "@tanstack/react-pacer": "^0.24.1",
     "@tanstack/react-router": "^1.171.0",

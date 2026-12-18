@@ -21,7 +21,7 @@
     "@angular/platform-browser": "^22.3.3",
     "@angular/router": "^22.3.3",
     "@faker-js/faker": "^10.6.0",
-    "@tanstack/angular-devtools": "^0.0.14",
+    "@tanstack/angular-devtools": "^0.0.16",
     "@tanstack/angular-hotkeys": "^1.0.0",
     "@tanstack/angular-table": "^9.3.2",
     "@tanstack/angular-table-devtools": "^9.3.2",

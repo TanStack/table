@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "@faker-js/faker": "^10.6.0",
-    "@tanstack/react-devtools": "^0.10.15",
+    "@tanstack/react-devtools": "^0.10.17",
     "@tanstack/react-form": "^1.33.6",
     "@tanstack/react-form-devtools": "^0.2.35",
     "@tanstack/react-pacer": "^0.24.1",
