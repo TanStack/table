@@ -1,4 +1,3 @@
-import { afterEach, describe, expect, test, vi } from 'vitest'
 import {
   ChangeDetectionStrategy,
   Component,
@@ -11,6 +10,7 @@ import {
   signal,
 } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
+import { afterEach, describe, expect, test, vi } from 'vitest'
 import { injectLazyInit } from '../src/injectLazyInit'
 import { flushQueue, setFixtureSignalInputs } from './test-utils'
 import type { Injector, WritableSignal } from '@angular/core'

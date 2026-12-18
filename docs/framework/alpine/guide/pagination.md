@@ -125,13 +125,13 @@ In Alpine, the table's state atoms are reactive. `table.atoms.pagination.get()` 
 If you need access to the `pagination` state outside of the table (a server-side query key is the most common case), you can own the slice yourself. The recommended way in v9 is an external atom passed through the `atoms` table option. `@tanstack/store` is already a dependency of `@tanstack/alpine-table`, so `createAtom` is available. The pagination value can be used in a query key without making the table depend on component-local state.
 
 ```ts
-import { createAtom } from '@tanstack/store'
 import {
   createTable,
   rowPaginationFeature,
   tableFeatures,
   type PaginationState,
 } from '@tanstack/alpine-table'
+import { createAtom } from '@tanstack/store'
 
 const features = tableFeatures({ rowPaginationFeature })
 

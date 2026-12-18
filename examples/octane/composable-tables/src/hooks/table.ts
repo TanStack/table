@@ -20,14 +20,6 @@ import {
   sortFn_text,
   tableFeatures,
 } from '@tanstack/octane-table'
-
-// Import table-level components
-import {
-  PaginationControls,
-  RowCount,
-  TableToolbar,
-} from '../components/table-components.tsrx'
-
 // Import cell-level components
 import {
   CategoryCell,
@@ -39,7 +31,6 @@ import {
   StatusCell,
   TextCell,
 } from '../components/cell-components.tsrx'
-
 // Import header/footer-level components (both use useHeaderContext)
 import {
   ColumnFilter,
@@ -47,6 +38,12 @@ import {
   FooterSum,
   SortIndicator,
 } from '../components/header-components.tsrx'
+// Import table-level components
+import {
+  PaginationControls,
+  RowCount,
+  TableToolbar,
+} from '../components/table-components.tsrx'
 
 /**
  * Create the custom table hook with all pre-bound components.

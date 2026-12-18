@@ -5,12 +5,12 @@ import {
   Input,
   Popover,
 } from 'react-aria-components'
+import { AriaSelect } from '@/components/data-table/shared'
+import { useTableContext } from '@/hooks/table'
+import { getFilterOperators } from '@/lib/data-table'
 import type { Column, RowData } from '@tanstack/react-table'
 import type { features } from '@/hooks/features'
 import type { ExtendedColumnFilter } from '@/types'
-import { getFilterOperators } from '@/lib/data-table'
-import { useTableContext } from '@/hooks/table'
-import { AriaSelect } from '@/components/data-table/shared'
 
 function toDateInputValue(value: unknown) {
   if (!value) return ''

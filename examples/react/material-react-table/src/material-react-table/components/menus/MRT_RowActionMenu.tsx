@@ -1,11 +1,11 @@
-import { useMemo } from 'react'
 import Menu from '@mui/material/Menu'
-import { parseFromValuesOrFunc } from '../../utils/utils'
+import { useMemo } from 'react'
 import { useMRTContext } from '../../hooks/mrtTableHook'
+import { parseFromValuesOrFunc } from '../../utils/utils'
 import { MRT_ActionMenuItem } from './MRT_ActionMenuItem'
-import type { MRT_Row, MRT_RowData } from '../../types'
 import type { MenuProps } from '@mui/material/Menu'
 import type { MouseEvent, ReactNode } from 'react'
+import type { MRT_Row, MRT_RowData } from '../../types'
 
 export interface MRT_RowActionMenuProps<
   TData extends MRT_RowData,

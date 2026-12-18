@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Moon, Sun } from '@lucide/vue'
-
+import { useTheme } from '@/components/theme-provider'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -8,7 +8,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { useTheme } from '@/components/theme-provider'
 
 const { setTheme } = useTheme()
 </script>

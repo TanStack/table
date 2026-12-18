@@ -1,19 +1,19 @@
 <script lang="ts">
-  import { createTableState } from '@tanstack/svelte-table'
-  import { debounce } from '@tanstack/pacer'
   import Search from '@lucide/svelte/icons/search'
-  import type { Column, Updater } from '@tanstack/svelte-table'
-  import type { ExtendedColumnFilter } from '@/types'
-  import type { Person } from '@/lib/make-data'
-  import type { features } from '@/hooks/features'
+  import { debounce } from '@tanstack/pacer'
+  import { createTableState } from '@tanstack/svelte-table'
+  import { columns } from '@/columns'
+  import ModeToggle from '@/components/ModeToggle.svelte'
+  import { createAppTable } from '@/hooks/table.svelte'
   import { Button } from '@/lib/components/ui/button'
   import { Input } from '@/lib/components/ui/input'
   import * as Table from '@/lib/components/ui/table'
   import { makeData } from '@/lib/make-data'
   import { cn } from '@/lib/utils'
-  import { createAppTable } from '@/hooks/table.svelte'
-  import { columns } from '@/columns'
-  import ModeToggle from '@/components/ModeToggle.svelte'
+  import type { Column, Updater } from '@tanstack/svelte-table'
+  import type { features } from '@/hooks/features'
+  import type { Person } from '@/lib/make-data'
+  import type { ExtendedColumnFilter } from '@/types'
 
   function getCommonPinningStyles(
     column: Column<typeof features, Person>,
@@ -136,7 +136,7 @@
           <Table.Header>
             {#each table.getHeaderGroups() as headerGroup (headerGroup.id)}
               <Table.Row>
-                {#each headerGroup.headers.filter((header) => header.column.getIsVisible()) as header (header.id)}
+                {#each headerGroup.headers.filter( (header) => header.column.getIsVisible() ) as header (header.id)}
                   <table.AppHeader {header}>
                     {#snippet children(h)}
                       <Table.Head

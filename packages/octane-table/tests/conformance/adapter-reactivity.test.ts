@@ -1,6 +1,5 @@
 import { flushSync } from 'octane'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { mount, nextPaint } from '../_helpers'
 import {
   ExternalAtomHarness,
   OwnershipHarness,
@@ -16,6 +15,7 @@ import {
   sourceCapture,
   suspendedCapture,
 } from '../_fixtures/adapter-reactivity.tsrx'
+import { mount, nextPaint } from '../_helpers'
 
 async function flush() {
   for (let index = 0; index < 3; index++) {
@@ -40,10 +40,12 @@ beforeEach(() => {
 })
 
 describe('render-phase state publication', () => {
-  it('commits owner and isolated controlled updates in the discrete event', () => {
+  it('commits owner and isolated controlled updates in the discrete event', async () => {
     const view = mount(PhaseHarness, {})
 
     ;(view.find('#phase-next') as HTMLButtonElement).click()
+    // Octane flushes a discrete event's updates in the next microtask.
+    await Promise.resolve()
 
     expect(view.find('#phase-page').textContent).toBe('1')
     expect(view.find('#phase-island').textContent).toBe('1')

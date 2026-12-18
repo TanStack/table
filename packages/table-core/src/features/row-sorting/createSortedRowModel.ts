@@ -1,17 +1,17 @@
+import { autoResetPageIndex } from '../../core/featureStubs'
 import {
   copyInstancePropertiesWithoutMemos,
   skipFirstRun,
   tableMemo,
 } from '../../utils'
-import { table_autoResetPageIndex } from '../row-pagination/rowPaginationFeature.utils'
 import { column_getCanSort, column_getSortFn } from './rowSortingFeature.utils'
-import type { Column_Internal } from '../../types/Column'
-import type { TableFeatures } from '../../types/TableFeatures'
 import type { RowModel } from '../../core/row-models/coreRowModelsFeature.types'
-import type { Table, Table_Internal } from '../../types/Table'
+import type { Column_Internal } from '../../types/Column'
 import type { Row } from '../../types/Row'
-import type { SortFn } from './rowSortingFeature.types'
+import type { Table, Table_Internal } from '../../types/Table'
+import type { TableFeatures } from '../../types/TableFeatures'
 import type { RowData } from '../../types/type-utils'
+import type { SortFn } from './rowSortingFeature.types'
 
 /**
  * Creates a memoized sorted row model factory.
@@ -40,7 +40,7 @@ export function createSortedRowModel<
         table.getPreSortedRowModel(),
       ],
       fn: () => _createSortedRowModel(table),
-      onAfterUpdate: skipFirstRun(() => table_autoResetPageIndex(table)),
+      onAfterUpdate: skipFirstRun(() => autoResetPageIndex(table)),
     })
   }
 }

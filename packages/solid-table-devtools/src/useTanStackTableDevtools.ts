@@ -1,5 +1,5 @@
-import { createRenderEffect, onCleanup } from 'solid-js'
 import { createTableDevtoolsRegistrationManager } from '@tanstack/table-devtools'
+import { createRenderEffect, onCleanup } from 'solid-js'
 import type { RowData, Table, TableFeatures } from '@tanstack/table-core'
 
 export interface UseTanStackTableDevtoolsOptions {

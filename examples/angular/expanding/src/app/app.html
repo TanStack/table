@@ -9,64 +9,63 @@
     <table>
       <thead>
         @for (headerGroup of table.getHeaderGroups(); track headerGroup.id) {
-          <tr>
-            @for (header of headerGroup.headers; track header.id) {
-              <th [colSpan]="header.colSpan">
-                @if (!header.isPlaceholder) {
-                  <ng-container
-                    *flexRender="
+        <tr>
+          @for (header of headerGroup.headers; track header.id) {
+          <th [colSpan]="header.colSpan">
+            @if (!header.isPlaceholder) {
+            <ng-container
+              *flexRender="
                       header.column.columnDef.header;
                       props: header.getContext();
                       let header
                     "
-                  >
-                    <div [innerHTML]="header"></div>
-                  </ng-container>
+            >
+              <div [innerHTML]="header"></div>
+            </ng-container>
 
-                  @if (header.column.getCanFilter()) {
-                    <div>
-                      @if (isNumberColumn(header.column)) {
-                        <input
-                          type="number"
-                          placeholder="Min"
-                          [value]="getNumberFilterValue(header.column, 0)"
-                          (input)="setNumberFilter(header.column, $event, 0)"
-                        />
-                        <input
-                          type="number"
-                          placeholder="Max"
-                          [value]="getNumberFilterValue(header.column, 1)"
-                          (input)="setNumberFilter(header.column, $event, 1)"
-                        />
-                      } @else {
-                        <input
-                          type="text"
-                          placeholder="Search..."
-                          [value]="header.column.getFilterValue() ?? ''"
-                          (input)="setTextFilter(header.column, $event)"
-                        />
-                      }
-                    </div>
-                  }
-                }
-              </th>
-            }
-          </tr>
+            @if (header.column.getCanFilter()) {
+            <div>
+              @if (isNumberColumn(header.column)) {
+              <input
+                type="number"
+                placeholder="Min"
+                [value]="getNumberFilterValue(header.column, 0)"
+                (input)="setNumberFilter(header.column, $event, 0)"
+              />
+              <input
+                type="number"
+                placeholder="Max"
+                [value]="getNumberFilterValue(header.column, 1)"
+                (input)="setNumberFilter(header.column, $event, 1)"
+              />
+              } @else {
+              <input
+                type="text"
+                placeholder="Search..."
+                [value]="header.column.getFilterValue() ?? ''"
+                (input)="setTextFilter(header.column, $event)"
+              />
+              }
+            </div>
+            } }
+          </th>
+          }
+        </tr>
         }
       </thead>
       <tbody>
         @for (row of table.getRowModel().rows; track row.id) {
-          <tr>
-            @for (cell of row.getAllCells(); track cell.id) {
-              <td>
-                <ng-container
-                  *flexRender="cell.column.columnDef.cell; props: cell.getContext(); let cell"
-                >
-                  <div [innerHTML]="cell"></div>
-                </ng-container>
-              </td>
-            }
-          </tr>
+        <tr>
+          @for (cell of row.getAllCells(); track cell.id) {
+          <td>
+            <ng-container
+              *flexRender="cell.column.columnDef.cell; props: cell.getContext(); let cell"
+            >
+              <div [innerHTML]="cell"></div>
+            </ng-container>
+          </td>
+          }
+        </tr>
         }
       </tbody>
     </table>
@@ -105,8 +104,8 @@
     <span class="inline-controls">
       <div>Page</div>
       <strong>
-        {{ (table.atoms.pagination.get().pageIndex + 1).toLocaleString() }} of
-        {{ table.getPageCount().toLocaleString() }}
+        {{ (table.atoms.pagination.get().pageIndex + 1).toLocaleString() }} of {{
+        table.getPageCount().toLocaleString() }}
       </strong>
     </span>
     <span class="inline-controls">
@@ -121,7 +120,7 @@
 
     <select [value]="table.atoms.pagination.get().pageSize" (change)="onPageSizeChange($event)">
       @for (pageSize of [10, 20, 30, 40, 50]; track pageSize) {
-        <option [value]="pageSize">Show {{ pageSize }}</option>
+      <option [value]="pageSize">Show {{ pageSize }}</option>
       }
     </select>
   </div>

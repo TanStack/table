@@ -7,8 +7,6 @@ import {
   ChevronsRight,
 } from 'lucide-react'
 import * as React from 'react'
-import { useTableContext } from '@/hooks/table'
-
 import { Button } from '@/components/ui/button'
 import {
   Select,
@@ -17,6 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { useTableContext } from '@/hooks/table'
 
 export function DataTablePagination({
   pageSizeOptions = [10, 20, 30, 40, 50, Infinity],

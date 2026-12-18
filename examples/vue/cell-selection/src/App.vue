@@ -1,7 +1,5 @@
 <script setup lang="ts">
-import { ref, useTemplateRef, watch } from 'vue'
 import { faker } from '@faker-js/faker'
-import { useTanStackTableDevtools } from '@tanstack/vue-table-devtools'
 import { useHotkeys } from '@tanstack/vue-hotkeys'
 import {
   FlexRender,
@@ -18,6 +16,8 @@ import {
   tableFeatures,
   useTable,
 } from '@tanstack/vue-table'
+import { useTanStackTableDevtools } from '@tanstack/vue-table-devtools'
+import { ref, useTemplateRef, watch } from 'vue'
 import { makeData } from './makeData'
 import type { Cell } from '@tanstack/vue-table'
 import type { Person } from './makeData'

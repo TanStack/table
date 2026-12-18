@@ -1,10 +1,10 @@
-import { table_autoResetPageIndex } from '../features/row-pagination/rowPaginationFeature.utils'
 import { table_autoResetExpanded } from '../features/row-expanding/rowExpandingFeature.utils'
+import { table_autoResetPageIndex } from '../features/row-pagination/rowPaginationFeature.utils'
+import { applyFilterDataToCoreRows } from './rebuildRowModel'
 import {
   tableWorkerPipeline,
   tableWorkerStageStateDeps,
 } from './tableWorkerProtocol'
-import { applyFilterDataToCoreRows } from './rebuildRowModel'
 import type { Table_Internal } from '../types/Table'
 import type { TableFeature } from '../types/TableFeatures'
 import type { TableWorkerDataPayload } from './rebuildRowModel'

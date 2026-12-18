@@ -1,12 +1,8 @@
 import { createTableHook } from '@tanstack/vue-table'
-import { features } from '@/hooks/features'
-import { dynamicFilterFn } from '@/lib/data-table'
-
-import DataTablePagination from '@/components/data-table/DataTablePagination.vue'
 import DataTableFilterList from '@/components/data-table/DataTableFilterList.vue'
+import DataTablePagination from '@/components/data-table/DataTablePagination.vue'
 import DataTableSortList from '@/components/data-table/DataTableSortList.vue'
 import DataTableViewOptions from '@/components/data-table/DataTableViewOptions.vue'
-
 import {
   ActionsCell,
   AgeCell,
@@ -17,12 +13,13 @@ import {
   StatusCell,
   TextCell,
 } from '@/components/data-table/cell-components'
-
 import { ColumnHeader } from '@/components/data-table/data-table-column-header'
 import {
   ResizeHandle,
   SelectAllHeader,
 } from '@/components/data-table/header-components'
+import { features } from '@/hooks/features'
+import { dynamicFilterFn } from '@/lib/data-table'
 
 export const {
   createAppColumnHelper,

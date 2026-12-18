@@ -880,7 +880,6 @@ import {
   filterFns,
   sortFns,
 } from '@tanstack/react-table'
-
 // Import your reusable components
 import { PaginationControls, SortIndicator, TextCell } from './components'
 

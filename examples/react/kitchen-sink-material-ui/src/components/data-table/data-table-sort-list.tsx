@@ -1,4 +1,3 @@
-import * as React from 'react'
 import {
   DndContext,
   PointerSensor,
@@ -11,6 +10,9 @@ import {
   arrayMove,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
+import DeleteIcon from '@mui/icons-material/Delete'
+import DragIndicatorIcon from '@mui/icons-material/DragIndicator'
+import SortIcon from '@mui/icons-material/Sort'
 import Autocomplete from '@mui/material/Autocomplete'
 import Button from '@mui/material/Button'
 import Chip from '@mui/material/Chip'
@@ -23,13 +25,11 @@ import Select from '@mui/material/Select'
 import Stack from '@mui/material/Stack'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
-import DeleteIcon from '@mui/icons-material/Delete'
-import DragIndicatorIcon from '@mui/icons-material/DragIndicator'
-import SortIcon from '@mui/icons-material/Sort'
+import * as React from 'react'
+import { SortableFrame } from '@/components/data-table/shared'
+import { useTableContext } from '@/hooks/table'
 import type { DragEndEvent } from '@dnd-kit/core'
 import type { SortingState } from '@tanstack/react-table'
-import { useTableContext } from '@/hooks/table'
-import { SortableFrame } from '@/components/data-table/shared'
 
 export function DataTableSortList(): React.ReactNode {
   const table = useTableContext()

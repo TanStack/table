@@ -1,16 +1,20 @@
 <script lang="ts">
-  import type { ColumnDef } from '@tanstack/svelte-table'
   import {
     FlexRender,
     createTable,
     tableFeatures,
   } from '@tanstack/svelte-table'
   import { makeData, type Person } from './makeData'
+  import type { ColumnDef } from '@tanstack/svelte-table'
   import './index.css'
 
   let data = $state(makeData(5))
-  const refreshData = () => { data = makeData(5) }
-  const stressTest = () => { data = makeData(1_000) }
+  const refreshData = () => {
+    data = makeData(5)
+  }
+  const stressTest = () => {
+    data = makeData(1_000)
+  }
 
   const features = tableFeatures({})
 
@@ -208,7 +212,7 @@
             <tr>
               {#each headerGroup.headers as header (header.id)}
                 <th colSpan={header.colSpan}>
-                  <FlexRender header={header} />
+                  <FlexRender {header} />
                 </th>
               {/each}
             </tr>
@@ -219,7 +223,7 @@
             <tr>
               {#each row.getAllCells() as cell (cell.id)}
                 <td>
-                  <FlexRender cell={cell} />
+                  <FlexRender {cell} />
                 </td>
               {/each}
             </tr>
@@ -230,7 +234,7 @@
                instead of rendering a blank one. -->
           {#each basicTable
             .getFooterGroups()
-            .filter((footerGroup) => footerGroup.headers.some((header) => !header.isPlaceholder && header.column.columnDef.footer)) as footerGroup (footerGroup.id)}
+            .filter( (footerGroup) => footerGroup.headers.some((header) => !header.isPlaceholder && header.column.columnDef.footer) ) as footerGroup (footerGroup.id)}
             <tr>
               {#each footerGroup.headers as header (header.id)}
                 <th colSpan={header.colSpan}>
@@ -253,7 +257,7 @@
             <tr>
               {#each headerGroup.headers as header (header.id)}
                 <th colSpan={header.colSpan}>
-                  <FlexRender header={header} />
+                  <FlexRender {header} />
                 </th>
               {/each}
             </tr>
@@ -264,7 +268,7 @@
             <tr>
               {#each row.getAllCells() as cell (cell.id)}
                 <td>
-                  <FlexRender cell={cell} />
+                  <FlexRender {cell} />
                 </td>
               {/each}
             </tr>
@@ -282,7 +286,7 @@
               {#each headerGroup.headers as header (header.id)}
                 <th colSpan={header.colSpan}>
                   {#if !header.isPlaceholder}
-                    <FlexRender header={header} />
+                    <FlexRender {header} />
                   {/if}
                 </th>
               {/each}
@@ -294,7 +298,7 @@
             <tr>
               {#each row.getAllCells() as cell (cell.id)}
                 <td>
-                  <FlexRender cell={cell} />
+                  <FlexRender {cell} />
                 </td>
               {/each}
             </tr>
@@ -325,7 +329,7 @@
               {#each headerGroup.headers as header (header.id)}
                 {#if header.rowSpan !== 0}
                   <th colSpan={header.colSpan} rowSpan={header.rowSpan}>
-                    <FlexRender header={header} />
+                    <FlexRender {header} />
                   </th>
                 {/if}
               {/each}
@@ -337,7 +341,7 @@
             <tr>
               {#each row.getAllCells() as cell (cell.id)}
                 <td>
-                  <FlexRender cell={cell} />
+                  <FlexRender {cell} />
                 </td>
               {/each}
             </tr>

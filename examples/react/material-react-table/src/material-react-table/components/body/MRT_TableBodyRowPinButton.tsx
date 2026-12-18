@@ -1,6 +1,6 @@
 import Box from '@mui/material/Box'
-import { parseFromValuesOrFunc } from '../../utils/utils'
 import { useMRTContext } from '../../hooks/mrtTableHook'
+import { parseFromValuesOrFunc } from '../../utils/utils'
 import { MRT_RowPinButton } from '../buttons/MRT_RowPinButton'
 import type { IconButtonProps } from '@mui/material/IconButton'
 import type { MRT_Row, MRT_RowData } from '../../types'

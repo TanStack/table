@@ -22,9 +22,9 @@ import {
   filterFn_weakEquals,
   filterFns,
 } from '../../../src'
-import { testFeatures } from '../../fixtures/features'
 import { generateTestColumnDefs } from '../../fixtures/data/generateTestColumnDefs'
 import { getStaticTestData } from '../../fixtures/data/generateTestData'
+import { testFeatures } from '../../fixtures/features'
 import type { ColumnDef } from '../../../src'
 
 const features = testFeatures({

@@ -1,20 +1,20 @@
 <!-- Column visibility + drag-reorderable column list. -->
 <script lang="ts">
-  import Check from '@lucide/svelte/icons/check'
-  import ChevronsUpDown from '@lucide/svelte/icons/chevrons-up-down'
-  import GripVertical from '@lucide/svelte/icons/grip-vertical'
-  import Settings2 from '@lucide/svelte/icons/settings-2'
   import { DragDropProvider } from '@dnd-kit-svelte/svelte'
   import { useSortable } from '@dnd-kit-svelte/svelte/sortable'
   import { RestrictToVerticalAxis } from '@dnd-kit/abstract/modifiers'
   import { move } from '@dnd-kit/helpers'
-  import type { Column, RowData } from '@tanstack/svelte-table'
-  import type { features } from '@/hooks/features'
+  import Check from '@lucide/svelte/icons/check'
+  import ChevronsUpDown from '@lucide/svelte/icons/chevrons-up-down'
+  import GripVertical from '@lucide/svelte/icons/grip-vertical'
+  import Settings2 from '@lucide/svelte/icons/settings-2'
   import { useTableContext } from '@/hooks/table.svelte'
   import { Button } from '@/lib/components/ui/button'
   import * as Command from '@/lib/components/ui/command'
   import * as Popover from '@/lib/components/ui/popover'
   import { cn } from '@/lib/utils'
+  import type { Column, RowData } from '@tanstack/svelte-table'
+  import type { features } from '@/hooks/features'
 
   const table = useTableContext()
   const columnOrder = $derived(table.atoms.columnOrder.get())

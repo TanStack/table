@@ -1,5 +1,5 @@
-import { defineComponent } from 'vue'
 import { createColumnHelper } from '@tanstack/vue-table'
+import { defineComponent } from 'vue'
 import { useTradingShellController } from '../../shell/trading-shell-context'
 import { tradingFeatures } from '../trading-features'
 import {

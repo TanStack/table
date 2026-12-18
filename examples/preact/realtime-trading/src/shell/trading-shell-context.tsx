@@ -1,9 +1,9 @@
 import { createStoreContext, useSelector } from '@tanstack/preact-store'
-import type { ComponentChildren } from 'preact'
-import type { MarketFeedController } from '../feed/market-feed-controller'
-import type { TradingBenchmarkController } from '../benchmark/use-trading-benchmark-controller'
-import type { TradingBenchmarkState } from '../benchmark/trading-benchmark-controller'
 import type { UseSelectorOptions } from '@tanstack/preact-store'
+import type { ComponentChildren } from 'preact'
+import type { TradingBenchmarkState } from '../benchmark/trading-benchmark-controller'
+import type { TradingBenchmarkController } from '../benchmark/use-trading-benchmark-controller'
+import type { MarketFeedController } from '../feed/market-feed-controller'
 
 const {
   StoreProvider: TradingStoreProvider,

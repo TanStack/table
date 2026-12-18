@@ -7,43 +7,39 @@
   <table>
     <thead>
       @for (headerGroup of table.getHeaderGroups(); track headerGroup.id) {
-        <tr>
-          @for (header of headerGroup.headers; track header.id) {
-            @if (!header.isPlaceholder) {
-              <th>
-                <ng-container *flexRenderHeader="header; let header">
-                  <div [innerHTML]="header"></div>
-                </ng-container>
-              </th>
-            }
-          }
-        </tr>
+      <tr>
+        @for (header of headerGroup.headers; track header.id) { @if (!header.isPlaceholder) {
+        <th>
+          <ng-container *flexRenderHeader="header; let header">
+            <div [innerHTML]="header"></div>
+          </ng-container>
+        </th>
+        } }
+      </tr>
       }
     </thead>
     <tbody>
       @for (row of table.getRowModel().rows; track row.id) {
-        <tr>
-          @for (cell of row.getAllCells(); track cell.id) {
-            <td>
-              <ng-container *flexRenderCell="cell; let cell">
-                <div [innerHTML]="cell"></div>
-              </ng-container>
-            </td>
-          }
-        </tr>
+      <tr>
+        @for (cell of row.getAllCells(); track cell.id) {
+        <td>
+          <ng-container *flexRenderCell="cell; let cell">
+            <div [innerHTML]="cell"></div>
+          </ng-container>
+        </td>
+        }
+      </tr>
       }
     </tbody>
     <tfoot>
       @for (footerGroup of table.getFooterGroups(); track footerGroup.id) {
-        <tr>
-          @for (footer of footerGroup.headers; track footer.id) {
-            <th>
-              <ng-container *flexRenderFooter="footer; let footer">
-                {{ footer }}
-              </ng-container>
-            </th>
-          }
-        </tr>
+      <tr>
+        @for (footer of footerGroup.headers; track footer.id) {
+        <th>
+          <ng-container *flexRenderFooter="footer; let footer"> {{ footer }} </ng-container>
+        </th>
+        }
+      </tr>
       }
     </tfoot>
   </table>
@@ -81,8 +77,8 @@
     <span class="inline-controls">
       <div>Page</div>
       <strong>
-        {{ (table.atoms.pagination.get().pageIndex + 1).toLocaleString() }} of
-        {{ table.getPageCount().toLocaleString() }}
+        {{ (table.atoms.pagination.get().pageIndex + 1).toLocaleString() }} of {{
+        table.getPageCount().toLocaleString() }}
       </strong>
     </span>
   </div>

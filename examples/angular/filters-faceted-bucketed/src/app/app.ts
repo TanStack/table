@@ -14,7 +14,6 @@ import {
   rowPaginationFeature,
   tableFeatures,
 } from '@tanstack/angular-table'
-import { makeData } from './makeData'
 import {
   createBucketFilter,
   formatBytes,
@@ -22,10 +21,11 @@ import {
   lastLoginBuckets,
   storageBuckets,
 } from './buckets'
+import { makeData } from './makeData'
 import { TableFilter } from './table-filter/table-filter'
 import type { ColumnFiltersState, Updater } from '@tanstack/angular-table'
-import type { Account } from './makeData'
 import type { BucketColumnMeta } from './buckets'
+import type { Account } from './makeData'
 
 // allows us to define custom properties for our columns
 export const features = tableFeatures({

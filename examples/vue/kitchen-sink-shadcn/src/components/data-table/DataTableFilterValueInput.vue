@@ -1,22 +1,9 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { Calendar as CalendarIcon } from '@lucide/vue'
 import { getLocalTimeZone, parseDate } from '@internationalized/date'
-import type { DateValue } from '@internationalized/date'
-import type { ExtendedColumnFilter, FilterOperator } from '@/types'
-import type { Column, RowData } from '@tanstack/vue-table'
-import type { features } from '@/hooks/features'
-import type { MyColumnMeta } from '@/hooks/features'
-
+import { Calendar as CalendarIcon } from '@lucide/vue'
+import { computed } from 'vue'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/components/ui/popover'
 import { Calendar } from '@/components/ui/calendar'
-import { RangeCalendar } from '@/components/ui/range-calendar'
 import {
   Faceted,
   FacetedBadgeList,
@@ -28,7 +15,19 @@ import {
   FacetedList,
   FacetedTrigger,
 } from '@/components/ui/faceted'
+import { Input } from '@/components/ui/input'
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover'
+import { RangeCalendar } from '@/components/ui/range-calendar'
 import { cn, formatDate } from '@/lib/utils'
+import type { DateValue } from '@internationalized/date'
+import type { Column, RowData } from '@tanstack/vue-table'
+import type { features } from '@/hooks/features'
+import type { MyColumnMeta } from '@/hooks/features'
+import type { ExtendedColumnFilter, FilterOperator } from '@/types'
 
 const props = defineProps<{
   column: Column<typeof features, RowData>

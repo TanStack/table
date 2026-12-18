@@ -1,5 +1,4 @@
 import './index.css'
-
 import {
   constructTable,
   createColumnHelper,
@@ -10,8 +9,8 @@ import {
 import { FlexRender } from '@tanstack/table-core/flex-render'
 import { storeReactivityBindings } from '@tanstack/table-core/store-reactivity-bindings'
 import { makeData } from './makeData'
-import type { Person } from './makeData'
 import type { Table } from '@tanstack/table-core'
+import type { Person } from './makeData'
 
 let data = makeData(200_000)
 

@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import type { HTMLAttributes } from 'vue'
-import { PopoverContent } from '@/components/ui/popover'
 import { Command } from '@/components/ui/command'
+import { PopoverContent } from '@/components/ui/popover'
 import { cn } from '@/lib/utils'
+import type { HTMLAttributes } from 'vue'
 
 const props = defineProps<{
   id?: string

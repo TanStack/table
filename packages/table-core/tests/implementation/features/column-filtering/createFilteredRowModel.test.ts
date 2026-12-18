@@ -6,8 +6,8 @@ import {
   filterFns,
   globalFilteringFeature,
 } from '../../../../src'
-import { testFeatures } from '../../../fixtures/features'
 import { filterRows } from '../../../../src/features/column-filtering/filterRowsUtils'
+import { testFeatures } from '../../../fixtures/features'
 import type { ColumnDef, FilterFn } from '../../../../src'
 
 interface TestRow {

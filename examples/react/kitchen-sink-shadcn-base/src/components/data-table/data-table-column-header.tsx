@@ -1,5 +1,6 @@
 'use client'
 
+import { Subscribe } from '@tanstack/react-table'
 import {
   ArrowDown,
   ArrowUp,
@@ -10,9 +11,6 @@ import {
   PinOff,
   Ungroup,
 } from 'lucide-react'
-import { Subscribe } from '@tanstack/react-table'
-import { useHeaderContext, useTableContext } from '@/hooks/table'
-
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -21,6 +19,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { useHeaderContext, useTableContext } from '@/hooks/table'
 import { cn } from '@/lib/utils'
 
 export function ColumnHeader({

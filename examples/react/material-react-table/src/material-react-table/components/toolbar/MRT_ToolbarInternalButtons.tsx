@@ -1,11 +1,11 @@
 import Box from '@mui/material/Box'
+import { useMRTContext } from '../../hooks/mrtTableHook'
 import { parseFromValuesOrFunc } from '../../utils/utils'
 import { MRT_ShowHideColumnsButton } from '../buttons/MRT_ShowHideColumnsButton'
 import { MRT_ToggleDensePaddingButton } from '../buttons/MRT_ToggleDensePaddingButton'
 import { MRT_ToggleFiltersButton } from '../buttons/MRT_ToggleFiltersButton'
 import { MRT_ToggleFullScreenButton } from '../buttons/MRT_ToggleFullScreenButton'
 import { MRT_ToggleGlobalFilterButton } from '../buttons/MRT_ToggleGlobalFilterButton'
-import { useMRTContext } from '../../hooks/mrtTableHook'
 import type { BoxProps } from '@mui/material/Box'
 
 export interface MRT_ToolbarInternalButtonsProps extends BoxProps {}

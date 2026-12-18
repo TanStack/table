@@ -1,12 +1,12 @@
-import { useCallback, useMemo, useState } from 'preact/hooks'
-import { render } from 'preact'
 import { TanStackDevtools } from '@tanstack/preact-devtools'
 import {
   tableDevtoolsPlugin,
   useTanStackTableDevtools,
 } from '@tanstack/preact-table-devtools'
-import { createAppColumnHelper, useAppTable } from './hooks/table'
+import { render } from 'preact'
+import { useCallback, useMemo, useState } from 'preact/hooks'
 import { IndeterminateCheckbox } from './components/indeterminate-checkbox'
+import { createAppColumnHelper, useAppTable } from './hooks/table'
 import { makeData, makeProductData } from './makeData'
 import type { Person, Product } from './makeData'
 import './index.css'

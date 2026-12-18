@@ -1,8 +1,6 @@
-import { useState } from 'react'
-
 import { ActionIcon, Tooltip } from '@mantine/core'
+import { useState } from 'react'
 import type { ActionIconProps } from '@mantine/core'
-
 import type { HTMLPropsRef, MRT_RowData, MRT_TableInstance } from '../../types'
 
 interface Props<TData extends MRT_RowData>

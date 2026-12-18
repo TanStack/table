@@ -1,7 +1,7 @@
 import { cloneState, functionalUpdate, setStateSlice } from '../../utils'
-import type { RowData, Updater } from '../../types/type-utils'
-import type { TableFeatures } from '../../types/TableFeatures'
 import type { Table_Internal } from '../../types/Table'
+import type { TableFeatures } from '../../types/TableFeatures'
+import type { RowData, Updater } from '../../types/type-utils'
 import type { PaginationState } from './rowPaginationFeature.types'
 
 const defaultPageIndex = 0

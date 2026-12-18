@@ -1,10 +1,10 @@
-import { defineComponent, ref } from 'vue'
 import {
   FlexRender,
   columnVisibilityFeature,
   tableFeatures,
   useTable,
 } from '@tanstack/vue-table'
+import { defineComponent, ref } from 'vue'
 import { makeData } from './makeData'
 import type {
   Cell,
