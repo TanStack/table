@@ -1,5 +1,11 @@
 # @tanstack/table-devtools
 
+## 9.3.3
+
+### Patch Changes
+
+- [#6703](https://github.com/TanStack/table/pull/6703) [`58b1e09`](https://github.com/TanStack/table/commit/58b1e09dfb5c28f8a0b207fa39942fb37459b683) - Raise minimum versions of runtime dependencies: `@tanstack/store` ^0.11.3 and each adapter's TanStack Store package to its latest patch, plus `goober` ^2.2.0 and `solid-js` ^1.9.21 in the devtools panel
+
 ## 9.3.2
 
 ### Patch Changes

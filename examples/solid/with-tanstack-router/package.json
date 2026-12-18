@@ -28,8 +28,8 @@
     "@tanstack/solid-query-devtools": "5.108.1",
     "@tanstack/solid-router": "^1.170.44",
     "@tanstack/solid-router-devtools": "1.167.3",
-    "@tanstack/solid-table": "^9.3.1",
-    "@tanstack/solid-table-devtools": "^9.3.2",
+    "@tanstack/solid-table": "^9.3.3",
+    "@tanstack/solid-table-devtools": "^9.3.3",
     "solid-js": "^1.9.21"
   }
 }

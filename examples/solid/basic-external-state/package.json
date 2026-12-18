@@ -21,8 +21,8 @@
   },
   "dependencies": {
     "@tanstack/solid-devtools": "^0.9.2",
-    "@tanstack/solid-table": "^9.3.1",
-    "@tanstack/solid-table-devtools": "^9.3.2",
+    "@tanstack/solid-table": "^9.3.3",
+    "@tanstack/solid-table-devtools": "^9.3.3",
     "solid-js": "^1.9.21"
   }
 }

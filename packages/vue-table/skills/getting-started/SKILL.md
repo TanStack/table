@@ -5,7 +5,7 @@ metadata:
   type: framework
   library: '@tanstack/vue-table'
   framework: vue
-  library_version: '9.3.1'
+  library_version: '9.3.3'
 requires:
   - '@tanstack/table-core#core'
 sources:
