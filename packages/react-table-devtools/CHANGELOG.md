@@ -1,5 +1,12 @@
 # @tanstack/react-table-devtools
 
+## 9.3.3
+
+### Patch Changes
+
+- Updated dependencies [[`58b1e09`](https://github.com/TanStack/table/commit/58b1e09dfb5c28f8a0b207fa39942fb37459b683)]:
+  - @tanstack/table-devtools@9.3.3
+
 ## 9.3.2
 
 ### Patch Changes
