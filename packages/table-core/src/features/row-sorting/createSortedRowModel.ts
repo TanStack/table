@@ -1,9 +1,9 @@
 import { autoResetPageIndex } from '../../core/featureStubs'
 import {
-  copyInstancePropertiesWithoutMemos,
-  skipFirstRun,
-  tableMemo,
-} from '../../utils'
+  isDefaultColumnOnlyRowModel,
+  markDefaultColumnOnlyRowModel,
+} from '../../core/row-models/coreRowModelsFeature.utils'
+import { copyInstancePropertiesWithoutMemos, tableMemo } from '../../utils'
 import { column_getCanSort, column_getSortFn } from './rowSortingFeature.utils'
 import type { RowModel } from '../../core/row-models/coreRowModelsFeature.types'
 import type { Column_Internal } from '../../types/Column'
@@ -31,6 +31,12 @@ export function createSortedRowModel<
 >(): (table: Table<TFeatures, TData>) => () => RowModel<TFeatures, TData> {
   return (_table) => {
     const table = _table as unknown as Table_Internal<TFeatures, TData>
+    let hasRun = false
+    let previousSorting: unknown
+    let previousPreSortedRowModel: RowModel<TFeatures, TData> | undefined
+    let previousColumns: unknown
+    let pendingAutoReset = false
+
     return tableMemo({
       feature: 'rowSortingFeature',
       table,
@@ -38,9 +44,39 @@ export function createSortedRowModel<
       memoDeps: () => [
         table.atoms.sorting?.get(),
         table.getPreSortedRowModel(),
+        table.options.columns,
+        table.options.defaultColumn,
       ],
-      fn: () => _createSortedRowModel(table),
-      onAfterUpdate: skipFirstRun(() => autoResetPageIndex(table)),
+      fn: () => {
+        const sorting = table.atoms.sorting?.get()
+        const preSortedRowModel = table.getPreSortedRowModel()
+        const columns = table.options.columns
+        const nonDefaultChanged =
+          !hasRun ||
+          sorting !== previousSorting ||
+          (preSortedRowModel !== previousPreSortedRowModel &&
+            !isDefaultColumnOnlyRowModel(preSortedRowModel)) ||
+          (Boolean(sorting?.length) && columns !== previousColumns)
+
+        previousSorting = sorting
+        previousPreSortedRowModel = preSortedRowModel
+        previousColumns = columns
+
+        const nextRowModel = _createSortedRowModel(table)
+        if (hasRun && nonDefaultChanged) {
+          pendingAutoReset = true
+        } else if (hasRun && nextRowModel !== preSortedRowModel) {
+          markDefaultColumnOnlyRowModel(nextRowModel)
+        }
+        hasRun = true
+        return nextRowModel
+      },
+      onAfterUpdate: () => {
+        if (pendingAutoReset) {
+          pendingAutoReset = false
+          autoResetPageIndex(table)
+        }
+      },
     })
   }
 }

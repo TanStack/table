@@ -255,6 +255,7 @@ export const columnPinningFeature: TableFeature = {
         fn: () => table_getStartLeafColumns(table),
         memoDeps: () => [
           table.options.columns,
+          table.options.defaultColumn,
           table.atoms.columnPinning?.get(),
           table.atoms.columnOrder?.get(),
           table.atoms.grouping?.get(),
@@ -265,6 +266,7 @@ export const columnPinningFeature: TableFeature = {
         fn: () => table_getEndLeafColumns(table),
         memoDeps: () => [
           table.options.columns,
+          table.options.defaultColumn,
           table.atoms.columnPinning?.get(),
           table.atoms.columnOrder?.get(),
           table.atoms.grouping?.get(),
@@ -275,6 +277,7 @@ export const columnPinningFeature: TableFeature = {
         fn: () => table_getCenterLeafColumns(table),
         memoDeps: () => [
           table.options.columns,
+          table.options.defaultColumn,
           table.atoms.columnPinning?.get(),
           table.atoms.columnOrder?.get(),
           table.atoms.grouping?.get(),
@@ -290,6 +293,7 @@ export const columnPinningFeature: TableFeature = {
         fn: () => table_getStartVisibleLeafColumns(table),
         memoDeps: () => [
           table.options.columns,
+          table.options.defaultColumn,
           table.atoms.columnPinning?.get(),
           table.atoms.columnVisibility?.get(),
           table.atoms.columnOrder?.get(),
@@ -301,6 +305,7 @@ export const columnPinningFeature: TableFeature = {
         fn: () => table_getCenterVisibleLeafColumns(table),
         memoDeps: () => [
           table.options.columns,
+          table.options.defaultColumn,
           table.atoms.columnPinning?.get(),
           table.atoms.columnVisibility?.get(),
           table.atoms.columnOrder?.get(),
@@ -312,6 +317,7 @@ export const columnPinningFeature: TableFeature = {
         fn: () => table_getEndVisibleLeafColumns(table),
         memoDeps: () => [
           table.options.columns,
+          table.options.defaultColumn,
           table.atoms.columnPinning?.get(),
           table.atoms.columnVisibility?.get(),
           table.atoms.columnOrder?.get(),

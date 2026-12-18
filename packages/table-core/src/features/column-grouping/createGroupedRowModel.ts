@@ -1,9 +1,17 @@
-import { table_getColumn } from '../../core/columns/coreColumnsFeature.utils'
+import {
+  hasFreshRowCache,
+  markRowCacheVersion,
+  table_getColumn,
+} from '../../core/columns/coreColumnsFeature.utils'
 import {
   autoResetExpanded,
   autoResetPageIndex,
   getAggregateColumnValue,
 } from '../../core/featureStubs'
+import {
+  isDefaultColumnOnlyRowModel,
+  markDefaultColumnOnlyRowModel,
+} from '../../core/row-models/coreRowModelsFeature.utils'
 import { constructRow } from '../../core/rows/constructRow'
 import { hasOwn, makeObjectMap, tableMemo } from '../../utils'
 import { normalizeUniqueAggregationRows } from '../row-aggregation/rowAggregationFeature.utils'
@@ -29,9 +37,11 @@ export function createGroupedRowModel<
 >(): (table: Table<TFeatures, TData>) => () => RowModel<TFeatures, TData> {
   return (_table) => {
     const table = _table as unknown as Table_Internal<TFeatures, TData>
-    let hasAutoResetDependencies = false
+    let hasRun = false
     let previousGrouping: unknown
     let previousPreGroupedRowModel: RowModel<TFeatures, TData> | undefined
+    let previousColumns: unknown
+    let pendingAutoReset = false
 
     return tableMemo({
       feature: 'columnGroupingFeature',
@@ -41,27 +51,38 @@ export function createGroupedRowModel<
         table.atoms.grouping?.get(),
         table.getPreGroupedRowModel(),
         table.options.columns,
+        table.options.defaultColumn,
       ],
-      fn: () => _createGroupedRowModel(table),
-      onAfterUpdate: () => {
+      fn: () => {
         const grouping = table.atoms.grouping?.get()
         const preGroupedRowModel = table.getPreGroupedRowModel()
-        // The first computation is not a change; auto-resets fire only once
-        // a previously observed grouping or pre-grouped row model differs.
-        const rowInputsChanged =
-          hasAutoResetDependencies &&
-          (grouping !== previousGrouping ||
-            preGroupedRowModel !== previousPreGroupedRowModel)
+        const columns = table.options.columns
+        // Definition-only changes (such as defaultColumn or inactive columns
+        // references) still rebuild the grouped model when needed, but must not
+        // trigger auto-reset here or in downstream sorted row models.
+        const nonDefaultChanged =
+          !hasRun ||
+          grouping !== previousGrouping ||
+          (preGroupedRowModel !== previousPreGroupedRowModel &&
+            !isDefaultColumnOnlyRowModel(preGroupedRowModel)) ||
+          (Boolean(grouping?.length) && columns !== previousColumns)
 
         previousGrouping = grouping
         previousPreGroupedRowModel = preGroupedRowModel
-        hasAutoResetDependencies = true
+        previousColumns = columns
 
-        // Column definitions participate in grouped-row computation (for
-        // grouping and aggregation metadata), but changing only their
-        // reference does not change which rows belong on the current page or
-        // which group ids are expanded.
-        if (rowInputsChanged) {
+        const nextRowModel = _createGroupedRowModel(table)
+        if (hasRun && nonDefaultChanged) {
+          pendingAutoReset = true
+        } else if (hasRun && nextRowModel !== preGroupedRowModel) {
+          markDefaultColumnOnlyRowModel(nextRowModel)
+        }
+        hasRun = true
+        return nextRowModel
+      },
+      onAfterUpdate: () => {
+        if (pendingAutoReset) {
+          pendingAutoReset = false
           autoResetExpanded(table)
           autoResetPageIndex(table)
         }
@@ -270,14 +291,15 @@ function groupBy<TFeatures extends TableFeatures, TData extends RowData = any>(
       const cache = (row as any)._groupingValuesCache as
         | Record<string, unknown>
         | undefined
-      if (cache && hasOwn(cache, columnId)) {
-        groupingValue = cache[columnId]
+      if (hasFreshRowCache(row, table, cache, 'grouping', columnId)) {
+        groupingValue = cache![columnId]
       } else if (cache) {
         groupingValue = cache[columnId] = getGroupingValue(
           row.original,
           row.index,
           row,
         )
+        markRowCacheVersion(row, table, 'grouping', columnId)
       }
     } else {
       groupingValue = row.getValue(columnId)

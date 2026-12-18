@@ -220,6 +220,61 @@ describe('autoResetPageIndex end-to-end wiring', () => {
     expect(table.atoms.pagination.get().pageIndex).toBe(2)
   })
 
+  it('should not reset pageIndex when defaultColumn changes with active grouping and sorting', async () => {
+    const table = makeTable({
+      initialState: {
+        grouping: ['group'],
+        sorting: [{ id: 'age', desc: false }],
+        pagination: { pageIndex: 1, pageSize: 1 },
+      },
+    })
+    await primeTable(table)
+    expect(table.atoms.pagination.get().pageIndex).toBe(1)
+
+    table.setOptions((old) => ({
+      ...old,
+      defaultColumn: { sortUndefined: 1 },
+    }))
+    table.getRowModel()
+    await flushMicrotasks()
+    await flushMicrotasks()
+
+    expect(table.atoms.pagination.get().pageIndex).toBe(1)
+
+    // Subsequent inline defaultColumn updates must also preserve pageIndex.
+    table.setOptions((old) => ({
+      ...old,
+      defaultColumn: { sortUndefined: -1 },
+    }))
+    table.getRowModel()
+    await flushMicrotasks()
+    await flushMicrotasks()
+
+    expect(table.atoms.pagination.get().pageIndex).toBe(1)
+  })
+
+  it('should still reset pageIndex when columns identity changes while grouping is active', async () => {
+    const table = makeTable({
+      initialState: {
+        grouping: ['group'],
+        sorting: [{ id: 'age', desc: false }],
+        pagination: { pageIndex: 1, pageSize: 1 },
+      },
+    })
+    await primeTable(table)
+    expect(table.atoms.pagination.get().pageIndex).toBe(1)
+
+    table.setOptions((old) => ({
+      ...old,
+      columns: [...old.columns],
+    }))
+    table.getRowModel()
+    await flushMicrotasks()
+    await flushMicrotasks()
+
+    expect(table.atoms.pagination.get().pageIndex).toBe(0)
+  })
+
   describe('option precedence', () => {
     async function triggerReset(table: ReturnType<typeof makeTable>) {
       await primeTable(table)

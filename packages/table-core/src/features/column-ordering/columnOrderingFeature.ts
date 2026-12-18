@@ -52,6 +52,7 @@ export const columnOrderingFeature: TableFeature = {
         fn: () => table_getColumnIndexes(table),
         memoDeps: () => [
           table.options.columns,
+          table.options.defaultColumn,
           table.atoms.columnOrder?.get(),
           table.atoms.columnPinning?.get(),
           table.atoms.columnVisibility?.get(),

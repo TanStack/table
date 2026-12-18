@@ -1,5 +1,9 @@
-import { flattenBy, hasOwn, makeObjectMap } from '../../utils'
+import { flattenBy, makeObjectMap } from '../../utils'
 import { constructCell } from '../cells/constructCell'
+import {
+  hasFreshRowCache,
+  markRowCacheVersion,
+} from '../columns/coreColumnsFeature.utils'
 import { expandRowModel } from '../featureStubs'
 import type { Cell } from '../../types/Cell'
 import type { Row } from '../../types/Row'
@@ -64,7 +68,7 @@ export function row_getValue<
   TFeatures extends TableFeatures,
   TData extends RowData,
 >(row: Row<TFeatures, TData>, columnId: string) {
-  if (hasOwn(row._valuesCache, columnId)) {
+  if (hasFreshRowCache(row, row.table, row._valuesCache, 'value', columnId)) {
     return row._valuesCache[columnId]
   }
 
@@ -75,6 +79,7 @@ export function row_getValue<
   }
 
   row._valuesCache[columnId] = column.accessorFn(row.original, row.index)
+  markRowCacheVersion(row, row.table, 'value', columnId)
 
   return row._valuesCache[columnId]
 }
@@ -94,7 +99,15 @@ export function row_getUniqueValues<
   TFeatures extends TableFeatures,
   TData extends RowData,
 >(row: Row<TFeatures, TData>, columnId: string) {
-  if (hasOwn(row._uniqueValuesCache, columnId)) {
+  if (
+    hasFreshRowCache(
+      row,
+      row.table,
+      row._uniqueValuesCache,
+      'uniqueValue',
+      columnId,
+    )
+  ) {
     return row._uniqueValuesCache[columnId]
   }
 
@@ -106,6 +119,7 @@ export function row_getUniqueValues<
 
   if (!column.columnDef.getUniqueValues) {
     row._uniqueValuesCache[columnId] = [row.getValue(columnId)]
+    markRowCacheVersion(row, row.table, 'uniqueValue', columnId)
     return row._uniqueValuesCache[columnId]
   }
 
@@ -113,6 +127,7 @@ export function row_getUniqueValues<
     row.original,
     row.index,
   )
+  markRowCacheVersion(row, row.table, 'uniqueValue', columnId)
 
   return row._uniqueValuesCache[columnId]
 }
