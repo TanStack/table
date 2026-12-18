@@ -1,5 +1,4 @@
-import { useState } from 'preact/hooks'
-import { render } from 'preact'
+import { faker } from '@faker-js/faker'
 import {
   columnOrderingFeature,
   columnPinningFeature,
@@ -10,7 +9,8 @@ import {
   tableFeatures,
   useTable,
 } from '@tanstack/preact-table'
-import { faker } from '@faker-js/faker'
+import { render } from 'preact'
+import { useState } from 'preact/hooks'
 import { makeData } from './makeData'
 import type { Column } from '@tanstack/preact-table'
 import type { CSSProperties } from 'preact/compat'

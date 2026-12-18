@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from 'vitest'
 import { createAtom } from '@tanstack/store'
+import { describe, expect, it, vi } from 'vitest'
 import {
   constructTable,
   rowExpandingFeature,
@@ -7,20 +7,20 @@ import {
   rowSortingFeature,
 } from '../../src'
 import {
-  functionalUpdate,
-  setStateSlice,
-  stateSlicesEqual,
-} from '../../src/utils'
-import {
   table_firstPage,
   table_resetExpanded,
   table_resetSorting,
   table_setPageIndex,
   table_setSorting,
 } from '../../src/static-functions'
-import { testFeatures } from '../fixtures/features'
+import {
+  functionalUpdate,
+  setStateSlice,
+  stateSlicesEqual,
+} from '../../src/utils'
 import { generateTestColumnDefs } from '../fixtures/data/generateTestColumnDefs'
 import { generateTestData } from '../fixtures/data/generateTestData'
+import { testFeatures } from '../fixtures/features'
 import type { SortingState, Table, TableOptions, Updater } from '../../src'
 import type { Person } from '../fixtures/data/types'
 

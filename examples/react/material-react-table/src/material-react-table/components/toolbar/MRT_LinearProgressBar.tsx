@@ -1,7 +1,7 @@
 import Collapse from '@mui/material/Collapse'
 import LinearProgress from '@mui/material/LinearProgress'
-import { parseFromValuesOrFunc } from '../../utils/utils'
 import { useMRTContext } from '../../hooks/mrtTableHook'
+import { parseFromValuesOrFunc } from '../../utils/utils'
 import type { LinearProgressProps } from '@mui/material/LinearProgress'
 
 export interface MRT_LinearProgressBarProps extends LinearProgressProps {

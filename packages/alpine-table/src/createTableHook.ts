@@ -1,12 +1,12 @@
 import { createColumnHelper as coreCreateColumnHelper } from '@tanstack/table-core'
 import { createTable } from './createTable'
-import type { AlpineTable } from './createTable'
 import type {
   RowData,
   TableFeatures,
   TableOptions,
   TableState,
 } from '@tanstack/table-core'
+import type { AlpineTable } from './createTable'
 
 export type CreateTableHookOptions<TFeatures extends TableFeatures> = Omit<
   TableOptions<TFeatures, any>,

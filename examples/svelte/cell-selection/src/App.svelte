@@ -1,6 +1,5 @@
 <script lang="ts">
   import { faker } from '@faker-js/faker'
-  import { untrack } from 'svelte'
   import { createHotkeysAttachment } from '@tanstack/svelte-hotkeys'
   import {
     FlexRender,
@@ -17,6 +16,7 @@
     sortFn_text,
     tableFeatures,
   } from '@tanstack/svelte-table'
+  import { untrack } from 'svelte'
   import { makeData } from './makeData'
   import type { Cell } from '@tanstack/svelte-table'
   import type { Person } from './makeData'
@@ -149,26 +149,24 @@
   const refreshData = () => (data = makeData(20))
   const stressTest = () => (data = makeData(1_000))
 
-  const table = createTable(
-    {
-      key: 'cell-selection',
-      features,
-      get data() {
-        return data
-      },
-      columns,
-      getRowId: (row: Person) => row.id,
-      enableCellSelection: true, // enable cell selection for all cells
-      // initialState: { cellSelection: [] }, // select cells on first render
-      // state: { cellSelection }, // classic controlled state; pair with onCellSelectionChange
-      // onCellSelectionChange: setCellSelection,
-      // enableCellRangeSelection: false, // disable Shift-click and drag ranges; default true
-      // enableMultiCellRangeSelection: false, // allow only one rectangle at a time; default true
-      // enableCellSelectionDrag: false, // disable drag-to-select; default true
-      // isCellRangeSelectionEvent: event => Boolean(event.metaKey), // use Meta instead of Shift
-      debugTable: true,
+  const table = createTable({
+    key: 'cell-selection',
+    features,
+    get data() {
+      return data
     },
-  )
+    columns,
+    getRowId: (row: Person) => row.id,
+    enableCellSelection: true, // enable cell selection for all cells
+    // initialState: { cellSelection: [] }, // select cells on first render
+    // state: { cellSelection }, // classic controlled state; pair with onCellSelectionChange
+    // onCellSelectionChange: setCellSelection,
+    // enableCellRangeSelection: false, // disable Shift-click and drag ranges; default true
+    // enableMultiCellRangeSelection: false, // allow only one rectangle at a time; default true
+    // enableCellSelectionDrag: false, // disable drag-to-select; default true
+    // isCellRangeSelectionEvent: event => Boolean(event.metaKey), // use Meta instead of Shift
+    debugTable: true,
+  })
 
   const randomizeColumns = () =>
     table.setColumnOrder(
@@ -228,20 +226,23 @@
 
 <div class="demo-root">
   <div>
-    <button class="demo-button demo-button-spaced" onclick={() => refreshData()}
-      >Regenerate Data</button
+    <button
+      class="demo-button demo-button-spaced"
+      onclick={() => refreshData()}
     >
-    <button class="demo-button demo-button-spaced" onclick={() => stressTest()}
-      >Stress Test (1K rows)</button
-    >
+      Regenerate Data
+    </button>
+    <button class="demo-button demo-button-spaced" onclick={() => stressTest()}>
+      Stress Test (1K rows)
+    </button>
   </div>
   <div class="spacer-sm"></div>
   <p>
     Click and drag to select a range of cells. Hold Shift while clicking to
-    extend the selection, or Ctrl/Cmd to add or subtract a rectangle. Arrow keys move
-    the selection, Shift+Arrow extends it, Mod+A selects all, Mod+C copies, and
-    Escape clears. Uncomment `enableCellSelection: false` on a column def to opt
-    that column out of selection.
+    extend the selection, or Ctrl/Cmd to add or subtract a rectangle. Arrow keys
+    move the selection, Shift+Arrow extends it, Mod+A selects all, Mod+C copies,
+    and Escape clears. Uncomment `enableCellSelection: false` on a column def to
+    opt that column out of selection.
   </p>
   <p class="demo-note">
     Hiding, reordering, and pinning columns all keep a live selection anchored
@@ -276,27 +277,37 @@
   <div class="button-row">
     <button
       class="demo-button demo-button-spaced"
-      onclick={() => randomizeColumns()}>Shuffle Columns</button
+      onclick={() => randomizeColumns()}
     >
+      Shuffle Columns
+    </button>
     <button
       class="demo-button demo-button-spaced"
       onclick={() =>
         table.setColumnOrder(
           [...table.getAllLeafColumns().map((column) => column.id)].reverse(),
-        )}>Reverse Column Order</button
+        )}
     >
+      Reverse Column Order
+    </button>
     <button
       class="demo-button demo-button-spaced"
-      onclick={() => table.resetColumnOrder()}>Reset Column Order</button
+      onclick={() => table.resetColumnOrder()}
     >
+      Reset Column Order
+    </button>
     <button
       class="demo-button demo-button-spaced"
-      onclick={() => table.resetColumnPinning()}>Reset Pinning</button
+      onclick={() => table.resetColumnPinning()}
     >
+      Reset Pinning
+    </button>
     <button
       class="demo-button demo-button-spaced"
-      onclick={() => table.resetColumnVisibility()}>Reset Visibility</button
+      onclick={() => table.resetColumnVisibility()}
     >
+      Reset Visibility
+    </button>
   </div>
   <div class="spacer-sm"></div>
   <!--
@@ -342,21 +353,25 @@
                         <button
                           class="pin-button"
                           onclick={() => header.column.pin('start')}
-                          >{'<='}</button
                         >
+                          {'<='}
+                        </button>
                       {/if}
                       {#if header.column.getIsPinned()}
                         <button
                           class="pin-button"
-                          onclick={() => header.column.pin(false)}>X</button
+                          onclick={() => header.column.pin(false)}
                         >
+                          X
+                        </button>
                       {/if}
                       {#if header.column.getIsPinned() !== 'end'}
                         <button
                           class="pin-button"
                           onclick={() => header.column.pin('end')}
-                          >{'=>'}</button
                         >
+                          {'=>'}
+                        </button>
                       {/if}
                     </div>
                   {/if}
@@ -401,16 +416,22 @@
   <div>
     <button
       class="demo-button demo-button-spaced"
-      onclick={() => copySelection()}>Copy Selection</button
+      onclick={() => copySelection()}
     >
+      Copy Selection
+    </button>
     <button
       class="demo-button demo-button-spaced"
-      onclick={() => table.selectAllCells()}>Select All Cells</button
+      onclick={() => table.selectAllCells()}
     >
+      Select All Cells
+    </button>
     <button
       class="demo-button demo-button-spaced"
-      onclick={() => table.resetCellSelection(true)}>Clear Selection</button
+      onclick={() => table.resetCellSelection(true)}
     >
+      Clear Selection
+    </button>
   </div>
   <hr />
   <br />
@@ -421,8 +442,10 @@
         console.info(
           'table.getSelectedCellRangesData()',
           table.getSelectedCellRangesData(),
-        )}>Log table.getSelectedCellRangesData()</button
+        )}
     >
+      Log table.getSelectedCellRangesData()
+    </button>
   </div>
   <div>
     <label for="state-dump">State:</label>

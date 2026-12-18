@@ -53,30 +53,31 @@
   ])
 
   let data = $state(makeData(1_000))
-  const refreshData = () => { data = makeData(1_000) }
-  const stressTest = () => { data = makeData(1_000_000) }
+  const refreshData = () => {
+    data = makeData(1_000)
+  }
+  const stressTest = () => {
+    data = makeData(1_000_000)
+  }
 
-  const table = createTable(
-    {
-      features,
-      columns,
-      get data() {
-        return data
-      },
-      // initialState: { pagination: { pageIndex: 1, pageSize: 20 } }, // set the initial page once
-      // atoms: { pagination: paginationAtom }, // preferred: own pagination state with an external atom
-      // state: { pagination }, // classic controlled state; pair with onPaginationChange
-      // onPaginationChange: setPagination,
-      // autoResetPageIndex: false, // keep the current page after page-altering changes; default true
-      // autoResetAll: false, // turn off every feature's automatic reset, including page index
-      // manualPagination: true, // pass data that is already paginated, for example from a server
-      // pageCount: 10, // total pages for manual pagination; use -1 when unknown
-      // rowCount: 1_000, // total rows for manual pagination; pageCount is calculated from this and pageSize
-      debugTable: true,
+  const table = createTable({
+    features,
+    columns,
+    get data() {
+      return data
     },
-  )
+    // initialState: { pagination: { pageIndex: 1, pageSize: 20 } }, // set the initial page once
+    // atoms: { pagination: paginationAtom }, // preferred: own pagination state with an external atom
+    // state: { pagination }, // classic controlled state; pair with onPaginationChange
+    // onPaginationChange: setPagination,
+    // autoResetPageIndex: false, // keep the current page after page-altering changes; default true
+    // autoResetAll: false, // turn off every feature's automatic reset, including page index
+    // manualPagination: true, // pass data that is already paginated, for example from a server
+    // pageCount: 10, // total pages for manual pagination; use -1 when unknown
+    // rowCount: 1_000, // total rows for manual pagination; pageCount is calculated from this and pageSize
+    debugTable: true,
+  })
   const pagination = $derived(table.atoms.pagination.get())
-
 </script>
 
 <div class="demo-root">
@@ -87,14 +88,13 @@
   <div class="spacer-sm"></div>
   <table>
     <thead>
-      {#each table.getHeaderGroups() as headerGroup (headerGroup.id)
-      }
+      {#each table.getHeaderGroups() as headerGroup (headerGroup.id)}
         <tr>
           {#each headerGroup.headers as header (header.id)}
             <th colSpan={header.colSpan}>
               <div>
                 {#if !header.isPlaceholder}
-                  <FlexRender header={header} />
+                  <FlexRender {header} />
                 {/if}
               </div>
             </th>
@@ -107,7 +107,7 @@
         <tr>
           {#each row.getAllCells() as cell (cell.id)}
             <td>
-              <FlexRender cell={cell} />
+              <FlexRender {cell} />
             </td>
           {/each}
         </tr>
@@ -118,8 +118,7 @@
   <div class="controls">
     <button
       class="demo-button demo-button-sm"
-      onclick={() => table.firstPage()
-      }
+      onclick={() => table.firstPage()}
       disabled={!table.getCanPreviousPage()}
     >
       {'<<'}
@@ -185,5 +184,9 @@
     {table.getRowCount().toLocaleString()} Rows
   </div>
   <hr />
-  <pre data-testid="table-state">{JSON.stringify(table.store.get(), null, 2)}</pre>
+  <pre data-testid="table-state">{JSON.stringify(
+      table.store.get(),
+      null,
+      2,
+    )}</pre>
 </div>

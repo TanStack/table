@@ -149,7 +149,6 @@ import {
   sortFns,
   tableFeatures,
 } from '@tanstack/vue-table'
-
 import {
   CategoryCell,
   NumberCell,

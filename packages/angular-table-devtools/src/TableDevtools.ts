@@ -1,9 +1,9 @@
+import { computed, effect } from '@angular/core'
 import {
   TableDevtoolsCore,
   resolveDevtoolsPanelProps,
   seedDevtoolsFontStyle,
 } from '@tanstack/table-devtools'
-import { computed, effect } from '@angular/core'
 import type { DevtoolsPanelProps } from '@tanstack/devtools-utils/angular'
 
 seedDevtoolsFontStyle()

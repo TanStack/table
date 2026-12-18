@@ -1,10 +1,10 @@
 import React from 'react'
 import { createPortal } from 'react-dom'
-import type { GridInteractions } from './useGridInteractions'
 import type {
   SpreadsheetTable,
   SpreadsheetTableColumn,
 } from './spreadsheetTable'
+import type { GridInteractions } from './useGridInteractions'
 
 interface CellContextMenuProps {
   x: number

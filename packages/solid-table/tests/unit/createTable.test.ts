@@ -1,6 +1,6 @@
-import { describe, expect, test, vi } from 'vitest'
-import { createEffect, createRoot, createSignal } from 'solid-js'
 import { createPaginatedRowModel, stockFeatures } from '@tanstack/table-core'
+import { createEffect, createRoot, createSignal } from 'solid-js'
+import { describe, expect, test, vi } from 'vitest'
 import { createTable } from '../../src/createTable'
 import type { ColumnDef, PaginationState } from '@tanstack/table-core'
 

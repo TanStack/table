@@ -1,8 +1,3 @@
-import React, { useEffect } from 'react'
-import ReactDOM from 'react-dom/client'
-
-import './index.css'
-
 import {
   columnSizingFeature,
   createColumnHelper,
@@ -15,10 +10,14 @@ import {
   useTable,
 } from '@tanstack/react-table'
 import { useVirtualizer } from '@tanstack/react-virtual'
+import './index.css'
+
+import React, { useEffect } from 'react'
+import ReactDOM from 'react-dom/client'
 import { makeData } from './makeData'
-import type { HTMLProps } from 'react'
 import type { ReactTable, Row } from '@tanstack/react-table'
 import type { VirtualItem, Virtualizer } from '@tanstack/react-virtual'
+import type { HTMLProps } from 'react'
 import type { Person } from './makeData'
 
 const features = {

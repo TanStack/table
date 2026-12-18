@@ -5,12 +5,12 @@ import {
   hasOwn,
   makeObjectMap,
 } from '../../utils'
-import type { ColumnPinningPosition } from '../column-pinning/columnPinningFeature.types'
-import type { CellData, RowData, Updater } from '../../types/type-utils'
-import type { TableFeatures } from '../../types/TableFeatures'
-import type { Table_Internal } from '../../types/Table'
-import type { Header } from '../../types/Header'
 import type { Column, Column_Internal } from '../../types/Column'
+import type { Header } from '../../types/Header'
+import type { Table_Internal } from '../../types/Table'
+import type { TableFeatures } from '../../types/TableFeatures'
+import type { CellData, RowData, Updater } from '../../types/type-utils'
+import type { ColumnPinningPosition } from '../column-pinning/columnPinningFeature.types'
 import type {
   ColumnOffsets,
   ColumnOffsetsByPosition,

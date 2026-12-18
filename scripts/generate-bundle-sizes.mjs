@@ -30,15 +30,14 @@
  * Usage: build table-core first, then run `pnpm size:devtools`.
  */
 
+import { execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import sizeLimit from 'size-limit'
 import presetSmallLib from '@size-limit/preset-small-lib'
-import * as prettier from 'prettier'
-
+import sizeLimit from 'size-limit'
 import { rootDir } from './config.js'
 
 const coreDir = resolve(rootDir, 'packages/table-core')
@@ -535,17 +534,17 @@ const validation = validationCombinations.map((combination) => {
   return { selection, actual: brotliOf(combinationExports(combination)) }
 })
 
-const prettierConfig = await prettier.resolveConfig(outputPath)
-await writeFile(
-  outputPath,
-  await prettier.format(source, { ...prettierConfig, filepath: outputPath }),
-)
-await writeFile(
-  validationPath,
-  await prettier.format(JSON.stringify(validation), {
-    ...prettierConfig,
-    filepath: validationPath,
-  }),
+await writeFile(outputPath, source)
+await writeFile(validationPath, JSON.stringify(validation))
+// Format with the repository's oxfmt config
+execFileSync(
+  process.execPath,
+  [
+    resolve(rootDir, 'node_modules/oxfmt/bin/oxfmt'),
+    outputPath,
+    validationPath,
+  ],
+  { cwd: rootDir, stdio: 'inherit' },
 )
 
 console.log(

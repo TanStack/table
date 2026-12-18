@@ -1,9 +1,9 @@
 <script lang="ts" setup>
 import { computed } from 'vue'
 import DebouncedInput from './DebouncedInput.vue'
-import type { MyColumnMeta, Person, appFeatures } from './tableHelper'
-import type { PropType } from 'vue'
 import type { Column } from '@tanstack/vue-table'
+import type { PropType } from 'vue'
+import type { MyColumnMeta, Person, appFeatures } from './tableHelper'
 
 const props = defineProps({
   column: {

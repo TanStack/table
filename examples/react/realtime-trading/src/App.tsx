@@ -1,6 +1,6 @@
 import { Profiler } from 'react'
-import { useMarketFeedController } from './feed/use-market-feed-controller'
 import { useTradingBenchmarkController } from './benchmark/use-trading-benchmark-controller'
+import { useMarketFeedController } from './feed/use-market-feed-controller'
 import { TradingShell } from './shell/TradingShell'
 import {
   TradingShellProvider,

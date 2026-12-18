@@ -1,8 +1,8 @@
 import Box from '@mui/material/Box'
 import { parseFromValuesOrFunc } from '../../utils/utils'
 import { MRT_FilterTextField } from './MRT_FilterTextField'
-import type { MRT_Header, MRT_RowData } from '../../types'
 import type { BoxProps } from '@mui/material/Box'
+import type { MRT_Header, MRT_RowData } from '../../types'
 
 export interface MRT_FilterRangeFieldsProps<
   TData extends MRT_RowData,

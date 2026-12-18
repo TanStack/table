@@ -1,11 +1,10 @@
-import { For, Show, createEffect, createMemo, createSignal } from 'solid-js'
 import { JsonTree } from '@tanstack/devtools-ui'
+import { For, Show, createEffect, createMemo, createSignal } from 'solid-js'
 import { useTableDevtoolsContext } from '../TableContextProvider'
-import { useTableStore } from '../useTableStore'
 import { useStyles } from '../styles/use-styles'
+import { useTableStore } from '../useTableStore'
 import { NoTableConnected } from './NoTableConnected'
 import { ResizableSplit } from './ResizableSplit'
-
 import type {
   Cell,
   Column,
@@ -131,7 +130,8 @@ export function RowsPanel() {
 
     const tableRecord = tableInstance as unknown as Record<string, unknown>
     const getter = tableRecord[selectedRowModel()] as
-      (() => { rows: Array<AnyRow> }) | undefined
+      | (() => { rows: Array<AnyRow> })
+      | undefined
 
     return getter?.().rows ?? []
   })

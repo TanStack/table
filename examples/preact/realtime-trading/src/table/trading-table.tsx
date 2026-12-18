@@ -1,5 +1,5 @@
-import { FlexRender, useTable } from '@tanstack/preact-table'
 import { useSelector } from '@tanstack/preact-store'
+import { FlexRender, useTable } from '@tanstack/preact-table'
 import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { useTableBenchmark } from '../benchmark/use-table-benchmark'
 import {
@@ -11,7 +11,6 @@ import {
   readMeasuredRows,
   tradingColumns,
 } from './table-config/trading-table-config'
-import { tradingFeatures } from './trading-features'
 import {
   TradingGridPointerController,
   handleCellNavigation,
@@ -19,6 +18,7 @@ import {
   sortAriaValue,
   sortIndicator,
 } from './table-interactions'
+import { tradingFeatures } from './trading-features'
 import type {
   CellSelectionBounds,
   CellSelectionState,

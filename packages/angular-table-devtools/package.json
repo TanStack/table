@@ -22,7 +22,7 @@
   ],
   "scripts": {
     "clean": "rimraf ./build && rimraf ./dist",
-    "test:eslint": "eslint ./src",
+    "test:oxlint": "oxlint ./src",
     "test:lib": "vitest --passWithNoTests",
     "test:lib:dev": "pnpm test:lib --watch",
     "test:types": "tsc",
@@ -53,7 +53,7 @@
     "@angular/core": ">=21.0.0"
   },
   "devDependencies": {
-    "@angular/compiler": "^22.2.6",
-    "@angular/core": "^22.2.6"
+    "@angular/compiler": "^22.3.3",
+    "@angular/core": "^22.3.3"
   }
 }

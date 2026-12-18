@@ -1,5 +1,3 @@
-import React from 'react'
-import ReactDOM from 'react-dom/client'
 import {
   columnFacetingFeature,
   columnFilteringFeature,
@@ -15,6 +13,8 @@ import {
   tableFeatures,
   useTable,
 } from '@tanstack/react-table'
+import React from 'react'
+import ReactDOM from 'react-dom/client'
 import './index.css'
 import { dataReferenceDate, makeData } from './makeData'
 import type { Column, ReactTable } from '@tanstack/react-table'

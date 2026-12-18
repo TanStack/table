@@ -1,5 +1,5 @@
-import { render } from 'preact'
-import { useEffect, useMemo, useState } from 'preact/hooks'
+import { compareItems, rankItem } from '@tanstack/match-sorter-utils'
+import { useDebouncedCallback } from '@tanstack/preact-pacer/debouncer'
 import './index.css'
 import {
   columnFilteringFeature,
@@ -19,20 +19,19 @@ import {
   tableFeatures,
   useTable,
 } from '@tanstack/preact-table'
-import { useDebouncedCallback } from '@tanstack/preact-pacer/debouncer'
-import { compareItems, rankItem } from '@tanstack/match-sorter-utils'
+import { render } from 'preact'
+import { useEffect, useMemo, useState } from 'preact/hooks'
 import { makeData } from './makeData'
-import type { JSX } from 'preact'
-import type { Person } from './makeData'
+// A TanStack fork of Kent C. Dodds' match-sorter library that provides ranking information
+import type { RankingInfo } from '@tanstack/match-sorter-utils'
 import type {
   Column,
   FilterFn,
   SortFn,
   TableFeatures,
 } from '@tanstack/preact-table'
-
-// A TanStack fork of Kent C. Dodds' match-sorter library that provides ranking information
-import type { RankingInfo } from '@tanstack/match-sorter-utils'
+import type { JSX } from 'preact'
+import type { Person } from './makeData'
 
 // The filter meta that the fuzzy filter attaches to rows, declared per-table
 // via the `filterMeta` slot below. No declaration merging needed!

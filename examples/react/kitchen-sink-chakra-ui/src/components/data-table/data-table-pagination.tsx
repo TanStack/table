@@ -7,8 +7,8 @@ import {
   IconChevronsLeft,
   IconChevronsRight,
 } from '@tabler/icons-react'
-import { useTableContext } from '@/hooks/table'
 import { SelectField } from '@/components/data-table/shared'
+import { useTableContext } from '@/hooks/table'
 
 export function DataTablePagination(): React.ReactNode {
   const table = useTableContext()

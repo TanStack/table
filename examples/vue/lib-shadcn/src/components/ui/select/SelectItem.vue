@@ -7,9 +7,9 @@ import {
   SelectItemText,
   useForwardProps,
 } from 'reka-ui'
-import type { HTMLAttributes } from 'vue'
-import type { SelectItemProps } from 'reka-ui'
 import { cn } from '@/lib/utils'
+import type { SelectItemProps } from 'reka-ui'
+import type { HTMLAttributes } from 'vue'
 
 const props = defineProps<
   SelectItemProps & { class?: HTMLAttributes['class'] }

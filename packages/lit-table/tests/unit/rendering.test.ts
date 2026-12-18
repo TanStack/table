@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 
-import { afterEach, describe, expect, test, vi } from 'vitest'
-import { fireEvent, screen, waitFor } from '@testing-library/dom'
 import { createAtom } from '@tanstack/lit-store'
 import { stockFeatures } from '@tanstack/table-core'
+import { fireEvent, screen, waitFor } from '@testing-library/dom'
 import { LitElement, html } from 'lit'
+import { afterEach, describe, expect, test, vi } from 'vitest'
+import { TableController } from '../../src/TableController'
 import { createTableHook } from '../../src/createTableHook'
 import { FlexRender } from '../../src/flexRender'
-import { TableController } from '../../src/TableController'
 import { subscribe } from '../../src/subscribe-directive'
 import type { Cell, ColumnDef, Header, RowSelectionState } from '../../src'
 

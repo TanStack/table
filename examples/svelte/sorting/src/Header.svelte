@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Header } from '@tanstack/svelte-table'
-  import type { features } from './tableHelper.svelte'
   import type { Person } from './makeData'
+  import type { features } from './tableHelper.svelte'
 
   type Props = {
     label?: string

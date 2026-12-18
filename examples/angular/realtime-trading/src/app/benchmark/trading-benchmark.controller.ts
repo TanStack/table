@@ -6,8 +6,8 @@ import {
   isDevMode,
   signal,
 } from '@angular/core'
-import { TRADING_COLUMN_COUNT } from '../table/table-config/trading-column-types'
 import { MarketFeedService } from '../feed/market-feed.service'
+import { TRADING_COLUMN_COUNT } from '../table/table-config/trading-column-types'
 import {
   FORCED_VIRTUALIZATION_ROW_COUNT,
   resolveVirtualScrollMode,
@@ -17,12 +17,12 @@ import {
   exposeTradingBenchmarkSnapshot,
   initialMetrics,
 } from './benchmark-monitor'
+import type { RendererMode } from '../table/table-config/trading-column-types'
 import type {
   VirtualScrollMode,
   VirtualScrollPreference,
 } from '../table/trading-row-virtualizer'
 import type { FeedMetrics } from './benchmark-monitor'
-import type { RendererMode } from '../table/table-config/trading-column-types'
 
 @Injectable({ providedIn: 'root' })
 export class TradingBenchmarkController {

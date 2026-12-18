@@ -1,19 +1,19 @@
-import { hasOwn, makeObjectMap, tableMemo } from '../../utils'
-import { constructRow } from '../../core/rows/constructRow'
 import { table_getColumn } from '../../core/columns/coreColumnsFeature.utils'
-import { normalizeUniqueAggregationRows } from '../row-aggregation/rowAggregationFeature.utils'
 import {
   autoResetExpanded,
   autoResetPageIndex,
   getAggregateColumnValue,
 } from '../../core/featureStubs'
-import type { Row_ColumnGrouping } from './columnGroupingFeature.types'
-import type { Column_Internal } from '../../types/Column'
-import type { TableFeatures } from '../../types/TableFeatures'
+import { constructRow } from '../../core/rows/constructRow'
+import { hasOwn, makeObjectMap, tableMemo } from '../../utils'
+import { normalizeUniqueAggregationRows } from '../row-aggregation/rowAggregationFeature.utils'
 import type { RowModel } from '../../core/row-models/coreRowModelsFeature.types'
-import type { Table, Table_Internal } from '../../types/Table'
+import type { Column_Internal } from '../../types/Column'
 import type { Row } from '../../types/Row'
+import type { Table, Table_Internal } from '../../types/Table'
+import type { TableFeatures } from '../../types/TableFeatures'
 import type { RowData } from '../../types/type-utils'
+import type { Row_ColumnGrouping } from './columnGroupingFeature.types'
 
 /**
  * Creates a memoized grouped row model factory.
@@ -183,7 +183,8 @@ function _createGroupedRowModel<
             }
 
             const aggregationCache = (row as any)._aggregationValuesCache as
-              Record<string, unknown> | undefined
+              | Record<string, unknown>
+              | undefined
             if (aggregationCache && hasOwn(aggregationCache, colId)) {
               return aggregationCache[colId]
             }
@@ -258,7 +259,8 @@ function groupBy<TFeatures extends TableFeatures, TData extends RowData = any>(
   // inside this per-row loop. The branches below mirror
   // `row_getGroupingValue`'s caching contract exactly.
   const column = table_getColumn(table, columnId) as
-    Column_Internal<TFeatures, TData, unknown> | undefined
+    | Column_Internal<TFeatures, TData, unknown>
+    | undefined
   const getGroupingValue = column?.columnDef.getGroupingValue
 
   for (let i = 0; i < rows.length; i++) {
@@ -266,7 +268,8 @@ function groupBy<TFeatures extends TableFeatures, TData extends RowData = any>(
     let groupingValue
     if (getGroupingValue) {
       const cache = (row as any)._groupingValuesCache as
-        Record<string, unknown> | undefined
+        | Record<string, unknown>
+        | undefined
       if (cache && hasOwn(cache, columnId)) {
         groupingValue = cache[columnId]
       } else if (cache) {

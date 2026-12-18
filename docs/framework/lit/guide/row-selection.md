@@ -13,13 +13,13 @@ Want to skip to the implementation? Check out these Lit examples:
 Here's how you set up your table to use row selection features. Adding the row selection feature enables the related APIs.
 
 ```ts
-import { LitElement, html } from 'lit'
-import { customElement, state } from 'lit/decorators.js'
 import {
   TableController,
   tableFeatures,
   rowSelectionFeature,
 } from '@tanstack/lit-table'
+import { LitElement, html } from 'lit'
+import { customElement, state } from 'lit/decorators.js'
 
 const features = tableFeatures({ rowSelectionFeature })
 
@@ -72,12 +72,12 @@ In event handlers or other non-render code, you can also read the current snapsh
 If you need easy access to the selected row ids in other parts of your application (for example, to make API calls with them), you can own the row selection state slice yourself. The recommended way in v9 is an external atom passed through the `atoms` table option. Atoms preserve fine-grained subscriptions, and the selection value can be read or subscribed to from any module without going through the component that owns the table.
 
 ```ts
-import { createAtom } from '@tanstack/store'
 import {
   TableController,
   tableFeatures,
   rowSelectionFeature,
 } from '@tanstack/lit-table'
+import { createAtom } from '@tanstack/store'
 import type { RowSelectionState } from '@tanstack/lit-table'
 
 const features = tableFeatures({ rowSelectionFeature })
