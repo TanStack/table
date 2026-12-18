@@ -1,7 +1,7 @@
 import { createDebouncer } from '@tanstack/solid-pacer/debouncer'
 import { For, Match, Show, Switch, createMemo } from 'solid-js'
-import type { DataType, DynamicRow, features } from './App'
 import type { Column, Table } from '@tanstack/solid-table'
+import type { DataType, DynamicRow, features } from './App'
 
 // A different filter UI per data type. Solid's fine-grained reactivity keeps the
 // reads (getFilterValue, the faceted values) fresh on their own, so unlike the React

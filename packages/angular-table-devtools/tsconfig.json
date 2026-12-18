@@ -9,11 +9,5 @@
     "noImplicitReturns": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": [
-    "src",
-    "tests",
-    "eslint.config.js",
-    "vite.config.ts",
-    "tsdown.config.ts"
-  ]
+  "include": ["src", "tests", "vite.config.ts", "tsdown.config.ts"]
 }

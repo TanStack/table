@@ -1,8 +1,8 @@
-import type { CellData, RowData } from '../../types/type-utils'
-import type { TableFeatures } from '../../types/TableFeatures'
-import type { Table } from '../../types/Table'
-import type { Row } from '../../types/Row'
 import type { Column } from '../../types/Column'
+import type { Row } from '../../types/Row'
+import type { Table } from '../../types/Table'
+import type { TableFeatures } from '../../types/TableFeatures'
+import type { CellData, RowData } from '../../types/type-utils'
 
 /**
  * The table's cell span index for the rows that are currently rendered.
@@ -100,7 +100,8 @@ export interface ColumnDef_CellSpanning<
    * ```
    */
   spanColumns?:
-    number | ((context: ColSpanContext<TFeatures, TData, TValue>) => number)
+    | number
+    | ((context: ColSpanContext<TFeatures, TData, TValue>) => number)
   /**
    * Merges adjacent rows in this column into a single vertically spanning
    * cell.
@@ -125,7 +126,8 @@ export interface ColumnDef_CellSpanning<
    * ```
    */
   spanRows?:
-    boolean | ((context: RowSpanContext<TFeatures, TData, TValue>) => boolean)
+    | boolean
+    | ((context: RowSpanContext<TFeatures, TData, TValue>) => boolean)
 }
 
 export interface TableOptions_CellSpanning {

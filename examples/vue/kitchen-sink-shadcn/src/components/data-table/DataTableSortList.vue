@@ -1,11 +1,9 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
 import { ArrowDownUp } from '@lucide/vue'
 import { DragDropProvider } from 'dnd-kit-vue'
 import { useId } from 'reka-ui'
-import type { ColumnSort } from '@tanstack/vue-table'
-import { useTableContext } from '@/hooks/table'
-
+import { computed, ref } from 'vue'
+import DataTableSortListItem from '@/components/data-table/DataTableSortListItem.vue'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -13,10 +11,12 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover'
+import { useTableContext } from '@/hooks/table'
 import { cn } from '@/lib/utils'
-import DataTableSortListItem from '@/components/data-table/DataTableSortListItem.vue'
+import type { ColumnSort, RowData, VueTable } from '@tanstack/vue-table'
+import type { features } from '@/hooks/features'
 
-const table = useTableContext()
+const table: VueTable<typeof features, RowData> = useTableContext()
 const sorting = computed(() => table.atoms.sorting.get())
 
 const labelId = useId()

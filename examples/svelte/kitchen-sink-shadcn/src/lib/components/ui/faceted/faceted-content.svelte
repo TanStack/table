@@ -1,9 +1,9 @@
 <script lang="ts">
-  import type { ComponentProps } from 'svelte'
-  import { PopoverContent } from '@/lib/components/ui/popover'
   import { Command } from '@/lib/components/ui/command'
+  import { PopoverContent } from '@/lib/components/ui/popover'
   import { cn } from '@/lib/utils'
   import { useFacetedContext } from './faceted-context'
+  import type { ComponentProps } from 'svelte'
 
   let {
     class: className,

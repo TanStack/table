@@ -1,12 +1,11 @@
-import type { CoreFeatures } from '../core/coreFeatures'
 import type { TableOptions_Cell } from '../core/cells/coreCellsFeature.types'
 import type { TableOptions_Columns } from '../core/columns/coreColumnsFeature.types'
+import type { CoreFeatures } from '../core/coreFeatures'
 import type { TableOptions_Rows } from '../core/rows/coreRowsFeature.types'
 import type { TableOptions_Table } from '../core/table/coreTablesFeature.types'
 import type { TableOptions_CellSelection } from '../features/cell-selection/cellSelectionFeature.types'
 import type { TableOptions_CellSpanning } from '../features/cell-spanning/cellSpanningFeature.types'
 import type { TableOptions_ColumnFiltering } from '../features/column-filtering/columnFilteringFeature.types'
-import type { TableOptions_RowAggregation } from '../features/row-aggregation/rowAggregationFeature.types'
 import type { TableOptions_ColumnGrouping } from '../features/column-grouping/columnGroupingFeature.types'
 import type { TableOptions_ColumnOrdering } from '../features/column-ordering/columnOrderingFeature.types'
 import type { TableOptions_ColumnPinning } from '../features/column-pinning/columnPinningFeature.types'
@@ -14,17 +13,18 @@ import type { TableOptions_ColumnResizing } from '../features/column-resizing/co
 import type { TableOptions_ColumnSizing } from '../features/column-sizing/columnSizingFeature.types'
 import type { TableOptions_ColumnVisibility } from '../features/column-visibility/columnVisibilityFeature.types'
 import type { TableOptions_GlobalFiltering } from '../features/global-filtering/globalFilteringFeature.types'
+import type { TableOptions_RowAggregation } from '../features/row-aggregation/rowAggregationFeature.types'
 import type { TableOptions_RowExpanding } from '../features/row-expanding/rowExpandingFeature.types'
 import type { TableOptions_RowPagination } from '../features/row-pagination/rowPaginationFeature.types'
 import type { TableOptions_RowPinning } from '../features/row-pinning/rowPinningFeature.types'
 import type { TableOptions_RowSelection } from '../features/row-selection/rowSelectionFeature.types'
 import type { TableOptions_RowSorting } from '../features/row-sorting/rowSortingFeature.types'
-import type { RowData, UnionToIntersection } from './type-utils'
 import type {
   ExtractFeatureMapTypes,
   NonFeatureKeys,
   TableFeatures,
 } from './TableFeatures'
+import type { RowData, UnionToIntersection } from './type-utils'
 
 /**
  * Core options that are always available on a table, before optional feature

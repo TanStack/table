@@ -23,35 +23,35 @@
     "test:types": "ember-tsc --noEmit"
   },
   "dependencies": {
-    "@embroider/macros": "1.21.1",
-    "@embroider/router": "3.0.6",
+    "@embroider/macros": "1.21.4",
+    "@embroider/router": "4.1.0",
     "@faker-js/faker": "^10.6.0",
-    "@glimmer/component": "2.1.1",
-    "@tanstack/ember-table": "^9.2.4",
-    "@tanstack/match-sorter-utils": "^9.1.2",
+    "@glimmer/component": "2.2.1",
+    "@tanstack/ember-table": "^9.3.2",
+    "@tanstack/match-sorter-utils": "^9.2.6",
     "decorator-transforms": "2.4.0",
-    "ember-source": "7.2.0",
-    "ember-strict-application-resolver": "0.1.1"
+    "ember-source": "7.5.0",
+    "ember-strict-application-resolver": "0.2.0"
   },
   "devDependencies": {
-    "@babel/core": "7.29.7",
-    "@babel/plugin-transform-runtime": "7.29.7",
-    "@babel/plugin-transform-typescript": "7.29.7",
-    "@babel/runtime": "7.29.7",
-    "@ember/app-tsconfig": "2.0.0",
-    "@embroider/core": "4.6.7",
-    "@glint/ember-tsc": "1.11.4",
-    "@glint/template": "1.9.0",
-    "@glint/tsserver-plugin": "2.7.7",
-    "@nullvoxpopuli/ember-vite": "1.1.0",
-    "@rolldown/binding-wasm32-wasi": "~1.2.8",
-    "@rollup/plugin-babel": "7.1.0",
-    "babel-plugin-ember-template-compilation": "4.0.0",
+    "@babel/core": "8.1.8",
+    "@babel/plugin-transform-runtime": "8.1.6",
+    "@babel/plugin-transform-typescript": "8.1.8",
+    "@babel/runtime": "8.1.8",
+    "@ember/app-tsconfig": "2.1.0",
+    "@embroider/core": "4.6.11",
+    "@glint/ember-tsc": "1.14.6",
+    "@glint/template": "1.11.2",
+    "@glint/tsserver-plugin": "2.7.19",
+    "@nullvoxpopuli/ember-vite": "2.4.0",
+    "@rolldown/binding-wasm32-wasi": "~1.5.1",
+    "@rollup/plugin-babel": "7.2.1",
+    "babel-plugin-ember-template-compilation": "4.0.2",
     "typescript": "6.0.3",
-    "vite": "^8.3.0"
+    "vite": "^8.4.4"
   },
   "engines": {
-    "node": ">= 24"
+    "node": ">= 24.11"
   },
   "ember": {
     "edition": "octane"

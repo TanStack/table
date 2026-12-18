@@ -5,7 +5,6 @@ import {
 import { getAllLeafColumnDefs, getColumnId } from './column.utils'
 import type { Renderable } from '@tanstack/react-table'
 import type { JSX, ReactNode } from 'react'
-
 import type {
   MRT_ColumnDef,
   MRT_ColumnHelper,

@@ -1,19 +1,19 @@
-import { useRef, useState } from 'react'
 import Box from '@mui/material/Box'
 import FormControlLabel from '@mui/material/FormControlLabel'
 import MenuItem from '@mui/material/MenuItem'
 import Switch from '@mui/material/Switch'
 import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
+import { useRef, useState } from 'react'
+import { useMRTContext } from '../../hooks/mrtTableHook'
 import { reorderColumn } from '../../utils/column.utils'
 import { getCommonTooltipProps } from '../../utils/style.utils'
 import { parseFromValuesOrFunc } from '../../utils/utils'
 import { MRT_ColumnPinningButtons } from '../buttons/MRT_ColumnPinningButtons'
 import { MRT_GrabHandleButton } from '../buttons/MRT_GrabHandleButton'
-import { useMRTContext } from '../../hooks/mrtTableHook'
-import type { MRT_Column, MRT_RowData } from '../../types'
 import type { MenuItemProps } from '@mui/material/MenuItem'
 import type { Dispatch, DragEvent, SetStateAction } from 'react'
+import type { MRT_Column, MRT_RowData } from '../../types'
 
 export interface MRT_ShowHideColumnsMenuItemsProps<
   TData extends MRT_RowData,

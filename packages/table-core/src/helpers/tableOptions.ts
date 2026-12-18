@@ -1,6 +1,6 @@
-import type { RowData } from '../types/type-utils'
 import type { TableFeatures } from '../types/TableFeatures'
 import type { TableOptions } from '../types/TableOptions'
+import type { RowData } from '../types/type-utils'
 
 /**
  * Preserves table option inference when reusable options omit `columns`.

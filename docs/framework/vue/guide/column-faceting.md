@@ -153,7 +153,7 @@ If you want each count to represent rows, make sure `getUniqueValues` returns ea
 
 ### Reactive Facet Controls in Vue
 
-Read facet APIs inside a Vue reactive context such as `computed`, a template, or `table.Subscribe`. A filter component can derive its options from a stable `column` prop with `computed`.
+Read facet APIs inside a Vue reactive context such as `computed`, a template, or a render function. A filter component can derive its options from a stable `column` prop with `computed`.
 
 ```vue
 <script setup lang="ts">
@@ -226,7 +226,10 @@ You can use the column's `getUniqueValues` option to return a bucket key for fac
 
 ```ts
 type StorageBucket =
-  'under-1-gb' | '1-to-10-gb' | '10-to-100-gb' | '100-gb-plus'
+  | 'under-1-gb'
+  | '1-to-10-gb'
+  | '10-to-100-gb'
+  | '100-gb-plus'
 
 const GB = 1024 ** 3
 

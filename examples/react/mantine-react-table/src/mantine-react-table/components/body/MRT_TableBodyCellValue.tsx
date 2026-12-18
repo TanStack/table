@@ -1,7 +1,6 @@
 import { Highlight } from '@mantine/core'
 import { parseFromValuesOrFunc } from '../../utils/utils'
 import type { HighlightProps } from '@mantine/core'
-
 import type {
   MRT_Cell,
   MRT_CellValue,

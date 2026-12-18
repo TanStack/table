@@ -1,4 +1,3 @@
-import Alpine from 'alpinejs'
 import {
   FlexRender,
   columnFacetingFeature,
@@ -13,7 +12,7 @@ import {
   rowPaginationFeature,
   tableFeatures,
 } from '@tanstack/alpine-table'
-import { makeData } from './makeData'
+import Alpine from 'alpinejs'
 import {
   createBucketFilter,
   formatBytes,
@@ -21,10 +20,11 @@ import {
   lastLoginBuckets,
   storageBuckets,
 } from './buckets'
+import { makeData } from './makeData'
 import './index.css'
 import type { Column, ColumnDef } from '@tanstack/alpine-table'
-import type { Account } from './makeData'
 import type { BucketColumnMeta, FacetKey } from './buckets'
+import type { Account } from './makeData'
 
 const features = tableFeatures({
   columnFilteringFeature,

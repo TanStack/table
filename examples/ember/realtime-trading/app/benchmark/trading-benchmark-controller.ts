@@ -6,9 +6,9 @@ import {
   initialMetrics,
   longAnimationFramesSupported,
 } from './benchmark-monitor'
-import type { FeedMetrics } from './benchmark-monitor'
 import type { MarketFeedController } from '../feed/market-feed-controller'
 import type { RendererMode } from '../table/trading-table'
+import type { FeedMetrics } from './benchmark-monitor'
 
 export interface TradingBenchmarkActions {
   resetViewState: () => void

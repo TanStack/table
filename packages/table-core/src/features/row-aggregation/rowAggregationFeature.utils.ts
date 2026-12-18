@@ -47,12 +47,6 @@ function isAggregationFnDescriptor(
   )
 }
 
-function warn(message: string) {
-  if (process.env.NODE_ENV === 'development') {
-    console.warn(message)
-  }
-}
-
 function resolveMaxAggregationDepth(maxDepth: number | undefined) {
   return maxDepth === undefined || Number.isNaN(maxDepth)
     ? 0
@@ -198,8 +192,8 @@ export function column_getAutoAggregationFn<
 
   const aggregationFn = column.table._rowModelFns.aggregationFns?.[name]
 
-  if (!aggregationFn) {
-    warn(
+  if (process.env.NODE_ENV === 'development' && !aggregationFn) {
+    console.warn(
       `aggregationFn '${name}' (auto) for column '${column.id}' is not registered`,
     )
   }
@@ -219,8 +213,8 @@ function resolveAggregationFn<
 
   const aggregationFn =
     column.table._rowModelFns.aggregationFns?.[ref as string]
-  if (!aggregationFn) {
-    warn(
+  if (process.env.NODE_ENV === 'development' && !aggregationFn) {
+    console.warn(
       `aggregationFn '${String(ref)}' for column '${column.id}' is not registered`,
     )
   }
@@ -239,7 +233,8 @@ export function column_getAggregationFns<
   const registry = column.table._rowModelFns.aggregationFns
   const coreRowModel = column.table.getCoreRowModel()
   const previous = (column as any)._resolvedAggregationFnsCache as
-    ResolvedAggregationFnsCacheEntry<TFeatures, TData> | undefined
+    | ResolvedAggregationFnsCacheEntry<TFeatures, TData>
+    | undefined
 
   if (
     previous &&
@@ -297,15 +292,21 @@ export function column_getAggregationFns<
           : undefined
 
     if (id === undefined) {
-      warn(
-        `aggregationFn at index ${i} for column '${column.id}' needs a stable id`,
-      )
+      if (process.env.NODE_ENV === 'development') {
+        console.warn(
+          `aggregationFn at index ${i} for column '${column.id}' needs a stable id`,
+        )
+      }
       resolved.push({ aggregationFn: undefined, id: undefined })
       continue
     }
 
     if (ids[id]! > 1) {
-      warn(`aggregationFn id '${id}' for column '${column.id}' is duplicated`)
+      if (process.env.NODE_ENV === 'development') {
+        console.warn(
+          `aggregationFn id '${id}' for column '${column.id}' is duplicated`,
+        )
+      }
       resolved.push({ aggregationFn: undefined, id })
       continue
     }
@@ -444,7 +445,8 @@ export function column_getAggregationValue<
 
   const model = column.table.getPreGroupedRowModel()
   const previous = (column as any)._aggregationValueCache as
-    AggregationCacheEntry | undefined
+    | AggregationCacheEntry
+    | undefined
   const registry = column.table._rowModelFns.aggregationFns
   const aggregationFnOption = column.columnDef.aggregationFn
 
@@ -481,11 +483,13 @@ export function cell_getIsAggregated<
   TValue extends CellData = CellData,
 >(cell: Cell<TFeatures, TData, TValue>) {
   const groupingColumnId = (cell.row as any).groupingColumnId as
-    string | undefined
+    | string
+    | undefined
   if (!groupingColumnId || groupingColumnId === cell.column.id) return false
 
   const grouping = (cell.column.table as any).atoms.grouping?.get?.() as
-    Array<string> | undefined
+    | Array<string>
+    | undefined
   if (grouping?.includes(cell.column.id)) return false
 
   return column_getAggregationFns(cell.column as any).some(

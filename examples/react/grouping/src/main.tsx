@@ -1,6 +1,3 @@
-import React from 'react'
-import ReactDOM from 'react-dom/client'
-import './index.css'
 import {
   columnFilteringFeature,
   columnGroupingFeature,
@@ -18,6 +15,9 @@ import {
   sortFn_alphanumeric,
   sortFn_text,
 } from '@tanstack/react-table'
+import React from 'react'
+import './index.css'
+import ReactDOM from 'react-dom/client'
 import { makeData } from './makeData'
 import type { Person } from './makeData'
 

@@ -1,9 +1,7 @@
 'use client'
 
-import * as React from 'react'
 import { Check, ChevronsUpDown, GripVertical, Settings2 } from 'lucide-react'
-import { useTableContext } from '@/hooks/table'
-
+import * as React from 'react'
 import { Button } from '@/components/ui/button'
 import {
   Command,
@@ -19,7 +17,6 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover'
-import { cn } from '@/lib/utils'
 import {
   Sortable,
   SortableContent,
@@ -27,6 +24,8 @@ import {
   SortableItemHandle,
   SortableOverlay,
 } from '@/components/ui/sortable'
+import { useTableContext } from '@/hooks/table'
+import { cn } from '@/lib/utils'
 
 export function DataTableViewOptions(): React.ReactNode {
   const table = useTableContext()

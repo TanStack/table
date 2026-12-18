@@ -1,8 +1,8 @@
-import type { RowModelFns_RowSorting } from '../features/row-sorting/rowSortingFeature.types'
-import type { RowModelFns_RowAggregation } from '../features/row-aggregation/rowAggregationFeature.types'
-import type { RowData } from './type-utils'
 import type { RowModelFns_ColumnFiltering } from '../features/column-filtering/columnFilteringFeature.types'
+import type { RowModelFns_RowAggregation } from '../features/row-aggregation/rowAggregationFeature.types'
+import type { RowModelFns_RowSorting } from '../features/row-sorting/rowSortingFeature.types'
 import type { ExtractFeatureMapTypes, TableFeatures } from './TableFeatures'
+import type { RowData } from './type-utils'
 
 export interface RowModelFns_Core {}
 

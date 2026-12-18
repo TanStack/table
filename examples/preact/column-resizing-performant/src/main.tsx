@@ -1,5 +1,3 @@
-import { useLayoutEffect, useRef, useState } from 'preact/hooks'
-import { render } from 'preact'
 import {
   columnResizingFeature,
   columnSizingFeature,
@@ -7,6 +5,8 @@ import {
   tableFeatures,
   useTable,
 } from '@tanstack/preact-table'
+import { render } from 'preact'
+import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { makeData } from './makeData'
 import type { Table } from '@tanstack/preact-table'
 import type { Person } from './makeData'
@@ -149,7 +149,7 @@ function App() {
             {table.getHeaderGroups().map((headerGroup) => (
               <tr
                 key={headerGroup.id}
-                style={{ display: 'flex', width: '100%', height: 30 }}
+                style={{ display: 'flex', width: '100%', height: '30px' }}
               >
                 {headerGroup.headers.map((header) => (
                   <th
@@ -209,7 +209,7 @@ function TableBody({ table }: TableBodyProps) {
           style={{
             display: 'flex',
             width: '100%',
-            height: 30,
+            height: '30px',
             // Offscreen rows skip style recalc and layout entirely, so a live
             // column resize only lays out the rows actually on screen.
             contentVisibility: 'auto',

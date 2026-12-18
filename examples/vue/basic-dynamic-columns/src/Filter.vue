@@ -1,9 +1,9 @@
 <script lang="ts" setup>
 import { computed } from 'vue'
 import DebouncedInput from './DebouncedInput.vue'
-import type { DynamicRow, features } from './tableHelper'
-import type { PropType } from 'vue'
 import type { Column, Table } from '@tanstack/vue-table'
+import type { PropType } from 'vue'
+import type { DynamicRow, features } from './tableHelper'
 
 // A different filter UI per data type. All reactive reads (getFilterValue, the
 // faceted values) go through Vue `computed()` so they stay fresh as the column

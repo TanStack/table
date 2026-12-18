@@ -1,8 +1,8 @@
 import { For, Show } from 'solid-js'
-import type { Account } from './makeData'
-import type { FacetKey } from './buckets'
-import type { features } from './App'
 import type { Column, Table } from '@tanstack/solid-table'
+import type { features } from './App'
+import type { FacetKey } from './buckets'
+import type { Account } from './makeData'
 
 function ColumnFilter(props: {
   column: Column<typeof features, Account>

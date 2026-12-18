@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { untrack } from 'svelte'
   import { createPaginatedRowModel, stockFeatures } from '@tanstack/table-core'
+  import { untrack } from 'svelte'
   import { createTable } from '../../src/createTable.svelte'
   import type { Atom } from '@tanstack/svelte-store'
   import type { ColumnDef, RowSelectionState } from '@tanstack/table-core'
@@ -95,28 +95,28 @@
 </script>
 
 <output aria-label="Selected rows">{JSON.stringify(selection)}</output>
-<output aria-label="Row ids"
-  >{table
+<output aria-label="Row ids">
+  {table
     .getRowModel()
     .rows.map((row) => row.id)
-    .join(',')}</output
->
-<output aria-label="Column ids"
-  >{table
+    .join(',')}
+</output>
+<output aria-label="Column ids">
+  {table
     .getAllLeafColumns()
     .map((column) => column.id)
-    .join(',')}</output
->
-<output aria-label="First row values"
-  >{table
+    .join(',')}
+</output>
+<output aria-label="First row values">
+  {table
     .getRowModel()
     .rows[0]?.getAllCells()
     .map((cell) => cell.getValue())
-    .join(',') ?? ''}</output
->
-<output aria-label="First row can be selected"
-  >{String(table.getRowModel().rows[0]?.getCanSelect() ?? false)}</output
->
+    .join(',') ?? ''}
+</output>
+<output aria-label="First row can be selected">
+  {String(table.getRowModel().rows[0]?.getCanSelect() ?? false)}
+</output>
 
 <button onclick={() => table.setRowSelection({ 2: true })}>
   Select second row

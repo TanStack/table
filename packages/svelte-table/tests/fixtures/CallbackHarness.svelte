@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { untrack } from 'svelte'
   import { stockFeatures } from '@tanstack/table-core'
+  import { untrack } from 'svelte'
   import { createTable } from '../../src/createTable.svelte'
   import type { OnChangeFn, RowSelectionState } from '@tanstack/table-core'
 
