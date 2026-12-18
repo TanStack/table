@@ -6,11 +6,11 @@ import {
   feedSampleRateOptions,
 } from '../feed/feed-sample-rates'
 import { FORCED_VIRTUALIZATION_ROW_COUNT } from '../table/trading-row-virtualizer'
+import { configuratorOptions } from './configurator-options'
 import {
   useMarketFeedController,
   useTradingShellController,
 } from './trading-shell-context'
-import { configuratorOptions } from './configurator-options'
 import type { JSX } from 'solid-js'
 import type { FeedMetrics } from '../benchmark/benchmark-monitor'
 

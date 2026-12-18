@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { faker } from '@faker-js/faker'
 import {
   FlexRender,
   columnOrderingFeature,
@@ -9,10 +10,9 @@ import {
   useTable,
 } from '@tanstack/vue-table'
 import { ref } from 'vue'
-import { faker } from '@faker-js/faker'
 import { makeData } from './makeData'
-import type { Person } from './makeData'
 import type { Column } from '@tanstack/vue-table'
+import type { Person } from './makeData'
 
 const data = ref(makeData(1_000))
 

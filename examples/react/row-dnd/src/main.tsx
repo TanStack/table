@@ -1,17 +1,17 @@
-import React from 'react'
-import ReactDOM from 'react-dom/client'
+import { RestrictToVerticalAxis } from '@dnd-kit/abstract/modifiers'
+import { DragDropProvider } from '@dnd-kit/react'
+import { isSortable, useSortable } from '@dnd-kit/react/sortable'
 import {
   FlexRender,
   columnSizingFeature,
   createTableHook,
 } from '@tanstack/react-table'
-import { DragDropProvider } from '@dnd-kit/react'
-import { isSortable, useSortable } from '@dnd-kit/react/sortable'
-import { RestrictToVerticalAxis } from '@dnd-kit/abstract/modifiers'
+import React from 'react'
+import ReactDOM from 'react-dom/client'
 import { makeData } from './makeData'
+import type { Row } from '@tanstack/react-table'
 import type { CSSProperties } from 'react'
 import type { Person } from './makeData'
-import type { Row } from '@tanstack/react-table'
 import './index.css'
 
 const { appFeatures, useAppTable, createAppColumnHelper } = createTableHook({
@@ -137,7 +137,7 @@ function App() {
         setData((prevData) => {
           const next = [...prevData]
           const [moved] = next.splice(initialIndex, 1)
-          next.splice(index, 0, moved as Person)
+          next.splice(index, 0, moved)
           return next
         })
       }}

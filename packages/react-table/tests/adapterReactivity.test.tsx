@@ -1,6 +1,11 @@
 // @vitest-environment jsdom
 
-import * as React from 'react'
+import { createAtom } from '@tanstack/react-store'
+import {
+  createPaginatedRowModel,
+  stockFeatures,
+  tableFeatures,
+} from '@tanstack/table-core'
 import {
   act,
   cleanup,
@@ -8,12 +13,7 @@ import {
   screen,
   render as testingLibraryRender,
 } from '@testing-library/react'
-import {
-  createPaginatedRowModel,
-  stockFeatures,
-  tableFeatures,
-} from '@tanstack/table-core'
-import { createAtom } from '@tanstack/react-store'
+import * as React from 'react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { useTable } from '../src'
 import type {

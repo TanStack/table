@@ -1,11 +1,11 @@
 import Checkbox from '@mui/material/Checkbox'
 import FormControlLabel from '@mui/material/FormControlLabel'
 import Tooltip from '@mui/material/Tooltip'
+import { useMRTContext } from '../../hooks/mrtTableHook'
 import { getCommonTooltipProps } from '../../utils/style.utils'
 import { parseFromValuesOrFunc } from '../../utils/utils'
-import { useMRTContext } from '../../hooks/mrtTableHook'
-import type { MRT_Column, MRT_RowData } from '../../types'
 import type { CheckboxProps } from '@mui/material/Checkbox'
+import type { MRT_Column, MRT_RowData } from '../../types'
 
 export interface MRT_FilterCheckboxProps<
   TData extends MRT_RowData,

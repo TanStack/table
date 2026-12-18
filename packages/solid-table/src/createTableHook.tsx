@@ -1,9 +1,7 @@
 import { createColumnHelper as coreCreateColumnHelper } from '@tanstack/table-core'
 import { createContext, mergeProps, useContext } from 'solid-js'
-import { createTable } from './createTable'
 import { FlexRender } from './FlexRender'
-import type { SolidTable } from './createTable'
-import type { Component, JSXElement } from 'solid-js'
+import { createTable } from './createTable'
 import type {
   AccessorFn,
   AccessorFnColumnDef,
@@ -26,6 +24,8 @@ import type {
   TableFeatures,
   TableOptions,
 } from '@tanstack/table-core'
+import type { Component, JSXElement } from 'solid-js'
+import type { SolidTable } from './createTable'
 
 export type ComponentType<T extends Record<string, any>> = Component<T>
 
@@ -76,7 +76,8 @@ export type AppHeaderContext<
  * Template type for column definitions that can be a string or a function.
  */
 export type AppColumnDefTemplate<TProps extends object> =
-  string | ((props: TProps) => any)
+  | string
+  | ((props: TProps) => any)
 
 /**
  * Enhanced column definition base with pre-bound components in cell/header/footer contexts.

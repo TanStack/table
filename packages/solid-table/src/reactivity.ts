@@ -12,11 +12,11 @@ import type {
   ReadonlyAtom,
   Subscription,
 } from '@tanstack/store'
-import type { Accessor, Owner, Setter } from 'solid-js'
 import type {
   TableAtomOptions,
   TableReactivityBindings,
 } from '@tanstack/table-core/reactivity'
+import type { Accessor, Owner, Setter } from 'solid-js'
 
 function signalToReadonlyAtom<T>(
   signal: Accessor<T>,

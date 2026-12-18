@@ -1,9 +1,12 @@
 'use client'
 
-import * as React from 'react'
 import { TanStackDevtools } from '@tanstack/react-devtools'
-import * as ReactDOM from 'react-dom/client'
 import { useDebouncedCallback } from '@tanstack/react-pacer/debouncer'
+import {
+  tableDevtoolsPlugin,
+  useTanStackTableDevtools,
+} from '@tanstack/react-table-devtools'
+import * as React from 'react'
 import {
   Column as AriaColumn,
   Table as AriaTable,
@@ -17,18 +20,15 @@ import {
   Tooltip,
   TooltipTrigger,
 } from 'react-aria-components'
-import {
-  tableDevtoolsPlugin,
-  useTanStackTableDevtools,
-} from '@tanstack/react-table-devtools'
-import type { Column } from '@tanstack/react-table'
-import type { ExtendedColumnFilter } from '@/types'
-import type { Person } from '@/lib/make-data'
-import type { features } from '@/hooks/features'
-import { makeData } from '@/lib/make-data'
-import { useAppTable } from '@/hooks/table'
+import * as ReactDOM from 'react-dom/client'
 import { columns } from '@/columns'
 import { cx } from '@/components/data-table/shared'
+import { useAppTable } from '@/hooks/table'
+import { makeData } from '@/lib/make-data'
+import type { Column } from '@tanstack/react-table'
+import type { features } from '@/hooks/features'
+import type { Person } from '@/lib/make-data'
+import type { ExtendedColumnFilter } from '@/types'
 import './styles/globals.css'
 
 function getAriaSort(sortDirection: false | 'asc' | 'desc') {

@@ -1,6 +1,3 @@
-import { customElement, state } from 'lit/decorators.js'
-import { LitElement, css, html } from 'lit'
-import { repeat } from 'lit/directives/repeat.js'
 import {
   FlexRender,
   TableController,
@@ -19,6 +16,9 @@ import {
   sortFn_basic,
   tableFeatures,
 } from '@tanstack/lit-table'
+import { LitElement, css, html } from 'lit'
+import { customElement, state } from 'lit/decorators.js'
+import { repeat } from 'lit/directives/repeat.js'
 import { makeData, makeSummaryData } from './makeData'
 import type { Cell } from '@tanstack/lit-table'
 import type { Shift, SummaryRow } from './makeData'

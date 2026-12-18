@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "serve": "vite preview",
-    "lint": "eslint ./src",
+    "lint": "oxlint ./src",
     "test:types": "svelte-check --tsconfig ./tsconfig.json",
     "test:e2e": "PLAYWRIGHT_TEST_DIR=$PWD/tests/e2e playwright test --config ../../../playwright.config.ts"
   },
@@ -19,18 +19,18 @@
     }
   },
   "dependencies": {
-    "@tanstack/store": "^0.11.2",
-    "@tanstack/svelte-store": "^0.12.2",
-    "@tanstack/svelte-table": "^9.3.1",
-    "@tanstack/svelte-virtual": "^3.13.39",
-    "svelte": "^5.57.1"
+    "@tanstack/store": "^0.11.3",
+    "@tanstack/svelte-store": "^0.12.4",
+    "@tanstack/svelte-table": "^9.3.2",
+    "@tanstack/svelte-virtual": "^3.14.3",
+    "svelte": "^5.61.1"
   },
   "devDependencies": {
-    "@rolldown/binding-wasm32-wasi": "~1.2.12",
-    "@sveltejs/vite-plugin-svelte": "^7.3.1",
-    "@tsconfig/svelte": "^5.0.8",
-    "svelte-check": "^4.7.6",
+    "@rolldown/binding-wasm32-wasi": "~1.5.1",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@tsconfig/svelte": "^5.0.9",
+    "svelte-check": "^4.8.1",
     "typescript": "6.0.3",
-    "vite": "^8.3.2"
+    "vite": "^8.4.4"
   }
 }

@@ -1,6 +1,6 @@
 import { bootstrapApplication } from '@angular/platform-browser'
-import { config } from './app/app.config.server'
 import { App } from './app/app'
+import { config } from './app/app.config.server'
 import type { BootstrapContext } from '@angular/platform-browser'
 
 const bootstrap = (context: BootstrapContext) =>

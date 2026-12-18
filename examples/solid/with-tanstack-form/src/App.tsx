@@ -1,12 +1,12 @@
-import { For, Show, createEffect, createMemo, createSignal } from 'solid-js'
 import { useTanStackTableDevtools } from '@tanstack/solid-table-devtools'
+import { For, Show, createEffect, createMemo, createSignal } from 'solid-js'
 import { z } from 'zod'
-import { makeData } from './makeData'
 import { useAppForm } from './form'
+import { makeData } from './makeData'
 import { createAppColumnHelper, createAppTable } from './table'
-import type { appFeatures } from './table'
 import type { Row } from '@tanstack/solid-table'
 import type { Person } from './makeData'
+import type { appFeatures } from './table'
 
 type FormRow = Omit<Person, 'subRows'>
 

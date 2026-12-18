@@ -6,10 +6,10 @@ import {
   createGroupedRowModel,
   rowAggregationFeature,
 } from '../../../../src'
-import { testFeatures } from '../../../fixtures/features'
 import { generateTestData } from '../../../fixtures/data/generateTestData'
-import type { Person } from '../../../fixtures/data/types'
+import { testFeatures } from '../../../fixtures/features'
 import type { ColumnDef, RowModel } from '../../../../src'
+import type { Person } from '../../../fixtures/data/types'
 
 const features = testFeatures({
   rowAggregationFeature,

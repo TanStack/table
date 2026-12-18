@@ -1,7 +1,5 @@
-import { Fragment, useMemo } from 'react'
-
 import { Menu } from '@mantine/core'
-
+import { Fragment, useMemo } from 'react'
 import classes from './MRT_FilterOptionMenu.module.css'
 import type {
   MRT_FilterOption,

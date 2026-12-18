@@ -1,5 +1,3 @@
-import * as React from 'react'
-import ReactDOM from 'react-dom/client'
 import {
   Box,
   Button,
@@ -9,12 +7,14 @@ import {
   Typography,
   createTheme,
 } from '@mui/material'
+import * as React from 'react'
+import ReactDOM from 'react-dom/client'
+import { makeData } from './makeData'
 import {
   MaterialReactTable,
   createMRTColumnHelper,
   useMaterialReactTable,
 } from './material-react-table'
-import { makeData } from './makeData'
 import type { Person } from './makeData'
 import type { MRT_ColumnDef } from './material-react-table'
 import './index.css'

@@ -1,4 +1,3 @@
-import { defineComponent, h } from 'vue'
 import {
   CheckCircle,
   ChevronDown,
@@ -12,12 +11,10 @@ import {
   Users,
   XCircle,
 } from '@lucide/vue'
-import type { Component } from 'vue'
-import type { Person } from '@/lib/make-data'
-import { useCellContext, useTableContext } from '@/hooks/table'
-import { Checkbox } from '@/components/ui/checkbox'
+import { defineComponent, h } from 'vue'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -26,7 +23,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { useCellContext, useTableContext } from '@/hooks/table'
 import { formatDate, toSentenceCase } from '@/lib/utils'
+import type { Component } from 'vue'
+import type { Person } from '@/lib/make-data'
 
 export const SelectCell: Component = defineComponent({
   name: 'SelectCell',
@@ -202,32 +202,5 @@ export const ActionsCell: Component = defineComponent({
         </DropdownMenuContent>
       </DropdownMenu>
     )
-  },
-})
-
-export const AgeAggregatedCell: Component = defineComponent({
-  name: 'AgeAggregatedCell',
-  setup() {
-    const cell = useCellContext<number>()
-    return () => (
-      <span class="text-muted-foreground">
-        Avg: {Math.round(Number(cell.getValue()) * 10) / 10}
-      </span>
-    )
-  },
-})
-
-export const JoinDateAggregatedCell: Component = defineComponent({
-  name: 'JoinDateAggregatedCell',
-  setup() {
-    const cell = useCellContext<string>()
-    return () => {
-      const earliest = cell.getValue()
-      return (
-        <span class="text-muted-foreground">
-          Earliest: {earliest ? formatDate(earliest) : '—'}
-        </span>
-      )
-    }
   },
 })

@@ -131,11 +131,11 @@ const table = useTable({
 If the table has UI that allows the user to reorder columns, hook the drop event of your drag-and-drop solution up to `table.setColumnOrder`. The official [Column DnD example](../examples/column-dnd) does this with DnD Kit's `move` utility:
 
 ```tsx
-import { DragDropProvider } from '@dnd-kit/react'
 import { move } from '@dnd-kit/helpers'
+import { DragDropProvider } from '@dnd-kit/react'
 
 // reorder columns after drag & drop
-<DragDropProvider
+;<DragDropProvider
   onDragEnd={(event) => {
     if (event.canceled) return // dropped with Escape, so do nothing
     table.setColumnOrder((prevColumnOrder) => move(prevColumnOrder, event))

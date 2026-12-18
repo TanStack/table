@@ -4,6 +4,7 @@
   // reactive cell — you can read, write, or subscribe to it from anywhere,
   // which makes it convenient for sharing state across components or modules.
 
+  import { createAtom, useSelector } from '@tanstack/svelte-store'
   import {
     createColumnHelper,
     createPaginatedRowModel,
@@ -16,7 +17,6 @@
     sortFn_text,
     tableFeatures,
   } from '@tanstack/svelte-table'
-  import { createAtom, useSelector } from '@tanstack/svelte-store'
   import { makeData } from './makeData'
   import type { PaginationState, SortingState } from '@tanstack/svelte-table'
   import type { Person } from './makeData'
@@ -59,8 +59,12 @@
   ])
 
   let data = $state(makeData(1_000))
-  const refreshData = () => { data = makeData(1_000) }
-  const stressTest = () => { data = makeData(1_000_000) }
+  const refreshData = () => {
+    data = makeData(1_000)
+  }
+  const stressTest = () => {
+    data = makeData(1_000_000)
+  }
 
   // Create stable external atoms for the individual state slices you want to
   // own. The table still creates internal base atoms for everything else.
@@ -95,16 +99,13 @@
   </div>
   <table>
     <thead>
-      {#each table.getHeaderGroups() as headerGroup (headerGroup.id)
-      }
+      {#each table.getHeaderGroups() as headerGroup (headerGroup.id)}
         <tr>
           {#each headerGroup.headers as header (header.id)}
             <th colSpan={header.colSpan}>
               {#if !header.isPlaceholder}
                 <div
-                  class={header.column.getCanSort()
-                    ? 'sortable-header'
-                    : ''}
+                  class={header.column.getCanSort() ? 'sortable-header' : ''}
                   role="button"
                   tabindex="0"
                   onclick={header.column.getToggleSortingHandler()}
@@ -114,7 +115,7 @@
                     }
                   }}
                 >
-                  <FlexRender header={header} />
+                  <FlexRender {header} />
                   {#if header.column.getIsSorted() === 'asc'}
                     {' '}🔼
                   {:else if header.column.getIsSorted() === 'desc'}
@@ -132,7 +133,7 @@
         <tr>
           {#each row.getAllCells() as cell (cell.id)}
             <td>
-              <FlexRender cell={cell} />
+              <FlexRender {cell} />
             </td>
           {/each}
         </tr>
@@ -143,8 +144,7 @@
   <div class="controls">
     <button
       class="demo-button demo-button-sm"
-      onclick={() => table.setPageIndex(0)
-      }
+      onclick={() => table.setPageIndex(0)}
       disabled={!table.getCanPreviousPage()}
     >
       {'<<'}
@@ -173,7 +173,9 @@
     <span class="inline-controls">
       <div>Page</div>
       <strong>
-        {(pagination.current.pageIndex + 1).toLocaleString()} of {table.getPageCount().toLocaleString()}
+        {(pagination.current.pageIndex + 1).toLocaleString()} of {table
+          .getPageCount()
+          .toLocaleString()}
       </strong>
     </span>
     <span class="inline-controls">
@@ -204,5 +206,9 @@
     </select>
   </div>
   <div class="spacer-md"></div>
-  <pre data-testid="table-state">{JSON.stringify(table.store.get(), null, 2)}</pre>
+  <pre data-testid="table-state">{JSON.stringify(
+      table.store.get(),
+      null,
+      2,
+    )}</pre>
 </div>

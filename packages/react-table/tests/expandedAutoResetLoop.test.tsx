@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 
-import * as React from 'react'
-import { act, cleanup, render } from '@testing-library/react'
 import {
   createCoreRowModel,
   createExpandedRowModel,
   rowExpandingFeature,
   tableFeatures,
 } from '@tanstack/table-core'
+import { act, cleanup, render } from '@testing-library/react'
+import * as React from 'react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { useTable } from '../src'
 import type { ColumnDef, ExpandedState } from '@tanstack/table-core'

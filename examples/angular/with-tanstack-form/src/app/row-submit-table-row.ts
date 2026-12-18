@@ -7,10 +7,10 @@ import {
 } from '@angular/core'
 import { TanStackField, injectForm, injectStore } from '@tanstack/angular-form'
 import { blankRow, personSchema } from './schema'
-import type { features } from './table'
 import type { DeepKeys } from '@tanstack/angular-form'
-import type { FormRow } from './schema'
 import type { Row } from '@tanstack/angular-table'
+import type { FormRow } from './schema'
+import type { features } from './table'
 
 @Component({
   selector: 'tr[appRowSubmitTableRow]',

@@ -1,19 +1,19 @@
-import React from 'react'
-import ReactDOM from 'react-dom/client'
+import { RestrictToHorizontalAxis } from '@dnd-kit/abstract/modifiers'
+import { move } from '@dnd-kit/helpers'
+import { DragDropProvider } from '@dnd-kit/react'
+import { useSortable } from '@dnd-kit/react/sortable'
 import {
   FlexRender,
   columnOrderingFeature,
   columnSizingFeature,
   createTableHook,
 } from '@tanstack/react-table'
-import { DragDropProvider } from '@dnd-kit/react'
-import { useSortable } from '@dnd-kit/react/sortable'
-import { move } from '@dnd-kit/helpers'
-import { RestrictToHorizontalAxis } from '@dnd-kit/abstract/modifiers'
+import React from 'react'
+import ReactDOM from 'react-dom/client'
 import { makeData } from './makeData'
+import type { Cell, Header } from '@tanstack/react-table'
 import type { CSSProperties } from 'react'
 import type { Person } from './makeData'
-import type { Cell, Header } from '@tanstack/react-table'
 import './index.css'
 
 const { appFeatures, useAppTable, createAppColumnHelper } = createTableHook({

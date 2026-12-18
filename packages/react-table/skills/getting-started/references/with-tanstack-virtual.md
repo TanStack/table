@@ -5,8 +5,8 @@ Use this reference when virtualizing React table rows or columns. Virtual consum
 ## Setup
 
 ```tsx
-import { useRef } from 'react'
 import { useVirtualizer } from '@tanstack/react-virtual'
+import { useRef } from 'react'
 
 function VirtualBody({ table }: { table: any }) {
   const scrollRef = useRef<HTMLDivElement>(null)

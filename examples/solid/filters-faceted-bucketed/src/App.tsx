@@ -13,7 +13,6 @@ import {
   tableFeatures,
 } from '@tanstack/solid-table'
 import { For, createSignal } from 'solid-js'
-import { makeData } from './makeData'
 import ColumnFilter from './ColumnFilter'
 import {
   createBucketFilter,
@@ -22,9 +21,10 @@ import {
   lastLoginBuckets,
   storageBuckets,
 } from './buckets'
-import type { Account } from './makeData'
-import type { BucketColumnMeta } from './buckets'
+import { makeData } from './makeData'
 import type { ColumnDef } from '@tanstack/solid-table'
+import type { BucketColumnMeta } from './buckets'
+import type { Account } from './makeData'
 
 export const features = tableFeatures({
   columnFilteringFeature,

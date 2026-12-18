@@ -1,15 +1,13 @@
-import clsx from 'clsx'
-
-import { memo, useMemo } from 'react'
-
 import { TableTbody } from '@mantine/core'
-
-import { useMRT_Rows } from '../../hooks/useMRT_Rows'
+import clsx from 'clsx'
+import { memo, useMemo } from 'react'
 import { useMRT_RowVirtualizer } from '../../hooks/useMRT_RowVirtualizer'
+import { useMRT_Rows } from '../../hooks/useMRT_Rows'
 import { parseFromValuesOrFunc } from '../../utils/utils'
-import { MRT_TableBodyRow, Memo_MRT_TableBodyRow } from './MRT_TableBodyRow'
-import { MRT_TableBodyEmptyRow } from './MRT_TableBodyEmptyRow'
 import classes from './MRT_TableBody.module.css'
+import { MRT_TableBodyEmptyRow } from './MRT_TableBodyEmptyRow'
+import { MRT_TableBodyRow, Memo_MRT_TableBodyRow } from './MRT_TableBodyRow'
+import type { TableProps, TableTbodyProps } from '@mantine/core'
 import type {
   MRT_ColumnVirtualizer,
   MRT_Row,
@@ -17,7 +15,6 @@ import type {
   MRT_TableInstance,
   MRT_VirtualItem,
 } from '../../types'
-import type { TableProps, TableTbodyProps } from '@mantine/core'
 
 export interface MRT_TableBodyProps<
   TData extends MRT_RowData,

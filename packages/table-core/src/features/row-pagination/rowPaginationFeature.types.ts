@@ -1,6 +1,6 @@
 import type { RowModel } from '../../core/row-models/coreRowModelsFeature.types'
-import type { OnChangeFn, RowData, Updater } from '../../types/type-utils'
 import type { TableFeatures } from '../../types/TableFeatures'
+import type { OnChangeFn, RowData, Updater } from '../../types/type-utils'
 
 export interface PaginationState {
   pageIndex: number

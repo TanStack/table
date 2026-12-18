@@ -1,9 +1,9 @@
 <script lang="ts">
   import { useSelector } from '@tanstack/svelte-store'
   import { useTradingShellController } from '../../shell/trading-shell-context'
-  import type { MarketQuote } from '../../feed/market-data'
   import MoveCell from './MoveCell.svelte'
   import { getDayChange } from './trading-columns'
+  import type { MarketQuote } from '../../feed/market-data'
 
   const { quote }: { quote: MarketQuote } = $props()
   const mode = useSelector(useTradingShellController().renderAtoms.rendererMode)

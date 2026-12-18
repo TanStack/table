@@ -1,6 +1,3 @@
-import { useState } from 'preact/hooks'
-import { render } from 'preact'
-import './index.css'
 import {
   cellSelectionFeature,
   cellSpanningFeature,
@@ -18,6 +15,9 @@ import {
   tableFeatures,
   useTable,
 } from '@tanstack/preact-table'
+import { render } from 'preact'
+import './index.css'
+import { useState } from 'preact/hooks'
 import { makeData, makeSummaryData } from './makeData'
 import type { Shift, SummaryRow } from './makeData'
 
@@ -226,7 +226,8 @@ function App() {
           data-testid="status-filter"
           value={
             (table.getColumn('status')!.getFilterValue() as
-              string | undefined) ?? ''
+              | string
+              | undefined) ?? ''
           }
           onChange={(event) =>
             table
@@ -245,7 +246,8 @@ function App() {
           placeholder="Filter employees..."
           value={
             (table.getColumn('employee')!.getFilterValue() as
-              string | undefined) ?? ''
+              | string
+              | undefined) ?? ''
           }
           onInput={(event) =>
             table

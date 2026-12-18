@@ -1,4 +1,3 @@
-import { defineComponent, ref, watchEffect } from 'vue'
 import {
   FlexRender,
   columnFilteringFeature,
@@ -16,6 +15,7 @@ import {
   tableFeatures,
   useTable,
 } from '@tanstack/vue-table'
+import { defineComponent, ref, watchEffect } from 'vue'
 import { makeData } from './makeData'
 import type {
   Cell,

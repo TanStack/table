@@ -1,9 +1,9 @@
 <script lang="ts" setup>
-import type { RangeCalendarGridProps } from 'reka-ui'
-import type { HTMLAttributes } from 'vue'
 import { reactiveOmit } from '@vueuse/core'
 import { RangeCalendarGrid, useForwardProps } from 'reka-ui'
 import { cn } from '@/lib/utils'
+import type { RangeCalendarGridProps } from 'reka-ui'
+import type { HTMLAttributes } from 'vue'
 
 const props = defineProps<
   RangeCalendarGridProps & { class?: HTMLAttributes['class'] }

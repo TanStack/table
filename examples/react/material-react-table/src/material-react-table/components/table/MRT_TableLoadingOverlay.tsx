@@ -1,8 +1,8 @@
 import Box from '@mui/material/Box'
 import CircularProgress from '@mui/material/CircularProgress'
 import { alpha } from '@mui/material/styles'
-import { parseFromValuesOrFunc } from '../../utils/utils'
 import { useMRTContext } from '../../hooks/mrtTableHook'
+import { parseFromValuesOrFunc } from '../../utils/utils'
 import type { CircularProgressProps } from '@mui/material/CircularProgress'
 
 export interface MRT_TableLoadingOverlayProps extends CircularProgressProps {}

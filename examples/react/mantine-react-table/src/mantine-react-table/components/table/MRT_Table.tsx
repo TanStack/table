@@ -1,9 +1,6 @@
-import clsx from 'clsx'
-
-import { useMemo } from 'react'
-
 import { Table, darken, lighten, useMantineColorScheme } from '@mantine/core'
-
+import clsx from 'clsx'
+import { useMemo } from 'react'
 import { useMRT_ColumnVirtualizer } from '../../hooks/useMRT_ColumnVirtualizer'
 import { parseCSSVarId } from '../../utils/style.utils'
 import { parseFromValuesOrFunc } from '../../utils/utils'
