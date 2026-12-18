@@ -1,15 +1,7 @@
 <script setup lang="ts">
-import { computed } from 'vue'
 import { Check, ChevronsUpDown, GripVertical, Trash2 } from '@lucide/vue'
 import { useSortable } from 'dnd-kit-vue'
-import type {
-  Column,
-  ColumnSort,
-  RowData,
-  SortDirection,
-} from '@tanstack/vue-table'
-import type { features } from '@/hooks/features'
-
+import { computed } from 'vue'
 import { Button } from '@/components/ui/button'
 import {
   Command,
@@ -32,6 +24,13 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { cn } from '@/lib/utils'
+import type {
+  Column,
+  ColumnSort,
+  RowData,
+  SortDirection,
+} from '@tanstack/vue-table'
+import type { features } from '@/hooks/features'
 
 const props = defineProps<{
   sort: ColumnSort

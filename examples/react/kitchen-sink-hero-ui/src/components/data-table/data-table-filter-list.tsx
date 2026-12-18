@@ -1,11 +1,11 @@
 'use client'
 
-import * as React from 'react'
 import { Button, Input, Popover } from '@heroui/react'
-import type { ExtendedColumnFilter } from '@/types'
+import * as React from 'react'
+import { HeroSelect, toDateInputValue } from '@/components/data-table/shared'
 import { useTableContext } from '@/hooks/table'
 import { getFilterOperators } from '@/lib/data-table'
-import { HeroSelect, toDateInputValue } from '@/components/data-table/shared'
+import type { ExtendedColumnFilter } from '@/types'
 
 function FilterValueInput({
   column,

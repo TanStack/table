@@ -1,4 +1,3 @@
-import * as React from 'react'
 import {
   DndContext,
   PointerSensor,
@@ -11,6 +10,7 @@ import {
   arrayMove,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
+import * as React from 'react'
 import {
   Button,
   Checkbox,
@@ -19,9 +19,9 @@ import {
   Input,
   Popover,
 } from 'react-aria-components'
-import type { DragEndEvent } from '@dnd-kit/core'
-import { useTableContext } from '@/hooks/table'
 import { SortableFrame } from '@/components/data-table/shared'
+import { useTableContext } from '@/hooks/table'
+import type { DragEndEvent } from '@dnd-kit/core'
 
 export function DataTableViewOptions(): React.ReactNode {
   const table = useTableContext()

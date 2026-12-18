@@ -1,7 +1,7 @@
 import { isDevMode, provideBrowserGlobalErrorListeners } from '@angular/core'
+import { provideRouter } from '@angular/router'
 import { provideTanStackDevtools } from '@tanstack/angular-devtools/provider'
 import { TableDevtoolsPanel } from '@tanstack/angular-table-devtools'
-import { provideRouter } from '@angular/router'
 import { routes } from './app.routes'
 import type { ApplicationConfig } from '@angular/core'
 

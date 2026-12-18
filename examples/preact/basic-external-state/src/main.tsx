@@ -1,7 +1,4 @@
-import { render } from 'preact'
 import { TanStackDevtools } from '@tanstack/preact-devtools'
-import { useState } from 'preact/hooks'
-import './index.css'
 import {
   createColumnHelper,
   createPaginatedRowModel,
@@ -17,6 +14,9 @@ import {
   tableDevtoolsPlugin,
   useTanStackTableDevtools,
 } from '@tanstack/preact-table-devtools'
+import './index.css'
+import { render } from 'preact'
+import { useState } from 'preact/hooks'
 import { makeData } from './makeData'
 import type { PaginationState, SortingState } from '@tanstack/preact-table'
 

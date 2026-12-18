@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { onDestroy } from 'svelte'
   import { createQuery, keepPreviousData } from '@tanstack/svelte-query'
   import { createTable } from '@tanstack/svelte-table'
   import { createTableDevtoolsRegistrationManager } from '@tanstack/table-devtools'
+  import { onDestroy } from 'svelte'
   import PageSizeSelect from './PageSizeSelect.svelte'
   import PersonTable from './PersonTable.svelte'
   import { fetchData } from './fetchData'
@@ -87,32 +87,40 @@
     <button
       class="demo-button demo-button-sm"
       onclick={() => table.firstPage()}
-      disabled={!table.getCanPreviousPage()}>{'<<'}</button
+      disabled={!table.getCanPreviousPage()}
     >
+      {'<<'}
+    </button>
     <button
       class="demo-button demo-button-sm"
       onclick={() => table.previousPage()}
-      disabled={!table.getCanPreviousPage()}>{'<'}</button
+      disabled={!table.getCanPreviousPage()}
     >
+      {'<'}
+    </button>
     <button
       class="demo-button demo-button-sm"
       onclick={() => table.nextPage()}
-      disabled={!table.getCanNextPage()}>{'>'}</button
+      disabled={!table.getCanNextPage()}
     >
+      {'>'}
+    </button>
     <button
       class="demo-button demo-button-sm"
       onclick={() => table.lastPage()}
-      disabled={!table.getCanLastPage()}>{'>>'}</button
+      disabled={!table.getCanLastPage()}
     >
-    <span class="inline-controls"
-      ><span>Page</span><strong data-testid="offset-page-number"
-        >{(pagination.pageIndex + 1).toLocaleString()} of {table
+      {'>>'}
+    </button>
+    <span class="inline-controls">
+      <span>Page</span><strong data-testid="offset-page-number">
+        {(pagination.pageIndex + 1).toLocaleString()} of {table
           .getPageCount()
-          .toLocaleString()}</strong
-      ></span
-    >
-    <span class="inline-controls"
-      >| Go to page:<input
+          .toLocaleString()}
+      </strong>
+    </span>
+    <span class="inline-controls">
+      | Go to page:<input
         aria-label="Go to useQuery page"
         type="number"
         min="1"
@@ -125,8 +133,8 @@
               : 0,
           )}
         class="page-size-input"
-      /></span
-    >
+      />
+    </span>
     <PageSizeSelect
       pageSize={pagination.pageSize}
       onPageSizeChange={(pageSize) => table.setPageSize(pageSize)}

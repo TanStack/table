@@ -1,6 +1,6 @@
-import { createElement, useMemo } from 'react'
 import { createReactPanel } from '@tanstack/devtools-utils/react'
 import { TableDevtoolsCore } from '@tanstack/table-devtools/production'
+import { createElement, useMemo } from 'react'
 import type { DevtoolsPanelProps } from '@tanstack/devtools-utils/react'
 import type { JSX } from 'react'
 import type { TableDevtoolsReactInit } from '../ReactTableDevtools'

@@ -1,24 +1,23 @@
 import {
+  getVisibleLeafColumns,
+  orderByColumnPinning,
+} from '../../core/featureStubs'
+import {
   callMemoOrStaticFn,
   cloneState,
   makeObjectMap,
   setStateSlice,
 } from '../../utils'
 import {
-  getVisibleLeafColumns,
-  orderByColumnPinning,
-} from '../../core/featureStubs'
-import {
   applyCellSelectionBoundsOperations,
   expandCellSelectionBounds,
 } from './cellSelectionGeometry'
-import type { CellSelectionBoundsOperation } from './cellSelectionGeometry'
-import type { CellData, RowData, Updater } from '../../types/type-utils'
-import type { TableFeatures } from '../../types/TableFeatures'
-import type { Table_Internal } from '../../types/Table'
-import type { Row } from '../../types/Row'
 import type { Cell } from '../../types/Cell'
 import type { Column } from '../../types/Column'
+import type { Row } from '../../types/Row'
+import type { Table_Internal } from '../../types/Table'
+import type { TableFeatures } from '../../types/TableFeatures'
+import type { CellData, RowData, Updater } from '../../types/type-utils'
 import type {
   CellSelectionBounds,
   CellSelectionDirection,
@@ -28,6 +27,7 @@ import type {
   ColumnDef_CellSelection,
   SelectCellRangeOptions,
 } from './cellSelectionFeature.types'
+import type { CellSelectionBoundsOperation } from './cellSelectionGeometry'
 
 // State APIs
 

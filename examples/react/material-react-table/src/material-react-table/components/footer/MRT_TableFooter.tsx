@@ -1,9 +1,9 @@
 import TableFooter from '@mui/material/TableFooter'
-import { parseFromValuesOrFunc } from '../../utils/utils'
 import { useMRTContext } from '../../hooks/mrtTableHook'
+import { parseFromValuesOrFunc } from '../../utils/utils'
 import { MRT_TableFooterRow } from './MRT_TableFooterRow'
-import type { MRT_ColumnVirtualizer, MRT_RowData } from '../../types'
 import type { TableFooterProps } from '@mui/material/TableFooter'
+import type { MRT_ColumnVirtualizer, MRT_RowData } from '../../types'
 
 export interface MRT_TableFooterProps extends TableFooterProps {
   columnVirtualizer?: MRT_ColumnVirtualizer

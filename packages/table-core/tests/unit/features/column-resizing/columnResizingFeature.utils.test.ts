@@ -1,5 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
+  columnResizingFeature,
+  columnSizingFeature,
+  constructTable,
+} from '../../../../src'
+import {
   column_getCanResize,
   column_getIsResizing,
   getDefaultColumnResizingState,
@@ -9,14 +14,9 @@ import {
   table_resetHeaderSizeInfo,
   table_setColumnResizing,
 } from '../../../../src/static-functions'
-import {
-  columnResizingFeature,
-  columnSizingFeature,
-  constructTable,
-} from '../../../../src'
-import { testFeatures } from '../../../fixtures/features'
 import { generateTestColumnDefs } from '../../../fixtures/data/generateTestColumnDefs'
 import { generateTestData } from '../../../fixtures/data/generateTestData'
+import { testFeatures } from '../../../fixtures/features'
 import type { ColumnDef, Table, TableOptions } from '../../../../src'
 import type { Person } from '../../../fixtures/data/types'
 

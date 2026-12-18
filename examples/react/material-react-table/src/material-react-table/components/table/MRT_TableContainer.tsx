@@ -1,11 +1,11 @@
-import { useEffect, useLayoutEffect, useState } from 'react'
 import TableContainer from '@mui/material/TableContainer'
+import { useEffect, useLayoutEffect, useState } from 'react'
+import { useMRTContext } from '../../hooks/mrtTableHook'
 import { parseFromValuesOrFunc } from '../../utils/utils'
 import { MRT_CellActionMenu } from '../menus/MRT_CellActionMenu'
 import { MRT_EditRowModal } from '../modals/MRT_EditRowModal'
-import { useMRTContext } from '../../hooks/mrtTableHook'
-import { MRT_TableLoadingOverlay } from './MRT_TableLoadingOverlay'
 import { MRT_Table } from './MRT_Table'
+import { MRT_TableLoadingOverlay } from './MRT_TableLoadingOverlay'
 import type { TableContainerProps } from '@mui/material/TableContainer'
 
 const useIsomorphicLayoutEffect =

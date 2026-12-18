@@ -1,9 +1,9 @@
 import { getIsAllParentsExpanded } from '../../core/featureStubs'
 import { callMemoOrStaticFn, cloneState, setStateSlice } from '../../utils'
-import type { RowData, Updater } from '../../types/type-utils'
-import type { TableFeatures } from '../../types/TableFeatures'
-import type { Table_Internal } from '../../types/Table'
 import type { Row } from '../../types/Row'
+import type { Table_Internal } from '../../types/Table'
+import type { TableFeatures } from '../../types/TableFeatures'
+import type { RowData, Updater } from '../../types/type-utils'
 import type {
   RowPinningPosition,
   RowPinningState,

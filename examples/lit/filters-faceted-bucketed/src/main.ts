@@ -1,6 +1,3 @@
-import { customElement, property, state } from 'lit/decorators.js'
-import { LitElement, html } from 'lit'
-import { repeat } from 'lit/directives/repeat.js'
 import {
   FlexRender,
   TableController,
@@ -15,7 +12,9 @@ import {
   rowPaginationFeature,
   tableFeatures,
 } from '@tanstack/lit-table'
-import { makeData } from './makeData'
+import { LitElement, html } from 'lit'
+import { customElement, property, state } from 'lit/decorators.js'
+import { repeat } from 'lit/directives/repeat.js'
 import {
   createBucketFilter,
   formatBytes,
@@ -23,6 +22,7 @@ import {
   lastLoginBuckets,
   storageBuckets,
 } from './buckets'
+import { makeData } from './makeData'
 import type {
   CellData,
   Column,
@@ -31,8 +31,8 @@ import type {
   Table,
   TableFeatures,
 } from '@tanstack/lit-table'
-import type { Account } from './makeData'
 import type { BucketColumnMeta, FacetKey } from './buckets'
+import type { Account } from './makeData'
 
 const features = tableFeatures({
   columnFilteringFeature,

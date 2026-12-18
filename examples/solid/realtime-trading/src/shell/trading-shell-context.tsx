@@ -1,7 +1,7 @@
 import { createContext, useContext } from 'solid-js'
 import type { JSX } from 'solid-js'
-import type { MarketFeedController } from '../feed/market-feed-controller'
 import type { TradingBenchmarkController } from '../benchmark/trading-benchmark-controller'
+import type { MarketFeedController } from '../feed/market-feed-controller'
 
 const TradingShellContext = createContext<TradingBenchmarkController>()
 const MarketFeedContext = createContext<MarketFeedController>()

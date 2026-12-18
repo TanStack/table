@@ -1,10 +1,10 @@
-import Alpine from 'alpinejs'
 import {
   FlexRender,
   columnVisibilityFeature,
   createTable,
   tableFeatures,
 } from '@tanstack/alpine-table'
+import Alpine from 'alpinejs'
 import { makeData } from './makeData'
 import './index.css'
 import type { ColumnDef } from '@tanstack/alpine-table'

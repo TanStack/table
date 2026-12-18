@@ -1,7 +1,3 @@
-import { customElement, state } from 'lit/decorators.js'
-import { LitElement, css, html } from 'lit'
-import { createRef, ref } from 'lit/directives/ref.js'
-import { repeat } from 'lit/directives/repeat.js'
 import { faker } from '@faker-js/faker'
 import { HotkeyController } from '@tanstack/lit-hotkeys'
 import {
@@ -18,6 +14,10 @@ import {
   sortFn_text,
   tableFeatures,
 } from '@tanstack/lit-table'
+import { LitElement, css, html } from 'lit'
+import { customElement, state } from 'lit/decorators.js'
+import { createRef, ref } from 'lit/directives/ref.js'
+import { repeat } from 'lit/directives/repeat.js'
 import { makeData } from './makeData'
 import type { HotkeyChord } from '@tanstack/lit-hotkeys'
 import type { Cell, ColumnDef, LitTable } from '@tanstack/lit-table'

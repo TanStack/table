@@ -1,6 +1,6 @@
-import type { AggregationFnDef } from './rowAggregationFeature.types'
-import type { RowData } from '../../types/type-utils'
 import type { TableFeatures } from '../../types/TableFeatures'
+import type { RowData } from '../../types/type-utils'
+import type { AggregationFnDef } from './rowAggregationFeature.types'
 
 /**
  * Creates a typed context-based aggregation definition for a column or

@@ -9,7 +9,6 @@ import {
   createFilteredRowModel,
   filterFns,
 } from '../../../../src'
-import { testFeatures } from '../../../fixtures/features'
 import {
   column_getFacetedMinMaxValues,
   column_getFacetedRowModel,
@@ -18,6 +17,7 @@ import {
   table_getGlobalFacetedRowModel,
   table_getGlobalFacetedUniqueValues,
 } from '../../../../src/static-functions'
+import { testFeatures } from '../../../fixtures/features'
 import type { ColumnDef } from '../../../../src'
 
 type Person = {

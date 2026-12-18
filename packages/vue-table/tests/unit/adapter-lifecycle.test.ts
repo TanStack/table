@@ -1,7 +1,7 @@
-import { describe, expect, test, vi } from 'vitest'
-import { computed, effectScope, nextTick, ref, watchEffect } from 'vue'
 import { createAtom } from '@tanstack/store'
 import { stockFeatures } from '@tanstack/table-core'
+import { describe, expect, test, vi } from 'vitest'
+import { computed, effectScope, nextTick, ref, watchEffect } from 'vue'
 import { useTable } from '../../src/useTable'
 import type {
   ColumnDef,

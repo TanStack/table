@@ -1,5 +1,3 @@
-import * as React from 'react'
-import ReactDOM from 'react-dom/client'
 import {
   Button,
   Center,
@@ -15,7 +13,6 @@ import {
   TextInput,
   UnstyledButton,
 } from '@mantine/core'
-import '@mantine/core/styles.css'
 import {
   IconArrowDown,
   IconArrowUp,
@@ -37,6 +34,9 @@ import {
   tableFeatures,
   useTable,
 } from '@tanstack/react-table'
+import '@mantine/core/styles.css'
+import * as React from 'react'
+import ReactDOM from 'react-dom/client'
 import { makeData } from './makeData'
 import type { Person } from './makeData'
 import './index.css'

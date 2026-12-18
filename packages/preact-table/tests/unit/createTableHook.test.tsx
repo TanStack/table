@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 
+import { rowSelectionFeature, tableFeatures } from '@tanstack/table-core'
 import { cleanup, fireEvent, render, screen } from '@testing-library/preact'
 import { useEffect, useMemo, useState } from 'preact/hooks'
 import { act } from 'preact/test-utils'
-import { rowSelectionFeature, tableFeatures } from '@tanstack/table-core'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { createTableHook, createTableHookContexts } from '../../src'
 

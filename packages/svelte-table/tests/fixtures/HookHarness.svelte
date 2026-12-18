@@ -34,9 +34,9 @@
 
 <table.AppTable>
   <table.TableBadge />
-  <output aria-label="Hook row can be selected"
-    >{String(row.getCanSelect())}</output
-  >
+  <output aria-label="Hook row can be selected">
+    {String(row.getCanSelect())}
+  </output>
 
   <table.AppCell {cell}>
     {#snippet children(value)}
@@ -48,17 +48,17 @@
   <table.AppHeader {header}>
     {#snippet children(value)}
       <value.HeaderBadge />
-      <output aria-label="Hook header"
-        ><value.FlexRender header={value} /></output
-      >
+      <output aria-label="Hook header">
+        <value.FlexRender header={value} />
+      </output>
     {/snippet}
   </table.AppHeader>
 
   <table.AppFooter header={footer}>
     {#snippet children(value)}
-      <output aria-label="Hook footer"
-        ><value.FlexRender footer={value} /></output
-      >
+      <output aria-label="Hook footer">
+        <value.FlexRender footer={value} />
+      </output>
     {/snippet}
   </table.AppFooter>
 </table.AppTable>

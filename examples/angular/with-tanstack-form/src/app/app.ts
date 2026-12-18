@@ -1,3 +1,4 @@
+import { NgComponentOutlet } from '@angular/common'
 import {
   ChangeDetectionStrategy,
   Component,
@@ -7,7 +8,7 @@ import {
   signal,
   untracked,
 } from '@angular/core'
-import { NgComponentOutlet } from '@angular/common'
+import { TanStackField, injectForm, injectStore } from '@tanstack/angular-form'
 import {
   FlexRender,
   TanStackTable,
@@ -15,13 +16,12 @@ import {
   TanStackTableHeader,
 } from '@tanstack/angular-table'
 import { injectTanStackTableDevtools } from '@tanstack/angular-table-devtools'
-import { TanStackField, injectForm, injectStore } from '@tanstack/angular-form'
 import { makeData } from './makeData'
 import { RowSubmitTableRow } from './row-submit-table-row'
 import { blankRow, formSchema } from './schema'
 import { createAppColumnHelper, injectAppTable } from './table'
-import type { FormData, FormRow } from './schema'
 import type { DeepKeys } from '@tanstack/angular-form'
+import type { FormData, FormRow } from './schema'
 
 const columnHelper = createAppColumnHelper<FormRow>()
 

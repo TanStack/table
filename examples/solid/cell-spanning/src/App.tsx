@@ -1,4 +1,3 @@
-import { For, Show, createSignal } from 'solid-js'
 import {
   FlexRender,
   cellSelectionFeature,
@@ -17,6 +16,7 @@ import {
   sortFn_basic,
   tableFeatures,
 } from '@tanstack/solid-table'
+import { For, Show, createSignal } from 'solid-js'
 import { makeData, makeSummaryData } from './makeData'
 import type { Shift, SummaryRow } from './makeData'
 
@@ -228,7 +228,8 @@ function App() {
           data-testid="status-filter"
           value={
             (table.getColumn('status')!.getFilterValue() as
-              string | undefined) ?? ''
+              | string
+              | undefined) ?? ''
           }
           onChange={(event) =>
             table
@@ -247,7 +248,8 @@ function App() {
           placeholder="Filter employees..."
           value={
             (table.getColumn('employee')!.getFilterValue() as
-              string | undefined) ?? ''
+              | string
+              | undefined) ?? ''
           }
           onInput={(event) =>
             table

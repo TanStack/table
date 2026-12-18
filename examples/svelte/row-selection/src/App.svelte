@@ -13,12 +13,8 @@
     tableFeatures,
   } from '@tanstack/svelte-table'
   import { makeData } from './makeData'
+  import type { Column, ColumnDef, SvelteTable } from '@tanstack/svelte-table'
   import type { Person } from './makeData'
-  import type {
-    Column,
-    ColumnDef,
-    SvelteTable,
-  } from '@tanstack/svelte-table'
   import './index.css'
 
   const features = tableFeatures({
@@ -35,8 +31,12 @@
   })
 
   let data = $state(makeData(1_000))
-  const refreshData = () => { data = makeData(1_000) }
-  const stressTest = () => { data = makeData(1_000_000) }
+  const refreshData = () => {
+    data = makeData(1_000)
+  }
+  const stressTest = () => {
+    data = makeData(1_000_000)
+  }
 
   // Svelte action to set indeterminate property on checkbox inputs
   function setIndeterminate(node: HTMLInputElement, value: boolean) {
@@ -49,82 +49,80 @@
   }
 
   // Create table with selector to track specific state
-  const table = createTable(
-    {
-      features,
-      get data() {
-        return data
-      },
-      columns: [
-        {
-          id: 'select',
-          header: () => 'select',
-          cell: ({ row }) => row.getIsSelected(),
-        },
-        {
-          header: 'Name',
-          footer: (props) => props.column.id,
-          columns: [
-            {
-              accessorKey: 'firstName',
-              cell: (info) => info.getValue(),
-              footer: (props) => props.column.id,
-            },
-            {
-              accessorFn: (row) => row.lastName,
-              id: 'lastName',
-              cell: (info) => info.getValue(),
-              header: () => 'Last Name',
-              footer: (props) => props.column.id,
-            },
-          ],
-        },
-        {
-          header: 'Info',
-          footer: (props) => props.column.id,
-          columns: [
-            {
-              accessorKey: 'age',
-              header: () => 'Age',
-              footer: (props) => props.column.id,
-            },
-            {
-              header: 'More Info',
-              columns: [
-                {
-                  accessorKey: 'visits',
-                  header: () => 'Visits',
-                  footer: (props) => props.column.id,
-                },
-                {
-                  accessorKey: 'status',
-                  header: 'Status',
-                  footer: (props) => props.column.id,
-                },
-                {
-                  accessorKey: 'progress',
-                  header: 'Profile Progress',
-                  footer: (props) => props.column.id,
-                },
-              ],
-            },
-          ],
-        },
-      ],
-      getRowId: (row) => row.id,
-      enableRowSelection: true,
-      // enableRowSelection: row => row.original.age > 18, // or enable selection conditionally
-      // initialState: { rowSelection: { '0': true } }, // select rows on first render
-      // atoms: { rowSelection: rowSelectionAtom }, // preferred: own selection state with an external atom
-      // state: { rowSelection }, // classic controlled state; pair with onRowSelectionChange
-      // onRowSelectionChange: setRowSelection,
-      // enableMultiRowSelection: false, // allow only one selected row at a time; default true
-      // enableRowRangeSelection: false, // disable Shift-click range selection; default true
-      // enableSubRowSelection: false, // do not select a parent's subrows with it; default true
-      // isRowRangeSelectionEvent: event => Boolean(event.metaKey), // use Meta instead of Shift
-      debugTable: true,
+  const table = createTable({
+    features,
+    get data() {
+      return data
     },
-  )
+    columns: [
+      {
+        id: 'select',
+        header: () => 'select',
+        cell: ({ row }) => row.getIsSelected(),
+      },
+      {
+        header: 'Name',
+        footer: (props) => props.column.id,
+        columns: [
+          {
+            accessorKey: 'firstName',
+            cell: (info) => info.getValue(),
+            footer: (props) => props.column.id,
+          },
+          {
+            accessorFn: (row) => row.lastName,
+            id: 'lastName',
+            cell: (info) => info.getValue(),
+            header: () => 'Last Name',
+            footer: (props) => props.column.id,
+          },
+        ],
+      },
+      {
+        header: 'Info',
+        footer: (props) => props.column.id,
+        columns: [
+          {
+            accessorKey: 'age',
+            header: () => 'Age',
+            footer: (props) => props.column.id,
+          },
+          {
+            header: 'More Info',
+            columns: [
+              {
+                accessorKey: 'visits',
+                header: () => 'Visits',
+                footer: (props) => props.column.id,
+              },
+              {
+                accessorKey: 'status',
+                header: 'Status',
+                footer: (props) => props.column.id,
+              },
+              {
+                accessorKey: 'progress',
+                header: 'Profile Progress',
+                footer: (props) => props.column.id,
+              },
+            ],
+          },
+        ],
+      },
+    ],
+    getRowId: (row) => row.id,
+    enableRowSelection: true,
+    // enableRowSelection: row => row.original.age > 18, // or enable selection conditionally
+    // initialState: { rowSelection: { '0': true } }, // select rows on first render
+    // atoms: { rowSelection: rowSelectionAtom }, // preferred: own selection state with an external atom
+    // state: { rowSelection }, // classic controlled state; pair with onRowSelectionChange
+    // onRowSelectionChange: setRowSelection,
+    // enableMultiRowSelection: false, // allow only one selected row at a time; default true
+    // enableRowRangeSelection: false, // disable Shift-click range selection; default true
+    // enableSubRowSelection: false, // do not select a parent's subrows with it; default true
+    // isRowRangeSelectionEvent: event => Boolean(event.metaKey), // use Meta instead of Shift
+    debugTable: true,
+  })
   const pagination = $derived(table.atoms.pagination.get())
   const globalFilter = $derived(table.atoms.globalFilter.get())
   const rowSelection = $derived(table.atoms.rowSelection.get())
@@ -138,7 +136,8 @@
   <div>
     <input
       value={globalFilter ?? ''}
-      oninput={(e) => table.setGlobalFilter((e.target as HTMLInputElement).value)}
+      oninput={(e) =>
+        table.setGlobalFilter((e.target as HTMLInputElement).value)}
       class="summary-panel"
       placeholder="Search all columns..."
     />
@@ -146,8 +145,7 @@
   <div class="spacer-sm"></div>
   <table>
     <thead>
-      {#each table.getHeaderGroups() as headerGroup (headerGroup.id)
-      }
+      {#each table.getHeaderGroups() as headerGroup (headerGroup.id)}
         <tr>
           {#each headerGroup.headers as header (header.id)}
             <th colSpan={header.colSpan}>
@@ -156,12 +154,13 @@
                   <input
                     type="checkbox"
                     checked={table.getIsAllRowsSelected()}
-                    use:setIndeterminate={!table.getIsAllRowsSelected() && table.getIsSomeRowsSelected()}
+                    use:setIndeterminate={!table.getIsAllRowsSelected() &&
+                      table.getIsSomeRowsSelected()}
                     onchange={table.getToggleAllRowsSelectedHandler()}
                     class="sortable-header"
                   />
                 {:else}
-                  <FlexRender header={header} />
+                  <FlexRender {header} />
                 {/if}
                 {#if header.column.getCanFilter()}
                   <div>
@@ -184,14 +183,15 @@
                   type="checkbox"
                   checked={row.getIsSelected()}
                   disabled={!row.getCanSelect()}
-                  use:setIndeterminate={!row.getIsSelected() && row.getIsSomeSelected()}
+                  use:setIndeterminate={!row.getIsSelected() &&
+                    row.getIsSomeSelected()}
                   onclick={row.getToggleSelectedHandler({
                     // selectChildren: false
                   })}
                   class="sortable-header"
                 />
               {:else}
-                <FlexRender cell={cell} />
+                <FlexRender {cell} />
               {/if}
             </td>
           {/each}
@@ -204,12 +204,15 @@
           <input
             type="checkbox"
             checked={table.getIsAllPageRowsSelected()}
-            use:setIndeterminate={!table.getIsAllPageRowsSelected() && table.getIsSomePageRowsSelected()}
+            use:setIndeterminate={!table.getIsAllPageRowsSelected() &&
+              table.getIsSomePageRowsSelected()}
             onchange={table.getToggleAllPageRowsSelectedHandler()}
             class="sortable-header"
           />
         </td>
-        <td colSpan={20}>Page Rows ({table.getRowModel().rows.length.toLocaleString()})</td>
+        <td colSpan={20}>
+          Page Rows ({table.getRowModel().rows.length.toLocaleString()})
+        </td>
       </tr>
     </tfoot>
   </table>
@@ -217,8 +220,7 @@
   <div class="controls">
     <button
       class="demo-button demo-button-sm"
-      onclick={() => table.setPageIndex(0)
-      }
+      onclick={() => table.setPageIndex(0)}
       disabled={!table.getCanPreviousPage()}
     >
       {'<<'}
@@ -247,7 +249,9 @@
     <span class="inline-controls">
       <div>Page</div>
       <strong>
-        {(pagination.pageIndex + 1).toLocaleString()} of {table.getPageCount().toLocaleString()}
+        {(pagination.pageIndex + 1).toLocaleString()} of {table
+          .getPageCount()
+          .toLocaleString()}
       </strong>
     </span>
     <span class="inline-controls">
@@ -258,7 +262,9 @@
         max={table.getPageCount()}
         value={pagination.pageIndex + 1}
         oninput={(e) => {
-          const page = (e.target as HTMLInputElement).value ? Number((e.target as HTMLInputElement).value) - 1 : 0
+          const page = (e.target as HTMLInputElement).value
+            ? Number((e.target as HTMLInputElement).value) - 1
+            : 0
           table.setPageIndex(page)
         }}
         class="page-size-input"
@@ -289,16 +295,18 @@
         console.info(
           'table.getSelectedRowModel().flatRows',
           table.getSelectedRowModel().flatRows,
-        )
-      }
+        )}
     >
       Log table.getSelectedRowModel().flatRows
     </button>
   </div>
   <div>
     <strong>Row Selection State:</strong>
-    <pre data-testid="table-state">{JSON.stringify(table.store.get(), null, 2)
-    }</pre>
+    <pre data-testid="table-state">{JSON.stringify(
+        table.store.get(),
+        null,
+        2,
+      )}</pre>
   </div>
 </div>
 
@@ -316,8 +324,10 @@
         type="number"
         value={((column.getFilterValue() as any)?.[0] ?? '') as string}
         oninput={(e) =>
-          column.setFilterValue((old: any) => [(e.target as HTMLInputElement).value, old?.[1]])
-        }
+          column.setFilterValue((old: any) => [
+            (e.target as HTMLInputElement).value,
+            old?.[1],
+          ])}
         placeholder={`Min`}
         class="filter-input"
       />
@@ -325,8 +335,10 @@
         type="number"
         value={((column.getFilterValue() as any)?.[1] ?? '') as string}
         oninput={(e) =>
-          column.setFilterValue((old: any) => [old?.[0], (e.target as HTMLInputElement).value])
-        }
+          column.setFilterValue((old: any) => [
+            old?.[0],
+            (e.target as HTMLInputElement).value,
+          ])}
         placeholder={`Max`}
         class="filter-input"
       />
@@ -335,7 +347,8 @@
     <input
       type="text"
       value={(column.getFilterValue() ?? '') as string}
-      oninput={(e) => column.setFilterValue((e.target as HTMLInputElement).value)}
+      oninput={(e) =>
+        column.setFilterValue((e.target as HTMLInputElement).value)}
       placeholder={`Search...`}
       class="filter-select"
     />

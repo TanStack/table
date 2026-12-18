@@ -1,5 +1,5 @@
-import { FlexRenderCell } from './helpers/flexRenderCell'
 import { FlexRenderDirective } from './flexRender'
+import { FlexRenderCell } from './helpers/flexRenderCell'
 
 export * from '@tanstack/table-core'
 

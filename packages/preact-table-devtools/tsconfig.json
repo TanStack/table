@@ -4,5 +4,5 @@
     "jsx": "react-jsx",
     "jsxImportSource": "preact"
   },
-  "include": ["src", "eslint.config.js", "vite.config.ts", "tests"]
+  "include": ["src", "vite.config.ts", "tests"]
 }

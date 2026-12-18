@@ -1,6 +1,6 @@
-import Alpine from 'alpinejs'
 import { shallow } from '@tanstack/store'
 import { constructTable } from '@tanstack/table-core'
+import Alpine from 'alpinejs'
 import { FlexRender, flexRender } from './flexRender'
 import { alpineReactivity } from './reactivity'
 import type {

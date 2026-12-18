@@ -1,9 +1,4 @@
 <script setup lang="ts">
-import type {
-  DropdownMenuCheckboxItemEmits,
-  DropdownMenuCheckboxItemProps,
-} from 'reka-ui'
-import type { HTMLAttributes } from 'vue'
 import { Check } from '@lucide/vue'
 import { reactiveOmit } from '@vueuse/core'
 import {
@@ -12,6 +7,11 @@ import {
   useForwardPropsEmits,
 } from 'reka-ui'
 import { cn } from '@/lib/utils'
+import type {
+  DropdownMenuCheckboxItemEmits,
+  DropdownMenuCheckboxItemProps,
+} from 'reka-ui'
+import type { HTMLAttributes } from 'vue'
 
 const props = defineProps<
   DropdownMenuCheckboxItemProps & { class?: HTMLAttributes['class'] }

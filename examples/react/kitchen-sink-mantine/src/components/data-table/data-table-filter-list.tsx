@@ -1,6 +1,5 @@
 'use client'
 
-import * as React from 'react'
 import {
   ActionIcon,
   Badge,
@@ -15,12 +14,13 @@ import {
   TextInput,
 } from '@mantine/core'
 import { IconFilter, IconTrash } from '@tabler/icons-react'
-import type { Column, RowData } from '@tanstack/react-table'
-import type { ExtendedColumnFilter } from '@/types'
-import type { features } from '@/hooks/features'
+import * as React from 'react'
+import { toDateInputValue } from '@/components/data-table/shared'
 import { useTableContext } from '@/hooks/table'
 import { getFilterOperators } from '@/lib/data-table'
-import { toDateInputValue } from '@/components/data-table/shared'
+import type { Column, RowData } from '@tanstack/react-table'
+import type { features } from '@/hooks/features'
+import type { ExtendedColumnFilter } from '@/types'
 
 type AppColumn = Column<typeof features, RowData, any>
 

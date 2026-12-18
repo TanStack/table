@@ -1,3 +1,4 @@
+import { createAtom, useSelector } from '@tanstack/solid-store'
 import {
   FlexRender,
   createColumnHelper,
@@ -11,11 +12,10 @@ import {
   tableFeatures,
 } from '@tanstack/solid-table'
 import { useTanStackTableDevtools } from '@tanstack/solid-table-devtools'
-import { createAtom, useSelector } from '@tanstack/solid-store'
 import { For, createSignal } from 'solid-js'
 import { makeData } from './makeData'
-import type { Person } from './makeData'
 import type { PaginationState, SortingState } from '@tanstack/solid-table'
+import type { Person } from './makeData'
 
 // This example demonstrates managing individual slices of table state via
 // external TanStack Store atoms. Each atom is a stand-alone, subscribable

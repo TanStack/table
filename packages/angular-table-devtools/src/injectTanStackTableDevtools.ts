@@ -1,8 +1,4 @@
 import {
-  createTableDevtoolsRegistrationManager,
-  seedDevtoolsFontStyle,
-} from '@tanstack/table-devtools'
-import {
   DestroyRef,
   Injector,
   assertInInjectionContext,
@@ -10,6 +6,10 @@ import {
   inject,
   untracked,
 } from '@angular/core'
+import {
+  createTableDevtoolsRegistrationManager,
+  seedDevtoolsFontStyle,
+} from '@tanstack/table-devtools'
 import type { RowData, Table, TableFeatures } from '@tanstack/table-core'
 
 seedDevtoolsFontStyle()

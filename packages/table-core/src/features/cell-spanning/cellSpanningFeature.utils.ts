@@ -1,10 +1,10 @@
 import { callMemoOrStaticFn, isFunction, makeObjectMap } from '../../utils'
-import type { Table_Internal } from '../../types/Table'
-import type { Row } from '../../types/Row'
-import type { Column } from '../../types/Column'
 import type { Cell } from '../../types/Cell'
-import type { CellData, RowData } from '../../types/type-utils'
+import type { Column } from '../../types/Column'
+import type { Row } from '../../types/Row'
+import type { Table_Internal } from '../../types/Table'
 import type { TableFeatures } from '../../types/TableFeatures'
+import type { CellData, RowData } from '../../types/type-utils'
 import type {
   CellSpanIndex,
   ColSpanContext,

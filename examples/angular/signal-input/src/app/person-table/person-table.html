@@ -1,34 +1,32 @@
 <table>
   <thead>
     @for (headerGroup of table.getHeaderGroups(); track headerGroup.id) {
-      <tr>
-        @for (header of headerGroup.headers; track header.id) {
-          <th [attr.colSpan]="header.colSpan">
-            @if (!header.isPlaceholder) {
-              <ng-container
-                *flexRender="header.column.columnDef.header; props: header.getContext(); let header"
-              >
-                <span>{{ header }}</span>
-              </ng-container>
-            }
-          </th>
+    <tr>
+      @for (header of headerGroup.headers; track header.id) {
+      <th [attr.colSpan]="header.colSpan">
+        @if (!header.isPlaceholder) {
+        <ng-container
+          *flexRender="header.column.columnDef.header; props: header.getContext(); let header"
+        >
+          <span>{{ header }}</span>
+        </ng-container>
         }
-      </tr>
+      </th>
+      }
+    </tr>
     }
   </thead>
   <tbody>
     @for (row of table.getRowModel().rows; track row.id) {
-      <tr>
-        @for (cell of row.getVisibleCells(); track cell.id) {
-          <td>
-            <ng-container
-              *flexRender="cell.column.columnDef.cell; props: cell.getContext(); let cell"
-            >
-              {{ cell }}
-            </ng-container>
-          </td>
-        }
-      </tr>
+    <tr>
+      @for (cell of row.getVisibleCells(); track cell.id) {
+      <td>
+        <ng-container *flexRender="cell.column.columnDef.cell; props: cell.getContext(); let cell">
+          {{ cell }}
+        </ng-container>
+      </td>
+      }
+    </tr>
     }
   </tbody>
 </table>
@@ -66,8 +64,8 @@
   <span class="inline-controls">
     <div>Page</div>
     <strong>
-      {{ (table.atoms.pagination.get().pageIndex + 1).toLocaleString() }} of
-      {{ table.getPageCount().toLocaleString() }}
+      {{ (table.atoms.pagination.get().pageIndex + 1).toLocaleString() }} of {{
+      table.getPageCount().toLocaleString() }}
     </strong>
   </span>
   <span class="inline-controls">
@@ -82,7 +80,7 @@
 
   <select [value]="table.atoms.pagination.get().pageSize" (change)="onPageSizeChange($event)">
     @for (pageSize of [10, 20, 30, 40, 50]; track pageSize) {
-      <option [value]="pageSize">Show {{ pageSize }}</option>
+    <option [value]="pageSize">Show {{ pageSize }}</option>
     }
   </select>
 </div>
