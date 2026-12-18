@@ -14,14 +14,14 @@ Want to skip to the implementation? Check out these Lit examples:
 Here's how you set up your table to use column resizing features. Column resizing depends on column sizing, so add `columnSizingFeature` before `columnResizingFeature`. Adding the column resizing feature enables the related APIs.
 
 ```ts
-import { LitElement, html } from 'lit'
-import { customElement, state } from 'lit/decorators.js'
 import {
   TableController,
   tableFeatures,
   columnSizingFeature,
   columnResizingFeature,
 } from '@tanstack/lit-table'
+import { LitElement, html } from 'lit'
+import { customElement, state } from 'lit/decorators.js'
 
 const features = tableFeatures({
   columnSizingFeature,

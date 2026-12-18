@@ -1,4 +1,3 @@
-import Alpine from 'alpinejs'
 import {
   FlexRender,
   createExpandedRowModel,
@@ -6,6 +5,7 @@ import {
   rowExpandingFeature,
   tableFeatures,
 } from '@tanstack/alpine-table'
+import Alpine from 'alpinejs'
 import { makeData } from './makeData'
 import './index.css'
 import type { ColumnDef, Row } from '@tanstack/alpine-table'

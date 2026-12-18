@@ -1,5 +1,4 @@
-import * as React from 'react'
-import ReactDOM from 'react-dom/client'
+import { useDebouncedCallback } from '@tanstack/react-pacer/debouncer'
 import {
   columnFilteringFeature,
   createColumnHelper,
@@ -15,7 +14,6 @@ import {
   tableFeatures,
   useTable,
 } from '@tanstack/react-table'
-import { useDebouncedCallback } from '@tanstack/react-pacer/debouncer'
 import {
   ArrowDown,
   ArrowUp,
@@ -26,6 +24,8 @@ import {
   ChevronsRight,
   Search,
 } from 'lucide-react'
+import * as React from 'react'
+import ReactDOM from 'react-dom/client'
 import { Button } from './components/ui/button'
 import { Input } from './components/ui/input'
 import {

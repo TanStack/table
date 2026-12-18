@@ -1,6 +1,6 @@
+import { createPaginatedRowModel, stockFeatures } from '@tanstack/table-core'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { computed, effectScope, nextTick, ref, watchEffect } from 'vue'
-import { createPaginatedRowModel, stockFeatures } from '@tanstack/table-core'
 import { useTable } from '../../src/useTable'
 import type {
   ColumnDef,

@@ -1,16 +1,15 @@
 <!-- Sort builder popover: add/remove/reorder multi-sort entries. Rows are
   drag-sortable via @dnd-kit-svelte. -->
 <script lang="ts">
+  import { DragDropProvider } from '@dnd-kit-svelte/svelte'
+  import { useSortable } from '@dnd-kit-svelte/svelte/sortable'
+  import { RestrictToVerticalAxis } from '@dnd-kit/abstract/modifiers'
+  import { move } from '@dnd-kit/helpers'
   import ArrowDownUp from '@lucide/svelte/icons/arrow-down-up'
   import Check from '@lucide/svelte/icons/check'
   import ChevronsUpDown from '@lucide/svelte/icons/chevrons-up-down'
   import GripVertical from '@lucide/svelte/icons/grip-vertical'
   import Trash2 from '@lucide/svelte/icons/trash-2'
-  import { DragDropProvider } from '@dnd-kit-svelte/svelte'
-  import { useSortable } from '@dnd-kit-svelte/svelte/sortable'
-  import { RestrictToVerticalAxis } from '@dnd-kit/abstract/modifiers'
-  import { move } from '@dnd-kit/helpers'
-  import type { ColumnSort } from '@tanstack/svelte-table'
   import { useTableContext } from '@/hooks/table.svelte'
   import { Badge } from '@/lib/components/ui/badge'
   import { Button } from '@/lib/components/ui/button'
@@ -18,6 +17,7 @@
   import * as Popover from '@/lib/components/ui/popover'
   import * as Select from '@/lib/components/ui/select'
   import { cn } from '@/lib/utils'
+  import type { ColumnSort } from '@tanstack/svelte-table'
 
   const table = useTableContext()
   const sorting = $derived(table.atoms.sorting.get())
@@ -52,7 +52,10 @@
     }
   }
 
-  function onSortUpdate(sortId: string, updates: Partial<Omit<ColumnSort, 'id'>>) {
+  function onSortUpdate(
+    sortId: string,
+    updates: Partial<Omit<ColumnSort, 'id'>>,
+  ) {
     table.setSorting(
       sorting.map((s) => (s.id === sortId ? { ...s, ...updates } : s)),
     )
@@ -212,7 +215,8 @@
     <Select.Root
       type="single"
       value={sort.desc ? 'desc' : 'asc'}
-      onValueChange={(value) => onSortUpdate(sort.id, { desc: value === 'desc' })}
+      onValueChange={(value) =>
+        onSortUpdate(sort.id, { desc: value === 'desc' })}
     >
       <Select.Trigger
         aria-controls={operatorListboxId}

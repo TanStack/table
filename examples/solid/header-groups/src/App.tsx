@@ -1,5 +1,5 @@
-import { For, Show, createSignal } from 'solid-js'
 import { FlexRender, createTable, tableFeatures } from '@tanstack/solid-table'
+import { For, Show, createSignal } from 'solid-js'
 import { makeData } from './makeData'
 import type { ColumnDef } from '@tanstack/solid-table'
 import type { Person } from './makeData'

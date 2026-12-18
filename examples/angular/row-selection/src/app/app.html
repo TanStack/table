@@ -17,36 +17,31 @@
   <table [tanStackTable]="table">
     <thead>
       @for (headerGroup of table.getHeaderGroups(); track headerGroup.id) {
-        <tr>
-          @for (header of headerGroup.headers; track header.id) {
-            <th [attr.colSpan]="header.colSpan">
-              @if (!header.isPlaceholder) {
-                <ng-container *flexRenderHeader="header; let headerCell">
-                  {{ headerCell }}
-                </ng-container>
+      <tr>
+        @for (header of headerGroup.headers; track header.id) {
+        <th [attr.colSpan]="header.colSpan">
+          @if (!header.isPlaceholder) {
+          <ng-container *flexRenderHeader="header; let headerCell"> {{ headerCell }} </ng-container>
 
-                @if (header.column.getCanFilter()) {
-                  <div>
-                    <app-table-filter [column]="header.column" />
-                  </div>
-                }
-              }
-            </th>
-          }
-        </tr>
+          @if (header.column.getCanFilter()) {
+          <div>
+            <app-table-filter [column]="header.column" />
+          </div>
+          } }
+        </th>
+        }
+      </tr>
       }
     </thead>
     <tbody>
       @for (row of table.getRowModel().rows; track row.id) {
-        <tr>
-          @for (cell of row.getAllCells(); track cell.id) {
-            <td>
-              <ng-container *flexRenderCell="cell; let renderCell">
-                {{ renderCell }}
-              </ng-container>
-            </td>
-          }
-        </tr>
+      <tr>
+        @for (cell of row.getAllCells(); track cell.id) {
+        <td>
+          <ng-container *flexRenderCell="cell; let renderCell"> {{ renderCell }} </ng-container>
+        </td>
+        }
+      </tr>
       }
     </tbody>
     <tfoot>
@@ -99,8 +94,8 @@
     <span class="inline-controls">
       <div>Page</div>
       <strong>
-        {{ (table.atoms.pagination.get().pageIndex + 1).toLocaleString() }} of
-        {{ table.getPageCount().toLocaleString() }}
+        {{ (table.atoms.pagination.get().pageIndex + 1).toLocaleString() }} of {{
+        table.getPageCount().toLocaleString() }}
       </strong>
     </span>
     <span class="inline-controls">
@@ -115,14 +110,14 @@
 
     <select [value]="table.atoms.pagination.get().pageSize" (change)="onPageSizeChange($event)">
       @for (pageSize of [10, 20, 30, 40, 50]; track pageSize) {
-        <option [value]="pageSize">Show {{ pageSize }}</option>
+      <option [value]="pageSize">Show {{ pageSize }}</option>
       }
     </select>
   </div>
   <br />
   <div>
-    {{ rowSelectionLength().toLocaleString() }} of
-    {{ table.getPreFilteredRowModel().rows.length.toLocaleString() }} Total Rows Selected
+    {{ rowSelectionLength().toLocaleString() }} of {{
+    table.getPreFilteredRowModel().rows.length.toLocaleString() }} Total Rows Selected
   </div>
   <hr />
   <br />

@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
 import { FlexRender, useTable } from '@tanstack/vue-table'
 import { useTanStackTableDevtools } from '@tanstack/vue-table-devtools'
+import { computed, ref } from 'vue'
 import Filter from './Filter.vue'
 import { makeData } from './makeData'
 import {
@@ -12,8 +12,8 @@ import {
   getSortFn,
   renderValue,
 } from './tableHelper'
-import type { DynamicRow } from './tableHelper'
 import type { ColumnDef, Header } from '@tanstack/vue-table'
+import type { DynamicRow } from './tableHelper'
 
 const data = ref<Array<DynamicRow>>(makeData(1_000))
 

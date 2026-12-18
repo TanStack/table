@@ -1,17 +1,17 @@
-import { copyInstancePropertiesWithoutMemos, tableMemo } from '../../utils'
 import { autoResetPageIndex } from '../../core/featureStubs'
 import {
   isDefaultColumnOnlyRowModel,
   markDefaultColumnOnlyRowModel,
 } from '../../core/row-models/coreRowModelsFeature.utils'
+import { copyInstancePropertiesWithoutMemos, tableMemo } from '../../utils'
 import { column_getCanSort, column_getSortFn } from './rowSortingFeature.utils'
-import type { Column_Internal } from '../../types/Column'
-import type { TableFeatures } from '../../types/TableFeatures'
 import type { RowModel } from '../../core/row-models/coreRowModelsFeature.types'
-import type { Table, Table_Internal } from '../../types/Table'
+import type { Column_Internal } from '../../types/Column'
 import type { Row } from '../../types/Row'
-import type { SortFn } from './rowSortingFeature.types'
+import type { Table, Table_Internal } from '../../types/Table'
+import type { TableFeatures } from '../../types/TableFeatures'
 import type { RowData } from '../../types/type-utils'
+import type { SortFn } from './rowSortingFeature.types'
 
 /**
  * Creates a memoized sorted row model factory.

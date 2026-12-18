@@ -1,8 +1,8 @@
 'use client'
 
-import * as React from 'react'
 import { Box, Checkbox } from '@mantine/core'
 import { Subscribe } from '@tanstack/react-table'
+import * as React from 'react'
 import { useHeaderContext, useTableContext } from '@/hooks/table'
 
 export function SelectAllHeader(): React.ReactNode {

@@ -1,12 +1,12 @@
 import { createSignal, onCleanup, onMount } from 'solid-js'
 import { normalizeFeedSampleRate } from './feed-sample-rates'
-import { initialMarketFeedConfig } from './market-feed-config'
 import { applyMarketUpdates, hydrateMarketQuotes } from './market-data'
+import { initialMarketFeedConfig } from './market-feed-config'
+import type { MarketQuote } from './market-data'
 import type {
   MarketFeedCommand,
   MarketFeedEvent,
 } from './worker/market-feed-protocol'
-import type { MarketQuote } from './market-data'
 
 export interface MarketFeedBatch {
   tickCount: number

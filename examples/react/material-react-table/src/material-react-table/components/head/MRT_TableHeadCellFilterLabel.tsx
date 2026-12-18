@@ -1,19 +1,19 @@
-import { useState } from 'react'
 import Box from '@mui/material/Box'
 import Grow from '@mui/material/Grow'
 import IconButton from '@mui/material/IconButton'
 import Popover from '@mui/material/Popover'
 import Tooltip from '@mui/material/Tooltip'
+import { useState } from 'react'
+import { useMRTContext } from '../../hooks/mrtTableHook'
 import {
   getColumnFilterInfo,
   useDropdownOptions,
 } from '../../utils/column.utils'
 import { getValueAndLabel, parseFromValuesOrFunc } from '../../utils/utils'
-import { useMRTContext } from '../../hooks/mrtTableHook'
 import { MRT_TableHeadCellFilterContainer } from './MRT_TableHeadCellFilterContainer'
-import type { MRT_Header, MRT_RowData } from '../../types'
 import type { IconButtonProps } from '@mui/material/IconButton'
 import type { MouseEvent } from 'react'
+import type { MRT_Header, MRT_RowData } from '../../types'
 
 export interface MRT_TableHeadCellFilterLabelProps<
   TData extends MRT_RowData,

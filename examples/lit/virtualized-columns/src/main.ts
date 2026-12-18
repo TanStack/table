@@ -1,6 +1,3 @@
-import { customElement, state } from 'lit/decorators.js'
-import { LitElement, html } from 'lit'
-import { repeat } from 'lit/directives/repeat.js'
 import {
   FlexRender,
   TableController,
@@ -13,9 +10,12 @@ import {
   sortFn_text,
   tableFeatures,
 } from '@tanstack/lit-table'
-import { styleMap } from 'lit/directives/style-map.js'
-import { Ref, createRef, ref } from 'lit/directives/ref.js'
 import { VirtualizerController } from '@tanstack/lit-virtual'
+import { LitElement, html } from 'lit'
+import { customElement, state } from 'lit/decorators.js'
+import { Ref, createRef, ref } from 'lit/directives/ref.js'
+import { repeat } from 'lit/directives/repeat.js'
+import { styleMap } from 'lit/directives/style-map.js'
 import { Person, makeColumns, makeData } from './makeData.ts'
 import type { ColumnDef } from '@tanstack/lit-table'
 

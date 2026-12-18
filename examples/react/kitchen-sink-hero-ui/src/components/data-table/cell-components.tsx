@@ -1,9 +1,9 @@
 'use client'
 
 import { Button, Checkbox, Chip, Dropdown, ProgressBar } from '@heroui/react'
-import type { Person } from '@/lib/make-data'
-import { useCellContext, useTableContext } from '@/hooks/table'
 import { formatDate, toSentenceCase } from '@/components/data-table/shared'
+import { useCellContext, useTableContext } from '@/hooks/table'
+import type { Person } from '@/lib/make-data'
 
 function EllipsisText({ children }: { children: React.ReactNode }) {
   return <span className="block min-w-0 truncate">{children}</span>

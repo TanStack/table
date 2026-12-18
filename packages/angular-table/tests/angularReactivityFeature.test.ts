@@ -1,10 +1,10 @@
-import { describe, expect, test, vi } from 'vitest'
 import { computed, effect, signal } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
 import { createAtom } from '@tanstack/angular-store'
+import { describe, expect, test, vi } from 'vitest'
 import { injectTable, stockFeatures } from '../src'
-import type { ColumnDef, RowSelectionState } from '../src'
 import type { WritableSignal } from '@angular/core'
+import type { ColumnDef, RowSelectionState } from '../src'
 
 describe('angularReactivityFeature', () => {
   type Data = { id: string; title: string }

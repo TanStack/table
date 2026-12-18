@@ -7,8 +7,8 @@ import {
   tableFeatures,
 } from '@tanstack/angular-table'
 import { makeData } from './makeData'
-import type { Person } from './makeData'
 import type { ColumnDef, ColumnVisibilityState } from '@tanstack/angular-table'
+import type { Person } from './makeData'
 
 const features = tableFeatures({
   columnVisibilityFeature,

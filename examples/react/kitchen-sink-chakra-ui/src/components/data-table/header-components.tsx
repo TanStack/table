@@ -1,9 +1,9 @@
 'use client'
 
-import * as React from 'react'
 import { Box } from '@chakra-ui/react'
-import { useHeaderContext, useTableContext } from '@/hooks/table'
+import * as React from 'react'
 import { CheckboxField } from '@/components/data-table/shared'
+import { useHeaderContext, useTableContext } from '@/hooks/table'
 
 export function SelectAllHeader(): React.ReactNode {
   const table = useTableContext()

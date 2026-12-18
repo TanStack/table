@@ -3,12 +3,12 @@ import DialogActions from '@mui/material/DialogActions'
 import DialogContent from '@mui/material/DialogContent'
 import DialogTitle from '@mui/material/DialogTitle'
 import Stack from '@mui/material/Stack'
+import { useMRTContext } from '../../hooks/mrtTableHook'
 import { parseFromValuesOrFunc } from '../../utils/utils'
 import { MRT_EditActionButtons } from '../buttons/MRT_EditActionButtons'
 import { MRT_EditCellTextField } from '../inputs/MRT_EditCellTextField'
-import { useMRTContext } from '../../hooks/mrtTableHook'
-import type { MRT_Row, MRT_RowData } from '../../types'
 import type { DialogProps } from '@mui/material/Dialog'
+import type { MRT_Row, MRT_RowData } from '../../types'
 
 export interface MRT_EditRowModalProps extends Partial<DialogProps> {
   open: boolean

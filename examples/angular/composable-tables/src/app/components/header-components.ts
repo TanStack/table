@@ -10,8 +10,8 @@
 // }
 
 import { ChangeDetectionStrategy, Component, computed } from '@angular/core'
-import { flexRenderComponent } from '@tanstack/angular-table'
 import { FormsModule } from '@angular/forms'
+import { flexRenderComponent } from '@tanstack/angular-table'
 import { injectTableHeaderContext } from '../table'
 import type { FlexRenderComponent } from '@tanstack/angular-table'
 

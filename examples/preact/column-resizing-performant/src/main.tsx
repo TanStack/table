@@ -1,5 +1,3 @@
-import { useLayoutEffect, useRef, useState } from 'preact/hooks'
-import { render } from 'preact'
 import {
   columnResizingFeature,
   columnSizingFeature,
@@ -7,6 +5,8 @@ import {
   tableFeatures,
   useTable,
 } from '@tanstack/preact-table'
+import { render } from 'preact'
+import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { makeData } from './makeData'
 import type { Table } from '@tanstack/preact-table'
 import type { Person } from './makeData'

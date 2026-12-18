@@ -1,6 +1,12 @@
 // @vitest-environment jsdom
 
-import * as React from 'react'
+import { createAtom } from '@tanstack/react-store'
+import {
+  columnSizingFeature,
+  createPaginatedRowModel,
+  rowPaginationFeature,
+  tableFeatures,
+} from '@tanstack/table-core'
 import {
   act,
   cleanup,
@@ -8,13 +14,7 @@ import {
   screen,
   render as testingLibraryRender,
 } from '@testing-library/react'
-import {
-  columnSizingFeature,
-  createPaginatedRowModel,
-  rowPaginationFeature,
-  tableFeatures,
-} from '@tanstack/table-core'
-import { createAtom } from '@tanstack/react-store'
+import * as React from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { useTable } from '../src/useTable'
 import type { ColumnDef, PaginationState } from '@tanstack/table-core'

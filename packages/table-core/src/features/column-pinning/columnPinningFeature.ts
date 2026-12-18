@@ -1,10 +1,10 @@
+import { getVisibleLeafColumns } from '../../core/featureStubs'
 import {
   assignPrototypeAPIs,
   assignTableAPIs,
   callMemoOrStaticFn,
   makeStateUpdater,
 } from '../../utils'
-import { getVisibleLeafColumns } from '../../core/featureStubs'
 import {
   column_getCanPin,
   column_getIsPinned,

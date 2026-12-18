@@ -1,7 +1,8 @@
-import { memo, useEffect, useMemo, useState } from 'react'
 import Skeleton from '@mui/material/Skeleton'
 import TableCell from '@mui/material/TableCell'
 import { useTheme } from '@mui/material/styles'
+import { memo, useEffect, useMemo, useState } from 'react'
+import { useMRTContext } from '../../hooks/mrtTableHook'
 import {
   cellKeyboardShortcuts,
   isCellEditable,
@@ -11,11 +12,10 @@ import { getCommonMRTCellStyles } from '../../utils/style.utils'
 import { parseFromValuesOrFunc } from '../../utils/utils'
 import { MRT_CopyButton } from '../buttons/MRT_CopyButton'
 import { MRT_EditCellTextField } from '../inputs/MRT_EditCellTextField'
-import { useMRTContext } from '../../hooks/mrtTableHook'
 import { MRT_TableBodyCellValue } from './MRT_TableBodyCellValue'
-import type { MRT_Cell, MRT_RowData } from '../../types'
 import type { TableCellProps } from '@mui/material/TableCell'
 import type { DragEvent, MouseEvent, RefObject } from 'react'
+import type { MRT_Cell, MRT_RowData } from '../../types'
 
 export interface MRT_TableBodyCellProps<
   TData extends MRT_RowData,

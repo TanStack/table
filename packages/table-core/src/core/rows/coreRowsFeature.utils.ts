@@ -1,15 +1,15 @@
 import { flattenBy, makeObjectMap } from '../../utils'
+import { constructCell } from '../cells/constructCell'
 import {
   hasFreshRowCache,
   markRowCacheVersion,
 } from '../columns/coreColumnsFeature.utils'
-import { constructCell } from '../cells/constructCell'
 import { expandRowModel } from '../featureStubs'
-import type { Table_Internal } from '../../types/Table'
-import type { RowData } from '../../types/type-utils'
-import type { TableFeatures } from '../../types/TableFeatures'
-import type { Row } from '../../types/Row'
 import type { Cell } from '../../types/Cell'
+import type { Row } from '../../types/Row'
+import type { Table_Internal } from '../../types/Table'
+import type { TableFeatures } from '../../types/TableFeatures'
+import type { RowData } from '../../types/type-utils'
 
 /**
  * Returns this row's zero-based position in the current pre-pagination row

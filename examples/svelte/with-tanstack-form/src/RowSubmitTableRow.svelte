@@ -1,12 +1,15 @@
 <script lang="ts">
-  import { createAppForm } from './form'
   import { untrack } from 'svelte'
+  import { createAppForm } from './form'
   import { personSchema } from './schema'
-  import type { appFeatures } from './table'
-  import type { FormRow } from './schema'
   import type { Row } from '@tanstack/svelte-table'
+  import type { FormRow } from './schema'
+  import type { appFeatures } from './table'
 
-  const { row, onSave }: {
+  const {
+    row,
+    onSave,
+  }: {
     row: Row<typeof appFeatures, FormRow>
     onSave: (originalRow: FormRow, value: FormRow) => void
   } = $props()

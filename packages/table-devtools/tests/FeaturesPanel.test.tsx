@@ -1,5 +1,3 @@
-import { render } from 'solid-js/web'
-import { afterEach, describe, expect, it } from 'vitest'
 import {
   constructFilterFn,
   constructTable,
@@ -11,6 +9,8 @@ import {
   sortFn_alphanumeric,
 } from '@tanstack/table-core'
 import { storeReactivityBindings } from '@tanstack/table-core/store-reactivity-bindings'
+import { render } from 'solid-js/web'
+import { afterEach, describe, expect, it } from 'vitest'
 import TableDevtools from '../src/TableDevtools'
 import { bundleSizes } from '../src/bundleSizes'
 import { estimateBundleSize } from '../src/estimateBundleSize'

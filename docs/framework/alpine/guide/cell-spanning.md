@@ -13,13 +13,13 @@ Want to skip to the implementation? Check out these Alpine examples:
 Here's how you set up your table to use cell spanning features. Adding the cell spanning feature enables the related APIs.
 
 ```ts
-import Alpine from 'alpinejs'
 import {
   FlexRender,
   createTable,
   tableFeatures,
   cellSpanningFeature,
 } from '@tanstack/alpine-table'
+import Alpine from 'alpinejs'
 
 const features = tableFeatures({ cellSpanningFeature })
 

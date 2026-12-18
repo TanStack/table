@@ -1,9 +1,9 @@
-import { html } from 'lit'
 import { createColumnHelper } from '@tanstack/lit-table'
+import { html } from 'lit'
 import { tradingFeatures } from '../trading-features'
 import { recordCellRender } from './quote-cells'
-import type { MarketQuote } from '../../feed/market-data'
 import type { TradingBenchmarkController } from '../../benchmark/trading-benchmark-controller'
+import type { MarketQuote } from '../../feed/market-data'
 
 export type RendererMode = 'stable' | 'swap'
 export interface CoreTableState {

@@ -1,4 +1,3 @@
-import { For, Show, createMemo } from 'solid-js'
 import {
   aggregationFns as builtInAggregationFns,
   filterFns as builtInFilterFns,
@@ -6,11 +5,12 @@ import {
   coreFeatures,
   stockFeatures,
 } from '@tanstack/table-core'
+import { For, Show, createMemo } from 'solid-js'
 import { useTableDevtoolsContext } from '../TableContextProvider'
-import { useTableStore } from '../useTableStore'
-import { useStyles } from '../styles/use-styles'
 import { bundleSizes } from '../bundleSizes'
 import { estimateBundleSize } from '../estimateBundleSize'
+import { useStyles } from '../styles/use-styles'
+import { useTableStore } from '../useTableStore'
 import { NoTableConnected } from './NoTableConnected'
 import { ResizableSplit } from './ResizableSplit'
 import type { BundleSizeSelection } from '../estimateBundleSize'

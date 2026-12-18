@@ -13,39 +13,38 @@
     <table>
       <thead>
         @for (headerGroup of table.getHeaderGroups(); track headerGroup.id) {
-          <tr>
-            @for (header of headerGroup.headers; track header.id) {
-              <th [attr.colSpan]="header.colSpan">
-                @if (!header.isPlaceholder) {
-                  <div
-                    [class.sortable-header]="header.column.getCanSort()"
-                    (click)="header.column.getToggleSortingHandler()?.($event)"
-                    [title]="header.column.getCanSort() ? 'Toggle sorting' : ''"
-                  >
-                    <ng-container *flexRenderHeader="header; let headerCell">{{
-                      headerCell
-                    }}</ng-container>
-                    {{ sortIndicator(header.column.getIsSorted()) }}
-                  </div>
+        <tr>
+          @for (header of headerGroup.headers; track header.id) {
+          <th [attr.colSpan]="header.colSpan">
+            @if (!header.isPlaceholder) {
+            <div
+              [class.sortable-header]="header.column.getCanSort()"
+              (click)="header.column.getToggleSortingHandler()?.($event)"
+              [title]="header.column.getCanSort() ? 'Toggle sorting' : ''"
+            >
+              <ng-container *flexRenderHeader="header; let headerCell"
+                >{{ headerCell }}</ng-container
+              >
+              {{ sortIndicator(header.column.getIsSorted()) }}
+            </div>
 
-                  @if (header.column.getCanFilter()) {
-                    <app-table-filter [column]="header.column" [table]="table" />
-                  }
-                }
-              </th>
-            }
-          </tr>
+            @if (header.column.getCanFilter()) {
+            <app-table-filter [column]="header.column" [table]="table" />
+            } }
+          </th>
+          }
+        </tr>
         }
       </thead>
       <tbody>
         @for (row of table.getRowModel().rows.slice(0, 15); track row.id) {
-          <tr>
-            @for (cell of row.getAllCells(); track cell.id) {
-              <td>
-                <ng-container *flexRenderCell="cell; let renderCell">{{ renderCell }}</ng-container>
-              </td>
-            }
-          </tr>
+        <tr>
+          @for (cell of row.getAllCells(); track cell.id) {
+          <td>
+            <ng-container *flexRenderCell="cell; let renderCell">{{ renderCell }}</ng-container>
+          </td>
+          }
+        </tr>
         }
       </tbody>
     </table>

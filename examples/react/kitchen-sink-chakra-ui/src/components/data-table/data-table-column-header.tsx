@@ -9,12 +9,12 @@ import {
   IconEyeOff,
   IconPinned,
 } from '@tabler/icons-react'
-import { useHeaderContext, useTableContext } from '@/hooks/table'
 import {
   DropdownMenu,
   DropdownMenuItem,
   SortIcon,
 } from '@/components/data-table/shared'
+import { useHeaderContext, useTableContext } from '@/hooks/table'
 
 export function ColumnHeader(): React.ReactNode {
   const header = useHeaderContext()
