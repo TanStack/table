@@ -57,8 +57,9 @@ intentionally deferred or need a manual version choice that `ncu` gets wrong.
   pass on it, so these `pnpm peers check` warnings are expected. Do not pin
   Babel back to 7 because of them.
 - **Ember `.gts` files have no formatter.** oxfmt can't parse them and skips
-  them, so the 51 `.gts` files are no longer formatted. ESLint still lints them
-  in ember-table. Add them back when oxfmt supports Ember templates.
+  them. ESLint lints the `.gts` files in `packages/ember-table` only, so the
+  ones in `examples/ember` have neither a formatter nor a linter. Add them back
+  when oxfmt supports Ember templates.
 - **Other expected `pnpm peers check` warnings** — Angular's build tooling
   pulls in a `rolldown-plugin-dts` that wants `vue-tsc` `~3.3`, and
   `@napi-rs/wasm-runtime` wants a non-alpha `@emnapi`. Neither affects the
