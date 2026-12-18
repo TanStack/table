@@ -22,8 +22,8 @@ import {
 import { injectVirtualizer } from '@tanstack/angular-virtual'
 import { fetchData } from './makeData'
 import type { ElementRef } from '@angular/core'
-import type { Person, PersonApiResponse } from './makeData'
 import type { SortingState, Updater } from '@tanstack/angular-table'
+import type { Person, PersonApiResponse } from './makeData'
 
 const fetchSize = 50
 

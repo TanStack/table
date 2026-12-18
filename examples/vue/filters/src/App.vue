@@ -2,8 +2,8 @@
 import { ref } from 'vue'
 import DebouncedInput from './DebouncedInput.vue'
 import Filter from './Filter.vue'
-import { createAppColumnHelper, useAppTable } from './tableHelper'
 import { makeData } from './makeData'
+import { createAppColumnHelper, useAppTable } from './tableHelper'
 import type { Person } from './tableHelper'
 
 const columnHelper = createAppColumnHelper<Person>()

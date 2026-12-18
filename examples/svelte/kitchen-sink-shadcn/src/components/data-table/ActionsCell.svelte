@@ -1,9 +1,9 @@
 <script lang="ts">
   import MoreHorizontal from '@lucide/svelte/icons/ellipsis'
-  import type { Person } from '@/lib/make-data'
   import { useCellContext } from '@/hooks/table.svelte'
   import { Button } from '@/lib/components/ui/button'
   import * as DropdownMenu from '@/lib/components/ui/dropdown-menu'
+  import type { Person } from '@/lib/make-data'
 
   const cell = useCellContext()
   const person = $derived(cell.row.original as Person)
@@ -20,9 +20,7 @@
   </DropdownMenu.Trigger>
   <DropdownMenu.Content align="end">
     <DropdownMenu.Label>Actions</DropdownMenu.Label>
-    <DropdownMenu.Item
-      onclick={() => navigator.clipboard.writeText(person.id)}
-    >
+    <DropdownMenu.Item onclick={() => navigator.clipboard.writeText(person.id)}>
       Copy ID
     </DropdownMenu.Item>
     <DropdownMenu.Separator />

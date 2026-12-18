@@ -1,3 +1,4 @@
+import { createDebouncer } from '@tanstack/solid-pacer/debouncer'
 import {
   FlexRender,
   columnFacetingFeature,
@@ -14,12 +15,11 @@ import {
   rowPaginationFeature,
   tableFeatures,
 } from '@tanstack/solid-table'
-import { createDebouncer } from '@tanstack/solid-pacer/debouncer'
 import { For, createSignal } from 'solid-js'
-import { makeData } from './makeData'
 import ColumnFilter from './ColumnFilter'
-import type { Person } from './makeData'
+import { makeData } from './makeData'
 import type { ColumnDef } from '@tanstack/solid-table'
+import type { Person } from './makeData'
 
 export const features = tableFeatures({
   columnFilteringFeature,

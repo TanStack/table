@@ -1,11 +1,11 @@
+import type { Cell } from '../../types/Cell'
+import type { TableFeatures } from '../../types/TableFeatures'
 import type {
   CellData,
   OnChangeFn,
   RowData,
   Updater,
 } from '../../types/type-utils'
-import type { TableFeatures } from '../../types/TableFeatures'
-import type { Cell } from '../../types/Cell'
 
 /**
  * A single rectangular cell selection, stored as its two defining corners.
@@ -112,7 +112,8 @@ export interface TableOptions_CellSelection<
    * its own `enableCellSelection: false`. Defaults to `true`.
    */
   enableCellSelection?:
-    boolean | ((cell: Cell<TFeatures, TData, any>) => boolean)
+    | boolean
+    | ((cell: Cell<TFeatures, TData, any>) => boolean)
   /**
    * Enables extending a selection by dragging across cells. Defaults to `true`.
    */

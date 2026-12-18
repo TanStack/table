@@ -1,14 +1,12 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { useTanStackTableDevtools } from '@tanstack/vue-table-devtools'
-import { debounce } from '@tanstack/pacer'
 import { Search } from '@lucide/vue'
-import type { CSSProperties } from 'vue'
-import type { Column } from '@tanstack/vue-table'
-import type { ExtendedColumnFilter } from '@/types'
-import type { Person } from '@/lib/make-data'
-import type { features } from '@/hooks/features'
+import { debounce } from '@tanstack/pacer'
+import { useTanStackTableDevtools } from '@tanstack/vue-table-devtools'
+import { ref } from 'vue'
+import { columns } from '@/columns'
+import ModeToggle from '@/components/ModeToggle.vue'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import {
   Table,
   TableBody,
@@ -17,12 +15,14 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import { useAppTable } from '@/hooks/table'
 import { makeData } from '@/lib/make-data'
 import { cn } from '@/lib/utils'
-import { useAppTable } from '@/hooks/table'
-import { columns } from '@/columns'
-import ModeToggle from '@/components/ModeToggle.vue'
-import { Input } from '@/components/ui/input'
+import type { Column } from '@tanstack/vue-table'
+import type { CSSProperties } from 'vue'
+import type { features } from '@/hooks/features'
+import type { Person } from '@/lib/make-data'
+import type { ExtendedColumnFilter } from '@/types'
 
 function getCommonPinningStyles(
   column: Column<typeof features, Person>,

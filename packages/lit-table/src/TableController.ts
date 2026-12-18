@@ -1,13 +1,12 @@
+import { shallow } from '@tanstack/lit-store'
 import { constructTable } from '@tanstack/table-core'
 import { createRenderPhaseSource } from '@tanstack/table-core/reactivity'
 import {
   table_publishExternalState,
   table_setOptions,
 } from '@tanstack/table-core/static-functions'
-import { shallow } from '@tanstack/lit-store'
-import { litReactivity } from './reactivity'
 import { FlexRender } from './flexRender'
-
+import { litReactivity } from './reactivity'
 import { subscribe } from './subscribe-directive'
 import type {
   RowData,
@@ -215,8 +214,7 @@ export class TableController<
     // a selector like `() => ({})` opt the host out of state-driven updates
     // entirely, pushing granular reactivity into `table.subscribe` islands.
     this._hasSelector = selector !== undefined
-    this._latestSelector = selector as
-      ((state: TableState<TFeatures>) => unknown) | undefined
+    this._latestSelector = selector
     this._lastSelected = selector ? selector(renderSnapshot) : renderSnapshot
 
     return {

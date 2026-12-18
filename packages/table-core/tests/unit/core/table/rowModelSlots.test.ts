@@ -38,8 +38,8 @@ import type {
   TableOptions,
   ValidateFeatureSlots,
 } from '../../../../src'
-import type { BuiltInAggregationFn } from '../../../../src/features/row-aggregation/aggregationFns'
 import type { BuiltInFilterFn } from '../../../../src/features/column-filtering/filterFns'
+import type { BuiltInAggregationFn } from '../../../../src/features/row-aggregation/aggregationFns'
 import type { BuiltInSortFn } from '../../../../src/features/row-sorting/sortFns'
 
 type Equal<A, B> =

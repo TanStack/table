@@ -6,7 +6,6 @@
  * upstream suite doesn't cover.
  */
 import { describe, it, expect, beforeEach } from 'vitest'
-import { mount, nextPaint } from '../_helpers'
 import {
   BasicTable,
   SwapApp,
@@ -18,6 +17,7 @@ import {
   defaultData,
   altData,
 } from '../_fixtures/table-basic.tsrx'
+import { mount, nextPaint } from '../_helpers'
 
 async function flush() {
   for (let i = 0; i < 4; i++) {

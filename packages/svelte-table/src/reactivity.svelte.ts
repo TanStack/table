@@ -1,10 +1,10 @@
-import { untrack } from 'svelte'
 import { batch, createAtom } from '@tanstack/svelte-store'
+import { untrack } from 'svelte'
+import type { Atom, Observer, ReadonlyAtom } from '@tanstack/svelte-store'
 import type {
   TableAtomOptions,
   TableReactivityBindings,
 } from '@tanstack/table-core/reactivity'
-import type { Atom, Observer, ReadonlyAtom } from '@tanstack/svelte-store'
 
 const optionsStoreDebugName = 'table/optionsStore'
 

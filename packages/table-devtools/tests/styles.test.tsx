@@ -1,6 +1,6 @@
+import { ThemeContextProvider } from '@tanstack/devtools-ui'
 import { createSignal } from 'solid-js'
 import { render } from 'solid-js/web'
-import { ThemeContextProvider } from '@tanstack/devtools-ui'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const { css } = vi.hoisted(() => ({

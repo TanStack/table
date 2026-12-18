@@ -1,11 +1,8 @@
-import clsx from 'clsx'
-
 import { Box } from '@mantine/core'
+import clsx from 'clsx'
 import classes from './MRT_FilterRangeFields.module.css'
-
 import { MRT_FilterTextInput } from './MRT_FilterTextInput'
 import type { BoxProps } from '@mantine/core'
-
 import type { MRT_Header, MRT_RowData, MRT_TableInstance } from '../../types'
 
 interface Props<TData extends MRT_RowData> extends BoxProps {

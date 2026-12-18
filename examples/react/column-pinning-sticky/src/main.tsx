@@ -1,5 +1,4 @@
-import React from 'react'
-import ReactDOM from 'react-dom/client'
+import { faker } from '@faker-js/faker'
 import {
   columnOrderingFeature,
   columnPinningFeature,
@@ -10,7 +9,8 @@ import {
   tableFeatures,
   useTable,
 } from '@tanstack/react-table'
-import { faker } from '@faker-js/faker'
+import React from 'react'
+import ReactDOM from 'react-dom/client'
 import { makeData } from './makeData'
 import type { Column } from '@tanstack/react-table'
 import type { CSSProperties } from 'react'

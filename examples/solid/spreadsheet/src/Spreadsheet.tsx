@@ -1,11 +1,13 @@
-import { createEffect, createMemo, createSignal } from 'solid-js'
 import {
   constructFilterFn,
   createColumnHelper,
   createTable,
   filterFn_includesString,
 } from '@tanstack/solid-table'
+import { createEffect, createMemo, createSignal } from 'solid-js'
 import { SpreadsheetGrid } from './SpreadsheetGrid'
+import { createGridInteractions } from './createGridInteractions'
+import { createSpreadsheetHistory } from './createSpreadsheetHistory'
 import {
   DEFAULT_COLUMN_COUNT,
   DEFAULT_ROW_COUNT,
@@ -16,8 +18,6 @@ import {
   makeSpreadsheetData,
 } from './spreadsheetModel'
 import { spreadsheetFeatures } from './spreadsheetTable'
-import { createGridInteractions } from './createGridInteractions'
-import { createSpreadsheetHistory } from './createSpreadsheetHistory'
 import type { CellSelectionState } from '@tanstack/solid-table'
 import type { SpreadsheetGridHandle } from './SpreadsheetGrid'
 import type {

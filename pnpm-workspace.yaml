@@ -3,6 +3,10 @@ packages:
   - packages/*
 
 overrides:
+  # Glint 1.14.6 patches @volar/typescript source and fails on 2.4.34.
+  '@glint/ember-tsc>@volar/typescript': '2.4.33'
+  # octane pins csstype exactly; one copy keeps React and MUI CSS types compatible.
+  csstype: '3.2.4'
   '@internationalized/date': '3.12.4'
   '@tanstack/alpine-table': 'workspace:*'
   '@tanstack/angular-table-devtools': 'workspace:*'
@@ -48,12 +52,6 @@ allowBuilds:
 
 cleanupUnusedCatalogs: true
 minimumReleaseAge: 1440
-minimumReleaseAgeExclude:
-  # octane adapter upgrade: published less than 24 hours ago
-  - octane@0.12.1
-  - '@tanstack/octane-store@0.13.0'
-  # Preact 11 peer support: published less than 24 hours ago
-  - '@tanstack/preact-store@0.13.5'
 
 linkWorkspacePackages: true
 preferWorkspacePackages: true

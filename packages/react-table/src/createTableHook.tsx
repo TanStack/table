@@ -1,4 +1,5 @@
 'use client'
+import { createColumnHelper as coreCreateColumnHelper } from '@tanstack/table-core'
 /* eslint-disable @eslint-react/no-context-provider */
 import React, {
   createContext,
@@ -10,9 +11,8 @@ import React, {
   useState,
   useSyncExternalStore,
 } from 'react'
-import { createColumnHelper as coreCreateColumnHelper } from '@tanstack/table-core'
-import { useTable } from './useTable'
 import { FlexRender } from './FlexRender'
+import { useTable } from './useTable'
 import type {
   AccessorFn,
   AccessorFnColumnDef,
@@ -96,7 +96,8 @@ export type AppHeaderContext<
  * Template type for column definitions that can be a string or a function.
  */
 export type AppColumnDefTemplate<TProps extends object> =
-  string | ((props: TProps) => any)
+  | string
+  | ((props: TProps) => any)
 
 /**
  * Enhanced column definition base with pre-bound components in cell/header/footer contexts.

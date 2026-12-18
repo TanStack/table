@@ -1,3 +1,4 @@
+import { NgStyle } from '@angular/common'
 import {
   ChangeDetectionStrategy,
   Component,
@@ -5,7 +6,6 @@ import {
   signal,
   untracked,
 } from '@angular/core'
-import { NgStyle } from '@angular/common'
 import { faker } from '@faker-js/faker'
 import {
   FlexRender,
@@ -33,10 +33,8 @@ import {
 import { compareItems, rankItem } from '@tanstack/match-sorter-utils'
 import { DebouncedInput } from './debounced-input/debounced-input'
 import { makeData } from './makeData'
-import { TableFilter } from './table-filter/table-filter'
 import { TableResizableCells } from './resizable-cell/resizable-cell'
-import type { RankingInfo } from '@tanstack/match-sorter-utils'
-import type { Person } from './makeData'
+import { TableFilter } from './table-filter/table-filter'
 import type {
   Cell,
   Column,
@@ -47,6 +45,8 @@ import type {
   SortFn,
   TableFeatures,
 } from '@tanstack/angular-table'
+import type { RankingInfo } from '@tanstack/match-sorter-utils'
+import type { Person } from './makeData'
 
 // allows us to define custom properties for our columns
 interface MyColumnMeta {

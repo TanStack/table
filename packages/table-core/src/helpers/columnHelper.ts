@@ -1,5 +1,3 @@
-import type { DeepKeys, DeepValue, RowData } from '../types/type-utils'
-import type { TableFeatures } from '../types/TableFeatures'
 import type {
   AccessorFn,
   AccessorFnColumnDef,
@@ -9,6 +7,8 @@ import type {
   GroupColumnDef,
   IdentifiedColumnDef,
 } from '../types/ColumnDef'
+import type { TableFeatures } from '../types/TableFeatures'
+import type { DeepKeys, DeepValue, RowData } from '../types/type-utils'
 
 export interface ColumnHelper<
   in out TFeatures extends TableFeatures,

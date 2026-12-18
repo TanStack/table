@@ -1,7 +1,7 @@
 'use client'
 
-import { useEffect, useRef } from 'preact/hooks'
 import { createTableDevtoolsRegistrationManager } from '@tanstack/table-devtools'
+import { useEffect, useRef } from 'preact/hooks'
 import type { RowData, Table, TableFeatures } from '@tanstack/table-core'
 
 export interface UseTanStackTableDevtoolsOptions {

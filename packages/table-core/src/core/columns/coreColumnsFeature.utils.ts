@@ -1,15 +1,15 @@
 import { makeObjectMap } from '../../utils'
 import { orderLeafColumns } from '../featureStubs'
 import { constructColumn } from './constructColumn'
-import type { Table_Internal } from '../../types/Table'
-import type { CellData, RowData } from '../../types/type-utils'
-import type { TableFeatures } from '../../types/TableFeatures'
+import type { Column } from '../../types/Column'
 import type {
   ColumnDef,
   ColumnDefResolved,
   GroupColumnDef,
 } from '../../types/ColumnDef'
-import type { Column } from '../../types/Column'
+import type { Table_Internal } from '../../types/Table'
+import type { TableFeatures } from '../../types/TableFeatures'
+import type { CellData, RowData } from '../../types/type-utils'
 
 /**
  * Flattens this column and every descendant column into a single array.

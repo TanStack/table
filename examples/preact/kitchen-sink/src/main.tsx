@@ -1,7 +1,6 @@
-import { render } from 'preact'
-import { TanStackDevtools } from '@tanstack/preact-devtools'
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { faker } from '@faker-js/faker'
+import { compareItems, rankItem } from '@tanstack/match-sorter-utils'
+import { TanStackDevtools } from '@tanstack/preact-devtools'
 import {
   aggregationFn_mean,
   aggregationFn_median,
@@ -28,11 +27,10 @@ import {
   tableDevtoolsPlugin,
   useTanStackTableDevtools,
 } from '@tanstack/preact-table-devtools'
-import { compareItems, rankItem } from '@tanstack/match-sorter-utils'
+import { render } from 'preact'
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { makeData } from './makeData'
-import type { CSSProperties, ComponentProps, InputHTMLAttributes } from 'preact'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
-import type { Person } from './makeData'
 import type {
   Cell,
   Column,
@@ -43,6 +41,8 @@ import type {
   SortFn,
   TableFeatures,
 } from '@tanstack/preact-table'
+import type { CSSProperties, ComponentProps, InputHTMLAttributes } from 'preact'
+import type { Person } from './makeData'
 import './index.css'
 
 interface MyColumnMeta {

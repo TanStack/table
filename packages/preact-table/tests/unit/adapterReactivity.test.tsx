@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen } from '@testing-library/preact'
-import { useLayoutEffect, useState } from 'preact/hooks'
-import { act } from 'preact/test-utils'
+import { createAtom } from '@tanstack/preact-store'
 import {
   createPaginatedRowModel,
   stockFeatures,
   tableFeatures,
 } from '@tanstack/table-core'
-import { createAtom } from '@tanstack/preact-store'
+import { cleanup, fireEvent, render, screen } from '@testing-library/preact'
+import { useLayoutEffect, useState } from 'preact/hooks'
+import { act } from 'preact/test-utils'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { useTable } from '../../src'
 import type {

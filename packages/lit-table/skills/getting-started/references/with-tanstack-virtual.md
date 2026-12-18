@@ -7,15 +7,15 @@ This reference inherits the version of its owning skill.
 ## Setup
 
 ```ts
-import { LitElement, html } from 'lit'
-import { customElement } from 'lit/decorators.js'
-import { createRef, ref } from 'lit/directives/ref.js'
-import { VirtualizerController } from '@tanstack/lit-virtual'
 import {
   TableController,
   tableFeatures,
   type ColumnDef,
 } from '@tanstack/lit-table'
+import { VirtualizerController } from '@tanstack/lit-virtual'
+import { LitElement, html } from 'lit'
+import { customElement } from 'lit/decorators.js'
+import { createRef, ref } from 'lit/directives/ref.js'
 
 type Item = { id: string; name: string }
 const features = tableFeatures({})

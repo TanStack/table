@@ -4,9 +4,6 @@ import { FlexRender } from './FlexRender'
 import { createLiveProxy } from './live-proxy'
 import { mergeProxy } from './merge-proxy'
 import { useTable } from './useTable'
-import type { TableOptionsWithReactiveData, VueTable } from './useTable'
-import type { FlexRenderCell, FlexRenderHeader } from './FlexRender'
-import type { Component, InjectionKey, PropType } from 'vue'
 import type {
   AccessorFn,
   AccessorFnColumnDef,
@@ -28,6 +25,9 @@ import type {
   Table,
   TableFeatures,
 } from '@tanstack/table-core'
+import type { Component, InjectionKey, PropType } from 'vue'
+import type { FlexRenderCell, FlexRenderHeader } from './FlexRender'
+import type { TableOptionsWithReactiveData, VueTable } from './useTable'
 
 export type ComponentType<T extends Record<string, any>> = Component<T>
 
@@ -59,7 +59,8 @@ export type AppHeaderContext<
 }
 
 export type AppColumnDefTemplate<TProps extends object> =
-  string | ((props: TProps) => any)
+  | string
+  | ((props: TProps) => any)
 
 export type AppColumnDefBase<
   TFeatures extends TableFeatures,

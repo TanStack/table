@@ -2,10 +2,10 @@ import { constructTable } from '../core/table/constructTable'
 import { storeReactivityBindings } from '../store-reactivity-bindings'
 import { makeObjectMap } from '../utils'
 import { serializeRowModel } from './serializeRowModel'
-import type { RowData } from '../types/type-utils'
+import type { Table_Internal } from '../types/Table'
 import type { TableFeatures } from '../types/TableFeatures'
 import type { TableOptions } from '../types/TableOptions'
-import type { Table_Internal } from '../types/Table'
+import type { RowData } from '../types/type-utils'
 import type {
   TableWorkerRequest,
   TableWorkerResult,

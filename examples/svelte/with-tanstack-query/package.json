@@ -8,25 +8,25 @@
     "serve": "vite preview",
     "test:types": "svelte-check --tsconfig ./tsconfig.json",
     "test:e2e": "PLAYWRIGHT_TEST_DIR=$PWD/tests/e2e playwright test --config ../../../playwright.config.ts",
-    "lint": "eslint ./src"
+    "lint": "oxlint ./src"
   },
   "devDependencies": {
     "@faker-js/faker": "^10.6.0",
-    "@rolldown/binding-wasm32-wasi": "~1.2.12",
-    "@rollup/plugin-replace": "^6.0.3",
-    "@sveltejs/vite-plugin-svelte": "^7.3.1",
-    "@tsconfig/svelte": "^5.0.8",
-    "svelte": "^5.57.1",
-    "svelte-check": "^4.7.6",
+    "@rolldown/binding-wasm32-wasi": "~1.5.1",
+    "@rollup/plugin-replace": "^6.1.0",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@tsconfig/svelte": "^5.0.9",
+    "svelte": "^5.61.1",
+    "svelte-check": "^4.8.1",
     "typescript": "6.0.3",
-    "vite": "^8.3.2"
+    "vite": "^8.4.4"
   },
   "dependencies": {
-    "@tanstack/query-devtools": "^5.104.1",
-    "@tanstack/svelte-devtools": "^0.1.7",
-    "@tanstack/svelte-query": "^6.3.1",
-    "@tanstack/svelte-query-devtools": "^6.3.1",
-    "@tanstack/svelte-table": "^9.3.1",
-    "@tanstack/table-devtools": "^9.3.1"
+    "@tanstack/query-devtools": "^5.108.7",
+    "@tanstack/svelte-devtools": "^0.1.11",
+    "@tanstack/svelte-query": "^6.4.10",
+    "@tanstack/svelte-query-devtools": "^6.4.10",
+    "@tanstack/svelte-table": "^9.3.2",
+    "@tanstack/table-devtools": "^9.3.2"
   }
 }

@@ -1,12 +1,12 @@
 import Collapse from '@mui/material/Collapse'
+import { useMRTContext } from '../../hooks/mrtTableHook'
 import { getColumnFilterInfo } from '../../utils/column.utils'
 import { MRT_FilterCheckbox } from '../inputs/MRT_FilterCheckbox'
 import { MRT_FilterRangeFields } from '../inputs/MRT_FilterRangeFields'
 import { MRT_FilterRangeSlider } from '../inputs/MRT_FilterRangeSlider'
 import { MRT_FilterTextField } from '../inputs/MRT_FilterTextField'
-import { useMRTContext } from '../../hooks/mrtTableHook'
-import type { MRT_Header, MRT_RowData } from '../../types'
 import type { CollapseProps } from '@mui/material/Collapse'
+import type { MRT_Header, MRT_RowData } from '../../types'
 
 export interface MRT_TableHeadCellFilterContainerProps<
   TData extends MRT_RowData,

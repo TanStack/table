@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core'
-import { UsersTable } from './components/users-table/users-table'
 import { ProductsTable } from './components/products-table/products-table'
+import { UsersTable } from './components/users-table/users-table'
 
 @Component({
   selector: 'app-root',

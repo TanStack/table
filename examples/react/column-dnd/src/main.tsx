@@ -1,11 +1,3 @@
-import React from 'react'
-import ReactDOM from 'react-dom/client'
-import {
-  FlexRender,
-  columnOrderingFeature,
-  columnSizingFeature,
-  createTableHook,
-} from '@tanstack/react-table'
 import {
   DndContext,
   KeyboardSensor,
@@ -23,11 +15,19 @@ import {
   useSortable,
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
+import {
+  FlexRender,
+  columnOrderingFeature,
+  columnSizingFeature,
+  createTableHook,
+} from '@tanstack/react-table'
+import React from 'react'
+import ReactDOM from 'react-dom/client'
 import { makeData } from './makeData'
 import type { DragEndEvent } from '@dnd-kit/core'
+import type { Cell, Header } from '@tanstack/react-table'
 import type { CSSProperties } from 'react'
 import type { Person } from './makeData'
-import type { Cell, Header } from '@tanstack/react-table'
 import './index.css'
 
 const { appFeatures, useAppTable, createAppColumnHelper } = createTableHook({

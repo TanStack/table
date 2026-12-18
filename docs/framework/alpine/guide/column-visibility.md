@@ -43,12 +43,12 @@ The `columnVisibility` state is a map of column IDs to boolean values. A column 
 If you need to own the `columnVisibility` state yourself (for example, to persist user preferences), the recommended v9 approach is an external atom passed to the table's `atoms` option. External atoms give you fine-grained subscriptions anywhere in your app, and other code can read or write the visibility state without going through the component that owns the table. `@tanstack/store` is already a dependency of `@tanstack/alpine-table`, so `createAtom` is available.
 
 ```ts
-import { createAtom } from '@tanstack/store'
 import {
   columnVisibilityFeature,
   createTable,
   tableFeatures,
 } from '@tanstack/alpine-table'
+import { createAtom } from '@tanstack/store'
 import type { ColumnVisibilityState } from '@tanstack/alpine-table'
 
 const features = tableFeatures({ columnVisibilityFeature })

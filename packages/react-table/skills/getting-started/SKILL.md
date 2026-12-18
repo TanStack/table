@@ -32,12 +32,12 @@ Before starting, run `intent load @tanstack/table-core#core` for the shared head
 ## Setup
 
 ```tsx
-import { useState } from 'react'
 import {
   createColumnHelper,
   tableFeatures,
   useTable,
 } from '@tanstack/react-table'
+import { useState } from 'react'
 
 type Person = { name: string; age: number }
 const features = tableFeatures({})

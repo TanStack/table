@@ -29,16 +29,16 @@
       </label>
     </div>
     @for (column of table.getAllLeafColumns(); track column.id) {
-      <div class="column-toggle-row">
-        <label>
-          <input
-            type="checkbox"
-            [checked]="column.getIsVisible()"
-            (change)="column.getToggleVisibilityHandler()($event)"
-          />
-          {{ column.id }}
-        </label>
-      </div>
+    <div class="column-toggle-row">
+      <label>
+        <input
+          type="checkbox"
+          [checked]="column.getIsVisible()"
+          (change)="column.getToggleVisibilityHandler()($event)"
+        />
+        {{ column.id }}
+      </label>
+    </div>
     }
   </div>
   <div class="spacer-sm"></div>
@@ -65,76 +65,65 @@
     needed the way it is in React.
   -->
   <div>
-    {{ table.getSelectedCellCount().toLocaleString() }} cells selected across
-    {{ table.getCellSelectionRowIds().length.toLocaleString() }} rows and
-    {{ table.getCellSelectionColumnIds().length }} columns
+    {{ table.getSelectedCellCount().toLocaleString() }} cells selected across {{
+    table.getCellSelectionRowIds().length.toLocaleString() }} rows and {{
+    table.getCellSelectionColumnIds().length }} columns
   </div>
   <div class="spacer-sm"></div>
   <div #grid tabindex="0">
     <table [tanStackTable]="table">
       <thead>
         @for (headerGroup of table.getHeaderGroups(); track headerGroup.id) {
-          <tr>
-            @for (header of headerGroup.headers; track header.id) {
-              <th [attr.colspan]="header.colSpan">
-                @if (!header.isPlaceholder) {
-                  <button
-                    type="button"
-                    class="header-button"
-                    [class.sortable-header]="header.column.getCanSort()"
-                    [disabled]="!header.column.getCanSort()"
-                    (click)="header.column.getToggleSortingHandler()?.($event)"
-                  >
-                    <ng-container *flexRenderHeader="header; let headerCell">
-                      {{ headerCell }}
-                    </ng-container>
-                    {{ sortIndicator(header.column.getIsSorted()) }}
-                  </button>
-                  @if (header.column.getCanPin()) {
-                    <div class="pin-actions">
-                      @if (header.column.getIsPinned() !== 'start') {
-                        <button class="pin-button" (click)="header.column.pin('start')">
-                          &lt;=
-                        </button>
-                      }
-                      @if (header.column.getIsPinned()) {
-                        <button class="pin-button" (click)="header.column.pin(false)">X</button>
-                      }
-                      @if (header.column.getIsPinned() !== 'end') {
-                        <button class="pin-button" (click)="header.column.pin('end')">=&gt;</button>
-                      }
-                    </div>
-                  }
-                }
-              </th>
-            }
-          </tr>
+        <tr>
+          @for (header of headerGroup.headers; track header.id) {
+          <th [attr.colspan]="header.colSpan">
+            @if (!header.isPlaceholder) {
+            <button
+              type="button"
+              class="header-button"
+              [class.sortable-header]="header.column.getCanSort()"
+              [disabled]="!header.column.getCanSort()"
+              (click)="header.column.getToggleSortingHandler()?.($event)"
+            >
+              <ng-container *flexRenderHeader="header; let headerCell">
+                {{ headerCell }}
+              </ng-container>
+              {{ sortIndicator(header.column.getIsSorted()) }}
+            </button>
+            @if (header.column.getCanPin()) {
+            <div class="pin-actions">
+              @if (header.column.getIsPinned() !== 'start') {
+              <button class="pin-button" (click)="header.column.pin('start')">&lt;=</button>
+              } @if (header.column.getIsPinned()) {
+              <button class="pin-button" (click)="header.column.pin(false)">X</button>
+              } @if (header.column.getIsPinned() !== 'end') {
+              <button class="pin-button" (click)="header.column.pin('end')">=&gt;</button>
+              }
+            </div>
+            } }
+          </th>
+          }
+        </tr>
         }
       </thead>
       <tbody>
         @for (row of table.getRowModel().rows; track row.id) {
-          <tr>
-            @for (cell of row.getVisibleCells(); track cell.id) {
-              @if (cell.getCanSelect()) {
-                <td
-                  [class]="getCellClassName(cell)"
-                  [attr.tabindex]="cell.getTabIndex()"
-                  (mousedown)="cell.getSelectionStartHandler()($event)"
-                  (mouseenter)="cell.getSelectionExtendHandler()($event)"
-                >
-                  <ng-container *flexRenderCell="cell; let renderCell">
-                    {{ renderCell }}
-                  </ng-container>
-                </td>
-              } @else {
-                <td>
-                  <ng-container *flexRenderCell="cell; let renderCell">
-                    {{ renderCell }}
-                  </ng-container>
-                </td>
-              }
-            }
-          </tr>
+        <tr>
+          @for (cell of row.getVisibleCells(); track cell.id) { @if (cell.getCanSelect()) {
+          <td
+            [class]="getCellClassName(cell)"
+            [attr.tabindex]="cell.getTabIndex()"
+            (mousedown)="cell.getSelectionStartHandler()($event)"
+            (mouseenter)="cell.getSelectionExtendHandler()($event)"
+          >
+            <ng-container *flexRenderCell="cell; let renderCell"> {{ renderCell }} </ng-container>
+          </td>
+          } @else {
+          <td>
+            <ng-container *flexRenderCell="cell; let renderCell"> {{ renderCell }} </ng-container>
+          </td>
+          } }
+        </tr>
         }
       </tbody>
       <tfoot>
