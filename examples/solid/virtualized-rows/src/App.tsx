@@ -3,23 +3,51 @@ import {
   columnSizingFeature,
   createSortedRowModel,
   createTable,
+  rowSelectionFeature,
   rowSortingFeature,
   sortFns,
   tableFeatures,
 } from '@tanstack/solid-table'
 import { createVirtualizer } from '@tanstack/solid-virtual'
-import { For, createSignal } from 'solid-js'
+import { For, createEffect, createSignal } from 'solid-js'
 import { makeData } from './makeData'
 import type { Row, SolidTable } from '@tanstack/solid-table'
 import type { VirtualItem, Virtualizer } from '@tanstack/solid-virtual'
 import type { Person } from './makeData'
 
-const _features = tableFeatures({ columnSizingFeature, rowSortingFeature })
+const features = tableFeatures({
+  columnSizingFeature,
+  rowSelectionFeature,
+  rowSortingFeature,
+  sortedRowModel: createSortedRowModel(),
+  sortFns,
+})
 
 // This is a dynamic row height example, which is more complicated, but allows for a more realistic table.
 // See https://tanstack.com/virtual/v3/docs/examples/solid/table for a simpler fixed row height example.
 function App() {
   const columns = [
+    {
+      id: 'select',
+      header: ({ table }: any) => (
+        <IndeterminateCheckbox
+          checked={table.getIsAllRowsSelected()}
+          indeterminate={table.getIsSomeRowsSelected()}
+          onChange={table.getToggleAllRowsSelectedHandler()}
+        />
+      ),
+      cell: ({ row }: any) => (
+        <IndeterminateCheckbox
+          checked={row.getIsSelected()}
+          disabled={!row.getCanSelect()}
+          indeterminate={row.getIsSomeSelected()}
+          onClick={row.getToggleSelectedHandler({
+            // selectChildren: false
+          })}
+        />
+      ),
+      size: 40,
+    },
     {
       accessorKey: 'id',
       header: 'ID',
@@ -57,7 +85,7 @@ function App() {
     {
       accessorKey: 'createdAt',
       header: 'Created At',
-      cell: (info: any) => info.getValue<Date>().toLocaleString(),
+      cell: (info: any) => (info.getValue() as Date).toLocaleString(),
       size: 250,
     },
   ]
@@ -68,12 +96,12 @@ function App() {
   const stressTest = () => setData(makeData(1_000_000))
 
   const table = createTable({
-    _features,
-    _rowModels: { sortedRowModel: createSortedRowModel(sortFns) },
+    features,
     columns,
     get data() {
       return data()
     },
+    getRowId: (row) => String(row.id),
     debugTable: true,
   })
 
@@ -85,9 +113,10 @@ function App() {
           <button onClick={() => stressTest()}>Stress Test (1M rows)</button>
         </div>
         ({data().length.toLocaleString()} rows)
+        <p>Hold Shift while selecting rows to select or deselect a range.</p>
+        <p>{table.getSelectedRowIds().length.toLocaleString()} rows selected</p>
         <VirtualizedTable table={table} />
       </div>
-      <pre>{JSON.stringify(table.state(), null, 2)}</pre>
     </>
   )
 }
@@ -96,7 +125,7 @@ function App() {
 // The ref must be undefined when createVirtualizer runs (before JSX return),
 // so that onMount can set up scroll observers after the element is in the DOM.
 function VirtualizedTable(props: {
-  table: SolidTable<typeof _features, Person>
+  table: SolidTable<typeof features, Person>
 }) {
   let tableContainerRef: HTMLDivElement | undefined
 
@@ -181,10 +210,9 @@ function VirtualizedTable(props: {
         >
           <For each={rowVirtualizer.getVirtualItems()}>
             {(virtualRow) => {
-              const row = rows()[virtualRow.index]
               return (
                 <TableBodyRow
-                  row={row}
+                  row={() => rows()[virtualRow.index]}
                   virtualRow={virtualRow}
                   rowVirtualizer={rowVirtualizer}
                   table={props.table}
@@ -199,10 +227,10 @@ function VirtualizedTable(props: {
 }
 
 function TableBodyRow(props: {
-  row: Row<typeof _features, Person>
+  row: () => Row<typeof features, Person>
   virtualRow: VirtualItem
   rowVirtualizer: Virtualizer<HTMLDivElement, HTMLTableRowElement>
-  table: SolidTable<typeof _features, Person>
+  table: SolidTable<typeof features, Person>
 }) {
   return (
     <tr
@@ -215,7 +243,7 @@ function TableBodyRow(props: {
         width: '100%',
       }}
     >
-      <For each={props.row.getAllCells()}>
+      <For each={props.row().getAllCells()}>
         {(cell) => (
           <td
             style={{
@@ -228,6 +256,35 @@ function TableBodyRow(props: {
         )}
       </For>
     </tr>
+  )
+}
+
+function IndeterminateCheckbox(props: {
+  indeterminate?: boolean
+  class?: string
+  checked?: boolean
+  disabled?: boolean
+  onChange?: (event: Event) => void
+  onClick?: (event: MouseEvent) => void
+}) {
+  let ref: HTMLInputElement | undefined
+
+  createEffect(() => {
+    if (typeof props.indeterminate === 'boolean' && ref) {
+      ref.indeterminate = !props.checked && props.indeterminate
+    }
+  })
+
+  return (
+    <input
+      type="checkbox"
+      ref={ref}
+      class={props.class ?? ''}
+      checked={props.checked}
+      disabled={props.disabled}
+      onChange={props.onChange}
+      onClick={props.onClick}
+    />
   )
 }
 

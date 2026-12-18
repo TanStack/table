@@ -3,13 +3,11 @@ id: table_getCenterFooterGroups
 title: table_getCenterFooterGroups
 ---
 
-# Function: table\_getCenterFooterGroups()
-
 ```ts
-function table_getCenterFooterGroups<TFeatures, TData>(table): any[];
+function table_getCenterFooterGroups<TFeatures, TData>(table): HeaderGroup<TFeatures, TData>[];
 ```
 
-Defined in: [features/column-pinning/columnPinningFeature.utils.ts:516](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-pinning/columnPinningFeature.utils.ts#L516)
+Defined in: [features/column-pinning/columnPinningFeature.utils.ts:505](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-pinning/columnPinningFeature.utils.ts#L505)
 
 Builds footer groups for the center, unpinned region.
 
@@ -29,11 +27,11 @@ Footer groups reuse the center header groups in reverse order.
 
 ### table
 
-[`Table_Internal`](../../index/type-aliases/Table_Internal.md)\<`TFeatures`, `TData`\>
+[`Table_Internal`](../../index/interfaces/Table_Internal.md)\<`TFeatures`, `TData`\>
 
 ## Returns
 
-`any`[]
+[`HeaderGroup`](../../index/interfaces/HeaderGroup.md)\<`TFeatures`, `TData`\>[]
 
 ## Example
 

@@ -3,13 +3,13 @@ id: CustomAggregationFns
 title: CustomAggregationFns
 ---
 
-# Type Alias: CustomAggregationFns\<TFeatures, TData\>
-
 ```ts
-type CustomAggregationFns<TFeatures, TData> = Record<string, AggregationFn<TFeatures, TData>>;
+type CustomAggregationFns<TFeatures, TData> = Record<string, AggregationFnDef<TFeatures, TData, any, any>>;
 ```
 
-Defined in: [features/column-grouping/columnGroupingFeature.types.ts:39](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-grouping/columnGroupingFeature.types.ts#L39)
+Defined in: [features/row-aggregation/rowAggregationFeature.types.ts:89](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-aggregation/rowAggregationFeature.types.ts#L89)
+
+Named context-based aggregation definitions registered on a feature set.
 
 ## Type Parameters
 

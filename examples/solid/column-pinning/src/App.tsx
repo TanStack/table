@@ -10,12 +10,11 @@ import { makeData } from './makeData'
 import type { Person } from './makeData'
 
 const { createAppTable, createAppColumnHelper } = createTableHook({
-  _features: {
+  features: {
     columnVisibilityFeature,
     columnPinningFeature,
     columnOrderingFeature,
   },
-  _rowModels: {},
   debugTable: true,
   debugHeaders: true,
   debugColumns: true,
@@ -72,14 +71,19 @@ const columns = columnHelper.columns([
 function App() {
   const [data, setData] = createSignal(makeData(1_000))
   const refreshData = () => setData(makeData(1_000))
-  const stressTest = () => setData(makeData(500_000))
+  const stressTest = () => setData(makeData(1_000_000))
 
   const table = createAppTable({
-    debugTable: true,
     columns,
     get data() {
       return data()
     },
+    // initialState: { columnPinning: { start: ['firstName'], end: [] } }, // `start`/`end` follow layout direction
+    // atoms: { columnPinning: columnPinningAtom }, // preferred: own pinning state with an external atom
+    // state: { columnPinning }, // classic controlled state; pair with onColumnPinningChange
+    // onColumnPinningChange: setColumnPinning,
+    // enableColumnPinning: false, // disable pinning for every column; default true
+    debugTable: true,
   })
 
   const randomizeColumns = () => {
@@ -125,7 +129,7 @@ function App() {
           Regenerate Data
         </button>
         <button onClick={() => stressTest()} class="demo-button demo-button-sm">
-          Stress Test (500k rows)
+          Stress Test (1M rows)
         </button>
         <button
           onClick={() => randomizeColumns()}
@@ -155,10 +159,10 @@ function App() {
                         </div>
                         {!header.isPlaceholder && header.column.getCanPin() && (
                           <div class="pin-actions">
-                            {header.column.getIsPinned() !== 'left' ? (
+                            {header.column.getIsPinned() !== 'start' ? (
                               <button
                                 class="pin-button"
-                                onClick={() => header.column.pin('left')}
+                                onClick={() => header.column.pin('start')}
                               >
                                 {'<='}
                               </button>
@@ -171,10 +175,10 @@ function App() {
                                 X
                               </button>
                             ) : null}
-                            {header.column.getIsPinned() !== 'right' ? (
+                            {header.column.getIsPinned() !== 'end' ? (
                               <button
                                 class="pin-button"
-                                onClick={() => header.column.pin('right')}
+                                onClick={() => header.column.pin('end')}
                               >
                                 {'=>'}
                               </button>
@@ -205,7 +209,9 @@ function App() {
           </tbody>
         </table>
       </div>
-      <pre>{JSON.stringify(table.state(), null, 2)}</pre>
+      <pre data-testid="table-state">
+        {JSON.stringify(table.store.get(), null, 2)}
+      </pre>
     </div>
   )
 }

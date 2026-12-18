@@ -3,13 +3,11 @@ id: column_getCanGroup
 title: column_getCanGroup
 ---
 
-# Function: column\_getCanGroup()
-
 ```ts
 function column_getCanGroup<TFeatures, TData, TValue>(column): boolean;
 ```
 
-Defined in: [features/column-grouping/columnGroupingFeature.utils.ts:67](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-grouping/columnGroupingFeature.utils.ts#L67)
+Defined in: [features/column-grouping/columnGroupingFeature.utils.ts:65](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-grouping/columnGroupingFeature.utils.ts#L65)
 
 Checks whether this column can be used for grouping.
 
@@ -34,7 +32,7 @@ either have an accessor or provide `getGroupingValue`.
 
 ### column
 
-[`Column_Internal`](../../index/type-aliases/Column_Internal.md)\<`TFeatures`, `TData`, `TValue`\>
+[`Column_Internal`](../../index/interfaces/Column_Internal.md)\<`TFeatures`, `TData`, `TValue`\>
 
 ## Returns
 

@@ -1,6 +1,3 @@
-import { customElement, state } from 'lit/decorators.js'
-import { LitElement, html } from 'lit'
-import { repeat } from 'lit/directives/repeat.js'
 import { faker } from '@faker-js/faker'
 import {
   FlexRender,
@@ -10,6 +7,9 @@ import {
   columnVisibilityFeature,
   tableFeatures,
 } from '@tanstack/lit-table'
+import { LitElement, html } from 'lit'
+import { customElement, state } from 'lit/decorators.js'
+import { repeat } from 'lit/directives/repeat.js'
 import { makeData } from './makeData'
 import type {
   ColumnDef,
@@ -19,13 +19,13 @@ import type {
 } from '@tanstack/lit-table'
 import type { Person } from './makeData'
 
-const _features = tableFeatures({
+const features = tableFeatures({
   columnOrderingFeature,
   columnPinningFeature,
   columnVisibilityFeature,
 })
 
-const defaultColumns: Array<ColumnDef<typeof _features, Person>> = [
+const defaultColumns: Array<ColumnDef<typeof features, Person>> = [
   {
     header: 'Name',
     footer: (props) => props.column.id,
@@ -79,7 +79,7 @@ const defaultColumns: Array<ColumnDef<typeof _features, Person>> = [
 
 @customElement('lit-table-example')
 class LitTableExample extends LitElement {
-  private tableController = new TableController<typeof _features, Person>(this)
+  private tableController = new TableController<typeof features, Person>(this)
 
   @state()
   private _data: Array<Person> = makeData(1_000)
@@ -91,13 +91,12 @@ class LitTableExample extends LitElement {
   private columnVisibility: ColumnVisibilityState = {}
 
   @state()
-  private columnPinning: ColumnPinningState = { left: [], right: [] }
+  private columnPinning: ColumnPinningState = { start: [], end: [] }
 
   protected render() {
     const table = this.tableController.table(
       {
-        _features,
-        _rowModels: {},
+        features,
         columns: defaultColumns,
         data: this._data,
         state: {
@@ -126,6 +125,9 @@ class LitTableExample extends LitElement {
             this.columnPinning = updaterOrValue
           }
         },
+        // initialState: { columnPinning: { start: ['firstName'], end: [] } }, // `start`/`end` follow layout direction
+        // atoms: { columnPinning: columnPinningAtom }, // preferred: own pinning state with an external atom
+        // enableColumnPinning: false, // disable pinning for every column; default true
         debugTable: true,
         debugHeaders: true,
         debugColumns: true,
@@ -183,11 +185,11 @@ class LitTableExample extends LitElement {
           </button>
           <button
             @click="${() => {
-              this._data = makeData(500_000)
+              this._data = makeData(1_000_000)
             }}"
             class="demo-button demo-button-sm"
           >
-            Stress Test (500k rows)
+            Stress Test (1M rows)
           </button>
           <button
             @click="${randomizeColumns}"
@@ -215,49 +217,59 @@ class LitTableExample extends LitElement {
                       (header) => html`
                         <th colspan="${header.colSpan}">
                           <div class="nowrap">
-                            ${header.isPlaceholder
-                              ? null
-                              : FlexRender({ header })}
+                            ${
+                              header.isPlaceholder
+                                ? null
+                                : FlexRender({ header })
+                            }
                           </div>
-                          ${!header.isPlaceholder && header.column.getCanPin()
-                            ? html`
-                                <div class="pin-actions">
-                                  ${header.column.getIsPinned() !== 'left'
-                                    ? html`
-                                        <button
-                                          class="pin-button"
-                                          @click="${() =>
-                                            header.column.pin('left')}"
-                                        >
-                                          ${'<='}
-                                        </button>
-                                      `
-                                    : null}
-                                  ${header.column.getIsPinned()
-                                    ? html`
-                                        <button
-                                          class="pin-button"
-                                          @click="${() =>
-                                            header.column.pin(false)}"
-                                        >
-                                          X
-                                        </button>
-                                      `
-                                    : null}
-                                  ${header.column.getIsPinned() !== 'right'
-                                    ? html`
-                                        <button
-                                          class="pin-button"
-                                          @click="${() =>
-                                            header.column.pin('right')}"
-                                        >
-                                          ${'=>'}
-                                        </button>
-                                      `
-                                    : null}
-                                </div>
-                              `
-                            : null}
+                          ${
+                            !header.isPlaceholder && header.column.getCanPin()
+                              ? html`
+                                  <div class="pin-actions">
+                                    ${
+                                      header.column.getIsPinned() !== 'start'
+                                        ? html`
+                                            <button
+                                              class="pin-button"
+                                              @click="${() =>
+                                                header.column.pin('start')}"
+                                            >
+                                              ${'<='}
+                                            </button>
+                                          `
+                                        : null
+                                    }
+                                    ${
+                                      header.column.getIsPinned()
+                                        ? html`
+                                            <button
+                                              class="pin-button"
+                                              @click="${() =>
+                                                header.column.pin(false)}"
+                                            >
+                                              X
+                                            </button>
+                                          `
+                                        : null
+                                    }
+                                    ${
+                                      header.column.getIsPinned() !== 'end'
+                                        ? html`
+                                            <button
+                                              class="pin-button"
+                                              @click="${() =>
+                                                header.column.pin('end')}"
+                                            >
+                                              ${'=>'}
+                                            </button>
+                                          `
+                                        : null
+                                    }
+                                  </div>
+                                `
+                              : null
+                          }
                         </th>
                       `,
                     )}
@@ -283,7 +295,8 @@ class LitTableExample extends LitElement {
           </table>
         </div>
         <div class="spacer-md"></div>
-        <pre>${JSON.stringify(table.state, null, 2)}</pre>
+        <pre data-testid="table-state">
+${JSON.stringify(table.state, null, 2)}</pre>
       </div>
       <style>
         * {

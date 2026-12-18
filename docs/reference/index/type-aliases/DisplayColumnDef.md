@@ -3,13 +3,11 @@ id: DisplayColumnDef
 title: DisplayColumnDef
 ---
 
-# Type Alias: DisplayColumnDef\<TFeatures, TData, TValue\>
-
 ```ts
 type DisplayColumnDef<TFeatures, TData, TValue> = ColumnDefBase<TFeatures, TData, TValue> & ColumnIdentifiers<TFeatures, TData, TValue>;
 ```
 
-Defined in: [types/ColumnDef.ts:180](https://github.com/TanStack/table/blob/main/packages/table-core/src/types/ColumnDef.ts#L180)
+Defined in: [types/ColumnDef.ts:188](https://github.com/TanStack/table/blob/main/packages/table-core/src/types/ColumnDef.ts#L188)
 
 ## Type Parameters
 

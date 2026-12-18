@@ -1,51 +1,56 @@
-import { render } from 'preact'
-import { useEffect, useMemo, useReducer, useState } from 'preact/hooks'
-import './index.css'
+import { useDebouncedCallback } from '@tanstack/preact-pacer/debouncer'
 import {
   columnFilteringFeature,
   createColumnHelper,
   createFilteredRowModel,
   createPaginatedRowModel,
-  filterFns,
+  filterFn_equalsString,
+  filterFn_inDateRange,
+  filterFn_inNumberRange,
+  filterFn_includesString,
+  metaHelper,
   rowPaginationFeature,
   tableFeatures,
   useTable,
 } from '@tanstack/preact-table'
-import { useDebouncedCallback } from '@tanstack/preact-pacer/debouncer'
+import './index.css'
+import { render } from 'preact'
+import { useEffect, useMemo, useState } from 'preact/hooks'
 import { makeData } from './makeData'
+import type { Column } from '@tanstack/preact-table'
 import type { JSX } from 'preact'
-import type {
-  CellData,
-  Column,
-  RowData,
-  TableFeatures,
-} from '@tanstack/preact-table'
 import type { Person } from './makeData'
 
-declare module '@tanstack/preact-table' {
-  // allows us to define custom properties for our columns
-  interface ColumnMeta<
-    TFeatures extends TableFeatures,
-    TData extends RowData,
-    TValue extends CellData = CellData,
-  > {
-    filterVariant?: 'text' | 'range' | 'select'
-  }
+// allows us to define custom properties for our columns
+interface MyColumnMeta {
+  filterVariant?: 'text' | 'range' | 'select' | 'dateRange'
 }
 
-const _features = tableFeatures({
+const features = tableFeatures({
   columnFilteringFeature,
   rowPaginationFeature,
+  filteredRowModel: createFilteredRowModel(),
+  paginatedRowModel: createPaginatedRowModel(),
+  filterFns: {
+    includesString: filterFn_includesString,
+    inNumberRange: filterFn_inNumberRange,
+    inDateRange: filterFn_inDateRange,
+    equalsString: filterFn_equalsString,
+  },
+  columnMeta: metaHelper<MyColumnMeta>(),
 })
 
-const columnHelper = createColumnHelper<typeof _features, Person>()
+const columnHelper = createColumnHelper<typeof features, Person>()
 
 function App() {
-  const rerender = useReducer(() => ({}), {})[1]
-
   const columns = useMemo(
     () =>
       columnHelper.columns([
+        columnHelper.display({
+          id: 'rowNumber',
+          header: '#',
+          cell: ({ row }) => row.getDisplayIndex() + 1,
+        }),
         columnHelper.accessor('firstName', {
           cell: (info) => info.getValue(),
         }),
@@ -73,6 +78,7 @@ function App() {
         }),
         columnHelper.accessor('status', {
           header: 'Status',
+          filterFn: 'equalsString', // filterFn string to pick from filterFns
           meta: {
             filterVariant: 'select',
           },
@@ -82,6 +88,17 @@ function App() {
           meta: {
             filterVariant: 'range',
           },
+          filterFn: filterFn_inNumberRange, // or just reference static filterFn from import
+          // you could also write your own custom filter function here
+        }),
+        columnHelper.accessor('birthDate', {
+          header: 'Birth Date',
+          // A locale-independent date format keeps the demo (and its tests) stable
+          cell: (info) => info.getValue().toISOString().slice(0, 10),
+          filterFn: 'inDateRange', // accepts Date objects, timestamps, or parseable date strings
+          meta: {
+            filterVariant: 'dateRange',
+          },
         }),
       ]),
     [],
@@ -89,17 +106,22 @@ function App() {
 
   const [data, setData] = useState<Array<Person>>(() => makeData(5_000))
   const refreshData = () => setData((_old) => makeData(5_000))
-  const stressTest = () => setData((_old) => makeData(200_000))
+  const stressTest = () => setData((_old) => makeData(1_000_000))
 
   const table = useTable(
     {
-      _features,
-      _rowModels: {
-        filteredRowModel: createFilteredRowModel(filterFns), // client side filtering
-        paginatedRowModel: createPaginatedRowModel(),
-      },
+      features,
       columns,
       data,
+      // initialState: { columnFilters: [{ id: 'firstName', value: 'Jane' }] }, // set filters once
+      // atoms: { columnFilters: columnFiltersAtom }, // preferred: own column filters with an external atom
+      // state: { columnFilters }, // classic controlled state; pair with onColumnFiltersChange
+      // onColumnFiltersChange: setColumnFilters,
+      // enableFilters: false, // disable all column and global filtering; default true
+      // enableColumnFilters: false, // disable per-column filters; default true
+      // filterFromLeafRows: true, // keep parents whose descendants match; default filters from parents down
+      // maxLeafRowFilterDepth: 1, // only filter through this nested-row depth; default 100
+      // manualFiltering: true, // pass data that is already filtered, for example from a server
       debugTable: true,
       debugColumns: true,
     },
@@ -110,7 +132,7 @@ function App() {
     <div className="demo-root">
       <div>
         <button onClick={() => refreshData()}>Regenerate Data</button>
-        <button onClick={() => stressTest()}>Stress Test (200k rows)</button>
+        <button onClick={() => stressTest()}>Stress Test (1M rows)</button>
       </div>
       <table>
         <thead>
@@ -178,8 +200,8 @@ function App() {
         </button>
         <button
           className="demo-button demo-button-sm"
-          onClick={() => table.setPageIndex(table.getPageCount() - 1)}
-          disabled={!table.getCanNextPage()}
+          onClick={() => table.lastPage()}
+          disabled={!table.getCanLastPage()}
         >
           {'>>'}
         </button>
@@ -196,8 +218,8 @@ function App() {
             type="number"
             min="1"
             max={table.getPageCount()}
-            defaultValue={table.state.pagination.pageIndex + 1}
-            onChange={(e) => {
+            value={table.state.pagination.pageIndex + 1}
+            onInput={(e) => {
               const page = (e.target as HTMLInputElement).value
                 ? Number((e.target as HTMLInputElement).value) - 1
                 : 0
@@ -222,10 +244,10 @@ function App() {
       <div>
         {table.getPrePaginatedRowModel().rows.length.toLocaleString()} Rows
       </div>
-      <div>
-        <button onClick={() => rerender(0)}>Force Rerender</button>
-      </div>
-      <pre>{JSON.stringify(table.state, null, 2)}</pre>
+      <div></div>
+      <pre data-testid="table-state">
+        {JSON.stringify(table.state, null, 2)}
+      </pre>
     </div>
   )
 }
@@ -233,12 +255,42 @@ function App() {
 function Filter({
   column,
 }: {
-  column: Column<typeof _features, Person, unknown>
+  column: Column<typeof features, Person, unknown>
 }) {
   const columnFilterValue = column.getFilterValue()
   const { filterVariant } = column.columnDef.meta ?? {}
 
-  return filterVariant === 'range' ? (
+  return filterVariant === 'dateRange' ? (
+    <div>
+      <div className="filter-row">
+        <DebouncedInput
+          type="date"
+          aria-label={`${column.id} min`}
+          value={(columnFilterValue as [string, string] | undefined)?.[0] ?? ''}
+          onChange={(value) =>
+            column.setFilterValue((old: [string, string] | undefined) => [
+              value,
+              old?.[1],
+            ])
+          }
+          className="filter-input"
+        />
+        <DebouncedInput
+          type="date"
+          aria-label={`${column.id} max`}
+          value={(columnFilterValue as [string, string] | undefined)?.[1] ?? ''}
+          onChange={(value) =>
+            column.setFilterValue((old: [string, string] | undefined) => [
+              old?.[0],
+              value,
+            ])
+          }
+          className="filter-input"
+        />
+      </div>
+      <div className="spacer-xs" />
+    </div>
+  ) : filterVariant === 'range' ? (
     <div>
       <div className="filter-row">
         {/* See faceted column filters example for min max values functionality */}

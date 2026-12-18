@@ -3,13 +3,11 @@ id: AccessorKeyColumnDefBase
 title: AccessorKeyColumnDefBase
 ---
 
-# Type Alias: AccessorKeyColumnDefBase\<TFeatures, TData, TValue\>
-
 ```ts
 type AccessorKeyColumnDefBase<TFeatures, TData, TValue> = ColumnDefBase<TFeatures, TData, TValue> & object;
 ```
 
-Defined in: [types/ColumnDef.ts:216](https://github.com/TanStack/table/blob/main/packages/table-core/src/types/ColumnDef.ts#L216)
+Defined in: [types/ColumnDef.ts:224](https://github.com/TanStack/table/blob/main/packages/table-core/src/types/ColumnDef.ts#L224)
 
 ## Type Declaration
 
@@ -22,7 +20,7 @@ accessorKey: string & object | keyof TData;
 ### id?
 
 ```ts
-optional id: string;
+optional id?: string;
 ```
 
 ## Type Parameters

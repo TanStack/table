@@ -1,25 +1,11 @@
-/**
- * This example demonstrates the useLegacyTable hook which provides
- * a v8-style API for easier migration from TanStack Table v8 to v9.
- *
- * Key differences from the v9 useTable hook:
- * - No need to define _features - all stock features are included
- * - Uses v8-style get*RowModel() options instead of _rowModels
- * - Subscribes to all state automatically (like v8 behavior)
- *
- * NOTE: useLegacyTable is deprecated and intended only as a migration aid.
- * New code should use useTable with explicit _features and _rowModels.
- */
-import React from 'react'
 import { TanStackDevtools } from '@tanstack/react-devtools'
-import ReactDOM from 'react-dom/client'
-import './index.css'
+import { useDebouncedCallback } from '@tanstack/react-pacer/debouncer'
 import { flexRender } from '@tanstack/react-table'
+import './index.css'
 import {
   tableDevtoolsPlugin,
   useTanStackTableDevtools,
 } from '@tanstack/react-table-devtools'
-import { useDebouncedCallback } from '@tanstack/react-pacer/debouncer'
 import {
   getCoreRowModel,
   getFilteredRowModel,
@@ -28,6 +14,20 @@ import {
   legacyCreateColumnHelper,
   useLegacyTable,
 } from '@tanstack/react-table/legacy'
+/**
+ * This example demonstrates the useLegacyTable hook which provides
+ * a v8-style API for easier migration from TanStack Table v8 to v9.
+ *
+ * Key differences from the v9 useTable hook:
+ * - No need to define features - all stock features are included
+ * - Uses v8-style get*RowModel() options instead of rowModels
+ * - Subscribes to all state automatically (like v8 behavior)
+ *
+ * NOTE: useLegacyTable is deprecated and intended only as a migration aid.
+ * New code should use useTable with explicit features and rowModels.
+ */
+import React from 'react'
+import ReactDOM from 'react-dom/client'
 import { makeData } from './makeData'
 import type {
   CellData,
@@ -40,6 +40,7 @@ import type {
 import type { LegacyColumn } from '@tanstack/react-table/legacy' // legacy types
 import type { Person } from './makeData'
 
+// old way of declaring column meta with declaration merging
 declare module '@tanstack/react-table' {
   // allows us to define custom properties for our columns
   interface ColumnMeta<
@@ -54,8 +55,6 @@ declare module '@tanstack/react-table' {
 const columnHelper = legacyCreateColumnHelper<Person>()
 
 function App() {
-  const rerender = React.useReducer(() => ({}), {})[1]
-
   const columns = React.useMemo(
     () =>
       columnHelper.columns([
@@ -113,13 +112,13 @@ function App() {
   })
 
   // Using useLegacyTable with the v8-style API!
-  // Notice how we use get*RowModel() options instead of _rowModels
-  // and we don't need to define _features
+  // Notice how we use get*RowModel() options instead of rowModels
+  // and we don't need to define features
   const table = useLegacyTable({
     key: 'basic-use-legacy-table', // needed for devtools
     columns,
     data,
-    // V8-style row model options (these are mapped to v9 _rowModels under the hood)
+    // V8-style row model options (these are mapped to v9 rowModels under the hood)
     getCoreRowModel: getCoreRowModel(),
     getFilteredRowModel: getFilteredRowModel(), // client side filtering
     getSortedRowModel: getSortedRowModel(), // client side sorting
@@ -211,7 +210,7 @@ function App() {
       <div className="controls">
         <button
           className="demo-button demo-button-sm"
-          onClick={() => table.setPageIndex(0)}
+          onClick={() => table.firstPage()}
           disabled={!table.getCanPreviousPage()}
         >
           {'<<'}
@@ -232,8 +231,8 @@ function App() {
         </button>
         <button
           className="demo-button demo-button-sm"
-          onClick={() => table.setPageIndex(table.getPageCount() - 1)}
-          disabled={!table.getCanNextPage()}
+          onClick={() => table.lastPage()}
+          disabled={!table.getCanLastPage()}
         >
           {'>>'}
         </button>
@@ -274,11 +273,9 @@ function App() {
       <div>
         {table.getPrePaginatedRowModel().rows.length.toLocaleString()} Rows
       </div>
+      <div></div>
       <div>
-        <button onClick={() => rerender()}>Force Rerender</button>
-      </div>
-      <div>
-        <button onClick={() => refreshData()}>Refresh Data</button>
+        <button onClick={() => refreshData()}>Regenerate Data</button>
       </div>
       <div className="state-section">
         <h4 className="state-heading">Current State:</h4>

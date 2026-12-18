@@ -1,6 +1,5 @@
 <script lang="ts">
   import {
-    aggregationFns,
     columnFilteringFeature,
     columnGroupingFeature,
     createExpandedRowModel,
@@ -9,31 +8,27 @@
     createPaginatedRowModel,
     createSortedRowModel,
     createTableHook,
-    filterFns,
     FlexRender,
     rowExpandingFeature,
     rowPaginationFeature,
     rowSortingFeature,
-    sortFns,
   } from '@tanstack/svelte-table'
   import { makeData } from './makeData'
   import type { Person } from './makeData'
   import './index.css'
 
   const { createAppTable, createAppColumnHelper } = createTableHook({
-    _features: {
+    features: {
       columnFilteringFeature,
       columnGroupingFeature,
       rowExpandingFeature,
       rowPaginationFeature,
       rowSortingFeature,
-    },
-    _rowModels: {
       expandedRowModel: createExpandedRowModel(),
-      filteredRowModel: createFilteredRowModel(filterFns),
-      groupedRowModel: createGroupedRowModel(aggregationFns),
+      filteredRowModel: createFilteredRowModel(),
+      groupedRowModel: createGroupedRowModel(),
       paginatedRowModel: createPaginatedRowModel(),
-      sortedRowModel: createSortedRowModel(sortFns),
+      sortedRowModel: createSortedRowModel(),
     },
   })
 
@@ -56,14 +51,9 @@
     }),
     columnHelper.accessor('age', {
       header: () => 'Age',
-      aggregatedCell: ({ getValue }) =>
-        Math.round(getValue<number>() * 100) / 100,
-      aggregationFn: 'median',
     }),
     columnHelper.accessor('visits', {
       header: () => 'Visits',
-      aggregationFn: 'sum',
-      aggregatedCell: ({ getValue }) => getValue<number>().toLocaleString(),
     }),
     columnHelper.accessor('status', {
       header: 'Status',
@@ -71,38 +61,43 @@
     columnHelper.accessor('progress', {
       header: 'Profile Progress',
       cell: ({ getValue }) => Math.round(getValue<number>() * 100) / 100 + '%',
-      aggregationFn: 'mean',
-      aggregatedCell: ({ getValue }) =>
-        Math.round(getValue<number>() * 100) / 100 + '%',
     }),
   ])
 
-  let data = $state(makeData(1_000))
-  const refreshData = () => { data = makeData(1_000) }
-  const stressTest = () => { data = makeData(200_000) }
+  let data = $state(makeData(10_000))
+  const refreshData = () => {
+    data = makeData(10_000)
+  }
+  const stressTest = () => {
+    data = makeData(1_000_000)
+  }
 
-  const table = createAppTable(
-    {
-      columns,
-      get data() {
-        return data
-      },
-      debugTable: true,
+  const table = createAppTable({
+    columns,
+    get data() {
+      return data
     },
-    (state) => state,
-  )
+    // initialState: { grouping: ['status'] }, // group by a column on first render
+    // atoms: { grouping: groupingAtom }, // preferred: own grouping state with an external atom
+    // state: { grouping }, // classic controlled state; pair with onGroupingChange
+    // onGroupingChange: setGrouping,
+    // enableGrouping: false, // disable grouping for every column; default true
+    // groupedColumnMode: 'remove', // remove grouped columns instead of moving them to the start; default 'reorder'
+    // manualGrouping: true, // pass rows that are already grouped, for example from a server
+    debugTable: true,
+  })
+  const pagination = $derived(table.atoms.pagination.get())
 </script>
 
 <div class="demo-root">
   <div>
     <button onclick={() => refreshData()}>Regenerate Data</button>
-    <button onclick={() => stressTest()}>Stress Test (200k rows)</button>
+    <button onclick={() => stressTest()}>Stress Test (1M rows)</button>
   </div>
   <div class="spacer-sm"></div>
   <table>
     <thead>
-      {#each table.getHeaderGroups() as headerGroup (headerGroup.id)
-      }
+      {#each table.getHeaderGroups() as headerGroup (headerGroup.id)}
         <tr>
           {#each headerGroup.headers as header (header.id)}
             <th colSpan={header.colSpan}>
@@ -121,7 +116,7 @@
                     </button>
                   {/if}
                   {' '}
-                  <FlexRender header={header} />
+                  <FlexRender {header} />
                 </div>
               {/if}
             </th>
@@ -136,11 +131,9 @@
             <td
               style:background={cell.getIsGrouped()
                 ? '#0aff0082'
-                : cell.getIsAggregated()
-                  ? '#ffa50078'
-                  : cell.getIsPlaceholder()
-                    ? '#ff000042'
-                    : 'white'}
+                : cell.getIsPlaceholder()
+                  ? '#ff000042'
+                  : 'white'}
             >
               {#if cell.getIsGrouped()}
                 <button
@@ -153,16 +146,11 @@
                     👉
                   {/if}
                   {' '}
-                  <FlexRender cell={cell} />
+                  <FlexRender {cell} />
                   {' '}({row.subRows.length.toLocaleString()})
                 </button>
-              {:else if cell.getIsAggregated()}
-                <FlexRender
-                  content={cell.column.columnDef.aggregatedCell as any}
-                  context={cell.getContext()}
-                />
-              {:else if !cell.getIsPlaceholder()}
-                <FlexRender cell={cell} />
+              {:else if !cell.getIsPlaceholder() && !row.getIsGrouped()}
+                <FlexRender {cell} />
               {/if}
             </td>
           {/each}
@@ -174,8 +162,7 @@
   <div class="controls">
     <button
       class="demo-button demo-button-sm"
-      onclick={() => table.setPageIndex(0)
-      }
+      onclick={() => table.setPageIndex(0)}
       disabled={!table.getCanPreviousPage()}
     >
       {'<<'}
@@ -196,15 +183,15 @@
     </button>
     <button
       class="demo-button demo-button-sm"
-      onclick={() => table.setPageIndex(table.getPageCount() - 1)}
-      disabled={!table.getCanNextPage()}
+      onclick={() => table.lastPage()}
+      disabled={!table.getCanLastPage()}
     >
       {'>>'}
     </button>
     <span class="inline-controls">
       <div>Page</div>
       <strong>
-        {(table.state.pagination.pageIndex + 1).toLocaleString()} of{' '}
+        {(pagination.pageIndex + 1).toLocaleString()} of{' '}
         {table.getPageCount().toLocaleString()}
       </strong>
     </span>
@@ -214,7 +201,7 @@
         type="number"
         min="1"
         max={table.getPageCount()}
-        value={table.state.pagination.pageIndex + 1}
+        value={pagination.pageIndex + 1}
         oninput={(e) => {
           const page = (e.target as HTMLInputElement).value
             ? Number((e.target as HTMLInputElement).value) - 1
@@ -225,8 +212,9 @@
       />
     </span>
     <select
-      value={table.state.pagination.pageSize}
-      onchange={(e) => table.setPageSize(Number((e.target as HTMLSelectElement).value))}
+      value={pagination.pageSize}
+      onchange={(e) =>
+        table.setPageSize(Number((e.target as HTMLSelectElement).value))}
     >
       {#each [10, 20, 30, 40, 50] as pageSize}
         <option value={pageSize}>Show {pageSize}</option>
@@ -234,5 +222,9 @@
     </select>
   </div>
   <div>{table.getRowModel().rows.length.toLocaleString()} Rows</div>
-  <pre>{JSON.stringify(table.state, null, 2)}</pre>
+  <pre data-testid="table-state">{JSON.stringify(
+      table.store.get(),
+      null,
+      2,
+    )}</pre>
 </div>

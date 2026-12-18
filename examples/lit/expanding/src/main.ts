@@ -1,6 +1,3 @@
-import { customElement, state } from 'lit/decorators.js'
-import { LitElement, html } from 'lit'
-import { repeat } from 'lit/directives/repeat.js'
 import {
   FlexRender,
   TableController,
@@ -9,45 +6,62 @@ import {
   createFilteredRowModel,
   createPaginatedRowModel,
   createSortedRowModel,
-  filterFns,
+  filterFn_inNumberRange,
+  filterFn_includesString,
   rowExpandingFeature,
   rowPaginationFeature,
   rowSelectionFeature,
   rowSortingFeature,
-  sortFns,
+  sortFn_alphanumeric,
+  sortFn_text,
   tableFeatures,
 } from '@tanstack/lit-table'
+import { LitElement, html } from 'lit'
+import { customElement, state } from 'lit/decorators.js'
+import { repeat } from 'lit/directives/repeat.js'
 import { makeData } from './makeData'
 import type { Column, ColumnDef, Table } from '@tanstack/lit-table'
 import type { Person } from './makeData'
 
-const _features = tableFeatures({
+const features = tableFeatures({
   columnFilteringFeature,
   rowExpandingFeature,
   rowPaginationFeature,
   rowSortingFeature,
   rowSelectionFeature,
+  expandedRowModel: createExpandedRowModel(),
+  filteredRowModel: createFilteredRowModel(),
+  paginatedRowModel: createPaginatedRowModel(),
+  sortedRowModel: createSortedRowModel(),
+  filterFns: {
+    includesString: filterFn_includesString,
+    inNumberRange: filterFn_inNumberRange,
+  },
+  sortFns: {
+    alphanumeric: sortFn_alphanumeric,
+    text: sortFn_text,
+  },
 })
 
 function indeterminateCheckbox(options: {
   checked: boolean
   indeterminate: boolean
-  onChange: (e: Event) => void
+  onClick: (e: Event) => void
 }) {
   return html`
     <input
       type="checkbox"
       .checked="${options.checked}"
       .indeterminate="${!options.checked && options.indeterminate}"
-      @change="${options.onChange}"
+      @click="${options.onClick}"
       style="cursor: pointer"
     />
   `
 }
 
 function renderFilter(
-  column: Column<typeof _features, Person>,
-  table: Table<typeof _features, Person>,
+  column: Column<typeof features, Person>,
+  table: Table<typeof features, Person>,
 ) {
   const firstValue = table
     .getPreFilteredRowModel()
@@ -100,14 +114,19 @@ function renderFilter(
   `
 }
 
-const columns: Array<ColumnDef<typeof _features, Person>> = [
+const columns: Array<ColumnDef<typeof features, Person>> = [
+  {
+    id: 'rowNumber',
+    header: '#',
+    cell: ({ row }) => row.getDisplayIndex() + 1,
+  },
   {
     accessorKey: 'firstName',
     header: ({ table }) => html`
       ${indeterminateCheckbox({
         checked: table.getIsAllRowsSelected(),
         indeterminate: table.getIsSomeRowsSelected(),
-        onChange: table.getToggleAllRowsSelectedHandler(),
+        onClick: table.getToggleAllRowsSelectedHandler(),
       })}
       <button @click="${table.getToggleAllRowsExpandedHandler()}">
         ${table.getIsAllRowsExpanded() ? '👇' : '👉'}
@@ -117,18 +136,24 @@ const columns: Array<ColumnDef<typeof _features, Person>> = [
     cell: ({ row, getValue }) => html`
       <div style="padding-left:${row.depth * 2}rem">
         ${indeterminateCheckbox({
-          checked: row.getIsSelected(),
+          checked:
+            row.getIsSelected() ||
+            (row.getCanSelectSubRows() && row.getIsAllSubRowsSelected()),
           indeterminate: row.getIsSomeSelected(),
-          onChange: row.getToggleSelectedHandler(),
+          onClick: row.getToggleSelectedHandler({
+            // selectChildren: false
+          }),
         })}
-        ${row.getCanExpand()
-          ? html`<button
-              @click="${row.getToggleExpandedHandler()}"
-              style="cursor:pointer"
-            >
-              ${row.getIsExpanded() ? '👇' : '👉'}
-            </button>`
-          : '🔵'}
+        ${
+          row.getCanExpand()
+            ? html`<button
+                @click="${row.getToggleExpandedHandler()}"
+                style="cursor:pointer"
+              >
+                ${row.getIsExpanded() ? '👇' : '👉'}
+              </button>`
+            : '🔵'
+        }
         ${getValue()}
       </div>
     `,
@@ -168,21 +193,35 @@ class LitTableExample extends LitElement {
   @state()
   private _data: Array<Person> = makeData(100, 5, 3)
 
-  private tableController = new TableController<typeof _features, Person>(this)
+  private tableController = new TableController<typeof features, Person>(this)
 
   protected render() {
     const table = this.tableController.table(
       {
-        _features,
-        _rowModels: {
-          expandedRowModel: createExpandedRowModel(),
-          filteredRowModel: createFilteredRowModel(filterFns),
-          paginatedRowModel: createPaginatedRowModel(),
-          sortedRowModel: createSortedRowModel(sortFns),
-        },
+        features,
         columns,
         data: this._data,
-        getSubRows: (row) => row.subRows,
+        getSubRows: (row) => row.subRows, // tell the table where nested rows live
+        // enableRowSelection: row => row.original.age > 18, // enable selection conditionally; default true
+        // enableMultiRowSelection: false, // allow only one selected row at a time; default true
+        // enableSubRowSelection: false, // disable sub-row selection; default true
+        // enableRowRangeSelection: false, // disable shift-click range selection; default true
+        // initialState: { expanded: { '0': true } }, // expand rows on first render
+        // atoms: { expanded: expandedAtom }, // preferred: own expanded state with an external atom
+        // state: { expanded }, // classic controlled state; pair with onExpandedChange
+        // onExpandedChange: setExpanded,
+        // enableExpanding: false, // disable expanding for every row; default true
+        // getRowCanExpand: row => row.original.subRows?.length > 0, // override which rows can expand
+        // getIsRowExpanded: row => row.id === '0', // override whether a row is expanded
+        // manualExpanding: true, // pass data that is already expanded, for example from a server
+        // paginateExpandedRows: false, // keep expanded children on their parent page; default true
+        // autoResetExpanded: false, // keep expanded rows after page-altering changes; default true
+        // autoResetAll: false, // turn off every feature's automatic reset, including expansion
+        // enableFilters: false, // disable all column and global filtering; default true
+        // enableColumnFilters: false, // disable per-column filters; default true
+        // filterFromLeafRows: true, // with filtering, keep parents whose descendants match
+        // maxLeafRowFilterDepth: 0, // with filtering, only filter root rows
+        // manualFiltering: true, // pass data that is already filtered, for example from a server
         debugTable: true,
       },
       (state) => ({
@@ -223,18 +262,22 @@ class LitTableExample extends LitElement {
                   ${headerGroup.headers.map(
                     (header) => html`
                       <th colspan="${header.colSpan}">
-                        ${header.isPlaceholder
-                          ? null
-                          : html`
-                              <div>
-                                ${FlexRender({ header })}
-                                ${header.column.getCanFilter()
-                                  ? html`<div>
-                                      ${renderFilter(header.column, table)}
-                                    </div>`
-                                  : null}
-                              </div>
-                            `}
+                        ${
+                          header.isPlaceholder
+                            ? null
+                            : html`
+                                <div>
+                                  ${FlexRender({ header })}
+                                  ${
+                                    header.column.getCanFilter()
+                                      ? html`<div>
+                                          ${renderFilter(header.column, table)}
+                                        </div>`
+                                      : null
+                                  }
+                                </div>
+                              `
+                        }
                       </th>
                     `,
                   )}
@@ -275,8 +318,8 @@ class LitTableExample extends LitElement {
             &gt;
           </button>
           <button
-            @click="${() => table.setPageIndex(table.getPageCount() - 1)}"
-            ?disabled="${!table.getCanNextPage()}"
+            @click="${() => table.lastPage()}"
+            ?disabled="${!table.getCanLastPage()}"
           >
             &gt;&gt;
           </button>
@@ -316,7 +359,8 @@ class LitTableExample extends LitElement {
           </select>
         </div>
         <div>${table.getRowModel().rows.length.toLocaleString()} Rows</div>
-        <pre>${JSON.stringify(table.state, null, 2)}</pre>
+        <pre data-testid="table-state">
+${JSON.stringify(table.state, null, 2)}</pre>
       </div>
       <style>
         * {

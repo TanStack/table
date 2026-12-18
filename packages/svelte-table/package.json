@@ -1,6 +1,6 @@
 {
   "name": "@tanstack/svelte-table",
-  "version": "9.0.0-alpha.54",
+  "version": "9.3.2",
   "description": "Headless UI for building powerful tables & datagrids for Svelte.",
   "author": "Tanner Linsley",
   "license": "MIT",
@@ -36,6 +36,11 @@
       "svelte": "./dist/static-functions.js",
       "import": "./dist/static-functions.js"
     },
+    "./experimental-worker-plugin": {
+      "types": "./dist/experimental-worker-plugin.d.ts",
+      "svelte": "./dist/experimental-worker-plugin.js",
+      "import": "./dist/experimental-worker-plugin.js"
+    },
     "./flex-render": {
       "types": "./dist/flex-render.d.ts",
       "svelte": "./dist/flex-render.js",
@@ -44,30 +49,35 @@
     "./package.json": "./package.json"
   },
   "engines": {
-    "node": ">=16"
+    "node": ">=20"
   },
   "files": [
     "dist",
-    "src",
     "skills"
   ],
   "scripts": {
     "clean": "rimraf ./build && rimraf ./dist",
-    "test:eslint": "eslint ./src",
+    "test:oxlint": "oxlint ./src ./tests",
+    "test:eslint": "eslint ./src ./tests",
+    "test:lib": "vitest --passWithNoTests",
+    "test:lib:dev": "pnpm test:lib --watch",
     "test:types": "svelte-check --tsconfig ./tsconfig.json",
     "test:build": "publint --strict",
     "build": "svelte-package --input ./src --output ./dist"
   },
   "dependencies": {
-    "@tanstack/svelte-store": "^0.12.0",
-    "@tanstack/table-core": "^9.0.0-alpha.53"
+    "@tanstack/svelte-store": "^0.12.4",
+    "@tanstack/table-core": "workspace:*"
   },
   "devDependencies": {
-    "@sveltejs/package": "^2.5.8",
-    "@sveltejs/vite-plugin-svelte": "^7.1.2",
-    "eslint-plugin-svelte": "^3.19.0",
-    "svelte": "^5.56.1",
-    "svelte-check": "^4.5.0"
+    "@sveltejs/package": "^3.0.3",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@testing-library/svelte": "^5.4.2",
+    "@typescript-eslint/parser": "8.76.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-svelte": "^3.24.1",
+    "svelte": "^5.61.1",
+    "svelte-check": "^4.8.1"
   },
   "peerDependencies": {
     "svelte": "^5.0.0"

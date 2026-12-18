@@ -3,8 +3,6 @@ id: table_getPaginatedRowModel
 title: table_getPaginatedRowModel
 ---
 
-# Function: table\_getPaginatedRowModel()
-
 ```ts
 function table_getPaginatedRowModel<TFeatures, TData>(table): RowModel<TFeatures, TData>;
 ```
@@ -31,7 +29,7 @@ expected to happen before data reaches the table.
 
 ### table
 
-[`Table_Internal`](../../index/type-aliases/Table_Internal.md)\<`TFeatures`, `TData`\>
+[`Table_Internal`](../../index/interfaces/Table_Internal.md)\<`TFeatures`, `TData`\>
 
 ## Returns
 

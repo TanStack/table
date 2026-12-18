@@ -7,6 +7,7 @@ export type Person = {
   visits: number
   progress: number
   status: 'relationship' | 'complicated' | 'single'
+  birthDate: Date
   subRows?: Array<Person>
 }
 
@@ -30,13 +31,14 @@ const newPerson = (): Person => {
       'complicated',
       'single',
     ])[0],
+    birthDate: faker.date.birthdate({ min: 18, max: 65, mode: 'age' }),
   }
 }
 
 export function makeData(...lens: Array<number>) {
   const makeDataLevel = (depth = 0): Array<Person> => {
     const len = lens[depth]
-    return range(len).map((d): Person => {
+    return range(len).map((): Person => {
       return {
         ...newPerson(),
         subRows: lens[depth + 1] ? makeDataLevel(depth + 1) : undefined,

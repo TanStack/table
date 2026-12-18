@@ -1,8 +1,8 @@
 import { JsonTree } from '@tanstack/devtools-ui'
 import { Show, createMemo } from 'solid-js'
 import { useTableDevtoolsContext } from '../TableContextProvider'
-import { useTableStore } from '../useTableStore'
 import { useStyles } from '../styles/use-styles'
+import { useTableStore } from '../useTableStore'
 import { NoTableConnected } from './NoTableConnected'
 import { ResizableSplit } from './ResizableSplit'
 
@@ -10,8 +10,7 @@ function projectOptionsForTree(full: unknown) {
   const {
     state: _s,
     data: _d,
-    _features: _f,
-    _rowModels: _r,
+    features: _f,
     ...options
   } = full as Record<string, unknown>
   return options
@@ -21,17 +20,9 @@ export function OptionsPanel() {
   const styles = useStyles()
   const { table } = useTableDevtoolsContext()
 
-  const tableOptions = useTableStore(
-    () => {
-      const tableInstance = table()
-      return tableInstance?.optionsStore ?? tableInstance?.store
-    },
-    () => {
-      const tableInstance = table()
-      return tableInstance
-        ? projectOptionsForTree(tableInstance.options as unknown)
-        : undefined
-    },
+  const optionsStoreValue = useTableStore(
+    () => table()?.optionsStore,
+    (options) => options,
   )
 
   const options = createMemo(() => {
@@ -40,8 +31,7 @@ export function OptionsPanel() {
       return undefined
     }
 
-    tableOptions()
-    return projectOptionsForTree(tableInstance.options as unknown)
+    return projectOptionsForTree(optionsStoreValue() ?? tableInstance.options)
   })
 
   return (

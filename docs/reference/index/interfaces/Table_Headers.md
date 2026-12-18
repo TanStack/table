@@ -3,9 +3,12 @@ id: Table_Headers
 title: Table_Headers
 ---
 
-# Interface: Table\_Headers\<TFeatures, TData\>
-
 Defined in: [core/headers/coreHeadersFeature.types.ts:8](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/headers/coreHeadersFeature.types.ts#L8)
+
+## Extended by
+
+- [`Table_Core`](Table_Core.md)
+- [`Table_Internal`](Table_Internal.md)
 
 ## Type Parameters
 
@@ -19,7 +22,7 @@ Defined in: [core/headers/coreHeadersFeature.types.ts:8](https://github.com/TanS
 
 ## Properties
 
-### getFlatHeaders()
+### getFlatHeaders
 
 ```ts
 getFlatHeaders: () => Header<TFeatures, TData, unknown>[];
@@ -36,7 +39,7 @@ placeholder headers.
 
 ***
 
-### getFooterGroups()
+### getFooterGroups
 
 ```ts
 getFooterGroups: () => HeaderGroup<TFeatures, TData>[];
@@ -48,11 +51,11 @@ Builds footer groups by reversing the current header group order.
 
 #### Returns
 
-[`HeaderGroup`](../type-aliases/HeaderGroup.md)\<`TFeatures`, `TData`\>[]
+[`HeaderGroup`](HeaderGroup.md)\<`TFeatures`, `TData`\>[]
 
 ***
 
-### getHeaderGroups()
+### getHeaderGroups
 
 ```ts
 getHeaderGroups: () => HeaderGroup<TFeatures, TData>[];
@@ -65,11 +68,11 @@ and pinning state.
 
 #### Returns
 
-[`HeaderGroup`](../type-aliases/HeaderGroup.md)\<`TFeatures`, `TData`\>[]
+[`HeaderGroup`](HeaderGroup.md)\<`TFeatures`, `TData`\>[]
 
 ***
 
-### getLeafHeaders()
+### getLeafHeaders
 
 ```ts
 getLeafHeaders: () => Header<TFeatures, TData, unknown>[];

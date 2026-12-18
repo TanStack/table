@@ -1,7 +1,3 @@
-import { customElement, state } from 'lit/decorators.js'
-import { LitElement, html } from 'lit'
-import { repeat } from 'lit/directives/repeat.js'
-import { styleMap } from 'lit/directives/style-map.js'
 import { faker } from '@faker-js/faker'
 import {
   FlexRender,
@@ -13,6 +9,10 @@ import {
   columnVisibilityFeature,
   tableFeatures,
 } from '@tanstack/lit-table'
+import { LitElement, html } from 'lit'
+import { customElement, state } from 'lit/decorators.js'
+import { repeat } from 'lit/directives/repeat.js'
+import { styleMap } from 'lit/directives/style-map.js'
 import { makeData } from './makeData'
 import type {
   Column,
@@ -23,7 +23,7 @@ import type {
 } from '@tanstack/lit-table'
 import type { Person } from './makeData'
 
-const _features = tableFeatures({
+const features = tableFeatures({
   columnOrderingFeature,
   columnPinningFeature,
   columnResizingFeature,
@@ -32,13 +32,13 @@ const _features = tableFeatures({
 })
 
 const getCommonPinningStyles = (
-  column: Column<typeof _features, Person>,
+  column: Column<typeof features, Person>,
 ): Record<string, string | undefined> => {
   const isPinned = column.getIsPinned()
   const isLastLeftPinnedColumn =
-    isPinned === 'left' && column.getIsLastColumn('left')
+    isPinned === 'start' && column.getIsLastColumn('start')
   const isFirstRightPinnedColumn =
-    isPinned === 'right' && column.getIsFirstColumn('right')
+    isPinned === 'end' && column.getIsFirstColumn('end')
 
   return {
     'box-shadow': isLastLeftPinnedColumn
@@ -46,8 +46,10 @@ const getCommonPinningStyles = (
       : isFirstRightPinnedColumn
         ? '4px 0 4px -4px gray inset'
         : undefined,
-    left: isPinned === 'left' ? `${column.getStart('left')}px` : undefined,
-    right: isPinned === 'right' ? `${column.getAfter('right')}px` : undefined,
+    insetInlineStart:
+      isPinned === 'start' ? `${column.getStart('start')}px` : undefined,
+    insetInlineEnd:
+      isPinned === 'end' ? `${column.getAfter('end')}px` : undefined,
     opacity: isPinned ? '0.95' : '1',
     position: isPinned ? 'sticky' : 'relative',
     width: `${column.getSize()}px`,
@@ -55,7 +57,7 @@ const getCommonPinningStyles = (
   }
 }
 
-const defaultColumns: Array<ColumnDef<typeof _features, Person>> = [
+const defaultColumns: Array<ColumnDef<typeof features, Person>> = [
   {
     accessorKey: 'firstName',
     id: 'firstName',
@@ -104,7 +106,7 @@ const defaultColumns: Array<ColumnDef<typeof _features, Person>> = [
 
 @customElement('lit-table-example')
 class LitTableExample extends LitElement {
-  private tableController = new TableController<typeof _features, Person>(this)
+  private tableController = new TableController<typeof features, Person>(this)
 
   @state()
   private _data: Array<Person> = makeData(20)
@@ -113,7 +115,7 @@ class LitTableExample extends LitElement {
   private columnVisibility: ColumnVisibilityState = {}
 
   @state()
-  private columnPinning: ColumnPinningState = { left: [], right: [] }
+  private columnPinning: ColumnPinningState = { start: [], end: [] }
 
   @state()
   private columnSizing: ColumnSizingState = {}
@@ -121,8 +123,7 @@ class LitTableExample extends LitElement {
   protected render() {
     const table = this.tableController.table(
       {
-        _features,
-        _rowModels: {},
+        features,
         columns: defaultColumns,
         data: this._data,
         state: {
@@ -152,6 +153,9 @@ class LitTableExample extends LitElement {
           }
         },
         columnResizeMode: 'onChange',
+        // initialState: { columnPinning: { start: ['firstName'], end: [] } }, // `start`/`end` follow layout direction
+        // atoms: { columnPinning: columnPinningAtom }, // preferred: own pinning state with an external atom
+        // enableColumnPinning: false, // disable pinning for every column; default true
         debugTable: true,
         debugHeaders: true,
         debugColumns: true,
@@ -243,59 +247,71 @@ class LitTableExample extends LitElement {
                             style="${styleMap(getCommonPinningStyles(column))}"
                           >
                             <div class="nowrap">
-                              ${header.isPlaceholder
-                                ? null
-                                : html`${FlexRender({ header })} `}
+                              ${
+                                header.isPlaceholder
+                                  ? null
+                                  : html`${FlexRender({ header })} `
+                              }
                               ${column.getIndex(
                                 column.getIsPinned() || 'center',
                               )}
                             </div>
-                            ${!header.isPlaceholder && header.column.getCanPin()
-                              ? html`
-                                  <div class="pin-actions">
-                                    ${header.column.getIsPinned() !== 'left'
-                                      ? html`
-                                          <button
-                                            class="pin-button"
-                                            @click="${() =>
-                                              header.column.pin('left')}"
-                                          >
-                                            ${'<='}
-                                          </button>
-                                        `
-                                      : null}
-                                    ${header.column.getIsPinned()
-                                      ? html`
-                                          <button
-                                            class="pin-button"
-                                            @click="${() =>
-                                              header.column.pin(false)}"
-                                          >
-                                            X
-                                          </button>
-                                        `
-                                      : null}
-                                    ${header.column.getIsPinned() !== 'right'
-                                      ? html`
-                                          <button
-                                            class="pin-button"
-                                            @click="${() =>
-                                              header.column.pin('right')}"
-                                          >
-                                            ${'=>'}
-                                          </button>
-                                        `
-                                      : null}
-                                  </div>
-                                `
-                              : null}
+                            ${
+                              !header.isPlaceholder && header.column.getCanPin()
+                                ? html`
+                                    <div class="pin-actions">
+                                      ${
+                                        header.column.getIsPinned() !== 'start'
+                                          ? html`
+                                              <button
+                                                class="pin-button"
+                                                @click="${() =>
+                                                  header.column.pin('start')}"
+                                              >
+                                                ${'<='}
+                                              </button>
+                                            `
+                                          : null
+                                      }
+                                      ${
+                                        header.column.getIsPinned()
+                                          ? html`
+                                              <button
+                                                class="pin-button"
+                                                @click="${() =>
+                                                  header.column.pin(false)}"
+                                              >
+                                                X
+                                              </button>
+                                            `
+                                          : null
+                                      }
+                                      ${
+                                        header.column.getIsPinned() !== 'end'
+                                          ? html`
+                                              <button
+                                                class="pin-button"
+                                                @click="${() =>
+                                                  header.column.pin('end')}"
+                                              >
+                                                ${'=>'}
+                                              </button>
+                                            `
+                                          : null
+                                      }
+                                    </div>
+                                  `
+                                : null
+                            }
                             <div
                               @dblclick="${() => header.column.resetSize()}"
                               @mousedown="${header.getResizeHandler()}"
                               @touchstart="${header.getResizeHandler()}"
-                              class="resizer ${header.column.getIsResizing()
-                                ? 'isResizing'
-                                : ''}"
+                              class="resizer ${
+                                header.column.getIsResizing()
+                                  ? 'isResizing'
+                                  : ''
+                              }"
                             ></div>
                           </th>
                         `
@@ -332,7 +348,8 @@ class LitTableExample extends LitElement {
           </table>
         </div>
         <div class="spacer-md"></div>
-        <pre>${JSON.stringify(table.state, null, 2)}</pre>
+        <pre data-testid="table-state">
+${JSON.stringify(table.state, null, 2)}</pre>
       </div>
       <style>
         * {
@@ -350,13 +367,16 @@ class LitTableExample extends LitElement {
         }
 
         table {
+          table-layout: fixed;
         }
 
         th {
           background-color: lightgray;
           border-bottom: 1px solid lightgray;
+          box-sizing: border-box;
           font-weight: bold;
           height: 30px;
+          overflow: hidden;
           padding: 2px 4px;
           position: relative;
           text-align: center;
@@ -364,6 +384,8 @@ class LitTableExample extends LitElement {
 
         td {
           background-color: white;
+          box-sizing: border-box;
+          overflow: hidden;
           padding: 2px 4px;
         }
 
@@ -494,6 +516,8 @@ class LitTableExample extends LitElement {
           border-color: #000;
         }
         .nowrap {
+          overflow: hidden;
+          text-overflow: ellipsis;
           white-space: nowrap;
         }
         .demo-note {

@@ -3,13 +3,11 @@ id: makeStateUpdater
 title: makeStateUpdater
 ---
 
-# Function: makeStateUpdater()
-
 ```ts
 function makeStateUpdater<TFeatures, K>(key, instance): (updater) => void;
 ```
 
-Defined in: [utils.ts:53](https://github.com/TanStack/table/blob/main/packages/table-core/src/utils.ts#L53)
+Defined in: [utils.ts:97](https://github.com/TanStack/table/blob/main/packages/table-core/src/utils.ts#L97)
 
 Creates a table state updater for a single state slice.
 
@@ -33,20 +31,20 @@ The updater writes through the table base atom for the slice and supports both v
 
 ### instance
 
-[`Table`](../type-aliases/Table.md)\<`TFeatures`, `any`\>
+#### baseAtoms
+
+`object`
+
+#### options
+
+\{
+  `atoms?`: `object`;
+\}
+
+#### options.atoms?
+
+`object`
 
 ## Returns
 
-```ts
-(updater): void;
-```
-
-### Parameters
-
-#### updater
-
-`any`
-
-### Returns
-
-`void`
+(`updater`) => `void`

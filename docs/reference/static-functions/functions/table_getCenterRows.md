@@ -3,13 +3,11 @@ id: table_getCenterRows
 title: table_getCenterRows
 ---
 
-# Function: table\_getCenterRows()
-
 ```ts
 function table_getCenterRows<TFeatures, TData>(table): Row<TFeatures, TData>[];
 ```
 
-Defined in: [features/row-pinning/rowPinningFeature.utils.ts:188](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-pinning/rowPinningFeature.utils.ts#L188)
+Defined in: [features/row-pinning/rowPinningFeature.utils.ts:189](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-pinning/rowPinningFeature.utils.ts#L189)
 
 Resolves rows that are not pinned to top or bottom.
 
@@ -30,7 +28,7 @@ The current row model is filtered by `state.rowPinning.top` and
 
 ### table
 
-[`Table_Internal`](../../index/type-aliases/Table_Internal.md)\<`TFeatures`, `TData`\>
+[`Table_Internal`](../../index/interfaces/Table_Internal.md)\<`TFeatures`, `TData`\>
 
 ## Returns
 

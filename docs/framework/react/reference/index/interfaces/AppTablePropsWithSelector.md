@@ -3,9 +3,7 @@ id: AppTablePropsWithSelector
 title: AppTablePropsWithSelector
 ---
 
-# Interface: AppTablePropsWithSelector\<TFeatures, TSelected\>
-
-Defined in: [createTableHook.tsx:285](https://github.com/TanStack/table/blob/main/packages/react-table/src/createTableHook.tsx#L285)
+Defined in: [src/createTableHook.tsx:387](https://github.com/TanStack/table/blob/main/packages/react-table/src/createTableHook.tsx#L387)
 
 Props for AppTable component - with selector
 
@@ -21,13 +19,13 @@ Props for AppTable component - with selector
 
 ## Properties
 
-### children()
+### children
 
 ```ts
 children: (state) => ReactNode;
 ```
 
-Defined in: [createTableHook.tsx:289](https://github.com/TanStack/table/blob/main/packages/react-table/src/createTableHook.tsx#L289)
+Defined in: [src/createTableHook.tsx:391](https://github.com/TanStack/table/blob/main/packages/react-table/src/createTableHook.tsx#L391)
 
 #### Parameters
 
@@ -41,13 +39,13 @@ Defined in: [createTableHook.tsx:289](https://github.com/TanStack/table/blob/mai
 
 ***
 
-### selector()
+### selector
 
 ```ts
 selector: (state) => TSelected;
 ```
 
-Defined in: [createTableHook.tsx:290](https://github.com/TanStack/table/blob/main/packages/react-table/src/createTableHook.tsx#L290)
+Defined in: [src/createTableHook.tsx:392](https://github.com/TanStack/table/blob/main/packages/react-table/src/createTableHook.tsx#L392)
 
 #### Parameters
 

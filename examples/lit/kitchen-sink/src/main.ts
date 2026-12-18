@@ -1,12 +1,10 @@
-import { customElement, state } from 'lit/decorators.js'
-import { LitElement, html } from 'lit'
-import { repeat } from 'lit/directives/repeat.js'
-import { styleMap } from 'lit/directives/style-map.js'
 import { faker } from '@faker-js/faker'
 import {
   FlexRender,
   TableController,
-  aggregationFns,
+  aggregationFn_mean,
+  aggregationFn_median,
+  aggregationFn_sum,
   createColumnHelper,
   createExpandedRowModel,
   createFacetedMinMaxValues,
@@ -16,45 +14,45 @@ import {
   createGroupedRowModel,
   createPaginatedRowModel,
   createSortedRowModel,
-  filterFns,
-  sortFns,
+  filterFn_inNumberRange,
+  filterFn_includesString,
+  metaHelper,
+  sortFn_alphanumeric,
+  sortFn_text,
   stockFeatures,
+  tableFeatures,
 } from '@tanstack/lit-table'
 import { compareItems, rankItem } from '@tanstack/match-sorter-utils'
+import { LitElement, html } from 'lit'
+import { customElement, state } from 'lit/decorators.js'
+import { repeat } from 'lit/directives/repeat.js'
+import { styleMap } from 'lit/directives/style-map.js'
 import { makeData } from './makeData'
-import type { RankingInfo } from '@tanstack/match-sorter-utils'
-import type { Person } from './makeData'
 import type {
   Cell,
-  CellData,
   Column,
   ColumnDef,
   FilterFn,
   Header,
   LitTable,
   Row,
-  RowData,
   SortFn,
   TableFeatures,
 } from '@tanstack/lit-table'
+import type { RankingInfo } from '@tanstack/match-sorter-utils'
+import type { Person } from './makeData'
 
-declare module '@tanstack/lit-table' {
-  interface ColumnMeta<
-    TFeatures extends TableFeatures,
-    TData extends RowData,
-    TValue extends CellData = CellData,
-  > {
-    filterVariant?: 'text' | 'range' | 'select'
-  }
-  interface FilterFns {
-    fuzzy: FilterFn<typeof stockFeatures, Person>
-  }
-  interface FilterMeta {
-    itemRank?: RankingInfo
-  }
+interface FuzzyFilterMeta {
+  itemRank?: RankingInfo
 }
 
-const fuzzyFilter: FilterFn<typeof stockFeatures, Person> = (
+type FuzzyFeatures = TableFeatures & { filterMeta: FuzzyFilterMeta }
+
+interface MyColumnMeta {
+  filterVariant?: 'text' | 'range' | 'select'
+}
+
+const fuzzyFilter: FilterFn<FuzzyFeatures, any> = (
   row,
   columnId,
   value,
@@ -65,11 +63,7 @@ const fuzzyFilter: FilterFn<typeof stockFeatures, Person> = (
   return itemRank.passed
 }
 
-const fuzzySort: SortFn<typeof stockFeatures, Person> = (
-  rowA,
-  rowB,
-  columnId,
-) => {
+const fuzzySort: SortFn<FuzzyFeatures, any> = (rowA, rowB, columnId) => {
   let dir = 0
   if (rowA.columnFiltersMeta[columnId]) {
     dir = compareItems(
@@ -77,10 +71,39 @@ const fuzzySort: SortFn<typeof stockFeatures, Person> = (
       rowB.columnFiltersMeta[columnId].itemRank!,
     )
   }
-  return dir === 0 ? sortFns.alphanumeric(rowA, rowB, columnId) : dir
+  return dir === 0 ? sortFn_alphanumeric(rowA, rowB, columnId) : dir
 }
 
-const sortStatusFn: SortFn<typeof stockFeatures, Person> = (rowA, rowB) => {
+const features = tableFeatures({
+  ...stockFeatures,
+  columnMeta: metaHelper<MyColumnMeta>(),
+  filterMeta: metaHelper<FuzzyFilterMeta>(),
+  expandedRowModel: createExpandedRowModel(),
+  filteredRowModel: createFilteredRowModel(),
+  facetedRowModel: createFacetedRowModel(),
+  facetedMinMaxValues: createFacetedMinMaxValues(),
+  facetedUniqueValues: createFacetedUniqueValues(),
+  groupedRowModel: createGroupedRowModel(),
+  paginatedRowModel: createPaginatedRowModel(),
+  sortedRowModel: createSortedRowModel(),
+  filterFns: {
+    includesString: filterFn_includesString,
+    inNumberRange: filterFn_inNumberRange,
+    fuzzy: fuzzyFilter,
+  },
+  sortFns: {
+    alphanumeric: sortFn_alphanumeric,
+    text: sortFn_text,
+    fuzzy: fuzzySort,
+  },
+  aggregationFns: {
+    mean: aggregationFn_mean,
+    median: aggregationFn_median,
+    sum: aggregationFn_sum,
+  },
+})
+
+const sortStatusFn: SortFn<typeof features, Person> = (rowA, rowB) => {
   const statusOrder = ['single', 'complicated', 'relationship']
   return (
     statusOrder.indexOf(rowA.original.status) -
@@ -88,10 +111,10 @@ const sortStatusFn: SortFn<typeof stockFeatures, Person> = (rowA, rowB) => {
   )
 }
 
-const columnHelper = createColumnHelper<typeof stockFeatures, Person>()
+const columnHelper = createColumnHelper<typeof features, Person>()
 
-const columns: Array<ColumnDef<typeof stockFeatures, Person>> =
-  columnHelper.columns([
+const columns: Array<ColumnDef<typeof features, Person>> = columnHelper.columns(
+  [
     columnHelper.display({
       id: 'select',
       size: 80,
@@ -109,7 +132,7 @@ const columns: Array<ColumnDef<typeof stockFeatures, Person>> =
       size: 200,
       header: 'First Name',
       filterFn: 'fuzzy',
-      sortFn: fuzzySort,
+      sortFn: 'fuzzy',
       meta: { filterVariant: 'text' },
       getGroupingValue: (row) => `${row.firstName} ${row.lastName}`,
     }),
@@ -153,36 +176,22 @@ const columns: Array<ColumnDef<typeof stockFeatures, Person>> =
       aggregatedCell: ({ getValue }) =>
         `${Math.round(getValue<number>() * 100) / 100}%`,
     }),
-  ])
+  ],
+)
 
 @customElement('lit-table-example')
 class LitTableExample extends LitElement {
   @state()
   private _data: Array<Person> = makeData(1_000)
 
-  private tableController = new TableController<typeof stockFeatures, Person>(
-    this,
-  )
+  private tableController = new TableController<typeof features, Person>(this)
 
   private debounceTimers = new Map<string, ReturnType<typeof setTimeout>>()
 
   protected render() {
     const table = this.tableController.table(
       {
-        _features: stockFeatures,
-        _rowModels: {
-          expandedRowModel: createExpandedRowModel(),
-          filteredRowModel: createFilteredRowModel({
-            ...filterFns,
-            fuzzy: fuzzyFilter,
-          }),
-          facetedRowModel: createFacetedRowModel(),
-          facetedMinMaxValues: createFacetedMinMaxValues(),
-          facetedUniqueValues: createFacetedUniqueValues(),
-          groupedRowModel: createGroupedRowModel(aggregationFns),
-          paginatedRowModel: createPaginatedRowModel(),
-          sortedRowModel: createSortedRowModel(sortFns),
-        },
+        features,
         columns,
         data: this._data,
         getSubRows: (row) => row.subRows,
@@ -191,13 +200,13 @@ class LitTableExample extends LitElement {
         defaultColumn: { minSize: 200, maxSize: 800 },
         initialState: {
           columnOrder: columns.map((c) => c.id!),
-          columnPinning: { left: ['select'], right: [] },
+          columnPinning: { start: ['select'], end: [] },
           pagination: { pageIndex: 0, pageSize: 20 },
         },
         keepPinnedRows: true,
         debugTable: true,
       },
-      (state) => state,
+      (state) => state, // default selector
     )
 
     return html`
@@ -306,9 +315,11 @@ class LitTableExample extends LitElement {
                           colspan=${header.colSpan}
                           style=${styleMap(this.headerStyle(header))}
                         >
-                          ${header.isPlaceholder
-                            ? null
-                            : this.renderHeader(table, header)}
+                          ${
+                            header.isPlaceholder
+                              ? null
+                              : this.renderHeader(table, header)
+                          }
                         </th>
                       `,
                     )}
@@ -360,8 +371,8 @@ class LitTableExample extends LitElement {
           </button>
           <button
             class="demo-button demo-button-sm"
-            @click=${() => table.setPageIndex(table.getPageCount() - 1)}
-            ?disabled=${!table.getCanNextPage()}
+            @click=${() => table.lastPage()}
+            ?disabled=${!table.getCanLastPage()}
           >
             &gt;&gt;
           </button>
@@ -399,6 +410,7 @@ class LitTableExample extends LitElement {
               (pageSize) =>
                 html`<option value=${pageSize}>Show ${pageSize}</option>`,
             )}
+            <option value=${Infinity}>Show All</option>
           </select>
         </div>
         <div class="spacer-sm"></div>
@@ -418,90 +430,108 @@ class LitTableExample extends LitElement {
   }
 
   private renderHeader(
-    table: LitTable<typeof stockFeatures, Person>,
-    header: Header<typeof stockFeatures, Person, unknown>,
+    table: LitTable<typeof features, Person>,
+    header: Header<typeof features, Person, unknown>,
   ) {
     const column = header.column
     return html`
       <div class="header-row">
         <div style="flex: 1; min-width: 0">
           <div class="header-controls">
-            ${column.getCanPin()
-              ? html`
-                  <span class="pin-actions">
-                    ${column.getIsPinned() !== 'left'
-                      ? html`<button
-                          class="pin-button"
-                          @click=${() => column.pin('left')}
-                        >
-                          &lt;
-                        </button>`
-                      : null}
-                    ${column.getIsPinned()
-                      ? html`<button
-                          class="pin-button"
-                          @click=${() => column.pin(false)}
-                        >
-                          x
-                        </button>`
-                      : null}
-                    ${column.getIsPinned() !== 'right'
-                      ? html`<button
-                          class="pin-button"
-                          @click=${() => column.pin('right')}
-                        >
-                          &gt;
-                        </button>`
-                      : null}
-                  </span>
-                `
-              : null}
-            ${column.getCanGroup()
-              ? html`<button
-                  class="pin-button"
-                  @click=${column.getToggleGroupingHandler()}
-                >
-                  ${column.getIsGrouped()
-                    ? `Stop (${column.getGroupedIndex()})`
-                    : 'Group'}
-                </button>`
-              : null}
+            ${
+              column.getCanPin()
+                ? html`
+                    <span class="pin-actions">
+                      ${
+                        column.getIsPinned() !== 'start'
+                          ? html`<button
+                              class="pin-button"
+                              @click=${() => column.pin('start')}
+                            >
+                              &lt;
+                            </button>`
+                          : null
+                      }
+                      ${
+                        column.getIsPinned()
+                          ? html`<button
+                              class="pin-button"
+                              @click=${() => column.pin(false)}
+                            >
+                              x
+                            </button>`
+                          : null
+                      }
+                      ${
+                        column.getIsPinned() !== 'end'
+                          ? html`<button
+                              class="pin-button"
+                              @click=${() => column.pin('end')}
+                            >
+                              &gt;
+                            </button>`
+                          : null
+                      }
+                    </span>
+                  `
+                : null
+            }
+            ${
+              column.getCanGroup()
+                ? html`<button
+                    class="pin-button"
+                    @click=${column.getToggleGroupingHandler()}
+                  >
+                    ${
+                      column.getIsGrouped()
+                        ? `Stop (${column.getGroupedIndex()})`
+                        : 'Group'
+                    }
+                  </button>`
+                : null
+            }
           </div>
-          ${column.id === 'select'
-            ? html`<input
-                type="checkbox"
-                ?checked=${table.getIsAllPageRowsSelected()}
-                .indeterminate=${table.getIsSomePageRowsSelected()}
-                @change=${table.getToggleAllPageRowsSelectedHandler()}
-              />`
-            : column.getCanSort()
-              ? html`<span
-                  class="sortable-header"
-                  @click=${column.getToggleSortingHandler()}
-                >
-                  ${FlexRender({ header })}
-                  ${column.getIsSorted() === 'asc'
-                    ? ' ▲'
-                    : column.getIsSorted() === 'desc'
-                      ? ' ▼'
-                      : ''}
-                </span>`
-              : FlexRender({ header })}
+          ${
+            column.id === 'select'
+              ? html`<input
+                  type="checkbox"
+                  ?checked=${table.getIsAllPageRowsSelected()}
+                  .indeterminate=${table.getIsSomePageRowsSelected()}
+                  @change=${table.getToggleAllPageRowsSelectedHandler()}
+                />`
+              : column.getCanSort()
+                ? html`<span
+                    class="sortable-header"
+                    @click=${column.getToggleSortingHandler()}
+                  >
+                    ${FlexRender({ header })}
+                    ${
+                      column.getIsSorted() === 'asc'
+                        ? ' ▲'
+                        : column.getIsSorted() === 'desc'
+                          ? ' ▼'
+                          : ''
+                    }
+                  </span>`
+                : FlexRender({ header })
+          }
           ${column.getCanFilter() ? this.renderFilter(column) : null}
         </div>
       </div>
-      ${column.getCanResize()
-        ? html`<div
-            @dblclick=${() => column.resetSize()}
-            @mousedown=${header.getResizeHandler()}
-            @touchstart=${header.getResizeHandler()}
-            class="resizer ${column.getIsResizing() ? 'isResizing' : ''}"
-          ></div>`
-        : null}
+      ${
+        column.getCanResize()
+          ? html`<div
+              @dblclick=${() => column.resetSize()}
+              @mousedown=${header.getResizeHandler()}
+              @touchstart=${header.getResizeHandler()}
+              class="resizer ${column.getIsResizing() ? 'isResizing' : ''}"
+            ></div>`
+          : null
+      }
     `
   }
 
-  private renderFilter(column: Column<typeof stockFeatures, Person>) {
+  private renderFilter(column: Column<typeof features, Person>) {
     const filterVariant = column.columnDef.meta?.filterVariant
     const columnFilterValue = column.getFilterValue()
     const minMaxValues =
@@ -592,8 +622,8 @@ class LitTableExample extends LitElement {
   }
 
   private renderPinnedRow(
-    table: LitTable<typeof stockFeatures, Person>,
-    row: Row<typeof stockFeatures, Person>,
+    table: LitTable<typeof features, Person>,
+    row: Row<typeof features, Person>,
   ) {
     return html`
       <tr class="pinned-row" style=${styleMap(this.pinnedRowStyle(table, row))}>
@@ -603,57 +633,61 @@ class LitTableExample extends LitElement {
   }
 
   private renderCell(
-    table: LitTable<typeof stockFeatures, Person>,
-    cell: Cell<typeof stockFeatures, Person, unknown>,
+    table: LitTable<typeof features, Person>,
+    cell: Cell<typeof features, Person, unknown>,
   ) {
     return html`
       <td
         style=${styleMap(this.cellStyle(cell))}
         class=${this.cellClass(table, cell) ?? ''}
       >
-        ${cell.column.id === 'select'
-          ? html`<div class="column-toggle-row">
-              <input
-                type="checkbox"
-                ?checked=${cell.row.getIsSelected()}
-                ?disabled=${!cell.row.getCanSelect()}
-                .indeterminate=${cell.row.getIsSomeSelected()}
-                @change=${cell.row.getToggleSelectedHandler()}
-              />
-              <button
-                class="pin-button"
-                @click=${() =>
-                  cell.row.pin(
-                    cell.row.getIsPinned() === 'top' ? false : 'top',
-                  )}
-              >
-                ${cell.row.getIsPinned() === 'top' ? 'Pinned' : 'Pin'}
-              </button>
-            </div>`
-          : cell.column.id === 'firstName'
-            ? html`<div style="padding-left: ${cell.row.depth * 1.5}rem">
-                ${cell.row.getCanExpand()
-                  ? html`<button
-                      @click=${cell.row.getToggleExpandedHandler()}
-                      style="cursor: pointer; margin-right: 0.25rem"
-                    >
-                      ${cell.row.getIsExpanded() ? 'v' : '>'}
-                    </button>`
-                  : html`<span style="margin-right: 0.25rem">-</span>`}
-                ${FlexRender({ cell })}
-              </div>`
-            : cell.getIsGrouped()
-              ? html`<button
-                  @click=${cell.row.getToggleExpandedHandler()}
-                  style="cursor: ${cell.row.getCanExpand()
-                    ? 'pointer'
-                    : 'normal'}"
+        ${
+          cell.column.id === 'select'
+            ? html`<div class="column-toggle-row">
+                <input
+                  type="checkbox"
+                  ?checked=${cell.row.getIsSelected()}
+                  ?disabled=${!cell.row.getCanSelect()}
+                  .indeterminate=${cell.row.getIsSomeSelected()}
+                  @click=${cell.row.getToggleSelectedHandler()}
+                />
+                <button
+                  class="pin-button"
+                  @click=${() =>
+                    cell.row.pin(
+                      cell.row.getIsPinned() === 'top' ? false : 'top',
+                    )}
                 >
-                  ${cell.row.getIsExpanded() ? 'v' : '>'}
+                  ${cell.row.getIsPinned() === 'top' ? 'Pinned' : 'Pin'}
+                </button>
+              </div>`
+            : cell.column.id === 'firstName'
+              ? html`<div style="padding-left: ${cell.row.depth * 1.5}rem">
+                  ${
+                    cell.row.getCanExpand()
+                      ? html`<button
+                          @click=${cell.row.getToggleExpandedHandler()}
+                          style="cursor: pointer; margin-right: 0.25rem"
+                        >
+                          ${cell.row.getIsExpanded() ? 'v' : '>'}
+                        </button>`
+                      : html`<span style="margin-right: 0.25rem">-</span>`
+                  }
                   ${FlexRender({ cell })}
-                  (${cell.row.subRows.length.toLocaleString()})
-                </button>`
-              : FlexRender({ cell })}
+                </div>`
+              : cell.getIsGrouped()
+                ? html`<button
+                    @click=${cell.row.getToggleExpandedHandler()}
+                    style="cursor: ${
+                      cell.row.getCanExpand() ? 'pointer' : 'normal'
+                    }"
+                  >
+                    ${cell.row.getIsExpanded() ? 'v' : '>'}
+                    ${FlexRender({ cell })}
+                    (${cell.row.subRows.length.toLocaleString()})
+                  </button>`
+                : FlexRender({ cell })
+        }
       </td>
     `
   }
@@ -669,18 +703,18 @@ class LitTableExample extends LitElement {
     )
   }
 
-  private shuffleColumns(table: LitTable<typeof stockFeatures, Person>) {
+  private shuffleColumns(table: LitTable<typeof features, Person>) {
     table.setColumnOrder(
       faker.helpers.shuffle(table.getAllLeafColumns().map((d) => d.id)),
     )
   }
 
-  private getCommonPinningStyle(column: Column<typeof stockFeatures, Person>) {
+  private getCommonPinningStyle(column: Column<typeof features, Person>) {
     const isPinned = column.getIsPinned()
     const isLastLeftPinnedColumn =
-      isPinned === 'left' && column.getIsLastColumn('left')
+      isPinned === 'start' && column.getIsLastColumn('start')
     const isFirstRightPinnedColumn =
-      isPinned === 'right' && column.getIsFirstColumn('right')
+      isPinned === 'end' && column.getIsFirstColumn('end')
 
     return {
       boxShadow: isLastLeftPinnedColumn
@@ -688,15 +722,17 @@ class LitTableExample extends LitElement {
         : isFirstRightPinnedColumn
           ? '4px 0 4px -4px gray inset'
           : undefined,
-      left: isPinned === 'left' ? `${column.getStart('left')}px` : undefined,
-      right: isPinned === 'right' ? `${column.getAfter('right')}px` : undefined,
+      insetInlineStart:
+        isPinned === 'start' ? `${column.getStart('start')}px` : undefined,
+      insetInlineEnd:
+        isPinned === 'end' ? `${column.getAfter('end')}px` : undefined,
       opacity: isPinned ? '0.97' : '1',
       position: isPinned ? 'sticky' : 'relative',
       zIndex: isPinned ? '1' : '0',
     }
   }
 
-  private headerStyle(header: Header<typeof stockFeatures, Person, unknown>) {
+  private headerStyle(header: Header<typeof features, Person, unknown>) {
     return {
       ...this.getCommonPinningStyle(header.column),
       whiteSpace: 'nowrap',
@@ -704,7 +740,7 @@ class LitTableExample extends LitElement {
     }
   }
 
-  private cellStyle(cell: Cell<typeof stockFeatures, Person, unknown>) {
+  private cellStyle(cell: Cell<typeof features, Person, unknown>) {
     return {
       ...this.getCommonPinningStyle(cell.column),
       width: `calc(var(--col-${cell.column.id}-size) * 1px)`,
@@ -712,8 +748,8 @@ class LitTableExample extends LitElement {
   }
 
   private pinnedRowStyle(
-    table: LitTable<typeof stockFeatures, Person>,
-    row: Row<typeof stockFeatures, Person>,
+    table: LitTable<typeof features, Person>,
+    row: Row<typeof features, Person>,
   ) {
     const bottomRows = table.getBottomRows()
     return {
@@ -731,8 +767,8 @@ class LitTableExample extends LitElement {
   }
 
   private cellClass(
-    table: LitTable<typeof stockFeatures, Person>,
-    cell: Cell<typeof stockFeatures, Person, unknown>,
+    table: LitTable<typeof features, Person>,
+    cell: Cell<typeof features, Person, unknown>,
   ) {
     const groupingActive = table.state.grouping.length > 0
     const hasAggregation = !!cell.column.columnDef.aggregationFn
@@ -747,7 +783,7 @@ class LitTableExample extends LitElement {
             : undefined
   }
 
-  private tableStyle(table: LitTable<typeof stockFeatures, Person>) {
+  private tableStyle(table: LitTable<typeof features, Person>) {
     const styles = [`width: ${table.getTotalSize()}px`]
     for (const header of table.getFlatHeaders()) {
       styles.push(`--header-${header.id}-size: ${header.getSize()}`)

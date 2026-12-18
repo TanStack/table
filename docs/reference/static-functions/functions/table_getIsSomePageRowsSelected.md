@@ -3,18 +3,13 @@ id: table_getIsSomePageRowsSelected
 title: table_getIsSomePageRowsSelected
 ---
 
-# Function: table\_getIsSomePageRowsSelected()
-
 ```ts
 function table_getIsSomePageRowsSelected<TFeatures, TData>(table): boolean;
 ```
 
-Defined in: [features/row-selection/rowSelectionFeature.utils.ts:347](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.utils.ts#L347)
+Defined in: [features/row-selection/rowSelectionFeature.utils.ts:455](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.utils.ts#L455)
 
-Checks whether the current page has a partial selection.
-
-This is false when all selectable page rows are selected. Otherwise it is true
-if any selectable page row or descendant is selected.
+Checks whether at least one selectable row on the current page is selected.
 
 ## Type Parameters
 
@@ -30,7 +25,7 @@ if any selectable page row or descendant is selected.
 
 ### table
 
-[`Table_Internal`](../../index/type-aliases/Table_Internal.md)\<`TFeatures`, `TData`\>
+[`Table_Internal`](../../index/interfaces/Table_Internal.md)\<`TFeatures`, `TData`\>
 
 ## Returns
 

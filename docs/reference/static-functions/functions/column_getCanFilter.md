@@ -3,13 +3,11 @@ id: column_getCanFilter
 title: column_getCanFilter
 ---
 
-# Function: column\_getCanFilter()
-
 ```ts
 function column_getCanFilter<TFeatures, TData, TValue>(column): boolean;
 ```
 
-Defined in: [features/column-filtering/columnFilteringFeature.utils.ts:121](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-filtering/columnFilteringFeature.utils.ts#L121)
+Defined in: [features/column-filtering/columnFilteringFeature.utils.ts:149](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-filtering/columnFilteringFeature.utils.ts#L149)
 
 Checks whether column filtering is enabled for this accessor column.
 
@@ -34,7 +32,7 @@ definition, `enableColumnFilters`, and the table-wide `enableFilters` option.
 
 ### column
 
-[`Column_Internal`](../../index/type-aliases/Column_Internal.md)\<`TFeatures`, `TData`, `TValue`\>
+[`Column_Internal`](../../index/interfaces/Column_Internal.md)\<`TFeatures`, `TData`, `TValue`\>
 
 ## Returns
 

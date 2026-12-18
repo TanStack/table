@@ -3,22 +3,20 @@ id: column_toggleSorting
 title: column_toggleSorting
 ---
 
-# Function: column\_toggleSorting()
-
 ```ts
 function column_toggleSorting<TFeatures, TData, TValue>(
-   column, 
-   desc?, 
+   column,
+   desc?,
    multi?): void;
 ```
 
-Defined in: [features/row-sorting/rowSortingFeature.utils.ts:187](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-sorting/rowSortingFeature.utils.ts#L187)
+Defined in: [features/row-sorting/rowSortingFeature.utils.ts:254](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-sorting/rowSortingFeature.utils.ts#L254)
 
 Applies the next sorting state for this column.
 
 The toggle can add, replace, flip, or remove this column's sort entry. Multi
-sorting respects `enableMultiSort`, `maxMultiSortColCount`, and the `multi`
-argument.
+sorting respects `enableMultiSort`, `enableMultiRemove`,
+`maxMultiSortColCount`, and the `multi` argument.
 
 ## Type Parameters
 
@@ -38,7 +36,7 @@ argument.
 
 ### column
 
-[`Column_Internal`](../../index/type-aliases/Column_Internal.md)\<`TFeatures`, `TData`, `TValue`\>
+[`Column_Internal`](../../index/interfaces/Column_Internal.md)\<`TFeatures`, `TData`, `TValue`\>
 
 ### desc?
 

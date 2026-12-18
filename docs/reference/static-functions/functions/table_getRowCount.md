@@ -3,13 +3,11 @@ id: table_getRowCount
 title: table_getRowCount
 ---
 
-# Function: table\_getRowCount()
-
 ```ts
 function table_getRowCount<TFeatures, TData>(table): number;
 ```
 
-Defined in: [features/row-pagination/rowPaginationFeature.utils.ts:395](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-pagination/rowPaginationFeature.utils.ts#L395)
+Defined in: [features/row-pagination/rowPaginationFeature.utils.ts:432](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-pagination/rowPaginationFeature.utils.ts#L432)
 
 Resolves the total row count used for pagination math.
 
@@ -31,7 +29,7 @@ expansion are reflected before the page slice is applied.
 
 ### table
 
-[`Table_Internal`](../../index/type-aliases/Table_Internal.md)\<`TFeatures`, `TData`\>
+[`Table_Internal`](../../index/interfaces/Table_Internal.md)\<`TFeatures`, `TData`\>
 
 ## Returns
 

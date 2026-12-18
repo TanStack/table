@@ -1,30 +1,38 @@
-import { customElement, state } from 'lit/decorators.js'
-import { LitElement, html } from 'lit'
-import { repeat } from 'lit/directives/repeat.js'
 import {
   FlexRender,
   TableController,
   columnSizingFeature,
   createSortedRowModel,
   rowSortingFeature,
-  sortFns,
+  sortFn_alphanumeric,
+  sortFn_datetime,
+  sortFn_text,
   tableFeatures,
 } from '@tanstack/lit-table'
-import { styleMap } from 'lit/directives/style-map.js'
-import { Ref, createRef, ref } from 'lit/directives/ref.js'
 import { VirtualizerController } from '@tanstack/lit-virtual'
+import { LitElement, html } from 'lit'
+import { customElement, state } from 'lit/decorators.js'
+import { Ref, createRef, ref } from 'lit/directives/ref.js'
+import { repeat } from 'lit/directives/repeat.js'
+import { styleMap } from 'lit/directives/style-map.js'
 import { fetchData } from './makeData.ts'
-import type { Person } from './makeData.ts'
 import type { ColumnDef, SortingState } from '@tanstack/lit-table'
+import type { Person } from './makeData.ts'
 
 const fetchSize = 50
 
-const _features = tableFeatures({
+const features = tableFeatures({
   columnSizingFeature,
   rowSortingFeature,
+  sortedRowModel: createSortedRowModel(),
+  sortFns: {
+    alphanumeric: sortFn_alphanumeric,
+    datetime: sortFn_datetime,
+    text: sortFn_text,
+  },
 })
 
-const columns: Array<ColumnDef<typeof _features, Person>> = [
+const columns: Array<ColumnDef<typeof features, Person>> = [
   {
     accessorKey: 'id',
     header: 'ID',
@@ -69,7 +77,7 @@ const columns: Array<ColumnDef<typeof _features, Person>> = [
 
 @customElement('lit-table-example')
 class LitTableExample extends LitElement {
-  private tableController = new TableController<typeof _features, Person>(this)
+  private tableController = new TableController<typeof features, Person>(this)
 
   private tableContainerRef: Ref = createRef()
 
@@ -139,10 +147,7 @@ class LitTableExample extends LitElement {
   protected render() {
     const table = this.tableController.table(
       {
-        _features,
-        _rowModels: {
-          sortedRowModel: createSortedRowModel(sortFns),
-        },
+        features,
         columns,
         data: this._data,
         state: {
@@ -225,10 +230,12 @@ class LitTableExample extends LitElement {
                           @click="${header.column.getToggleSortingHandler()}"
                         >
                           ${FlexRender({ header })}
-                          ${{
-                            asc: ' 🔼',
-                            desc: ' 🔽',
-                          }[header.column.getIsSorted() as string] ?? null}
+                          ${
+                            {
+                              asc: ' 🔼',
+                              desc: ' 🔽',
+                            }[header.column.getIsSorted() as string] ?? null
+                          }
                         </th>
                       `,
                     )}

@@ -1,7 +1,5 @@
-import clsx from 'clsx'
-
 import { ActionIcon, Flex, Tooltip } from '@mantine/core'
-
+import clsx from 'clsx'
 import classes from './MRT_ColumnPinningButtons.module.css'
 import type { MRT_Column, MRT_RowData, MRT_TableInstance } from '../../types'
 
@@ -38,7 +36,7 @@ export const MRT_ColumnPinningButtons = <TData extends MRT_RowData>({
           <Tooltip label={localization.pinToLeft} withinPortal>
             <ActionIcon
               color="gray"
-              onClick={() => column.pin('left')}
+              onClick={() => column.pin('start')}
               size="md"
               variant="subtle"
             >
@@ -48,7 +46,7 @@ export const MRT_ColumnPinningButtons = <TData extends MRT_RowData>({
           <Tooltip label={localization.pinToRight} withinPortal>
             <ActionIcon
               color="gray"
-              onClick={() => column.pin('right')}
+              onClick={() => column.pin('end')}
               size="md"
               variant="subtle"
             >

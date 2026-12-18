@@ -1,8 +1,13 @@
-import { cloneState, functionalUpdate, isFunction } from '../../utils'
-import type { CellData, RowData, Updater } from '../../types/type-utils'
-import type { TableFeatures } from '../../types/TableFeatures'
-import type { Table_Internal } from '../../types/Table'
+import {
+  cloneState,
+  functionalUpdate,
+  isFunction,
+  setStateSlice,
+} from '../../utils'
 import type { Column_Internal } from '../../types/Column'
+import type { Table_Internal } from '../../types/Table'
+import type { TableFeatures } from '../../types/TableFeatures'
+import type { CellData, RowData, Updater } from '../../types/type-utils'
 import type {
   ColumnFiltersState,
   FilterFn,
@@ -27,8 +32,12 @@ export function getDefaultColumnFiltersState(): ColumnFiltersState {
  * Chooses a built-in filter function from the column's first core row value.
  *
  * Strings use `includesString`, numbers use `inNumberRange`, booleans and
- * objects use `equals`, arrays use `arrIncludes`, and unknown values fall back
- * to `weakEquals`.
+ * objects use `equals`, dates use `inDateRange`, arrays use `arrIncludes`,
+ * and unknown values fall back to `weakEquals`.
+ *
+ * The chosen filter function is looked up in the table's `filterFns`
+ * registry. When it is not registered there, this returns `undefined` and
+ * warns in development instead of substituting a different filter function.
  *
  * @example
  * ```ts
@@ -43,31 +52,46 @@ export function column_getAutoFilterFn<
   const filterFns: Record<string, FilterFn<TFeatures, TData>> | undefined =
     column.table._rowModelFns.filterFns
 
-  const firstRow = column.table.getCoreRowModel().flatRows[0]
+  const rows = column.table.getCoreRowModel().flatRows
+  let value: unknown
 
-  const value = firstRow ? firstRow.getValue(column.id) : undefined
+  // Nullable columns should be inferred from their first available value,
+  // rather than changing filter behavior based on which row happens to lead.
+  for (let i = 0; i < rows.length; i++) {
+    const rowValue = rows[i]!.getValue(column.id)
+    if (rowValue !== null && rowValue !== undefined) {
+      value = rowValue
+      break
+    }
+  }
+
+  let filterFnName: string
 
   if (typeof value === 'string') {
-    return filterFns?.includesString
+    filterFnName = 'includesString'
+  } else if (typeof value === 'number') {
+    filterFnName = 'inNumberRange'
+  } else if (typeof value === 'boolean') {
+    filterFnName = 'equals'
+  } else if (Array.isArray(value)) {
+    filterFnName = 'arrIncludes'
+  } else if (Object.prototype.toString.call(value) === '[object Date]') {
+    filterFnName = 'inDateRange'
+  } else if (value !== null && typeof value === 'object') {
+    filterFnName = 'equals'
+  } else {
+    filterFnName = 'weakEquals'
   }
 
-  if (typeof value === 'number') {
-    return filterFns?.inNumberRange
+  const filterFn = filterFns?.[filterFnName]
+
+  if (process.env.NODE_ENV === 'development' && !filterFn) {
+    console.warn(
+      `filterFn '${filterFnName}' (auto) for column '${column.id}' is not registered`,
+    )
   }
 
-  if (typeof value === 'boolean') {
-    return filterFns?.equals
-  }
-
-  if (value !== null && typeof value === 'object') {
-    return filterFns?.equals
-  }
-
-  if (Array.isArray(value)) {
-    return filterFns?.arrIncludes
-  }
-
-  return filterFns?.weakEquals
+  return filterFn
 }
 
 /**
@@ -98,13 +122,17 @@ export function column_getFilterFn<
       ? column_getAutoFilterFn(column)
       : filterFns?.[column.columnDef.filterFn as string]
 
-  if (process.env.NODE_ENV === 'development' && !filterFn) {
+  if (
+    process.env.NODE_ENV === 'development' &&
+    !filterFn &&
+    column.columnDef.filterFn !== 'auto' // the auto picker warns on its own
+  ) {
     console.warn(
-      `Could not find a valid 'column.filterFn' for column with the ID: ${column.id}.`,
+      `filterFn '${String(column.columnDef.filterFn)}' for column '${column.id}' is not registered`,
     )
   }
 
-  return filterFn
+  return filterFn ?? undefined
 }
 
 /**
@@ -277,7 +305,7 @@ export function table_setColumnFilters<
     })
   }
 
-  table.options.onColumnFiltersChange?.(updateFn)
+  setStateSlice(table, 'columnFilters', updateFn)
 }
 
 /**
@@ -305,7 +333,12 @@ export function table_resetColumnFilters<
 /**
  * Returns whether a filter value should be removed from filter state.
  *
- * This checks the filter function's `autoRemove` hook and built-in empty-value rules.
+ * `undefined` always removes: it is the universal "clear this filter"
+ * sentinel used by `setFilterValue(undefined)` and functional updaters. For
+ * any other value, a filter function's `autoRemove` hook is authoritative
+ * when provided, so custom filter functions can keep values (such as empty
+ * strings) that the default heuristic would drop. Without an `autoRemove`
+ * hook, empty strings are removed.
  *
  * @example
  * ```ts
@@ -321,11 +354,13 @@ export function shouldAutoRemoveFilter<
   value?: any,
   column?: Column_Internal<TFeatures, TData, TValue>,
 ) {
-  return (
-    (filterFn && filterFn.autoRemove
-      ? filterFn.autoRemove(value, column)
-      : false) ||
-    typeof value === 'undefined' ||
-    (typeof value === 'string' && !value)
-  )
+  if (typeof value === 'undefined') {
+    return true
+  }
+
+  if (filterFn?.autoRemove) {
+    return !!filterFn.autoRemove(value, column as any)
+  }
+
+  return typeof value === 'string' && !value
 }

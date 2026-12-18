@@ -1,25 +1,54 @@
 ---
-title: Migrating to TanStack Table v9 (Angular)
+title: Migrating to TanStack Table V9 (Angular)
 ---
 
-## What's New in TanStack Table v9
+## What's New in TanStack Table V9
 
-TanStack Table v9 is a major release that introduces significant architectural improvements while maintaining the core table logic you're familiar with. Here are the key changes:
+TanStack Table V9 delivers major performance improvements, hundreds of bug fixes, new and refreshed features, and optional helpers for composing and managing tables. Despite the scale of the release, the headless model, core table logic, column definitions, and rendering patterns remain familiar. Here are the key changes:
 
-### 1. Tree-shaking
+### 1. Better Performance
 
-- **Features are tree-shakeable**: Features are now treated as plugins—import only what you use. If your table only needs sorting, you won't ship filtering, pagination, or other feature code. Bundlers can eliminate unused code, so for smaller tables you can expect a meaningfully smaller bundle compared to v8. This also lets TanStack Table add features over time without bloating everyone's bundles.
-- **Row models and their functions are refactored**: Row model factories (`createFilteredRowModel`, `createSortedRowModel`, etc.) now accept their processing functions (`filterFns`, `sortFns`, `aggregationFns`) as parameters. This enables tree-shaking of the functions themselves—if you use a custom filter, you don't pay for built-in filters you never use.
+- **Lower memory usage**: The core architecture now shares more behavior across table objects, with some large-table scenarios seeing up to 90% memory savings.
+- **Faster client-side row models**: Sorting, filtering, and aggregation paths have improved algorithms and memoization, with many scenarios seeing up to 40-70% speed improvements.
+- **Better column resizing performance**: The same architectural and memoization work also speeds up column resizing.
 
-### 2. State Management
+### 2. State Management Overhaul
 
-- **Uses TanStack Store**: The internal state system has been rebuilt on [TanStack Store](https://tanstack.com/store), providing a reactive, framework-agnostic foundation.
-- **Opt-in subscriptions instead of memo hacks**: In Angular, table atoms are backed by signals. Use `computed(...)` when you want selector-style derivation or custom equality, and keep reads scoped to the state you actually need.
+- **TanStack Store foundation**: The internal state system has been rebuilt on [TanStack Store](https://tanstack.com/store), providing a reactive, framework-agnostic foundation.
+- **Angular signal integration**: Table atoms are backed by signals. Use `computed(...)` when you want selector-style derivation or custom equality, and keep reads scoped to the state you actually need.
+- **External state remains supported**: You can still use `state` plus `on[State]Change` by owning slices with Angular signals.
 
-### 3. Composability
+### 3. Type-Safety Improvements
 
-- **`tableOptions`**: New utilities let you compose and share table configurations. Define `_features`, `_rowModels`, and default options once, then reuse them across tables or pass them through `createTableHook`.
-- **`createTableHook`** (optional, advanced): Create reusable, strongly typed Angular table factories with pre-bound features, row models, default options, and component registries.
+- **New and revamped type helpers**: There are helpers for defining columns, custom filters, sorts, aggregations, column and table meta, shared table options and components, and more.
+- **Per-table meta types**: `tableMeta`, `columnMeta`, and `filterMeta` slots let you type meta for a specific table instead of globally augmenting shared interfaces. **No more global declaration merging required!**
+- **Feature-gated APIs**: APIs only exist when their feature is registered, and `tableFeatures()` validates feature prerequisites at the type level.
+
+### 4. Tree Shaking and Extensibility
+
+- **Import only the features you use**: Tables that only need sorting do not ship filtering, pagination, or other unused feature code.
+- **Tree-shakeable row models and functions**: Row model factories and `filterFns` / `sortFns` / `aggregationFns` now live on `tableFeatures()`, so unused processing code can be dropped.
+- **Custom features use the same system**: Your own feature plugins can register state, options, and APIs alongside the built-in features. See the [Custom Features Guide](./custom-features.md).
+
+### 5. Composability
+
+- **`tableOptions`**: Compose reusable table configuration, including features, row models, and default options.
+- **`createTableHook`**: Create reusable, strongly typed Angular table factories with pre-bound features, row models, default options, and component registries.
+
+### 6. New and Refreshed Features
+
+- **New Features**
+  - **Cell Selection**: `cellSelectionFeature` adds spreadsheet-style rectangular cell range selection, with drag, Shift-extend, and multiple disjoint ranges. See the [Cell Selection Guide](./cell-selection.md).
+  - **Cell Spanning**: `cellSpanningFeature` merges body cells across rows and columns (`spanRows` / `spanColumns`, with span-aware cell selection), and header groups now compute `header.rowSpan` so shallow columns can span header rows. See the [Cell Spanning Guide](./cell-spanning.md).
+- **Refreshed Features**
+  - **More capable features**: Aggregation, Row Selection, Column Pinning, and Column Resizing have all been made more feature rich (multiple aggregation definitions per column, Shift range selection, logical `start`/`end` pinning, and more).
+  - **New core APIs**: New table and row APIs (like `table.getMaxSubRowDepth()`, `row.getDisplayIndex()`) round out the core feature set.
+
+### 7. Modern Builds
+
+- **ESM-only**: UMD and CJS builds have been dropped. Packages ship as modern ESM.
+- **TypeScript target `ES2022`**: Compiled output now targets ES2022.
+- **Smaller install size**: Published packages no longer ship `src` or source maps, which reduces install footprint.
 
 ### The Good News: Most Upgrades Are Opt-in
 
@@ -28,19 +57,7 @@ While v9 is a significant upgrade, **you don't have to adopt everything at once*
 - **Don't want to think about tree-shaking yet?** You can start with `stockFeatures` to include most commonly used features.
 - **Your table markup is largely unchanged.** How you render `<table>`, `<thead>`, `<tr>`, `<td>`, etc. remains the same.
 
-The main change is **how you define a table** with the Angular adapter — specifically the new `_features` and `_rowModels` options.
-
----
-
-## Quick Legacy Migration
-
-Angular does **not** ship a legacy API.
-
-If you're migrating an Angular project from TanStack Table v8 to v9, you will migrate directly to the v9 Angular adapter APIs (`injectTable`, `_features`, and `_rowModels`).
-
----
-
-The rest of this guide focuses on migrating to the full v9 API and taking advantage of its features.
+The main change is **how you define a table** with the Angular adapter, specifically the new `features` option and how row model factories are registered inside it.
 
 ## Core Breaking Changes
 
@@ -64,132 +81,119 @@ const v9Table = injectTable(() => ({
 }))
 ```
 
-> Note: `injectTable` evaluates your initializer whenever any Angular signal read inside of it changes.
-> Keep expensive/static values (like `columns`, `_features`, and `_rowModels`) as stable references outside the initializer.
+> [!NOTE]
+> `injectTable` evaluates your initializer whenever any Angular signal read inside of it changes.
+> Keep expensive/static values (like `columns` and `features`) as stable references outside the initializer.
 
-### New Required Options: `_features` and `_rowModels`
+### New Required `features` Table Option
 
-In v9, you must explicitly declare which features and row models your table uses:
+In Table V9, you must explicitly declare which features your table uses. Features, Row Models, and Row Model processing "Fns" are defined on the new `features` table option.
+
+In Table V8, all features were bundled and included in the table setup. In Table V9, you import only what you need.
 
 ```ts
-// v8
-import { createAngularTable, getCoreRowModel } from '@tanstack/angular-table'
+// Table V8
+import {
+  createAngularTable,
+  getCoreRowModel,
+  getSortedRowModel,
+  sortingFns,
+} from '@tanstack/angular-table'
 
 const v8Table = createAngularTable(() => ({
   columns,
   data: data(),
   getCoreRowModel: getCoreRowModel(),
+  getSortedRowModel: getSortedRowModel(),
+  sortingFns,
 }))
 
-// v9
+// Table V9
 import {
+  createSortedRowModel,
   injectTable,
+  rowSortingFeature,
+  sortFns,
   tableFeatures,
 } from '@tanstack/angular-table'
 
-const _features = tableFeatures({}) // Empty = core feaFtures only
+// All table options that concern including code modules (features, row models, Fns, etc.)
+const features = tableFeatures({
+  rowSortingFeature, // new - import and pass the feature you want to use
+  sortedRowModel: createSortedRowModel(), // now row models are defined on the features object
+  sortFns, // now Fns are defined on the features object
+  // ...more features, row models, etc.
+})
 
 // Define stable references outside the initializer
 const v9Table = injectTable(() => ({
-  _features,
-  _rowModels: {}, // Core row model is automatic
+  features, // new required option
   columns: this.columns,
   data: this.data(),
 }))
 ```
 
----
+#### Shortcut: Use `stockFeatures` for Table V8-like Behavior
 
-## The `_features` Option
-
-Features control what table functionality is available. In v8, all features were bundled. In v9, you import only what you need.
-
-### Importing Individual Features
-
-```ts
-import {
-  tableFeatures,
-  // Import only the features you need
-  columnFilteringFeature,
-  rowSortingFeature,
-  rowPaginationFeature,
-  columnVisibilityFeature,
-  rowSelectionFeature,
-} from '@tanstack/angular-table'
-
-// Create a features object (define this outside your injectTable initializer for stable reference)
-const _features = tableFeatures({
-  columnFilteringFeature,
-  rowSortingFeature,
-  rowPaginationFeature,
-  columnVisibilityFeature,
-  rowSelectionFeature,
-})
-```
-
-### Using `stockFeatures` for v8-like Behavior
-
-If you want all features without thinking about it (like v8), import `stockFeatures`:
+If you want all features without thinking about it (like Table V8), import `stockFeatures`:
 
 ```ts
 import { injectTable, stockFeatures } from '@tanstack/angular-table'
 
 class TableCmp {
   readonly table = injectTable(() => ({
-    _features: stockFeatures, // All features included
-    _rowModels: { /* ... */ },
+    features: stockFeatures, // All features included - just like Table V8
     columns: this.columns,
     data: this.data(),
   }))
 }
 ```
 
-### Available Features
+#### Available Features
 
-| Feature | Import Name |
-|---------|-------------|
-| Column Filtering | `columnFilteringFeature` |
-| Global Filtering | `globalFilteringFeature` |
-| Row Sorting | `rowSortingFeature` |
-| Row Pagination | `rowPaginationFeature` |
-| Row Selection | `rowSelectionFeature` |
-| Row Expanding | `rowExpandingFeature` |
-| Row Pinning | `rowPinningFeature` |
-| Column Pinning | `columnPinningFeature` |
+| Feature           | Import Name               |
+| ----------------- | ------------------------- |
+| Column Faceting   | `columnFacetingFeature`   |
+| Column Filtering  | `columnFilteringFeature`  |
+| Column Grouping   | `columnGroupingFeature`   |
+| Column Ordering   | `columnOrderingFeature`   |
+| Column Pinning    | `columnPinningFeature`    |
+| Column Resizing   | `columnResizingFeature`   |
+| Column Sizing     | `columnSizingFeature`     |
 | Column Visibility | `columnVisibilityFeature` |
-| Column Ordering | `columnOrderingFeature` |
-| Column Sizing | `columnSizingFeature` |
-| Column Resizing | `columnResizingFeature` |
-| Column Grouping | `columnGroupingFeature` |
-| Column Faceting | `columnFacetingFeature` |
+| Global Filtering  | `globalFilteringFeature`  |
+| Row Aggregation   | `rowAggregationFeature`   |
+| Row Expanding     | `rowExpandingFeature`     |
+| Row Pagination    | `rowPaginationFeature`    |
+| Row Pinning       | `rowPinningFeature`       |
+| Row Selection     | `rowSelectionFeature`     |
+| Row Sorting       | `rowSortingFeature`       |
 
----
+### Row Model Factories
 
-## The `_rowModels` Option
+Row models are the functions that process your data (filtering, sorting, pagination, etc.). In Table V9, row model factories and their `*Fns` registries move from a separate `rowModels` option into `tableFeatures`. Row model slots are type-checked, so each row model must be specified after its associated feature in the same `tableFeatures` call.
 
-Row models are the functions that process your data (filtering, sorting, pagination, etc.). In v9, they're configured via `_rowModels` instead of `get*RowModel` options.
+#### Migration Mapping
 
-### Migration Mapping
+| Table V8 Option            | Table V9 `tableFeatures` Slot | Table V9 Factory Function     |
+| -------------------------- | ----------------------------- | ----------------------------- |
+| `getCoreRowModel()`        | (automatic)                   | Not needed, always included   |
+| `getFilteredRowModel()`    | `filteredRowModel`            | `createFilteredRowModel()`    |
+| `getSortedRowModel()`      | `sortedRowModel`              | `createSortedRowModel()`      |
+| `getPaginationRowModel()`  | `paginatedRowModel`           | `createPaginatedRowModel()`   |
+| `getExpandedRowModel()`    | `expandedRowModel`            | `createExpandedRowModel()`    |
+| `getGroupedRowModel()`     | `groupedRowModel`             | `createGroupedRowModel()`     |
+| `getFacetedRowModel()`     | `facetedRowModel`             | `createFacetedRowModel()`     |
+| `getFacetedMinMaxValues()` | `facetedMinMaxValues`         | `createFacetedMinMaxValues()` |
+| `getFacetedUniqueValues()` | `facetedUniqueValues`         | `createFacetedUniqueValues()` |
 
-| v8 Option | v9 `_rowModels` Key | v9 Factory Function |
-|-----------|---------------------|---------------------|
-| `getCoreRowModel()` | (automatic) | Not needed — always included |
-| `getFilteredRowModel()` | `filteredRowModel` | `createFilteredRowModel(filterFns)` |
-| `getSortedRowModel()` | `sortedRowModel` | `createSortedRowModel(sortFns)` |
-| `getPaginationRowModel()` | `paginatedRowModel` | `createPaginatedRowModel()` |
-| `getExpandedRowModel()` | `expandedRowModel` | `createExpandedRowModel()` |
-| `getGroupedRowModel()` | `groupedRowModel` | `createGroupedRowModel(aggregationFns)` |
-| `getFacetedRowModel()` | `facetedRowModel` | `createFacetedRowModel()` |
-| `getFacetedMinMaxValues()` | `facetedMinMaxValues` | `createFacetedMinMaxValues()` |
-| `getFacetedUniqueValues()` | `facetedUniqueValues` | `createFacetedUniqueValues()` |
+The `filterFns`, `sortFns`, and `aggregationFns` objects are now registered as named slots on `tableFeatures` rather than passed as arguments to the factory functions.
 
-### Key Change: Row Model Functions Now Accept Parameters
-
-Several row model factories now accept their processing functions as parameters. This enables better tree-shaking and explicit configuration:
+#### Key Change: Row Model Factories and Fn Registries Move into `tableFeatures`
 
 ```ts
 import {
-  injectTable,
+  tableFeatures,
   createFilteredRowModel,
   createSortedRowModel,
   createGroupedRowModel,
@@ -199,27 +203,36 @@ import {
   aggregationFns, // Built-in aggregation functions
 } from '@tanstack/angular-table'
 
+const features = tableFeatures({
+  columnFilteringFeature,
+  rowSortingFeature,
+  rowAggregationFeature,
+  columnGroupingFeature,
+  rowPaginationFeature,
+  filteredRowModel: createFilteredRowModel(),
+  sortedRowModel: createSortedRowModel(),
+  groupedRowModel: createGroupedRowModel(),
+  paginatedRowModel: createPaginatedRowModel(),
+  filterFns,
+  sortFns,
+  aggregationFns,
+})
+
 class TableCmp {
   readonly table = injectTable(() => ({
-    _features,
-    _rowModels: {
-      filteredRowModel: createFilteredRowModel(filterFns),
-      sortedRowModel: createSortedRowModel(sortFns),
-      groupedRowModel: createGroupedRowModel(aggregationFns),
-      paginatedRowModel: createPaginatedRowModel(),
-    },
+    features,
     columns: this.columns,
     data: this.data(),
   }))
 }
 ```
 
-### Full Migration Example
+#### Full Migration Example
 
 ```ts
 // v8
 import {
-  injectTable,
+  createAngularTable,
   getCoreRowModel,
   getFilteredRowModel,
   getSortedRowModel,
@@ -253,23 +266,68 @@ import {
   sortFns,
 } from '@tanstack/angular-table'
 
-const _features = tableFeatures({
+const features = tableFeatures({
   columnFilteringFeature,
   rowSortingFeature,
   rowPaginationFeature,
+  filteredRowModel: createFilteredRowModel(),
+  sortedRowModel: createSortedRowModel(),
+  paginatedRowModel: createPaginatedRowModel(),
+  filterFns,
+  sortFns,
 })
 
 const v9Table = injectTable(() => ({
-  _features,
-  _rowModels: {
-    filteredRowModel: createFilteredRowModel(filterFns),
-    sortedRowModel: createSortedRowModel(sortFns),
-    paginatedRowModel: createPaginatedRowModel(),
-  },
+  features,
   columns,
   data: data(),
 }))
 ```
+
+#### Prefer Individual Fn Imports Over Full Registries
+
+The `filterFns`, `sortFns`, and `aggregationFns` registry exports are now deprecated in favor of importing individual `filterFn_*`, `sortFn_*`, and `aggregationFn_*` functions and registering only the ones you use (or passing functions directly in column definitions with no registration at all). The full registries still work, but spreading them puts every built-in function in your bundle. String names, including the default `'auto'`, only resolve functions you have registered.
+
+```ts
+// Before: registers every built-in function
+import { filterFns, sortFns } from '@tanstack/angular-table'
+
+const features = tableFeatures({
+  // ...other features and row models
+  filterFns,
+  sortFns,
+})
+
+// After: registers only the functions you use
+import {
+  filterFn_includesString,
+  sortFn_alphanumeric,
+  sortFn_text,
+} from '@tanstack/angular-table'
+
+const features = tableFeatures({
+  // ...other features and row models
+  filterFns: { includesString: filterFn_includesString },
+  sortFns: { alphanumeric: sortFn_alphanumeric, text: sortFn_text },
+})
+```
+
+### Instance Methods Must Be Called on Their Instance
+
+In v9, methods on rows, cells, columns, headers, and similar table objects are shared on the object's prototype instead of being created as arrow functions on each object. This improves memory usage, but it means destructuring those methods loses the `this` context they need to operate on the instance.
+
+```ts
+// v8 - worked because getValue closed over the row object
+const { getValue } = row
+const value = getValue('name')
+
+// v9 - call the method on the instance
+const value = row.getValue('name')
+```
+
+This applies to row, cell, column, header, and related instance APIs, but not to the table instance itself. Audit code that destructures methods from table objects or passes them around as bare callbacks. Prefer calling them through the original object, for example `row.getValue('name')`, `cell.getContext()`, `column.getCanSort()`, or `header.getContext()`.
+
+Because these methods now live on the prototype, they also do not appear as own properties in `Object.keys(instance)`, object spread, or `JSON.stringify`. A shallow clone like `{ ...row }` copies row data but does not copy row methods. The methods are still callable normally because JavaScript looks them up through the prototype chain.
 
 ---
 
@@ -278,7 +336,7 @@ const v9Table = injectTable(() => ({
 ### Accessing State
 
 In v8, you accessed state via `table.getState()`. In v9, read the specific
-state slice from `table.atoms.<slice>.get()` where possible. Use `table.state`
+state slice from `table.atoms.<slice>.get()` where possible. Use `table.store.get()`
 when you need the full flat state shape, such as debug JSON.
 
 ```ts
@@ -291,9 +349,9 @@ const { sorting, pagination } = v8
 const sorting = table.atoms.sorting.get()
 const pagination = table.atoms.pagination.get()
 
-// v9 - full-state flat proxy
-const fullState = table.state
-const v9 = table.state
+// v9 - full-state flat snapshot
+const fullState = table.store.get()
+const v9 = table.store.get()
 const { sorting: v9Sorting, pagination: v9Pagination } = v9
 ```
 
@@ -311,8 +369,7 @@ import { shallow } from '@tanstack/angular-table'
 
 class TableCmp {
   readonly table = injectTable(() => ({
-    _features,
-    _rowModels: { /* ... */ },
+    features,
     columns: this.columns,
     data: this.data(),
   }))
@@ -320,7 +377,9 @@ class TableCmp {
   // Use computed when deriving from a slice or applying equality.
   private readonly pagination = computed(
     () => this.table.atoms.pagination.get(),
-    { equal: shallow },
+    {
+      equal: shallow,
+    },
   )
 
   constructor() {
@@ -342,17 +401,15 @@ import { shallow } from '@tanstack/angular-table'
 
 class TableCmp {
   readonly table = injectTable(() => ({
-    _features,
-    _rowModels: { /* ... */ },
+    features,
     columns: this.columns,
     data: this.data(),
   }))
 
   // Provide an equality function for object slices
-  readonly pagination = computed(
-    () => this.table.atoms.pagination.get(),
-    { equal: shallow },
-  )
+  readonly pagination = computed(() => this.table.atoms.pagination.get(), {
+    equal: shallow,
+  })
 
   constructor() {
     effect(() => {
@@ -366,7 +423,7 @@ class TableCmp {
 
 ### Controlled State
 
-Controlled state patterns are pretty the same as v8:
+The v8-style `state` + `on[State]Change` controlled state patterns still work and remain convenient for simple integrations. For new v9 code, prefer owning state slices with external atoms via the new `atoms` table option (created with `createAtom` from `@tanstack/angular-store`), which give you fine-grained subscriptions without mirroring state through Angular signals. See the [External Atoms section of the Table State Guide](./table-state#external-atoms) and the [Basic External Atoms example](../examples/basic-external-atoms).
 
 ```ts
 import { signal } from '@angular/core'
@@ -377,8 +434,7 @@ class TableCmp {
   readonly pagination = signal<PaginationState>({ pageIndex: 0, pageSize: 10 })
 
   readonly table = injectTable(() => ({
-    _features,
-    _rowModels: { /* ... */ },
+    features,
     columns: this.columns,
     data: this.data(),
     state: {
@@ -399,6 +455,162 @@ class TableCmp {
 }
 ```
 
+The v8-style `onStateChange` callback is no longer part of the v9 table state model. Use per-slice `on[State]Change` callbacks or subscribe to the table store when you need to listen to all state changes.
+
+```ts
+const unsubscribe = this.table.store.subscribe((state) => {
+  console.log(state)
+})
+```
+
+---
+
+## Feature-by-Feature Breaking Changes
+
+### Sorting
+
+Sorting-related APIs have been renamed for consistency:
+
+| v8                                | v9                       |
+| --------------------------------- | ------------------------ |
+| `sortingFn` (column def option)   | `sortFn`                 |
+| `column.getSortingFn()`           | `column.getSortFn()`     |
+| `column.getAutoSortingFn()`       | `column.getAutoSortFn()` |
+| `SortingFn` type                  | `SortFn` type            |
+| `SortingFns` interface            | `SortFns` interface      |
+| `sortingFns` (built-in functions) | `sortFns`                |
+
+Update your column definitions.
+
+### Column Pinning
+
+V9 changes column pinning to use logical `start`/`end` terminology instead of the physical `left`/`right` terminology used in V8. In LTR languages/layouts, `start` usually corresponds to left and `end` to right; in RTL languages/layouts, `start` usually corresponds to right and `end` to left. There are no deprecated aliases.
+
+| V8                                   | V9                                   |
+| ------------------------------------ | ------------------------------------ |
+| `columnPinning.left`                 | `columnPinning.start`                |
+| `columnPinning.right`                | `columnPinning.end`                  |
+| `column.pin('left')`                 | `column.pin('start')`                |
+| `column.pin('right')`                | `column.pin('end')`                  |
+| `column.getIsPinned() === 'left'`    | `column.getIsPinned() === 'start'`   |
+| `column.getIsPinned() === 'right'`   | `column.getIsPinned() === 'end'`     |
+| `row.getLeftVisibleCells()`          | `row.getStartVisibleCells()`         |
+| `row.getRightVisibleCells()`         | `row.getEndVisibleCells()`           |
+| `table.getLeftHeaderGroups()`        | `table.getStartHeaderGroups()`       |
+| `table.getRightHeaderGroups()`       | `table.getEndHeaderGroups()`         |
+| `table.getLeftLeafColumns()`         | `table.getStartLeafColumns()`        |
+| `table.getRightLeafColumns()`        | `table.getEndLeafColumns()`          |
+| `table.getLeftVisibleLeafColumns()`  | `table.getStartVisibleLeafColumns()` |
+| `table.getRightVisibleLeafColumns()` | `table.getEndVisibleLeafColumns()`   |
+| `table.getLeftTotalSize()`           | `table.getStartTotalSize()`          |
+| `table.getRightTotalSize()`          | `table.getEndTotalSize()`            |
+| `column.getStart('left')`            | `column.getStart('start')`           |
+| `column.getAfter('right')`           | `column.getAfter('end')`             |
+| `column.getIndex('left')`            | `column.getIndex('start')`           |
+| `column.getIndex('right')`           | `column.getIndex('end')`             |
+
+This rename is about logical table regions, not automatic DOM direction handling. For sticky column pinning, prefer CSS logical properties like `insetInlineStart` and `insetInlineEnd`. The `columnResizeDirection` table option is unchanged.
+
+The `enablePinning` option has also been split into separate options:
+
+```ts
+// v8
+enablePinning: true
+
+// v9
+enableColumnPinning: true
+enableRowPinning: true
+```
+
+### Column Sizing vs. Column Resizing Split
+
+In v8, column sizing and resizing were combined in a single feature. In v9, they've been split into separate features for better tree-shaking.
+
+| v8                                | v9                                              |
+| --------------------------------- | ----------------------------------------------- |
+| `ColumnSizing` (combined feature) | `columnSizingFeature` + `columnResizingFeature` |
+| `columnSizingInfo` state          | `columnResizing` state                          |
+| `setColumnSizingInfo()`           | `setColumnResizing()`                           |
+| `onColumnSizingInfoChange` option | `onColumnResizingChange` option                 |
+
+If you only need column sizing (fixed widths) without interactive resizing, you can import just `columnSizingFeature`. If you need drag-to-resize functionality, import both.
+
+### Grouping and Aggregation
+
+Aggregation is now its own feature, independent from column grouping. `stockFeatures` still includes both, so tables using it need no feature-registration change. If you declare features explicitly, add `rowAggregationFeature` whenever columns use `aggregationFn`, `aggregatedCell`, `getAggregationValue`, or `cell.getIsAggregated`. Add `columnGroupingFeature` and `groupedRowModel` only when you also group rows.
+
+```ts
+const features = tableFeatures({
+  rowAggregationFeature,
+  columnGroupingFeature, // only for grouped rows
+  groupedRowModel: createGroupedRowModel(),
+  aggregationFns: { sum: aggregationFn_sum },
+})
+```
+
+Custom aggregation callables have changed to context-based definitions:
+
+```ts
+// Table V8/earlier V9 betas
+const total = (columnId, leafRows, childRows) =>
+  leafRows.reduce((sum, row) => sum + row.getValue(columnId), 0)
+
+// Current V9
+const total = constructAggregationFn({
+  aggregate: ({ rows, getValue }) =>
+    rows.reduce((sum, row) => sum + Number(getValue(row)), 0),
+})
+```
+
+The old per-function choice between `childRows` and `leafRows` is replaced by a single depth-selected `context.rows`, controlled by the `maxAggregationDepth` column option. The default (`0`) preserves V8's direct-child grouped aggregation; use `Infinity` to aggregate terminal leaf rows.
+
+`column.getAggregationValue()` now takes a single options object instead of positional arguments:
+
+```ts
+// Table V8/earlier V9 betas
+column.getAggregationValue(rows, maxDepth)
+
+// Current V9
+column.getAggregationValue({ rows, maxDepth })
+```
+
+`column.getAggregationFn()` is now `column.getAggregationFns()` because a column can run multiple definitions, and the old callable `AggregationFn`/`CreatedAggregationFn` types are replaced by `AggregationFnDef`.
+
+See the [Grouping Guide](./grouping) and the [Aggregation Guide](./aggregation) for full documentation of the new capabilities.
+
+### Row Selection
+
+> [!WARNING]
+> **Minor breaking change:** `row.getToggleSelectedHandler()` now enables inclusive Shift range selection by default when `rowSelectionFeature` is enabled. Existing checkboxes or rows wired through this handler establish an anchor on an ordinary interaction and select or deselect the current display-order range on a Shift interaction. Direct `row.toggleSelected()` calls are unchanged.
+>
+> Set `enableRowRangeSelection: false` to preserve the previous non-range handler behavior. The handler must receive an event that exposes Shift directly or through `nativeEvent`; see [Shift Range Selection](./row-selection.md#shift-range-selection).
+
+The "some rows selected" checks were simplified to mean "at least one row is selected":
+
+| API                                 | v8                                                  | v9                                            |
+| ----------------------------------- | --------------------------------------------------- | --------------------------------------------- |
+| `table.getIsSomeRowsSelected()`     | `true` when some but not all rows are selected      | `true` when at least one row is selected      |
+| `table.getIsSomePageRowsSelected()` | `true` when some but not all page rows are selected | `true` when at least one page row is selected |
+
+In v8 these returned `false` once every row was selected; in v9 they stay `true`. If you use them to drive an indeterminate "select all" checkbox, gate the indeterminate state on the matching all-selected check so it clears at full selection:
+
+`getIsSomeRowsSelected() && !getIsAllRowsSelected()`
+
+### Row and Internal API Changes
+
+Some row APIs have changed from private to public:
+
+| v8                                       | v9                                     |
+| ---------------------------------------- | -------------------------------------- |
+| `row._getAllCellsByColumnId()` (private) | `row.getAllCellsByColumnId()` (public) |
+
+All other internal APIs prefixed with `_` have been removed. If you were using any of these, use their public equivalents.
+
+- Removed: `table._getPinnedRows()`
+- Removed: `table._getFacetedRowModel()`
+- Removed: `table._getFacetedMinMaxValues()`
+- Removed: `table._getFacetedUniqueValues()`
+
 ---
 
 ## Column Helper Changes
@@ -412,10 +624,14 @@ import { createColumnHelper } from '@tanstack/angular-table'
 const columnHelperV8 = createColumnHelper<Person>()
 
 // v9
-import { createColumnHelper, tableFeatures, rowSortingFeature } from '@tanstack/angular-table'
+import {
+  createColumnHelper,
+  tableFeatures,
+  rowSortingFeature,
+} from '@tanstack/angular-table'
 
-const _features = tableFeatures({ rowSortingFeature })
-const columnHelperV9 = createColumnHelper<typeof _features, Person>()
+const features = tableFeatures({ rowSortingFeature })
+const columnHelperV9 = createColumnHelper<typeof features, Person>()
 ```
 
 ### New `columns()` Helper Method
@@ -423,7 +639,7 @@ const columnHelperV9 = createColumnHelper<typeof _features, Person>()
 v9 adds a `columns()` helper for better type inference when wrapping column arrays.
 
 ```ts
-const columnHelper = createColumnHelper<typeof _features, Person>()
+const columnHelper = createColumnHelper<typeof features, Person>()
 
 // Wrap your columns array for better type inference
 const columns = columnHelper.columns([
@@ -449,14 +665,23 @@ const columns = columnHelper.columns([
 When using `createTableHook`, you get a pre-bound `createAppColumnHelper` that only requires `TData`:
 
 ```ts
-import { createTableHook, tableFeatures, rowSortingFeature } from '@tanstack/angular-table'
+import {
+  createTableHook,
+  tableFeatures,
+  rowSortingFeature,
+  createSortedRowModel,
+  sortFns,
+} from '@tanstack/angular-table'
 
-const { injectAppTable, createAppColumnHelper } = createTableHook({
-  _features: tableFeatures({ rowSortingFeature }),
-  _rowModels: { /* ... */ },
+const features = tableFeatures({
+  rowSortingFeature,
+  sortedRowModel: createSortedRowModel(),
+  sortFns,
 })
 
-// TFeatures is already bound — only need TData!
+const { injectAppTable, createAppColumnHelper } = createTableHook({ features })
+
+// TFeatures is already bound, only need TData!
 const columnHelper = createAppColumnHelper<Person>()
 ```
 
@@ -497,7 +722,7 @@ When a component is rendered through the FlexRender directives, you can also acc
 
 If you need to render an Angular component with explicit configuration (custom `inputs`, `outputs`, `injector`, and Angular v20+ creation-time `bindings`/`directives`), return a `flexRenderComponent(Component, options)` wrapper from your column definition.
 
-For complete rendering details (including component rendering, `TemplateRef`, `flexRenderComponent`, and context helpers), see the [Rendering components Guide](./rendering.md).
+For complete rendering details (including component rendering, `TemplateRef`, `flexRenderComponent`, and context helpers), see the [FlexRender Guide](./flex-render).
 
 ---
 
@@ -508,13 +733,20 @@ The `tableOptions()` helper provides type-safe composition of table options. It'
 ### Basic Usage
 
 ```ts
-import { injectTable, tableOptions, tableFeatures, rowSortingFeature } from '@tanstack/angular-table'
-import { isDevMode } from '@angular/core';
+import { isDevMode } from '@angular/core'
+import {
+  injectTable,
+  tableOptions,
+  tableFeatures,
+  rowSortingFeature,
+} from '@tanstack/angular-table'
+
+const features = tableFeatures({ rowSortingFeature })
 
 // Create a reusable options object with features pre-configured
 const baseOptions = tableOptions({
-  _features: tableFeatures({ rowSortingFeature }),
-  debugTable: isDevMode()
+  features,
+  debugTable: isDevMode(),
 })
 
 class TableCmp {
@@ -522,14 +754,13 @@ class TableCmp {
     ...baseOptions,
     columns: this.columns,
     data: this.data(),
-    _rowModels: {},
   }))
 }
 ```
 
 ### Composing Partial Options
 
-`tableOptions()` allows you to omit certain required fields (like `data`, `columns`, or `_features`) when creating partial configurations:
+`tableOptions()` lets you omit required fields (like `data`, `columns`, or `features`) when creating partial configurations:
 
 ```ts
 import {
@@ -543,27 +774,24 @@ import {
   sortFns,
 } from '@tanstack/angular-table'
 
-// Partial options without data or columns
-const featureOptions = tableOptions({
-  _features: tableFeatures({
-    rowSortingFeature,
-    columnFilteringFeature,
-  }),
-  _rowModels: {
-    sortedRowModel: createSortedRowModel(sortFns),
-    filteredRowModel: createFilteredRowModel(filterFns),
-  },
+const features = tableFeatures({
+  rowSortingFeature,
+  columnFilteringFeature,
+  sortedRowModel: createSortedRowModel(),
+  filteredRowModel: createFilteredRowModel(),
+  sortFns,
+  filterFns,
 })
+
+// Partial options without data or columns
+const featureOptions = tableOptions({ features })
 ```
 
 ```ts
-import { injectTable, tableOptions, createPaginatedRowModel } from '@tanstack/angular-table'
+import { injectTable, tableOptions } from '@tanstack/angular-table'
 
-// Another partial without _features (inherits from spread)
+// Another partial (inherits features from spread)
 const paginationDefaults = tableOptions({
-  _rowModels: {
-    paginatedRowModel: createPaginatedRowModel(),
-  },
   initialState: {
     pagination: { pageIndex: 0, pageSize: 25 },
   },
@@ -595,13 +823,15 @@ import {
   sortFns,
 } from '@tanstack/angular-table'
 
-const sharedOptions = tableOptions({
-  _features: tableFeatures({ rowSortingFeature, rowPaginationFeature }),
-  _rowModels: {
-    sortedRowModel: createSortedRowModel(sortFns),
-    paginatedRowModel: createPaginatedRowModel(),
-  },
+const features = tableFeatures({
+  rowSortingFeature,
+  rowPaginationFeature,
+  sortedRowModel: createSortedRowModel(),
+  paginatedRowModel: createPaginatedRowModel(),
+  sortFns,
 })
+
+const sharedOptions = tableOptions({ features })
 
 const { injectAppTable } = createTableHook(sharedOptions)
 ```
@@ -610,68 +840,11 @@ const { injectAppTable } = createTableHook(sharedOptions)
 
 ## `createTableHook`: Composable Table Patterns
 
-**This is an advanced, optional feature.** You don't need to use `createTableHook`—`injectTable` is sufficient for most use cases.
+**This is an advanced, optional feature.** You don't need to use `createTableHook`; `injectTable` is sufficient for most use cases.
 
 For applications with multiple tables sharing the same configuration, `createTableHook` lets you define features, row models, and reusable components once.
 
-For full setup and patterns, see the [Table composition Guide](./table-composition.md).
-
----
-
-## Other Breaking Changes
-
-### Column Pinning Option Split
-
-The `enablePinning` option has been split into separate options:
-
-```ts
-// v8
-enablePinning: true
-
-// v9
-enableColumnPinning: true
-enableRowPinning: true
-```
-
-### Removed Internal APIs
-
-All internal APIs prefixed with `_` have been removed. If you were using any of these, use their public equivalents.
-
-### Column Sizing vs. Column Resizing Split
-
-In v8, column sizing and resizing were combined in a single feature. In v9, they've been split into separate features for better tree-shaking.
-
-| v8 | v9 |
-|----|-----|
-| `ColumnSizing` (combined feature) | `columnSizingFeature` + `columnResizingFeature` |
-| `columnSizingInfo` state | `columnResizing` state |
-| `setColumnSizingInfo()` | `setColumnResizing()` |
-| `onColumnSizingInfoChange` option | `onColumnResizingChange` option |
-
-If you only need column sizing (fixed widths) without interactive resizing, you can import just `columnSizingFeature`. If you need drag-to-resize functionality, import both.
-
-### Sorting API Renames
-
-Sorting-related APIs have been renamed for consistency:
-
-| v8 | v9 |
-|----|-----|
-| `sortingFn` (column def option) | `sortFn` |
-| `column.getSortingFn()` | `column.getSortFn()` |
-| `column.getAutoSortingFn()` | `column.getAutoSortFn()` |
-| `SortingFn` type | `SortFn` type |
-| `SortingFns` interface | `SortFns` interface |
-| `sortingFns` (built-in functions) | `sortFns` |
-
-Update your column definitions.
-
-### Row API Changes
-
-Some row APIs have changed from private to public:
-
-| v8 | v9 |
-|----|-----|
-| `row._getAllCellsByColumnId()` (private) | `row.getAllCellsByColumnId()` (public) |
+For full setup and patterns, see the [Composable Tables Guide](./composable-tables.md).
 
 ---
 
@@ -697,19 +870,19 @@ type Row<TFeatures, TData>
 type Cell<TFeatures, TData, TValue>
 ```
 
-### Using `typeof _features`
+### Using `typeof features`
 
 The easiest way to get the `TFeatures` type is with `typeof`:
 
 ```ts
-const _features = tableFeatures({
+const features = tableFeatures({
   rowSortingFeature,
   columnFilteringFeature,
 })
 
-type MyFeatures = typeof _features
+type MyFeatures = typeof features
 
-const columns: ColumnDef<typeof _features, Person>[] = [...]
+const columns: ColumnDef<typeof features, Person>[] = [...]
 ```
 
 ### Using `StockFeatures`
@@ -722,29 +895,88 @@ import type { StockFeatures, ColumnDef } from '@tanstack/angular-table'
 const columns: ColumnDef<StockFeatures, Person>[] = [...]
 ```
 
-### `ColumnMeta` Generic Change
+### `TableMeta`/`ColumnMeta` Typing Changes
 
-If you're using module augmentation to extend `ColumnMeta`, note that it now requires a `TFeatures` parameter.
+No more declaration merging required! (Although it still works if you want to keep using it)
+
+Global declaration merging to extend `TableMeta` or `ColumnMeta` works exactly like it did in v8. The only change you need to make is updating the generics shape: both interfaces now take `TFeatures` as the first type parameter.
+
+Optionally, v9 also adds a new way to declare meta types **per-table** without declaration merging. You can use type-only `tableMeta`/`columnMeta` slots on the `features` option, which only affect tables created with that `features` object:
+
+```ts
+const features = tableFeatures({
+  rowSortingFeature,
+  columnMeta: metaHelper<{ customProperty: string }>(),
+})
+```
+
+See the new [Table and Column Meta Guide](../../../guide/table-and-column-meta) for full details on both approaches.
+
+### `FilterFns`/`SortFns`/`AggregationFns`/`FilterMeta` Augmentation Replaced by Registry Slots
+
+In v8, making a custom function usable as a string reference (like `filterFn: 'fuzzy'`) required `declare module` augmentation of the `FilterFns` interface, and typing filter meta required augmenting `FilterMeta`. In v9, registering the function in the matching registry slot does both jobs with no global augmentation:
+
+```ts
+// v8
+declare module '@tanstack/angular-table' {
+  interface FilterFns {
+    fuzzy: FilterFn<unknown>
+  }
+  interface FilterMeta {
+    itemRank: RankingInfo
+  }
+}
+
+// v9 - register in the slot; the key becomes a valid string value
+interface FuzzyFilterMeta {
+  itemRank?: RankingInfo
+}
+
+const features = tableFeatures({
+  columnFilteringFeature,
+  filteredRowModel: createFilteredRowModel(),
+  filterFns: { fuzzy: fuzzyFilter },
+  filterMeta: metaHelper<FuzzyFilterMeta>(),
+})
+
+// 'fuzzy' now typechecks in column defs for tables using these features
+columnHelper.accessor('name', { filterFn: 'fuzzy' })
+```
+
+The same pattern applies to `sortFns` (for `sortFn` string values) and `aggregationFns` (for `aggregationFn` string values). See the [Fuzzy Filtering Guide](./fuzzy-filtering.md) for a complete example.
 
 ### `RowData` Type Restriction
 
-The `RowData` type is now more restrictive.
+The `RowData` type is now more restrictive:
+
+```ts
+// v8 - very permissive
+type RowData = unknown
+
+// v9 - must be a record or array
+type RowData = Record<string, any> | Array<any>
+```
+
+This change improves type safety. If you were passing unusual data types, ensure your data conforms to `Record<string, any>` or `Array<any>`.
 
 ---
 
 ## Migration Checklist
 
-- [ ] Update your table setup to v9 and define `_features` using `tableFeatures()` (or use `stockFeatures`)
-- [ ] Migrate `get*RowModel()` options to `_rowModels`
-- [ ] Update row model factories to include `Fns` parameters where needed
-- [ ] Update TypeScript types to include `TFeatures` generic
-- [ ] Update state access: `table.getState().slice` → `table.atoms.<slice>.get()` where possible; use `table.state` for full-state/debug reads
-- [ ] Update `createColumnHelper<TData>()` → `createColumnHelper<TFeatures, TData>()`
-- [ ] Replace `enablePinning` with `enableColumnPinning`/`enableRowPinning` if used
+- [ ] Update your table setup to v9 and define `features` using `tableFeatures()` (or use `stockFeatures`)
+- [ ] Migrate `get*RowModel()` options: move row model factories into `tableFeatures` as named slots
+- [ ] Move `filterFns`, `sortFns`, and `aggregationFns` into `tableFeatures` as named slots (no longer passed as factory arguments)
+- [ ] Replace destructured row/cell/column/header methods with calls on the instance (for example, `row.getValue('name')`)
 - [ ] Rename `sortingFn` → `sortFn` in column definitions
-- [ ] Split column sizing/resizing: use both `columnSizingFeature` and `columnResizingFeature` if needed
+- [ ] Update column pinning to `start`/`end` terminology (`columnPinning.start`, `column.pin('end')`, `getStart*`/`getEnd*` APIs)
+- [ ] Replace `enablePinning` with `enableColumnPinning`/`enableRowPinning` if used
 - [ ] Rename `columnSizingInfo` state → `columnResizing` (and related options)
-- [ ] Update `ColumnMeta` module augmentation to include `TFeatures` generic (if used)
+- [ ] Convert custom aggregation callables to `constructAggregationFn({ aggregate, merge? })` definitions
+- [ ] Update state access: `table.getState().slice` → `table.atoms.<slice>.get()` where possible; use `table.store.get()` for full-state/debug reads
+- [ ] Update TypeScript types to include `TFeatures` generic
+- [ ] Update `createColumnHelper<TData>()` → `createColumnHelper<TFeatures, TData>()`
+- [ ] If you use `TableMeta`/`ColumnMeta` declaration merging, add the `TFeatures` generic to your augmentations (optionally, switch to the per-table `tableMeta`/`columnMeta` feature slots)
+- [ ] Replace `declare module` augmentation of `FilterFns`/`SortFns`/`AggregationFns` with registry-slot registration, and `FilterMeta` augmentation with the `filterMeta` slot
 - [ ] (Optional) Use `tableOptions()` for composable configurations
 - [ ] (Optional) Use `createTableHook` for reusable table patterns
 
@@ -753,6 +985,7 @@ The `RowData` type is now more restrictive.
 ## Examples
 
 Check out these examples to see v9 patterns in action:
+
 - [Basic (Inject Table)](../examples/basic-inject-table)
 - [Basic (App Table)](../examples/basic-app-table)
 - [Filters](../examples/filters)

@@ -1,5 +1,5 @@
-import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vitest/config'
 import packageJson from './package.json'
 
 export default defineConfig({
@@ -8,7 +8,7 @@ export default defineConfig({
     name: packageJson.name,
     dir: './tests',
     watch: false,
-    environment: 'jsdom',
     globals: true,
+    setupFiles: ['./tests/test-setup.ts'],
   },
 })

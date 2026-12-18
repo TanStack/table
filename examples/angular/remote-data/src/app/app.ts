@@ -6,9 +6,11 @@ import {
   linkedSignal,
   signal,
 } from '@angular/core'
+import { rxResource } from '@angular/core/rxjs-interop'
 import { ReactiveFormsModule } from '@angular/forms'
 import {
   FlexRender,
+  columnFilteringFeature,
   createColumnHelper,
   globalFilteringFeature,
   injectTable,
@@ -17,13 +19,12 @@ import {
   tableFeatures,
 } from '@tanstack/angular-table'
 import { map } from 'rxjs'
-import { rxResource } from '@angular/core/rxjs-interop'
+import type { WritableSignal } from '@angular/core'
 import type {
   ColumnDef,
   PaginationState,
   SortingState,
 } from '@tanstack/angular-table'
-import type { WritableSignal } from '@angular/core'
 
 export type Todo = {
   userId: number
@@ -32,13 +33,14 @@ export type Todo = {
   completed: boolean
 }
 
-const _features = tableFeatures({
+const features = tableFeatures({
   rowPaginationFeature,
+  columnFilteringFeature,
   globalFilteringFeature,
   rowSortingFeature,
 })
 
-const columnHelper = createColumnHelper<typeof _features, Todo>()
+const columnHelper = createColumnHelper<typeof features, Todo>()
 
 type TodoResponse = { items: Array<Todo>; totalCount: number }
 
@@ -86,9 +88,10 @@ export class App {
       }
 
       return this.client
-        .get<
-          Array<Todo>
-        >(`https://jsonplaceholder.typicode.com/todos`, { params: httpParams, observe: 'response' })
+        .get<Array<Todo>>(`https://jsonplaceholder.typicode.com/todos`, {
+          params: httpParams,
+          observe: 'response',
+        })
         .pipe(
           map((response) => {
             return {
@@ -119,7 +122,7 @@ export class App {
       header: () => 'Completed',
       footer: (props) => props.column.id,
     }),
-  ] as Array<ColumnDef<typeof _features, Todo>>
+  ] as Array<ColumnDef<typeof features, Todo>>
 
   // Keep previous value
   readonly dataWithLatest: WritableSignal<TodoResponse> = linkedSignal({
@@ -137,7 +140,7 @@ export class App {
     const data = this.dataWithLatest()
     return {
       debugTable: true,
-      _features,
+      features,
       data: data.items,
       columns: this.columns,
       state: {

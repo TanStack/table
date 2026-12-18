@@ -3,70 +3,83 @@ id: aggregationFns
 title: aggregationFns
 ---
 
-# Variable: aggregationFns
-
 ```ts
 const aggregationFns: object;
 ```
 
-Defined in: [fns/aggregationFns.ts:249](https://github.com/TanStack/table/blob/main/packages/table-core/src/fns/aggregationFns.ts#L249)
+Defined in: [features/row-aggregation/aggregationFns.ts:387](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-aggregation/aggregationFns.ts#L387)
 
-The built-in aggregation function registry.
-
-Pass this object to grouped row model creation or extend it with custom aggregation functions for grouped columns.
+Full built-in registry. Register individual definitions for tree-shaking.
 
 ## Type Declaration
 
-### count
+### ~~count~~
 
 ```ts
-count: AggregationFn<any, any> = aggregationFn_count;
+count: AggregationFnDef<any, any, unknown, number> = aggregationFn_count;
 ```
 
-### extent
+### ~~extent~~
 
 ```ts
-extent: AggregationFn<any, any> = aggregationFn_extent;
+extent: AggregationFnDef<any, any, unknown, [RangeValue | undefined, RangeValue | undefined]> = aggregationFn_extent;
 ```
 
-### max
+### ~~first~~
 
 ```ts
-max: AggregationFn<any, any> = aggregationFn_max;
+first: AggregationFnDef<any, any, unknown, unknown> = aggregationFn_first;
 ```
 
-### mean
+### ~~last~~
 
 ```ts
-mean: AggregationFn<any, any> = aggregationFn_mean;
+last: AggregationFnDef<any, any, unknown, unknown> = aggregationFn_last;
 ```
 
-### median
+### ~~max~~
 
 ```ts
-median: AggregationFn<any, any> = aggregationFn_median;
+max: AggregationFnDef<any, any, unknown, RangeValue | undefined> = aggregationFn_max;
 ```
 
-### min
+### ~~mean~~
 
 ```ts
-min: AggregationFn<any, any> = aggregationFn_min;
+mean: AggregationFnDef<any, any, unknown, number | undefined> = aggregationFn_mean;
 ```
 
-### sum
+### ~~median~~
 
 ```ts
-sum: AggregationFn<any, any> = aggregationFn_sum;
+median: AggregationFnDef<any, any, unknown, number | undefined> = aggregationFn_median;
 ```
 
-### unique
+### ~~min~~
 
 ```ts
-unique: AggregationFn<any, any> = aggregationFn_unique;
+min: AggregationFnDef<any, any, unknown, RangeValue | undefined> = aggregationFn_min;
 ```
 
-### uniqueCount
+### ~~sum~~
 
 ```ts
-uniqueCount: AggregationFn<any, any> = aggregationFn_uniqueCount;
+sum: AggregationFnDef<any, any, unknown, number> = aggregationFn_sum;
 ```
+
+### ~~unique~~
+
+```ts
+unique: AggregationFnDef<any, any, unknown, unknown[]> = aggregationFn_unique;
+```
+
+### ~~uniqueCount~~
+
+```ts
+uniqueCount: AggregationFnDef<any, any, unknown, number> = aggregationFn_uniqueCount;
+```
+
+## Deprecated
+
+Import individual `aggregationFn_*` definitions instead for a
+smaller bundle. This registry remains available for compatibility.

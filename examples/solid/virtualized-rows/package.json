@@ -1,23 +1,27 @@
 {
   "name": "tanstack-solid-table-example-virtualized-rows",
+  "private": true,
   "description": "",
   "scripts": {
     "start": "vite",
     "dev": "vite",
     "build": "vite build",
     "serve": "vite preview",
-    "lint": "eslint ./src"
+    "lint": "oxlint ./src",
+    "test:types": "tsc --noEmit",
+    "test:e2e": "PLAYWRIGHT_TEST_DIR=$PWD/tests/e2e playwright test --config ../../../playwright.config.ts"
   },
   "license": "MIT",
   "devDependencies": {
-    "@faker-js/faker": "^10.4.0",
+    "@faker-js/faker": "^10.6.0",
+    "@rolldown/binding-wasm32-wasi": "~1.5.1",
     "typescript": "6.0.3",
-    "vite": "^8.0.16",
-    "vite-plugin-solid": "^2.11.12"
+    "vite": "^8.4.4",
+    "vite-plugin-solid": "^2.11.17"
   },
   "dependencies": {
-    "@tanstack/solid-table": "^9.0.0-alpha.54",
-    "@tanstack/solid-virtual": "^3.13.28",
-    "solid-js": "^1.9.13"
+    "@tanstack/solid-table": "^9.3.1",
+    "@tanstack/solid-virtual": "^3.14.3",
+    "solid-js": "^1.9.21"
   }
 }

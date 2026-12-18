@@ -16,8 +16,8 @@ import {
   TableFeatures,
 } from '@tanstack/table-core'
 import { FlexViewRenderer } from '../flex-render/renderer'
-import type { FlexRenderInputContent } from '../flex-render/renderer'
 import type { CellContext, HeaderContext } from '@tanstack/table-core'
+import type { FlexRenderInputContent } from '../flex-render/renderer'
 
 /**
  * Simplified directive wrapper of `*flexRender`.
@@ -40,12 +40,12 @@ import type { CellContext, HeaderContext } from '@tanstack/table-core'
  * <td *flexRender="footer.column.columnDef.footer; props: footer.getContext(); let footer">{{footer}}</td>
  * ```
  *
- * Can be imported through {@link FlexRenderCell} or {@link FlexRender} import,
- * which the latter is preferred.
+ * Can be imported through {@link FlexRenderCell} or {@link FlexRender}, with
+ * the latter preferred.
  *
  * @example
  * ```ts
- * import {FlexRender} from '@tanstack/angular-table
+ * import {FlexRender} from '@tanstack/angular-table'
  *
  * @Component({
  *  // ...
@@ -94,6 +94,20 @@ export class FlexRenderCell<
       const header = this.header()
       const footer = this.footer()
       if (cell) {
+        const def = cell.column.columnDef
+        const groupingCell = cell as typeof cell & {
+          getIsAggregated?: () => boolean
+          getIsPlaceholder?: () => boolean
+        }
+        const groupingDef = def as typeof def & {
+          aggregatedCell?: typeof def.cell
+        }
+        if (groupingCell.getIsAggregated?.()) {
+          return [groupingDef.aggregatedCell ?? def.cell, cell.getContext()]
+        }
+        if (groupingCell.getIsPlaceholder?.()) {
+          return [null, null]
+        }
         return [cell.column.columnDef.cell, cell.getContext()]
       }
       if (header) {
@@ -116,12 +130,9 @@ export class FlexRenderCell<
   readonly #viewContainerRef = inject(ViewContainerRef)
 
   constructor() {
-    const content = computed(() => this.#renderData()[0])
-    const props = computed(() => this.#renderData()[1])
-
     const renderer = new FlexViewRenderer<TFeatures, TData, TValue, any>({
-      content: content,
-      props: props,
+      content: () => this.#renderData()[0],
+      props: () => this.#renderData()[1],
       injector: () => this.#injector,
       templateRef: this.#templateRef,
       viewContainerRef: this.#viewContainerRef,

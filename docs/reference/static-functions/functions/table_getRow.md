@@ -3,16 +3,14 @@ id: table_getRow
 title: table_getRow
 ---
 
-# Function: table\_getRow()
-
 ```ts
 function table_getRow<TFeatures, TData>(
-   table, 
-   rowId, 
+   table,
+   rowId,
 searchAll?): Row<TFeatures, TData>;
 ```
 
-Defined in: [core/rows/coreRowsFeature.utils.ts:241](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/rows/coreRowsFeature.utils.ts#L241)
+Defined in: [core/rows/coreRowsFeature.utils.ts:321](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/rows/coreRowsFeature.utils.ts#L321)
 
 Looks up a row by id from the current or full row model.
 
@@ -33,7 +31,7 @@ the pre-pagination model first, then falls back to the core model.
 
 ### table
 
-[`Table_Internal`](../../index/type-aliases/Table_Internal.md)\<`TFeatures`, `TData`\>
+[`Table_Internal`](../../index/interfaces/Table_Internal.md)\<`TFeatures`, `TData`\>
 
 ### rowId
 

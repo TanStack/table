@@ -1,5 +1,3 @@
-import type { DeepKeys, DeepValue, RowData } from '../types/type-utils'
-import type { TableFeatures } from '../types/TableFeatures'
 import type {
   AccessorFn,
   AccessorFnColumnDef,
@@ -9,11 +7,13 @@ import type {
   GroupColumnDef,
   IdentifiedColumnDef,
 } from '../types/ColumnDef'
+import type { TableFeatures } from '../types/TableFeatures'
+import type { DeepKeys, DeepValue, RowData } from '../types/type-utils'
 
-export type ColumnHelper<
-  TFeatures extends TableFeatures,
-  TData extends RowData,
-> = {
+export interface ColumnHelper<
+  in out TFeatures extends TableFeatures,
+  in out TData extends RowData,
+> {
   /**
    * Creates a data column definition with an accessor key or function to extract the cell value.
    * @example
@@ -24,11 +24,11 @@ export type ColumnHelper<
    */
   accessor: <
     TAccessor extends AccessorFn<TData> | DeepKeys<TData>,
-    TValue extends TAccessor extends AccessorFn<TData, infer TReturn>
+    TValue extends (TAccessor extends AccessorFn<TData, infer TReturn>
       ? TReturn
       : TAccessor extends DeepKeys<TData>
         ? DeepValue<TData, TAccessor>
-        : never,
+        : never),
   >(
     accessor: TAccessor,
     column: TAccessor extends AccessorFn<TData>
@@ -88,7 +88,7 @@ export type ColumnHelper<
  *
  * @example
  * ```tsx
- * const helper = createColumnHelper<typeof _features, Person>() // _features is the result of `tableFeatures({})` helper
+ * const helper = createColumnHelper<typeof features, Person>() // features is the result of `tableFeatures({})` helper
  * const columns = [
  *  helper.display({ id: 'actions', header: 'Actions' }),
  *  helper.accessor('firstName', {}),

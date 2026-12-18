@@ -3,13 +3,11 @@ id: createTableHook
 title: createTableHook
 ---
 
-# Function: createTableHook()
-
 ```ts
 function createTableHook<TFeatures, TTableComponents, TCellComponents, THeaderComponents>(__namedParameters): CreateTableHookResult<TFeatures, TTableComponents, TCellComponents, THeaderComponents>;
 ```
 
-Defined in: [packages/angular-table/src/helpers/createTableHook.ts:368](https://github.com/TanStack/table/blob/main/packages/angular-table/src/helpers/createTableHook.ts#L368)
+Defined in: [packages/angular-table/src/helpers/createTableHook.ts:362](https://github.com/TanStack/table/blob/main/packages/angular-table/src/helpers/createTableHook.ts#L362)
 
 Creates app-scoped Angular table helpers with features, row models, and
 renderable component maps pre-bound.
@@ -50,8 +48,7 @@ helpers without repeating the same feature and component generics.
 
 ```ts
 const { injectAppTable, createAppColumnHelper } = createTableHook({
-  _features,
-  _rowModels: {},
+  features,
   tableComponents: {},
   cellComponents: {},
   headerComponents: {},

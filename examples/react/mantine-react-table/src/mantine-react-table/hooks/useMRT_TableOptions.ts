@@ -1,5 +1,4 @@
-import { useMemo } from 'react'
-
+import { useDirection } from '@mantine/core'
 import {
   createExpandedRowModel,
   createFacetedMinMaxValues,
@@ -11,10 +10,8 @@ import {
   createSortedRowModel,
   stockFeatures,
 } from '@tanstack/react-table'
-
-import { useDirection } from '@mantine/core'
-
-import { MRT_AggregationFns } from '../fns/aggregationFns'
+import { useMemo } from 'react'
+import { MRT_RowAggregationFns } from '../fns/aggregationFns'
 import { MRT_FilterFns } from '../fns/filterFns'
 import { MRT_SortFns } from '../fns/sortingFns'
 import { MRT_Default_Icons } from '../icons'
@@ -125,7 +122,7 @@ export const useMRT_TableOptions: <TData extends MRT_RowData>(
     [localization],
   )
   aggregationFns = useMemo(
-    () => ({ ...MRT_AggregationFns, ...aggregationFns }),
+    () => ({ ...MRT_RowAggregationFns, ...aggregationFns }),
     [],
   )
   filterFns = useMemo(
@@ -222,14 +219,14 @@ export const useMRT_TableOptions: <TData extends MRT_RowData>(
     enableToolbarInternalActions,
     enableTopToolbar,
     filterFns,
-    _features: stockFeatures,
-    _rowModels: {
+    features: {
+      ...stockFeatures,
       ...((enableColumnFilters || enableGlobalFilter || enableFilters) &&
       !manualFiltering
-        ? { filteredRowModel: createFilteredRowModel(filterFns as any) }
+        ? { filteredRowModel: createFilteredRowModel(), filterFns }
         : {}),
       ...(enableSorting && !manualSorting
-        ? { sortedRowModel: createSortedRowModel(sortFns as any) }
+        ? { sortedRowModel: createSortedRowModel(), sortFns }
         : {}),
       ...(enablePagination && !manualPagination
         ? { paginatedRowModel: createPaginatedRowModel() }
@@ -238,7 +235,10 @@ export const useMRT_TableOptions: <TData extends MRT_RowData>(
         ? { expandedRowModel: createExpandedRowModel() }
         : {}),
       ...(enableGrouping && !manualGrouping
-        ? { groupedRowModel: createGroupedRowModel(aggregationFns as any) }
+        ? {
+            groupedRowModel: createGroupedRowModel(),
+            aggregationFns,
+          }
         : {}),
       ...(enableFacetedValues
         ? {

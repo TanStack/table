@@ -3,13 +3,11 @@ id: table_resetHeaderSizeInfo
 title: table_resetHeaderSizeInfo
 ---
 
-# Function: table\_resetHeaderSizeInfo()
-
 ```ts
 function table_resetHeaderSizeInfo<TFeatures, TData>(table, defaultState?): void;
 ```
 
-Defined in: [features/column-resizing/columnResizingFeature.utils.ts:303](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-resizing/columnResizingFeature.utils.ts#L303)
+Defined in: [features/column-resizing/columnResizingFeature.utils.ts:371](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-resizing/columnResizingFeature.utils.ts#L371)
 
 Resets `columnResizing` to the configured initial state or feature default.
 
@@ -31,7 +29,7 @@ default state.
 
 ### table
 
-[`Table_Internal`](../../index/type-aliases/Table_Internal.md)\<`TFeatures`, `TData`\>
+[`Table_Internal`](../../index/interfaces/Table_Internal.md)\<`TFeatures`, `TData`\>
 
 ### defaultState?
 

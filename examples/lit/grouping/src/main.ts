@@ -1,10 +1,6 @@
-import { customElement, state } from 'lit/decorators.js'
-import { LitElement, html } from 'lit'
-import { repeat } from 'lit/directives/repeat.js'
 import {
   FlexRender,
   TableController,
-  aggregationFns,
   columnFilteringFeature,
   columnGroupingFeature,
   createColumnHelper,
@@ -13,29 +9,47 @@ import {
   createGroupedRowModel,
   createPaginatedRowModel,
   createSortedRowModel,
-  filterFns,
+  filterFn_inNumberRange,
+  filterFn_includesString,
   rowExpandingFeature,
   rowPaginationFeature,
   rowSortingFeature,
-  sortFns,
+  sortFn_alphanumeric,
+  sortFn_text,
   tableFeatures,
 } from '@tanstack/lit-table'
+import { LitElement, html } from 'lit'
+import { customElement, state } from 'lit/decorators.js'
+import { repeat } from 'lit/directives/repeat.js'
 import { makeData } from './makeData'
 import type { ColumnDef } from '@tanstack/lit-table'
 import type { Person } from './makeData'
 
-const _features = tableFeatures({
+const features = tableFeatures({
   columnFilteringFeature,
   columnGroupingFeature,
   rowExpandingFeature,
   rowPaginationFeature,
   rowSortingFeature,
+  expandedRowModel: createExpandedRowModel(),
+  filteredRowModel: createFilteredRowModel(),
+  groupedRowModel: createGroupedRowModel(),
+  paginatedRowModel: createPaginatedRowModel(),
+  sortedRowModel: createSortedRowModel(),
+  filterFns: {
+    includesString: filterFn_includesString,
+    inNumberRange: filterFn_inNumberRange,
+  },
+  sortFns: {
+    alphanumeric: sortFn_alphanumeric,
+    text: sortFn_text,
+  },
 })
 
-const columnHelper = createColumnHelper<typeof _features, Person>()
+const columnHelper = createColumnHelper<typeof features, Person>()
 
-const columns: Array<ColumnDef<typeof _features, Person>> =
-  columnHelper.columns([
+const columns: Array<ColumnDef<typeof features, Person>> = columnHelper.columns(
+  [
     columnHelper.accessor('firstName', {
       header: 'First Name',
       cell: (info) => info.getValue(),
@@ -48,14 +62,9 @@ const columns: Array<ColumnDef<typeof _features, Person>> =
     }),
     columnHelper.accessor('age', {
       header: () => 'Age',
-      aggregatedCell: ({ getValue }) =>
-        Math.round(getValue<number>() * 100) / 100,
-      aggregationFn: 'median',
     }),
     columnHelper.accessor('visits', {
       header: () => html`<span>Visits</span>`,
-      aggregationFn: 'sum',
-      aggregatedCell: ({ getValue }) => getValue<number>().toLocaleString(),
     }),
     columnHelper.accessor('status', {
       header: 'Status',
@@ -63,32 +72,30 @@ const columns: Array<ColumnDef<typeof _features, Person>> =
     columnHelper.accessor('progress', {
       header: 'Profile Progress',
       cell: ({ getValue }) => Math.round(getValue<number>() * 100) / 100 + '%',
-      aggregationFn: 'mean',
-      aggregatedCell: ({ getValue }) =>
-        Math.round(getValue<number>() * 100) / 100 + '%',
     }),
-  ])
+  ],
+)
 
 @customElement('lit-table-example')
 class LitTableExample extends LitElement {
   @state()
   private _data: Array<Person> = makeData(10_000)
 
-  private tableController = new TableController<typeof _features, Person>(this)
+  private tableController = new TableController<typeof features, Person>(this)
 
   protected render() {
     const table = this.tableController.table(
       {
-        _features,
-        _rowModels: {
-          expandedRowModel: createExpandedRowModel(),
-          filteredRowModel: createFilteredRowModel(filterFns),
-          groupedRowModel: createGroupedRowModel(aggregationFns),
-          paginatedRowModel: createPaginatedRowModel(),
-          sortedRowModel: createSortedRowModel(sortFns),
-        },
+        features,
         columns,
         data: this._data,
+        // initialState: { grouping: ['status'] }, // group by a column on first render
+        // atoms: { grouping: groupingAtom }, // preferred: own grouping state with an external atom
+        // state: { grouping }, // classic controlled state; pair with onGroupingChange
+        // onGroupingChange: setGrouping,
+        // enableGrouping: false, // disable grouping for every column; default true
+        // groupedColumnMode: 'remove', // remove grouped columns instead of moving them to the start; default 'reorder'
+        // manualGrouping: true, // pass rows that are already grouped, for example from a server
         debugTable: true,
       },
       (state) => ({
@@ -110,10 +117,10 @@ class LitTableExample extends LitElement {
           </button>
           <button
             @click=${() => {
-              this._data = makeData(200_000)
+              this._data = makeData(1_000_000)
             }}
           >
-            Stress Test (200k rows)
+            Stress Test (1M rows)
           </button>
         </div>
         <div class="spacer-sm"></div>
@@ -127,21 +134,27 @@ class LitTableExample extends LitElement {
                   ${headerGroup.headers.map(
                     (header) => html`
                       <th colspan="${header.colSpan}">
-                        ${header.isPlaceholder
-                          ? null
-                          : html`<div>
-                              ${header.column.getCanGroup()
-                                ? html`<button
-                                    @click=${header.column.getToggleGroupingHandler()}
-                                    style="cursor: pointer"
-                                  >
-                                    ${header.column.getIsGrouped()
-                                      ? `🛑(${header.column.getGroupedIndex()}) `
-                                      : '👊 '}
-                                  </button>`
-                                : null}
-                              ${FlexRender({ header })}
-                            </div>`}
+                        ${
+                          header.isPlaceholder
+                            ? null
+                            : html`<div>
+                                ${
+                                  header.column.getCanGroup()
+                                    ? html`<button
+                                        @click=${header.column.getToggleGroupingHandler()}
+                                        style="cursor: pointer"
+                                      >
+                                        ${
+                                          header.column.getIsGrouped()
+                                            ? `🛑(${header.column.getGroupedIndex()}) `
+                                            : '👊 '
+                                        }
+                                      </button>`
+                                    : null
+                                }
+                                ${FlexRender({ header })}
+                              </div>`
+                        }
                       </th>
                     `,
                   )}
@@ -158,30 +171,30 @@ class LitTableExample extends LitElement {
                     .map(
                       (cell) => html`
                         <td
-                          style="background: ${cell.getIsGrouped()
-                            ? '#0aff0082'
-                            : cell.getIsAggregated()
-                              ? '#ffa50078'
+                          style="background: ${
+                            cell.getIsGrouped()
+                              ? '#0aff0082'
                               : cell.getIsPlaceholder()
                                 ? '#ff000042'
-                                : 'white'}"
+                                : 'white'
+                          }"
                         >
-                          ${cell.getIsGrouped()
-                            ? html`<button
-                                @click=${row.getToggleExpandedHandler()}
-                                style="cursor: ${row.getCanExpand()
-                                  ? 'pointer'
-                                  : 'normal'}"
-                              >
-                                ${row.getIsExpanded() ? '👇' : '👉'}
-                                ${FlexRender({ cell })}
-                                (${row.subRows.length.toLocaleString()})
-                              </button>`
-                            : cell.getIsAggregated()
-                              ? FlexRender({ cell })
-                              : cell.getIsPlaceholder()
+                          ${
+                            cell.getIsGrouped()
+                              ? html`<button
+                                  @click=${row.getToggleExpandedHandler()}
+                                  style="cursor: ${
+                                    row.getCanExpand() ? 'pointer' : 'normal'
+                                  }"
+                                >
+                                  ${row.getIsExpanded() ? '👇' : '👉'}
+                                  ${FlexRender({ cell })}
+                                  (${row.subRows.length.toLocaleString()})
+                                </button>`
+                              : cell.getIsPlaceholder() || row.getIsGrouped()
                                 ? null
-                                : FlexRender({ cell })}
+                                : FlexRender({ cell })
+                          }
                         </td>
                       `,
                     )}
@@ -211,8 +224,8 @@ class LitTableExample extends LitElement {
             &gt;
           </button>
           <button
-            @click=${() => table.setPageIndex(table.getPageCount() - 1)}
-            ?disabled=${!table.getCanNextPage()}
+            @click=${() => table.lastPage()}
+            ?disabled=${!table.getCanLastPage()}
           >
             &gt;&gt;
           </button>
@@ -251,7 +264,8 @@ class LitTableExample extends LitElement {
           </select>
         </div>
         <div>${table.getRowModel().rows.length.toLocaleString()} Rows</div>
-        <pre>${JSON.stringify(table.state, null, 2)}</pre>
+        <pre data-testid="table-state">
+${JSON.stringify(table.state, null, 2)}</pre>
       </div>
       <style>
         * {

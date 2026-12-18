@@ -3,13 +3,11 @@ id: table_getLeafHeaders
 title: table_getLeafHeaders
 ---
 
-# Function: table\_getLeafHeaders()
-
 ```ts
 function table_getLeafHeaders<TFeatures, TData>(table): Header<TFeatures, TData, unknown>[];
 ```
 
-Defined in: [core/headers/coreHeadersFeature.utils.ts:187](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/headers/coreHeadersFeature.utils.ts#L187)
+Defined in: [core/headers/coreHeadersFeature.utils.ts:153](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/headers/coreHeadersFeature.utils.ts#L153)
 
 Collects only the leaf headers from the current header tree.
 
@@ -30,7 +28,7 @@ one header per visible leaf column.
 
 ### table
 
-[`Table_Internal`](../../index/type-aliases/Table_Internal.md)\<`TFeatures`, `TData`\>
+[`Table_Internal`](../../index/interfaces/Table_Internal.md)\<`TFeatures`, `TData`\>
 
 ## Returns
 

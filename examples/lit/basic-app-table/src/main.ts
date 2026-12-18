@@ -1,13 +1,14 @@
-import { customElement, state } from 'lit/decorators.js'
-import { LitElement, html } from 'lit'
-import { repeat } from 'lit/directives/repeat.js'
 import {
   createSortedRowModel,
   createTableHook,
   rowSortingFeature,
-  sortFns,
+  sortFn_alphanumeric,
+  sortFn_text,
   tableFeatures,
 } from '@tanstack/lit-table'
+import { LitElement, html } from 'lit'
+import { customElement, state } from 'lit/decorators.js'
+import { repeat } from 'lit/directives/repeat.js'
 import { makeData } from './makeData'
 import type { Person } from './makeData'
 
@@ -15,12 +16,14 @@ import type { Person } from './makeData'
 
 // 3. New in V9! Tell the table which features and row models we want to use. In this case, we want sorting.
 const { useAppTable, createAppColumnHelper } = createTableHook({
-  _features: tableFeatures({
+  features: tableFeatures({
     rowSortingFeature,
+    sortedRowModel: createSortedRowModel(),
+    sortFns: {
+      alphanumeric: sortFn_alphanumeric,
+      text: sortFn_text,
+    },
   }),
-  _rowModels: {
-    sortedRowModel: createSortedRowModel(sortFns),
-  },
   debugTable: true,
 })
 
@@ -89,10 +92,6 @@ class LitTableExample extends LitElement {
     )
   })()
 
-  private rerender() {
-    this.data = makeData(20)
-  }
-
   // 8. Render your table markup from the table instance APIs
   protected render(): unknown {
     const table = this.appTable.table()
@@ -127,26 +126,35 @@ class LitTableExample extends LitElement {
                       header,
                       (h) => html`
                         <th colspan=${h.colSpan}>
-                          ${h.isPlaceholder
-                            ? null
-                            : html`<div
-                                title=${h.column.getCanSort()
-                                  ? h.column.getNextSortingOrder() === 'asc'
-                                    ? 'Sort ascending'
-                                    : h.column.getNextSortingOrder() === 'desc'
-                                      ? 'Sort descending'
-                                      : 'Clear sort'
-                                  : ''}
-                                @click=${h.column.getToggleSortingHandler()}
-                                style="cursor: ${h.column.getCanSort()
-                                  ? 'pointer'
-                                  : 'not-allowed'}"
-                              >
-                                ${h.FlexRender()}
-                                ${{ asc: ' \u{1F53C}', desc: ' \u{1F53D}' }[
-                                  h.column.getIsSorted() as string
-                                ] ?? null}
-                              </div>`}
+                          ${
+                            h.isPlaceholder
+                              ? null
+                              : html`<div
+                                  title=${
+                                    h.column.getCanSort()
+                                      ? h.column.getNextSortingOrder() === 'asc'
+                                        ? 'Sort ascending'
+                                        : h.column.getNextSortingOrder() ===
+                                            'desc'
+                                          ? 'Sort descending'
+                                          : 'Clear sort'
+                                      : ''
+                                  }
+                                  @click=${h.column.getToggleSortingHandler()}
+                                  style="cursor: ${
+                                    h.column.getCanSort()
+                                      ? 'pointer'
+                                      : 'not-allowed'
+                                  }"
+                                >
+                                  ${h.FlexRender()}
+                                  ${
+                                    { asc: ' \u{1F53C}', desc: ' \u{1F53D}' }[
+                                      h.column.getIsSorted() as string
+                                    ] ?? null
+                                  }
+                                </div>`
+                          }
                         </th>
                       `,
                     ),
@@ -190,11 +198,8 @@ class LitTableExample extends LitElement {
             )}
           </tfoot>
         </table>
-        <div class="spacer-md"></div>
-        <button @click=${() => this.rerender()} class="demo-button">
-          Rerender (sort by age)
-        </button>
-        <pre>${JSON.stringify(table.state, null, 2)}</pre>
+        <pre data-testid="table-state">
+${JSON.stringify(table.state, null, 2)}</pre>
       </div>
       <style>
         * {

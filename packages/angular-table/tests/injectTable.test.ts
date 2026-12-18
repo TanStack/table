@@ -1,5 +1,4 @@
 import { isProxy } from 'node:util/types'
-import { describe, expect, test, vi } from 'vitest'
 import {
   ChangeDetectionStrategy,
   Component,
@@ -8,44 +7,107 @@ import {
   signal,
 } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
+import { By } from '@angular/platform-browser'
 import {
   ColumnDef,
   createPaginatedRowModel,
   stockFeatures,
 } from '@tanstack/table-core'
-import { RowModel, injectTable } from '../src'
+import { describe, expect, test, vi } from 'vitest'
+import { injectTable } from '../src'
 import type { PaginationState } from '../src'
 
 describe('injectTable', () => {
-  test('should support required signal inputs', () => {
+  test('evaluates options once while constructing the table', () => {
+    const options = vi.fn(() => ({
+      data: [],
+      features: stockFeatures,
+      columns: [],
+    }))
+    const table = TestBed.runInInjectionContext(() => injectTable(options))
+
+    expect(options).not.toHaveBeenCalled()
+
+    void table.options
+
+    expect(options).toHaveBeenCalledTimes(1)
+  })
+
+  test('should support required signal inputs', async () => {
+    type Data = { id: string; title: string }
+
     @Component({
       selector: 'app-table',
-      template: ``,
+      template: `{{ table.getRowModel().rows.length }}`,
       standalone: true,
       changeDetection: ChangeDetectionStrategy.OnPush,
     })
     class TableComponent {
-      data = input.required<Array<any>>()
+      data = input.required<Array<Data>>()
 
       table = injectTable(() => ({
         data: this.data(),
-        _features: stockFeatures,
+        features: stockFeatures,
         columns: [],
+        getRowId: (row) => row.id,
       }))
     }
 
     @Component({
       selector: 'app-root',
       imports: [TableComponent],
-      template: ` <app-table [data]="[]" /> `,
+      template: `<app-table [data]="data()" />`,
       changeDetection: ChangeDetectionStrategy.OnPush,
     })
-    class RootComponent {}
+    class RootComponent {
+      readonly data = signal<Array<Data>>([{ id: '1', title: 'First' }])
+    }
 
     const fixture = TestBed.createComponent(RootComponent)
     fixture.detectChanges()
+    await fixture.whenRenderingDone()
 
-    fixture.whenRenderingDone()
+    const tableComponent = fixture.debugElement.query(
+      By.directive(TableComponent),
+    ).componentInstance as TableComponent
+
+    expect(fixture.nativeElement.textContent.trim()).toBe('1')
+    expect(
+      tableComponent.table.getRowModel().rows.map((row) => row.original),
+    ).toEqual([{ id: '1', title: 'First' }])
+    TestBed.tick()
+
+    fixture.componentInstance.data.set([
+      { id: '1', title: 'Updated' },
+      { id: '2', title: 'Second' },
+    ])
+    fixture.detectChanges()
+    TestBed.tick()
+    await fixture.whenRenderingDone()
+
+    expect(fixture.nativeElement.textContent.trim()).toBe('2')
+    expect(
+      tableComponent.table.getRowModel().rows.map((row) => row.original),
+    ).toEqual([
+      { id: '1', title: 'Updated' },
+      { id: '2', title: 'Second' },
+    ])
+  })
+
+  test('should not initialize when destroyed before the first effect', () => {
+    @Component({ standalone: true, template: `` })
+    class TableComponent {
+      readonly data = input.required<Array<{ id: string }>>()
+      readonly table = injectTable(() => ({
+        data: this.data(),
+        features: stockFeatures,
+        columns: [],
+      }))
+    }
+
+    const fixture = TestBed.createComponent(TableComponent)
+
+    expect(() => fixture.destroy()).not.toThrow()
   })
 
   describe('Proxy table', () => {
@@ -55,35 +117,42 @@ describe('injectTable', () => {
       { id: 'id', header: 'Id', cell: (context) => context.getValue() },
       { id: 'title', header: 'Title', cell: (context) => context.getValue() },
     ]
-    const table = TestBed.runInInjectionContext(() =>
-      injectTable(() => ({
-        data: data(),
-        _features: stockFeatures,
-        columns: columns,
-        getRowId: (row) => row.id,
-      })),
-    )
+    const createTable = () =>
+      TestBed.runInInjectionContext(() =>
+        injectTable(() => ({
+          data: data(),
+          features: stockFeatures,
+          columns: columns,
+          getRowId: (row) => row.id,
+        })),
+      )
 
-    test('table is proxy', () => {
+    test('exposes a table instance through the proxy', () => {
+      const table = createTable()
+
       expect(isProxy(table)).toBe(true)
+      expect(table).toBeDefined()
+      expect(typeof table).toBe('object')
+      expect(typeof table.getRowModel).toBe('function')
     })
 
     test('supports "in" operator', () => {
-      expect('_features' in table).toBe(true)
+      const table = createTable()
+
+      expect('atoms' in table).toBe(true)
       expect('options' in table).toBe(true)
       expect('notFound' in table).toBe(false)
     })
 
     test('supports "Object.keys"', () => {
+      const table = createTable()
+
       const keys = Object.keys(table)
-      expect(keys.some((k) => ['state', 'getRowModel'].includes(k)))
+      expect(keys).toEqual(expect.arrayContaining(['options', 'getRowModel']))
     })
 
     test('Row model is reactive', () => {
-      const coreRowModelFn =
-        vi.fn<(model: RowModel<typeof stockFeatures, Data>) => void>()
-      const rowModelFn =
-        vi.fn<(model: RowModel<typeof stockFeatures, Data>) => void>()
+      const rowCounts = vi.fn<(count: number) => void>()
       const pagination = signal<PaginationState>({
         pageSize: 5,
         pageIndex: 0,
@@ -94,11 +163,11 @@ describe('injectTable', () => {
       }))
 
       TestBed.runInInjectionContext(() => {
-        const table = injectTable(() => ({
+        const table = injectTable<typeof stockFeatures, Data>(() => ({
           data,
           columns: columns,
-          _features: stockFeatures,
-          _rowModels: {
+          features: {
+            ...stockFeatures,
             paginatedRowModel: createPaginatedRowModel(),
           },
           getRowId: (row) => row.id,
@@ -112,8 +181,8 @@ describe('injectTable', () => {
           },
         }))
 
-        effect(() => coreRowModelFn(table.getCoreRowModel()))
-        effect(() => rowModelFn(table.getRowModel()))
+        const initialCoreRowModel = table.getCoreRowModel()
+        effect(() => rowCounts(table.getRowModel().rows.length))
 
         TestBed.tick()
 
@@ -121,16 +190,34 @@ describe('injectTable', () => {
 
         TestBed.tick()
 
-        // TODO: pagination state update twice during first table construct
-        // optionsStore is a signal -> so if updated with state in queuemicrotask will trigger twice
-        expect(coreRowModelFn).toHaveBeenCalledTimes(2)
-        expect(coreRowModelFn.mock.calls[0]![0].rows.length).toEqual(10)
-        expect(coreRowModelFn.mock.calls[0]![0].rows.length).toEqual(10)
-
-        expect(rowModelFn).toHaveBeenCalledTimes(2)
-        expect(rowModelFn.mock.calls[0]![0].rows.length).toEqual(5)
-        expect(rowModelFn.mock.calls[1]![0].rows.length).toEqual(3)
+        expect(rowCounts.mock.calls).toEqual([[5], [3]])
+        expect(table.getCoreRowModel()).toBe(initialCoreRowModel)
       })
     })
+  })
+
+  // Fixes https://github.com/TanStack/table/issues/6530
+  test('does not drop an options update before the effect first runs', () => {
+    type Data = { id: string }
+
+    const initialData: Array<Data> = []
+    const updatedData: Array<Data> = [{ id: '1' }]
+    const data = signal(initialData)
+
+    const table = TestBed.runInInjectionContext(() =>
+      injectTable(() => ({
+        data: data(),
+        columns: [],
+        features: stockFeatures,
+        getRowId: (row) => row.id,
+      })),
+    )
+
+    expect(table.options.data).toBe(initialData)
+
+    data.set(updatedData)
+    TestBed.tick()
+
+    expect(table.options.data).toBe(updatedData)
   })
 })

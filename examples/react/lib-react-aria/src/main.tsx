@@ -1,5 +1,19 @@
+import {
+  columnFilteringFeature,
+  createColumnHelper,
+  createFilteredRowModel,
+  createPaginatedRowModel,
+  createSortedRowModel,
+  filterFn_includesString,
+  globalFilteringFeature,
+  rowPaginationFeature,
+  rowSortingFeature,
+  sortFn_alphanumeric,
+  sortFn_text,
+  tableFeatures,
+  useTable,
+} from '@tanstack/react-table'
 import * as React from 'react'
-import ReactDOM from 'react-dom/client'
 import {
   Button,
   Cell,
@@ -16,32 +30,31 @@ import {
   TableHeader,
   TextField,
 } from 'react-aria-components'
-import {
-  createColumnHelper,
-  createFilteredRowModel,
-  createPaginatedRowModel,
-  createSortedRowModel,
-  filterFns,
-  globalFilteringFeature,
-  rowPaginationFeature,
-  rowSortingFeature,
-  sortFns,
-  tableFeatures,
-  useTable,
-} from '@tanstack/react-table'
+import ReactDOM from 'react-dom/client'
 import { makeData } from './makeData'
-import type { Key, SortDescriptor } from 'react-aria-components'
 import type { SortingState } from '@tanstack/react-table'
+import type { Key, SortDescriptor } from 'react-aria-components'
 import type { Person } from './makeData'
 import './index.css'
 
-const _features = tableFeatures({
+const features = tableFeatures({
   rowSortingFeature,
   rowPaginationFeature,
+  columnFilteringFeature,
   globalFilteringFeature,
+  sortedRowModel: createSortedRowModel(),
+  paginatedRowModel: createPaginatedRowModel(),
+  filteredRowModel: createFilteredRowModel(),
+  sortFns: {
+    alphanumeric: sortFn_alphanumeric,
+    text: sortFn_text,
+  },
+  filterFns: {
+    includesString: filterFn_includesString,
+  },
 })
 
-const columnHelper = createColumnHelper<typeof _features, Person>()
+const columnHelper = createColumnHelper<typeof features, Person>()
 function cx(...classes: Array<string | false | null | undefined>) {
   return classes.filter(Boolean).join(' ')
 }
@@ -90,7 +103,7 @@ const columns = columnHelper.columns([
   }),
 ])
 
-const pageSizeOptions = ['10', '20', '30', '40', '50']
+const pageSizeOptions = ['10', '20', '30', '40', '50', 'Infinity']
 
 function getPageItems(pageIndex: number, pageCount: number) {
   const currentPage = pageIndex + 1
@@ -118,17 +131,12 @@ function getPageItems(pageIndex: number, pageCount: number) {
 function App() {
   const [data, setData] = React.useState(() => makeData(200))
   const refreshData = () => setData(makeData(200))
-  const stressTest = () => setData(makeData(10_000))
+  const stressTest = () => setData(makeData(1_000_000))
 
   const table = useTable(
     {
       debugTable: true,
-      _features,
-      _rowModels: {
-        sortedRowModel: createSortedRowModel(sortFns),
-        paginatedRowModel: createPaginatedRowModel(),
-        filteredRowModel: createFilteredRowModel(filterFns),
-      },
+      features,
       columns,
       data,
       globalFilterFn: 'includesString',
@@ -141,7 +149,8 @@ function App() {
   const pageCount = table.getPageCount()
   const pageItems = getPageItems(pageIndex, pageCount)
   const rowCount = table.getPrePaginatedRowModel().rows.length
-  const start = rowCount === 0 ? 0 : pageIndex * pageSize + 1
+  const start =
+    rowCount === 0 ? 0 : pageSize === Infinity ? 1 : pageIndex * pageSize + 1
   const end = Math.min((pageIndex + 1) * pageSize, rowCount)
 
   return (
@@ -158,7 +167,7 @@ function App() {
           </TextField>
           <div className="flex flex-wrap gap-2">
             <Button onPress={refreshData}>Regenerate Data</Button>
-            <Button onPress={stressTest}>Stress Test (10k rows)</Button>
+            <Button onPress={stressTest}>Stress Test (1M rows)</Button>
           </div>
         </div>
 
@@ -243,8 +252,12 @@ function App() {
                 <Popover>
                   <ListBox>
                     {pageSizeOptions.map((option) => (
-                      <ListBoxItem key={option} id={option} textValue={option}>
-                        {option}
+                      <ListBoxItem
+                        key={option}
+                        id={option}
+                        textValue={option === 'Infinity' ? 'All' : option}
+                      >
+                        {option === 'Infinity' ? 'All' : option}
                       </ListBoxItem>
                     ))}
                   </ListBox>

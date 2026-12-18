@@ -3,8 +3,6 @@ id: table_getPrePaginatedRowModel
 title: table_getPrePaginatedRowModel
 ---
 
-# Function: table\_getPrePaginatedRowModel()
-
 ```ts
 function table_getPrePaginatedRowModel<TFeatures, TData>(table): RowModel<TFeatures, TData>;
 ```
@@ -30,7 +28,7 @@ Pagination is the final built-in row-model stage, so this aliases
 
 ### table
 
-[`Table_Internal`](../../index/type-aliases/Table_Internal.md)\<`TFeatures`, `TData`\>
+[`Table_Internal`](../../index/interfaces/Table_Internal.md)\<`TFeatures`, `TData`\>
 
 ## Returns
 

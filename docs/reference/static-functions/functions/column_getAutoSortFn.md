@@ -3,13 +3,11 @@ id: column_getAutoSortFn
 title: column_getAutoSortFn
 ---
 
-# Function: column\_getAutoSortFn()
-
 ```ts
 function column_getAutoSortFn<TFeatures, TData, TValue>(column): SortFn<TFeatures, TData>;
 ```
 
-Defined in: [features/row-sorting/rowSortingFeature.utils.ts:84](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-sorting/rowSortingFeature.utils.ts#L84)
+Defined in: [features/row-sorting/rowSortingFeature.utils.ts:110](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-sorting/rowSortingFeature.utils.ts#L110)
 
 Chooses a built-in sorting function from sampled filtered row values.
 
@@ -35,7 +33,7 @@ Date-like values use `datetime`, mixed text/numeric strings use
 
 ### column
 
-[`Column_Internal`](../../index/type-aliases/Column_Internal.md)\<`TFeatures`, `TData`, `TValue`\>
+[`Column_Internal`](../../index/interfaces/Column_Internal.md)\<`TFeatures`, `TData`, `TValue`\>
 
 ## Returns
 

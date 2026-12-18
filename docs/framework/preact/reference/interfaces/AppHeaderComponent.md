@@ -3,9 +3,7 @@ id: AppHeaderComponent
 title: AppHeaderComponent
 ---
 
-# Interface: AppHeaderComponent()\<TFeatures, TData, THeaderComponents\>
-
-Defined in: [createTableHook.tsx:395](https://github.com/TanStack/table/blob/main/packages/preact-table/src/createTableHook.tsx#L395)
+Defined in: [createTableHook.tsx:494](https://github.com/TanStack/table/blob/main/packages/preact-table/src/createTableHook.tsx#L494)
 
 Component type for AppHeader/AppFooter - wraps a header and provides header context with optional Subscribe
 
@@ -29,7 +27,7 @@ Component type for AppHeader/AppFooter - wraps a header and provides header cont
 AppHeaderComponent<TValue>(props): ComponentChildren;
 ```
 
-Defined in: [createTableHook.tsx:400](https://github.com/TanStack/table/blob/main/packages/preact-table/src/createTableHook.tsx#L400)
+Defined in: [createTableHook.tsx:499](https://github.com/TanStack/table/blob/main/packages/preact-table/src/createTableHook.tsx#L499)
 
 Component type for AppHeader/AppFooter - wraps a header and provides header context with optional Subscribe
 
@@ -55,7 +53,7 @@ Component type for AppHeader/AppFooter - wraps a header and provides header cont
 AppHeaderComponent<TValue, TSelected>(props): ComponentChildren;
 ```
 
-Defined in: [createTableHook.tsx:408](https://github.com/TanStack/table/blob/main/packages/preact-table/src/createTableHook.tsx#L408)
+Defined in: [createTableHook.tsx:507](https://github.com/TanStack/table/blob/main/packages/preact-table/src/createTableHook.tsx#L507)
 
 Component type for AppHeader/AppFooter - wraps a header and provides header context with optional Subscribe
 

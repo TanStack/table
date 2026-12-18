@@ -3,13 +3,11 @@ id: filterFn_equals
 title: filterFn_equals
 ---
 
-# Variable: filterFn\_equals
-
 ```ts
-const filterFn_equals: FilterFn<any, any>;
+const filterFn_equals: CreatedFilterFn<any, any>;
 ```
 
-Defined in: [fns/filterFns.ts:13](https://github.com/TanStack/table/blob/main/packages/table-core/src/fns/filterFns.ts#L13)
+Defined in: [features/column-filtering/filterFns.ts:78](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-filtering/filterFns.ts#L78)
 
 Keeps rows whose column value is strictly equal to the filter value.
 

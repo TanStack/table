@@ -1,14 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { constructTable, stockFeatures } from '../../../../src'
-import { storeReactivityBindings } from '../../../../src/store-reactivity-bindings'
+import { testFeatures } from '../../../fixtures/features'
 
 describe('constructTable with stockFeatures', () => {
   it('should include all feature states in initial state', () => {
     const table = constructTable({
-      _features: {
-        ...stockFeatures,
-        coreReativityFeature: storeReactivityBindings(),
-      },
+      features: testFeatures(stockFeatures),
       columns: [],
       data: [],
     })
@@ -35,8 +32,8 @@ describe('constructTable with stockFeatures', () => {
     expect(table.atoms.columnPinning).toBeDefined()
 
     // Defaults
-    expect(table.atoms.columnFilters.get()).toEqual([])
-    expect(table.atoms.columnOrder.get()).toEqual([])
-    expect(table.atoms.grouping.get()).toEqual([])
+    expect(table.atoms.columnFilters!.get()).toEqual([])
+    expect(table.atoms.columnOrder!.get()).toEqual([])
+    expect(table.atoms.grouping!.get()).toEqual([])
   })
 })

@@ -22,6 +22,7 @@ export * from './types/type-utils'
 
 export * from './core/coreFeatures'
 export * from './helpers/columnHelper'
+export * from './helpers/metaHelper'
 export * from './helpers/tableFeatures'
 export * from './helpers/tableOptions'
 export * from './utils'
@@ -58,18 +59,23 @@ export * from './core/table/coreTablesFeature'
 export * from './core/table/coreTablesFeature.types'
 
 /**
- * RowModelFns
- */
-
-export * from './fns/aggregationFns'
-export * from './fns/filterFns'
-export * from './fns/sortFns'
-
-/**
  * Features
  */
 
 export * from './features/stockFeatures'
+
+// rowAggregationFeature
+export * from './features/row-aggregation/rowAggregationFeature'
+export * from './features/row-aggregation/rowAggregationFeature.types'
+export * from './features/row-aggregation/aggregationFns'
+
+// cellSelectionFeature
+export * from './features/cell-selection/cellSelectionFeature'
+export * from './features/cell-selection/cellSelectionFeature.types'
+
+// cellSpanningFeature
+export * from './features/cell-spanning/cellSpanningFeature'
+export * from './features/cell-spanning/cellSpanningFeature.types'
 
 // columnFacetingFeature
 export * from './features/column-faceting/columnFacetingFeature'
@@ -82,6 +88,7 @@ export * from './features/column-faceting/createFacetedUniqueValues'
 export * from './features/column-filtering/columnFilteringFeature'
 export * from './features/column-filtering/columnFilteringFeature.types'
 export * from './features/column-filtering/createFilteredRowModel'
+export * from './features/column-filtering/filterFns'
 
 // columnGroupingFeature
 export * from './features/column-grouping/columnGroupingFeature'
@@ -134,5 +141,6 @@ export * from './features/row-selection/rowSelectionFeature.types'
 export * from './features/row-sorting/rowSortingFeature'
 export * from './features/row-sorting/rowSortingFeature.types'
 export * from './features/row-sorting/createSortedRowModel'
+export * from './features/row-sorting/sortFns'
 
 // force

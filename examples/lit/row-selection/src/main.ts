@@ -1,28 +1,35 @@
-import { customElement, state } from 'lit/decorators.js'
-import { LitElement, html } from 'lit'
-import { repeat } from 'lit/directives/repeat.js'
 import {
   FlexRender,
   TableController,
   columnFilteringFeature,
   createFilteredRowModel,
   createPaginatedRowModel,
-  filterFns,
+  filterFn_inNumberRange,
+  filterFn_includesString,
   rowPaginationFeature,
   rowSelectionFeature,
   tableFeatures,
 } from '@tanstack/lit-table'
+import { LitElement, html } from 'lit'
+import { customElement, state } from 'lit/decorators.js'
+import { repeat } from 'lit/directives/repeat.js'
 import { makeData } from './makeData'
 import type { ColumnDef } from '@tanstack/lit-table'
 import type { Person } from './makeData'
 
-const _features = tableFeatures({
+const features = tableFeatures({
   rowSelectionFeature,
   columnFilteringFeature,
   rowPaginationFeature,
+  filteredRowModel: createFilteredRowModel(),
+  paginatedRowModel: createPaginatedRowModel(),
+  filterFns: {
+    includesString: filterFn_includesString,
+    inNumberRange: filterFn_inNumberRange,
+  },
 })
 
-const columns: Array<ColumnDef<typeof _features, Person>> = [
+const columns: Array<ColumnDef<typeof features, Person>> = [
   {
     id: 'select',
     header: ({ table }) => html`
@@ -36,7 +43,9 @@ const columns: Array<ColumnDef<typeof _features, Person>> = [
     cell: ({ row }) => html`
       <input
         type="checkbox"
-        @change="${row.getToggleSelectedHandler()}"
+        @click="${row.getToggleSelectedHandler({
+          // selectChildren: false
+        })}"
         .checked="${row.getIsSelected()}"
         ?disabled="${!row.getCanSelect()}"
         .indeterminate="${row.getIsSomeSelected()}"
@@ -82,19 +91,24 @@ class LitTableExample extends LitElement {
   @state()
   private _data: Array<Person> = makeData(50_000)
 
-  private tableController = new TableController<typeof _features, Person>(this)
+  private tableController = new TableController<typeof features, Person>(this)
 
   protected render() {
     const table = this.tableController.table(
       {
-        _features,
-        _rowModels: {
-          filteredRowModel: createFilteredRowModel(filterFns),
-          paginatedRowModel: createPaginatedRowModel(),
-        },
+        features,
         data: this._data,
         columns,
         enableRowSelection: true,
+        // enableRowSelection: row => row.original.age > 18, // or enable selection conditionally
+        // initialState: { rowSelection: { '0': true } }, // select rows on first render
+        // atoms: { rowSelection: rowSelectionAtom }, // preferred: own selection state with an external atom
+        // state: { rowSelection }, // classic controlled state; pair with onRowSelectionChange
+        // onRowSelectionChange: setRowSelection,
+        // enableMultiRowSelection: false, // allow only one selected row at a time; default true
+        // enableRowRangeSelection: false, // disable Shift-click range selection; default true
+        // enableSubRowSelection: false, // do not select a parent's subrows with it; default true
+        // isRowRangeSelectionEvent: event => Boolean(event.metaKey), // use Meta instead of Shift
         debugTable: true,
       },
       (state) => ({
@@ -114,10 +128,10 @@ class LitTableExample extends LitElement {
         </button>
         <button
           @click=${() => {
-            this._data = makeData(200_000)
+            this._data = makeData(1_000_000)
           }}
         >
-          Stress Test (200k rows)
+          Stress Test (1M rows)
         </button>
       </div>
       <table>
@@ -132,9 +146,11 @@ class LitTableExample extends LitElement {
                   (header) => header.id,
                   (header) => html`
                     <th colspan="${header.colSpan}">
-                      ${header.isPlaceholder
-                        ? null
-                        : html`<div>${FlexRender({ header })}</div>`}
+                      ${
+                        header.isPlaceholder
+                          ? null
+                          : html`<div>${FlexRender({ header })}</div>`
+                      }
                     </th>
                   `,
                 )}
@@ -177,8 +193,8 @@ class LitTableExample extends LitElement {
           >
         </button>
         <button
-          @click=${() => table.setPageIndex(table.getPageCount() - 1)}
-          ?disabled="${!table.getCanNextPage()}"
+          @click=${() => table.lastPage()}
+          ?disabled="${!table.getCanLastPage()}"
         >
           >>
         </button>

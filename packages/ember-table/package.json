@@ -1,0 +1,124 @@
+{
+  "name": "@tanstack/ember-table",
+  "version": "9.3.2",
+  "description": "Headless UI for building powerful tables & datagrids for Ember.",
+  "author": "Tanner Linsley",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/TanStack/table.git",
+    "directory": "packages/ember-table"
+  },
+  "homepage": "https://tanstack.com/table",
+  "funding": {
+    "type": "github",
+    "url": "https://github.com/sponsors/tannerlinsley"
+  },
+  "keywords": [
+    "ember",
+    "ember-addon",
+    "table",
+    "ember-table",
+    "datagrid",
+    "tanstack-intent"
+  ],
+  "type": "module",
+  "imports": {
+    "#src/*": "./src/*"
+  },
+  "exports": {
+    ".": {
+      "types": "./declarations/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./static-functions": {
+      "types": "./declarations/static-functions.d.ts",
+      "default": "./dist/static-functions.js"
+    },
+    "./flex-render": {
+      "types": "./declarations/flex-render.d.ts",
+      "default": "./dist/flex-render.js"
+    },
+    "./experimental-worker-plugin": {
+      "types": "./declarations/experimental-worker-plugin.d.ts",
+      "default": "./dist/experimental-worker-plugin.js"
+    },
+    "./addon-main.js": "./addon-main.cjs",
+    "./package.json": "./package.json"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "files": [
+    "addon-main.cjs",
+    "declarations",
+    "dist",
+    "skills"
+  ],
+  "scripts": {
+    "build": "rollup --config",
+    "clean": "rimraf ./dist ./declarations ./dist-tests",
+    "prepack": "rollup --config",
+    "start": "vite dev",
+    "test:build": "publint --strict",
+    "test:eslint": "eslint . --cache",
+    "test:lib": "vite build --mode=development --out-dir dist-tests && testem --file testem.cjs ci --port 0",
+    "test:types": "ember-tsc --noEmit"
+  },
+  "dependencies": {
+    "@embroider/addon-shim": "^1.11.0",
+    "@tanstack/store": "^0.11.3",
+    "@tanstack/table-core": "workspace:*",
+    "decorator-transforms": "2.4.0"
+  },
+  "devDependencies": {
+    "@babel/core": "8.1.8",
+    "@babel/plugin-transform-typescript": "8.1.8",
+    "@ember/app-tsconfig": "2.1.0",
+    "@ember/library-tsconfig": "^3.0.0",
+    "@ember/test-helpers": "^5.8.1",
+    "@embroider/addon-dev": "^8.7.0",
+    "@embroider/core": "4.6.11",
+    "@embroider/macros": "1.21.4",
+    "@embroider/vite": "^1.8.5",
+    "@eslint/js": "^10.0.1",
+    "@glimmer/component": "2.2.1",
+    "@glint/ember-tsc": "1.14.6",
+    "@glint/template": "1.11.2",
+    "@glint/tsserver-plugin": "2.7.19",
+    "@rollup/plugin-babel": "7.2.1",
+    "@types/qunit": "^2.19.14",
+    "babel-plugin-ember-template-compilation": "4.0.2",
+    "ember-qunit": "^9.3.0",
+    "ember-source": "7.5.0",
+    "ember-strict-application-resolver": "0.2.0",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-ember": "^13.11.13",
+    "eslint-plugin-import-x": "^4.20.3",
+    "globals": "^17.15.0",
+    "qunit": "^3.0.0",
+    "qunit-dom": "^3.6.0",
+    "rollup": "^4.71.1",
+    "testem": "^3.21.5",
+    "typescript-eslint": "^8.76.0"
+  },
+  "ember": {
+    "edition": "octane"
+  },
+  "ember-addon": {
+    "version": 2,
+    "type": "addon",
+    "main": "addon-main.cjs"
+  },
+  "nx": {
+    "targets": {
+      "build": {
+        "outputs": [
+          "{projectRoot}/dist",
+          "{projectRoot}/declarations"
+        ]
+      }
+    }
+  }
+}

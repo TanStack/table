@@ -3,13 +3,11 @@ id: AccessorFn
 title: AccessorFn
 ---
 
-# Type Alias: AccessorFn()\<TData, TValue\>
-
 ```ts
 type AccessorFn<TData, TValue> = (originalRow, index) => TValue;
 ```
 
-Defined in: [types/ColumnDef.ts:36](https://github.com/TanStack/table/blob/main/packages/table-core/src/types/ColumnDef.ts#L36)
+Defined in: [types/ColumnDef.ts:53](https://github.com/TanStack/table/blob/main/packages/table-core/src/types/ColumnDef.ts#L53)
 
 Reads a cell value from an original row object.
 

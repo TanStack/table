@@ -3,17 +3,15 @@ id: assignPrototypeAPIs
 title: assignPrototypeAPIs
 ---
 
-# Function: assignPrototypeAPIs()
-
 ```ts
 function assignPrototypeAPIs<TFeatures, TData, TDeps, TDepArgs>(
-   feature, 
-   prototype, 
-   table, 
+   feature,
+   prototype,
+   table,
    apis): void;
 ```
 
-Defined in: [utils.ts:382](https://github.com/TanStack/table/blob/main/packages/table-core/src/utils.ts#L382)
+Defined in: [utils.ts:584](https://github.com/TanStack/table/blob/main/packages/table-core/src/utils.ts#L584)
 
 Assigns API methods to a prototype object for memory-efficient method sharing.
 All instances created with this prototype will share the same method references.
@@ -51,7 +49,7 @@ keyof `TFeatures` & `string`
 
 ### table
 
-[`Table_Internal`](../type-aliases/Table_Internal.md)\<`TFeatures`, `TData`\>
+[`Table_Internal`](../interfaces/Table_Internal.md)\<`TFeatures`, `TData`\>
 
 ### apis
 

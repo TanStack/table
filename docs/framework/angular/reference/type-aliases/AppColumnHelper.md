@@ -3,13 +3,11 @@ id: AppColumnHelper
 title: AppColumnHelper
 ---
 
-# Type Alias: AppColumnHelper\<TFeatures, TData, TCellComponents, THeaderComponents\>
-
 ```ts
 type AppColumnHelper<TFeatures, TData, TCellComponents, THeaderComponents> = object;
 ```
 
-Defined in: [packages/angular-table/src/helpers/createTableHook.ts:168](https://github.com/TanStack/table/blob/main/packages/angular-table/src/helpers/createTableHook.ts#L168)
+Defined in: [packages/angular-table/src/helpers/createTableHook.ts:166](https://github.com/TanStack/table/blob/main/packages/angular-table/src/helpers/createTableHook.ts#L166)
 
 Enhanced column helper with pre-bound components in cell/header/footer contexts.
 This enables TypeScript to know about the registered components when defining columns.
@@ -34,13 +32,13 @@ This enables TypeScript to know about the registered components when defining co
 
 ## Properties
 
-### accessor()
+### accessor
 
 ```ts
 accessor: <TAccessor, TValue>(accessor, column) => TAccessor extends AccessorFn<TData> ? AccessorFnColumnDef<TFeatures, TData, TValue> : AccessorKeyColumnDef<TFeatures, TData, TValue>;
 ```
 
-Defined in: [packages/angular-table/src/helpers/createTableHook.ts:178](https://github.com/TanStack/table/blob/main/packages/angular-table/src/helpers/createTableHook.ts#L178)
+Defined in: [packages/angular-table/src/helpers/createTableHook.ts:176](https://github.com/TanStack/table/blob/main/packages/angular-table/src/helpers/createTableHook.ts#L176)
 
 Creates a data column definition with an accessor key or function.
 The cell, header, and footer contexts include pre-bound components.
@@ -71,13 +69,13 @@ The cell, header, and footer contexts include pre-bound components.
 
 ***
 
-### columns()
+### columns
 
 ```ts
 columns: <TColumns>(columns) => ColumnDef<TFeatures, TData, any>[] & [...TColumns];
 ```
 
-Defined in: [packages/angular-table/src/helpers/createTableHook.ts:209](https://github.com/TanStack/table/blob/main/packages/angular-table/src/helpers/createTableHook.ts#L209)
+Defined in: [packages/angular-table/src/helpers/createTableHook.ts:207](https://github.com/TanStack/table/blob/main/packages/angular-table/src/helpers/createTableHook.ts#L207)
 
 Wraps an array of column definitions to preserve each column's individual TValue type.
 
@@ -99,13 +97,13 @@ Wraps an array of column definitions to preserve each column's individual TValue
 
 ***
 
-### display()
+### display
 
 ```ts
 display: (column) => DisplayColumnDef<TFeatures, TData, unknown>;
 ```
 
-Defined in: [packages/angular-table/src/helpers/createTableHook.ts:217](https://github.com/TanStack/table/blob/main/packages/angular-table/src/helpers/createTableHook.ts#L217)
+Defined in: [packages/angular-table/src/helpers/createTableHook.ts:215](https://github.com/TanStack/table/blob/main/packages/angular-table/src/helpers/createTableHook.ts#L215)
 
 Creates a display column definition for non-data columns.
 The cell, header, and footer contexts include pre-bound components.
@@ -122,13 +120,13 @@ The cell, header, and footer contexts include pre-bound components.
 
 ***
 
-### group()
+### group
 
 ```ts
 group: (column) => GroupColumnDef<TFeatures, TData, unknown>;
 ```
 
-Defined in: [packages/angular-table/src/helpers/createTableHook.ts:230](https://github.com/TanStack/table/blob/main/packages/angular-table/src/helpers/createTableHook.ts#L230)
+Defined in: [packages/angular-table/src/helpers/createTableHook.ts:228](https://github.com/TanStack/table/blob/main/packages/angular-table/src/helpers/createTableHook.ts#L228)
 
 Creates a group column definition with nested child columns.
 The cell, header, and footer contexts include pre-bound components.

@@ -16,7 +16,7 @@ import { injectTableContext } from '../table'
           <button (click)="onRefresh()">Regenerate Data</button>
         }
         @if (onStressTest(); as onStressTest) {
-          <button (click)="onStressTest()">Stress Test (200k rows)</button>
+          <button (click)="onStressTest()">Stress Test (1M rows)</button>
         }
         <button (click)="table().resetColumnFilters()">Clear Filters</button>
         <button (click)="table().resetSorting()">Clear Sorting</button>
@@ -72,13 +72,14 @@ export class RowCount {
       <button (click)="table().nextPage()" [disabled]="!canNextPage()">
         &gt;
       </button>
-      <button (click)="table().lastPage()" [disabled]="!canNextPage()">
+      <button (click)="table().lastPage()" [disabled]="!canLastPage()">
         &gt;&gt;
       </button>
       <span>
         Page
         <strong>
-          {{ (table().state.pagination.pageIndex + 1).toLocaleString() }} of
+          {{ (table().atoms.pagination.get().pageIndex + 1).toLocaleString() }}
+          of
           {{ pageCount() }}
         </strong>
       </span>
@@ -88,12 +89,12 @@ export class RowCount {
           type="number"
           min="1"
           [max]="table().getPageCount()"
-          [value]="table().state.pagination.pageIndex + 1"
+          [value]="table().atoms.pagination.get().pageIndex + 1"
           (change)="onPageChange($event)"
         />
       </span>
       <select
-        [value]="table().state.pagination.pageSize"
+        [value]="table().atoms.pagination.get().pageSize"
         (change)="onPageSizeChange($event)"
       >
         @for (size of pageSizes; track size) {
@@ -111,6 +112,7 @@ export class PaginationControls {
 
   readonly canPreviousPage = computed(() => this.table().getCanPreviousPage())
   readonly canNextPage = computed(() => this.table().getCanNextPage())
+  readonly canLastPage = computed(() => this.table().getCanLastPage())
   readonly pageCount = computed(() =>
     this.table().getPageCount().toLocaleString(),
   )

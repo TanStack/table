@@ -1,3 +1,4 @@
+import { NgStyle } from '@angular/common'
 import {
   ChangeDetectionStrategy,
   Component,
@@ -5,11 +6,12 @@ import {
   signal,
   untracked,
 } from '@angular/core'
-import { NgStyle } from '@angular/common'
 import { faker } from '@faker-js/faker'
 import {
   FlexRender,
-  aggregationFns,
+  aggregationFn_mean,
+  aggregationFn_median,
+  aggregationFn_sum,
   createColumnHelper,
   createExpandedRowModel,
   createFacetedMinMaxValues,
@@ -19,50 +21,47 @@ import {
   createGroupedRowModel,
   createPaginatedRowModel,
   createSortedRowModel,
-  filterFns,
+  filterFn_inNumberRange,
+  filterFn_includesString,
   injectTable,
-  sortFns,
+  metaHelper,
+  sortFn_alphanumeric,
+  sortFn_text,
   stockFeatures,
+  tableFeatures,
 } from '@tanstack/angular-table'
 import { compareItems, rankItem } from '@tanstack/match-sorter-utils'
 import { DebouncedInput } from './debounced-input/debounced-input'
 import { makeData } from './makeData'
-import { TableFilter } from './table-filter/table-filter'
 import { TableResizableCells } from './resizable-cell/resizable-cell'
-import type { RankingInfo } from '@tanstack/match-sorter-utils'
-import type { Person } from './makeData'
+import { TableFilter } from './table-filter/table-filter'
 import type {
   Cell,
-  CellData,
   Column,
   ColumnDef,
   FilterFn,
   Header,
   Row,
-  RowData,
   SortFn,
   TableFeatures,
 } from '@tanstack/angular-table'
+import type { RankingInfo } from '@tanstack/match-sorter-utils'
+import type { Person } from './makeData'
 
-export const _features = stockFeatures
-
-declare module '@tanstack/angular-table' {
-  interface ColumnMeta<
-    TFeatures extends TableFeatures,
-    TData extends RowData,
-    TValue extends CellData = CellData,
-  > {
-    filterVariant?: 'text' | 'range' | 'select'
-  }
-  interface FilterFns {
-    fuzzy: FilterFn<typeof stockFeatures, Person>
-  }
-  interface FilterMeta {
-    itemRank?: RankingInfo
-  }
+// allows us to define custom properties for our columns
+interface MyColumnMeta {
+  filterVariant?: 'text' | 'range' | 'select'
 }
 
-const fuzzyFilter: FilterFn<typeof stockFeatures, Person> = (
+interface FuzzyFilterMeta {
+  itemRank?: RankingInfo
+}
+
+type KitchenSinkFeatures = TableFeatures & {
+  filterMeta: FuzzyFilterMeta
+}
+
+const fuzzyFilter: FilterFn<KitchenSinkFeatures, any> = (
   row,
   columnId,
   value,
@@ -73,11 +72,7 @@ const fuzzyFilter: FilterFn<typeof stockFeatures, Person> = (
   return itemRank.passed
 }
 
-const fuzzySort: SortFn<typeof stockFeatures, Person> = (
-  rowA,
-  rowB,
-  columnId,
-) => {
+const fuzzySort: SortFn<KitchenSinkFeatures, any> = (rowA, rowB, columnId) => {
   let dir = 0
   if (rowA.columnFiltersMeta[columnId]) {
     dir = compareItems(
@@ -85,10 +80,10 @@ const fuzzySort: SortFn<typeof stockFeatures, Person> = (
       rowB.columnFiltersMeta[columnId].itemRank!,
     )
   }
-  return dir === 0 ? sortFns.alphanumeric(rowA, rowB, columnId) : dir
+  return dir === 0 ? sortFn_alphanumeric(rowA, rowB, columnId) : dir
 }
 
-const sortStatusFn: SortFn<typeof stockFeatures, Person> = (rowA, rowB) => {
+const sortStatusFn: SortFn<KitchenSinkFeatures, Person> = (rowA, rowB) => {
   const statusOrder = ['single', 'complicated', 'relationship']
   return (
     statusOrder.indexOf(rowA.original.status) -
@@ -96,10 +91,40 @@ const sortStatusFn: SortFn<typeof stockFeatures, Person> = (rowA, rowB) => {
   )
 }
 
-const columnHelper = createColumnHelper<typeof stockFeatures, Person>()
+export const features = tableFeatures({
+  ...stockFeatures,
+  columnMeta: metaHelper<MyColumnMeta>(),
+  expandedRowModel: createExpandedRowModel(),
+  filteredRowModel: createFilteredRowModel(),
+  facetedRowModel: createFacetedRowModel(),
+  facetedMinMaxValues: createFacetedMinMaxValues(),
+  facetedUniqueValues: createFacetedUniqueValues(),
+  groupedRowModel: createGroupedRowModel(),
+  paginatedRowModel: createPaginatedRowModel(),
+  sortedRowModel: createSortedRowModel(),
+  filterFns: {
+    fuzzy: fuzzyFilter,
+    includesString: filterFn_includesString,
+    inNumberRange: filterFn_inNumberRange,
+  },
+  sortFns: {
+    alphanumeric: sortFn_alphanumeric,
+    fuzzy: fuzzySort,
+    sortStatus: sortStatusFn,
+    text: sortFn_text,
+  },
+  aggregationFns: {
+    mean: aggregationFn_mean,
+    median: aggregationFn_median,
+    sum: aggregationFn_sum,
+  },
+  filterMeta: metaHelper<FuzzyFilterMeta>(),
+})
 
-const columns: Array<ColumnDef<typeof stockFeatures, Person>> =
-  columnHelper.columns([
+const columnHelper = createColumnHelper<typeof features, Person>()
+
+const columns: Array<ColumnDef<typeof features, Person>> = columnHelper.columns(
+  [
     columnHelper.display({
       id: 'select',
       size: 80,
@@ -117,7 +142,7 @@ const columns: Array<ColumnDef<typeof stockFeatures, Person>> =
       size: 200,
       header: 'First Name',
       filterFn: 'fuzzy',
-      sortFn: fuzzySort,
+      sortFn: 'fuzzy',
       meta: { filterVariant: 'text' },
       getGroupingValue: (row) => `${row.firstName} ${row.lastName}`,
     }),
@@ -148,7 +173,7 @@ const columns: Array<ColumnDef<typeof stockFeatures, Person>> =
       id: 'status',
       size: 200,
       header: 'Status',
-      sortFn: sortStatusFn,
+      sortFn: 'sortStatus',
       meta: { filterVariant: 'select' },
     }),
     columnHelper.accessor('progress', {
@@ -161,7 +186,8 @@ const columns: Array<ColumnDef<typeof stockFeatures, Person>> =
       aggregatedCell: ({ getValue }) =>
         `${Math.round(getValue<number>() * 100) / 100}%`,
     }),
-  ])
+  ],
+)
 
 @Component({
   selector: 'app-root',
@@ -179,21 +205,8 @@ const columns: Array<ColumnDef<typeof stockFeatures, Person>> =
 export class App {
   readonly data = signal(makeData(1_000))
 
-  readonly table = injectTable<typeof stockFeatures, Person>(() => ({
-    _features: stockFeatures,
-    _rowModels: {
-      expandedRowModel: createExpandedRowModel(),
-      filteredRowModel: createFilteredRowModel({
-        ...filterFns,
-        fuzzy: fuzzyFilter,
-      }),
-      facetedRowModel: createFacetedRowModel(),
-      facetedMinMaxValues: createFacetedMinMaxValues(),
-      facetedUniqueValues: createFacetedUniqueValues(),
-      groupedRowModel: createGroupedRowModel(aggregationFns),
-      paginatedRowModel: createPaginatedRowModel(),
-      sortedRowModel: createSortedRowModel(sortFns),
-    },
+  readonly table = injectTable<typeof features, Person>(() => ({
+    features,
     columns,
     data: this.data(),
     getSubRows: (row) => row.subRows,
@@ -202,7 +215,7 @@ export class App {
     defaultColumn: { minSize: 200, maxSize: 800 },
     initialState: {
       columnOrder: columns.map((column) => column.id!),
-      columnPinning: { left: ['select'], right: [] },
+      columnPinning: { start: ['select'], end: [] },
       pagination: { pageIndex: 0, pageSize: 20 },
     },
     keepPinnedRows: true,
@@ -223,7 +236,7 @@ export class App {
   })
 
   stringifiedState() {
-    return JSON.stringify(this.table.state, null, 2)
+    return JSON.stringify(this.table.store.get(), null, 2)
   }
 
   pageIndex() {
@@ -233,6 +246,9 @@ export class App {
   pageSize() {
     return this.table.atoms.pagination.get().pageSize
   }
+
+  readonly allPageSize = Infinity
+  readonly pageSizes = [10, 20, 30, 50, 100, Infinity]
 
   refreshData = () => this.data.set(makeData(1_000))
   nestedData = () => this.data.set(makeData(100, 5, 3))
@@ -260,12 +276,12 @@ export class App {
     this.table.setPageSize(Number((event.target as HTMLSelectElement).value))
   }
 
-  getCommonPinningStyles(column: Column<typeof stockFeatures, Person>) {
+  getCommonPinningStyles(column: Column<typeof features, Person>) {
     const isPinned = column.getIsPinned()
     const isLastLeftPinnedColumn =
-      isPinned === 'left' && column.getIsLastColumn('left')
+      isPinned === 'start' && column.getIsLastColumn('start')
     const isFirstRightPinnedColumn =
-      isPinned === 'right' && column.getIsFirstColumn('right')
+      isPinned === 'end' && column.getIsFirstColumn('end')
 
     return {
       boxShadow: isLastLeftPinnedColumn
@@ -273,26 +289,28 @@ export class App {
         : isFirstRightPinnedColumn
           ? '4px 0 4px -4px gray inset'
           : undefined,
-      left: isPinned === 'left' ? `${column.getStart('left')}px` : undefined,
-      right: isPinned === 'right' ? `${column.getAfter('right')}px` : undefined,
+      insetInlineStart:
+        isPinned === 'start' ? `${column.getStart('start')}px` : undefined,
+      insetInlineEnd:
+        isPinned === 'end' ? `${column.getAfter('end')}px` : undefined,
       opacity: isPinned ? 0.97 : 1,
       position: isPinned ? 'sticky' : 'relative',
       zIndex: isPinned ? 1 : 0,
     }
   }
 
-  headerStyles(header: Header<typeof stockFeatures, Person, unknown>) {
+  headerStyles(header: Header<typeof features, Person, unknown>) {
     return {
       ...this.getCommonPinningStyles(header.column),
       whiteSpace: 'nowrap',
     }
   }
 
-  cellStyles(cell: Cell<typeof stockFeatures, Person, unknown>) {
+  cellStyles(cell: Cell<typeof features, Person, unknown>) {
     return this.getCommonPinningStyles(cell.column)
   }
 
-  cellClass(cell: Cell<typeof stockFeatures, Person, unknown>) {
+  cellClass(cell: Cell<typeof features, Person, unknown>) {
     const groupingActive = this.table.atoms.grouping.get().length > 0
     const hasAggregation = !!cell.column.columnDef.aggregationFn
     return !groupingActive
@@ -306,7 +324,7 @@ export class App {
             : undefined
   }
 
-  pinnedRowStyles(row: Row<typeof stockFeatures, Person>) {
+  pinnedRowStyles(row: Row<typeof features, Person>) {
     const bottomRows = this.table.getBottomRows()
     return {
       position: 'sticky',

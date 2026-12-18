@@ -3,13 +3,11 @@ id: getExpandedRowModel
 title: getExpandedRowModel
 ---
 
-# ~~Function: getExpandedRowModel()~~
-
 ```ts
 function getExpandedRowModel<TData>(): RowModelFactory<TData>;
 ```
 
-Defined in: [useLegacyTable.ts:89](https://github.com/TanStack/table/blob/main/packages/react-table/src/useLegacyTable.ts#L89)
+Defined in: [src/useLegacyTable.ts:91](https://github.com/TanStack/table/blob/main/packages/react-table/src/useLegacyTable.ts#L91)
 
 ## Type Parameters
 

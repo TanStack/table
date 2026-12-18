@@ -1,4 +1,6 @@
+import { NgTemplateOutlet, SlicePipe } from '@angular/common'
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core'
+import { faker } from '@faker-js/faker'
 import {
   FlexRenderDirective,
   columnOrderingFeature,
@@ -7,24 +9,22 @@ import {
   injectTable,
   tableFeatures,
 } from '@tanstack/angular-table'
-import { faker } from '@faker-js/faker'
-import { NgTemplateOutlet, SlicePipe } from '@angular/common'
 import { makeData } from './makeData'
-import type { Person } from './makeData'
 import type {
   ColumnDef,
   ColumnOrderState,
   ColumnPinningState,
   ColumnVisibilityState,
 } from '@tanstack/angular-table'
+import type { Person } from './makeData'
 
-const _features = tableFeatures({
+const features = tableFeatures({
   columnPinningFeature,
   columnOrderingFeature,
   columnVisibilityFeature,
 })
 
-const defaultColumns: Array<ColumnDef<typeof _features, Person>> = [
+const defaultColumns: Array<ColumnDef<typeof features, Person>> = [
   {
     header: 'Name',
     footer: (props) => props.column.id,
@@ -87,13 +87,13 @@ export class App {
   readonly columnVisibility = signal<ColumnVisibilityState>({})
   readonly columnOrder = signal<ColumnOrderState>([])
   readonly columnPinning = signal<ColumnPinningState>({
-    left: [],
-    right: [],
+    start: [],
+    end: [],
   })
   readonly split = signal(false)
 
   table = injectTable(() => ({
-    _features,
+    features,
     columns: defaultColumns,
     data: this.data(),
     state: {
@@ -116,13 +116,16 @@ export class App {
         ? this.columnPinning.update(updaterOrValue)
         : this.columnPinning.set(updaterOrValue)
     },
+    // initialState: { columnPinning: { start: ['firstName'], end: [] } }, // `start`/`end` follow layout direction
+    // atoms: { columnPinning: columnPinningAtom }, // preferred: own pinning state with an external atom
+    // enableColumnPinning: false, // disable pinning for every column; default true
     debugTable: true,
     debugHeaders: true,
     debugColumns: true,
   }))
 
   stringifiedState() {
-    return JSON.stringify(this.table.state, null, 2)
+    return JSON.stringify(this.table.store.get(), null, 2)
   }
 
   randomizeColumns() {

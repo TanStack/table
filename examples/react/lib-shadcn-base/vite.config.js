@@ -1,12 +1,16 @@
-import { defineConfig } from 'vite'
-import react, { reactCompilerPreset } from '@vitejs/plugin-react'
+import * as path from 'path'
 import babel from '@rolldown/plugin-babel'
 import rollupReplace from '@rollup/plugin-replace'
 import tailwindcss from '@tailwindcss/vite'
-import * as path from 'path'
+import react, { reactCompilerPreset } from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
 
 // https://vitejs.dev/config/
 export default defineConfig({
+  server: {
+    port: 7777,
+    allowedHosts: true,
+  },
   plugins: [
     rollupReplace({
       preventAssignment: true,

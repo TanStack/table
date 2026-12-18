@@ -3,8 +3,6 @@ id: table_getRowModel
 title: table_getRowModel
 ---
 
-# Function: table\_getRowModel()
-
 ```ts
 function table_getRowModel<TFeatures, TData>(table): RowModel<TFeatures, TData>;
 ```
@@ -30,7 +28,7 @@ grouping -> sorting -> expanding -> pagination.
 
 ### table
 
-[`Table_Internal`](../../index/type-aliases/Table_Internal.md)\<`TFeatures`, `TData`\>
+[`Table_Internal`](../../index/interfaces/Table_Internal.md)\<`TFeatures`, `TData`\>
 
 ## Returns
 

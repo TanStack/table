@@ -1,5 +1,3 @@
-import * as React from 'react'
-import ReactDOM from 'react-dom/client'
 import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward'
 import SearchIcon from '@mui/icons-material/Search'
 import {
@@ -24,29 +22,44 @@ import {
   createTheme,
 } from '@mui/material'
 import {
+  columnFilteringFeature,
   createColumnHelper,
   createFilteredRowModel,
   createPaginatedRowModel,
   createSortedRowModel,
-  filterFns,
+  filterFn_includesString,
   globalFilteringFeature,
   rowPaginationFeature,
   rowSortingFeature,
-  sortFns,
+  sortFn_alphanumeric,
+  sortFn_text,
   tableFeatures,
   useTable,
 } from '@tanstack/react-table'
+import * as React from 'react'
+import ReactDOM from 'react-dom/client'
 import { makeData } from './makeData'
 import type { Person } from './makeData'
 import './index.css'
 
-const _features = tableFeatures({
+const features = tableFeatures({
   rowSortingFeature,
   rowPaginationFeature,
+  columnFilteringFeature,
   globalFilteringFeature,
+  sortedRowModel: createSortedRowModel(),
+  paginatedRowModel: createPaginatedRowModel(),
+  filteredRowModel: createFilteredRowModel(),
+  sortFns: {
+    alphanumeric: sortFn_alphanumeric,
+    text: sortFn_text,
+  },
+  filterFns: {
+    includesString: filterFn_includesString,
+  },
 })
 
-const columnHelper = createColumnHelper<typeof _features, Person>()
+const columnHelper = createColumnHelper<typeof features, Person>()
 function getAriaSort(sortDirection: false | 'asc' | 'desc') {
   if (sortDirection === 'asc') return 'ascending'
   if (sortDirection === 'desc') return 'descending'
@@ -88,17 +101,12 @@ const theme = createTheme({
 function App() {
   const [data, setData] = React.useState(() => makeData(200))
   const refreshData = () => setData(makeData(200))
-  const stressTest = () => setData(makeData(10_000))
+  const stressTest = () => setData(makeData(1_000_000))
 
   const table = useTable(
     {
       debugTable: true,
-      _features,
-      _rowModels: {
-        sortedRowModel: createSortedRowModel(sortFns),
-        paginatedRowModel: createPaginatedRowModel(),
-        filteredRowModel: createFilteredRowModel(filterFns),
-      },
+      features,
       columns,
       data,
       globalFilterFn: 'includesString',
@@ -137,7 +145,7 @@ function App() {
               Regenerate Data
             </Button>
             <Button variant="outlined" onClick={stressTest}>
-              Stress Test (10k rows)
+              Stress Test (1M rows)
             </Button>
           </Stack>
         </Stack>
@@ -204,11 +212,23 @@ function App() {
             component="div"
             count={table.getPrePaginatedRowModel().rows.length}
             page={table.state.pagination.pageIndex}
-            rowsPerPage={table.state.pagination.pageSize}
-            rowsPerPageOptions={[10, 20, 30, 40, 50]}
+            rowsPerPage={
+              table.state.pagination.pageSize === Infinity
+                ? -1
+                : table.state.pagination.pageSize
+            }
+            rowsPerPageOptions={[
+              10,
+              20,
+              30,
+              40,
+              50,
+              { label: 'All', value: -1 },
+            ]}
             onPageChange={(_, page) => table.setPageIndex(page)}
             onRowsPerPageChange={(event) => {
-              table.setPageSize(Number(event.target.value))
+              const pageSize = Number(event.target.value)
+              table.setPageSize(pageSize === -1 ? Infinity : pageSize)
               table.setPageIndex(0)
             }}
           />

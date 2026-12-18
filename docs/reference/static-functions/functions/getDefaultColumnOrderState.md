@@ -3,13 +3,11 @@ id: getDefaultColumnOrderState
 title: getDefaultColumnOrderState
 ---
 
-# Function: getDefaultColumnOrderState()
-
 ```ts
 function getDefaultColumnOrderState(): ColumnOrderState;
 ```
 
-Defined in: [features/column-ordering/columnOrderingFeature.utils.ts:22](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-ordering/columnOrderingFeature.utils.ts#L22)
+Defined in: [features/column-ordering/columnOrderingFeature.utils.ts:30](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-ordering/columnOrderingFeature.utils.ts#L30)
 
 Creates the default column order state.
 

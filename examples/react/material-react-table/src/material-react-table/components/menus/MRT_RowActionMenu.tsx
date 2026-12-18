@@ -1,10 +1,11 @@
-import { useMemo } from 'react'
 import Menu from '@mui/material/Menu'
+import { useMemo } from 'react'
+import { useMRTContext } from '../../hooks/mrtTableHook'
 import { parseFromValuesOrFunc } from '../../utils/utils'
 import { MRT_ActionMenuItem } from './MRT_ActionMenuItem'
-import type { MRT_Row, MRT_RowData, MRT_TableInstance } from '../../types'
 import type { MenuProps } from '@mui/material/Menu'
 import type { MouseEvent, ReactNode } from 'react'
+import type { MRT_Row, MRT_RowData } from '../../types'
 
 export interface MRT_RowActionMenuProps<
   TData extends MRT_RowData,
@@ -14,7 +15,6 @@ export interface MRT_RowActionMenuProps<
   row: MRT_Row<TData>
   setAnchorEl: (anchorEl: HTMLElement | null) => void
   staticRowIndex?: number
-  table: MRT_TableInstance<TData>
 }
 
 export const MRT_RowActionMenu = <TData extends MRT_RowData>({
@@ -23,9 +23,9 @@ export const MRT_RowActionMenu = <TData extends MRT_RowData>({
   row,
   setAnchorEl,
   staticRowIndex,
-  table,
   ...rest
 }: MRT_RowActionMenuProps<TData>) => {
+  const table = useMRTContext<TData>()
   const {
     state,
     options: {
@@ -48,7 +48,6 @@ export const MRT_RowActionMenu = <TData extends MRT_RowData>({
           icon={<EditIcon />}
           label={localization.edit}
           onClick={handleEdit}
-          table={table}
         />
       )
     if (editItem) items.push(editItem)

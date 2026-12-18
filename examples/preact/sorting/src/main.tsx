@@ -1,24 +1,36 @@
-import { render } from 'preact'
-import { useMemo, useReducer, useState } from 'preact/hooks'
 import {
   createColumnHelper,
   createSortedRowModel,
   rowSortingFeature,
-  sortFns,
+  sortFn_alphanumeric,
+  sortFn_datetime,
+  sortFn_text,
   tableFeatures,
   useTable,
 } from '@tanstack/preact-table'
+import { render } from 'preact'
+import { useMemo, useState } from 'preact/hooks'
 import { makeData } from './makeData'
 import type { SortFn, SortingState } from '@tanstack/preact-table'
 import type { Person } from './makeData'
 
-const _features = tableFeatures({
+const features = tableFeatures({
   rowSortingFeature,
+  sortedRowModel: createSortedRowModel(),
+  sortFns: {
+    alphanumeric: sortFn_alphanumeric,
+    datetime: sortFn_datetime,
+    text: sortFn_text,
+  },
 })
 
-const columnHelper = createColumnHelper<typeof _features, Person>()
+const columnHelper = createColumnHelper<typeof features, Person>()
 // custom sorting logic for one of our enum columns
-const sortStatusFn: SortFn<any, any> = (rowA, rowB, _columnId) => {
+const sortStatusFn: SortFn<typeof features, Person> = (
+  rowA,
+  rowB,
+  _columnId,
+) => {
   const statusA = rowA.original.status
   const statusB = rowB.original.status
   const statusOrder = ['single', 'complicated', 'relationship']
@@ -26,11 +38,14 @@ const sortStatusFn: SortFn<any, any> = (rowA, rowB, _columnId) => {
 }
 
 function App() {
-  const rerender = useReducer(() => ({}), {})[1]
-
   const columns = useMemo(
     () =>
       columnHelper.columns([
+        columnHelper.display({
+          id: 'rowNumber',
+          header: '#',
+          cell: ({ row }) => row.getDisplayIndex() + 1,
+        }),
         columnHelper.accessor('firstName', {
           cell: (info) => info.getValue(),
         }),
@@ -40,6 +55,10 @@ function App() {
           header: () => <span>Last Name</span>,
           sortUndefined: 'last',
           sortDescFirst: false,
+        }),
+        columnHelper.accessor('email', {
+          header: 'Email',
+          sortFn: 'alphanumeric',
         }),
         columnHelper.accessor('age', {
           header: () => 'Age',
@@ -68,7 +87,7 @@ function App() {
 
   const [data, setData] = useState(() => makeData(1_000))
   const refreshData = () => setData(() => makeData(1_000))
-  const stressTest = () => setData(() => makeData(500_000))
+  const stressTest = () => setData(() => makeData(1_000_000))
 
   // optionally, manage sorting state in your own state management (although preact state causes more re-renders here than necessary)
   const [sorting, setSorting] = useState<SortingState>([])
@@ -77,24 +96,25 @@ function App() {
 
   const table = useTable(
     {
-      _features,
-      _rowModels: {
-        sortedRowModel: createSortedRowModel(sortFns), // client-side sorting
-      },
+      features,
       columns,
       data,
-      debugTable: true,
       state: {
         sorting,
       },
       onSortingChange: setSorting,
-      // no need to pass pageCount or rowCount with client-side pagination as it is calculated automatically
-      // autoResetPageIndex: false, // turn off page index reset when sorting or filtering - default on/true
-      // enableMultiSort: false, //Don't allow shift key to sort multiple columns - default on/true
-      // enableSorting: false, // - default on/true
-      // enableSortingRemoval: false, //Don't allow - default on/true
-      // isMultiSortEvent: (e) => true, //Make all clicks multi-sort - default requires `shift` key
-      // maxMultiSortColCount: 3, // only allow 3 columns to be sorted at once - default is Infinity
+      // initialState: { sorting: [{ id: 'firstName', desc: false }] }, // set the initial sort once
+      // atoms: { sorting: sortingAtom }, // preferred: own sorting state with an external atom
+      // enableSorting: false, // disable sorting for every column; default true
+      // sortDescFirst: true, // start every sort cycle with descending order; inferred by column data by default
+      // enableSortingRemoval: false, // keep a sorted column sorted when toggling; default true
+      // enableMultiSort: false, // disable Shift-click multi-sorting; default true
+      // enableMultiRemove: false, // prevent a multi-sort toggle from removing a sorted column; default true
+      // isMultiSortEvent: () => true, // make every sort interaction a multi-sort; default requires Shift
+      // maxMultiSortColCount: 3, // limit multi-sorting to three columns; default Infinity
+      // manualSorting: true, // pass data that is already sorted, for example from a server
+      // autoResetPageIndex: false, // with pagination, keep the current page when sorting changes; default true
+      debugTable: true,
     },
     (state) => state, // default selector
   )
@@ -103,7 +123,7 @@ function App() {
     <div className="demo-root">
       <div>
         <button onClick={() => refreshData()}>Regenerate Data</button>
-        <button onClick={() => stressTest()}>Stress Test (500k rows)</button>
+        <button onClick={() => stressTest()}>Stress Test (1M rows)</button>
       </div>
       <>
         <div className="spacer-sm" />
@@ -163,11 +183,11 @@ function App() {
           </tbody>
         </table>
         <div>{table.getRowModel().rows.length.toLocaleString()} Rows</div>
-        <div>
-          <button onClick={() => rerender(0)}>Force Rerender</button>
-        </div>
+        <div></div>
         {/* Store mode: full state for debugging */}
-        <pre>{JSON.stringify(table.state, null, 2)}</pre>
+        <pre data-testid="table-state">
+          {JSON.stringify(table.state, null, 2)}
+        </pre>
       </>
     </div>
   )

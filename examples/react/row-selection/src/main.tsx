@@ -1,12 +1,13 @@
-import React from 'react'
 import { TanStackDevtools } from '@tanstack/react-devtools'
-import ReactDOM from 'react-dom/client'
+import { useDebouncedCallback } from '@tanstack/react-pacer/debouncer'
+import { useCreateAtom } from '@tanstack/react-store'
 import {
   columnFilteringFeature,
   createColumnHelper,
   createFilteredRowModel,
   createPaginatedRowModel,
-  filterFns,
+  filterFn_inNumberRange,
+  filterFn_includesString,
   globalFilteringFeature,
   rowPaginationFeature,
   rowSelectionFeature,
@@ -17,26 +18,30 @@ import {
   tableDevtoolsPlugin,
   useTanStackTableDevtools,
 } from '@tanstack/react-table-devtools'
-import { useDebouncedCallback } from '@tanstack/react-pacer/debouncer'
-import { useCreateAtom } from '@tanstack/react-store'
+import React from 'react'
+import ReactDOM from 'react-dom/client'
 import { makeData } from './makeData'
+import type { Column, RowSelectionState, Table } from '@tanstack/react-table'
 import type { HTMLProps } from 'react'
 import type { Person } from './makeData'
-import type { Column, RowSelectionState, Table } from '@tanstack/react-table'
 import './index.css'
 
-const _features = tableFeatures({
+const features = tableFeatures({
   rowPaginationFeature,
   rowSelectionFeature,
   columnFilteringFeature,
   globalFilteringFeature,
+  filteredRowModel: createFilteredRowModel(),
+  paginatedRowModel: createPaginatedRowModel(),
+  filterFns: {
+    includesString: filterFn_includesString,
+    inNumberRange: filterFn_inNumberRange,
+  },
 })
 
-const columnHelper = createColumnHelper<typeof _features, Person>()
+const columnHelper = createColumnHelper<typeof features, Person>()
 
 function App() {
-  const rerender = React.useReducer(() => ({}), {})[1]
-
   const columns = React.useMemo(
     () =>
       columnHelper.columns([
@@ -57,7 +62,9 @@ function App() {
                 checked={row.getIsSelected()}
                 disabled={!row.getCanSelect()}
                 indeterminate={row.getIsSomeSelected()}
-                onChange={row.getToggleSelectedHandler()}
+                onChange={row.getToggleSelectedHandler({
+                  // selectChildren: false
+                })}
               />
             </div>
           ),
@@ -95,7 +102,7 @@ function App() {
 
   const [data, setData] = React.useState(() => makeData(1_000))
   const refreshData = () => setData(makeData(1_000))
-  const stressTest = () => setData(makeData(200_000))
+  const stressTest = () => setData(makeData(1_000_000))
 
   // optionally, raise the selection state to your own atom
   const rowSelectionAtom = useCreateAtom<RowSelectionState>({})
@@ -103,11 +110,7 @@ function App() {
   const table = useTable(
     {
       key: 'row-selection', // needed for devtools
-      _features,
-      _rowModels: {
-        filteredRowModel: createFilteredRowModel(filterFns),
-        paginatedRowModel: createPaginatedRowModel(),
-      },
+      features,
       atoms: {
         rowSelection: rowSelectionAtom,
       },
@@ -115,7 +118,14 @@ function App() {
       data,
       getRowId: (row) => row.id,
       enableRowSelection: true, // enable row selection for all rows
-      // enableRowSelection: row => row.original.age > 18, // or enable row selection conditionally per row
+      // enableRowSelection: row => row.original.age > 18, // or enable selection conditionally
+      // initialState: { rowSelection: { '0': true } }, // select rows on first render
+      // state: { rowSelection }, // classic controlled state; pair with onRowSelectionChange
+      // onRowSelectionChange: setRowSelection,
+      // enableMultiRowSelection: false, // allow only one selected row at a time; default true
+      // enableRowRangeSelection: false, // disable Shift-click range selection; default true
+      // enableSubRowSelection: false, // do not select a parent's subrows with it; default true
+      // isRowRangeSelectionEvent: event => Boolean(event.metaKey), // use Meta instead of Shift
       debugTable: true,
     },
     (state) => state, // default selector
@@ -137,7 +147,7 @@ function App() {
             className="demo-button demo-button-spaced"
             onClick={() => stressTest()}
           >
-            Stress Test (200k rows)
+            Stress Test (1M rows)
           </button>
         </div>
         <div>
@@ -149,6 +159,7 @@ function App() {
           />
         </div>
         <div className="spacer-sm" />
+        <p>Hold Shift while selecting rows to select or deselect a range.</p>
         <table>
           <thead>
             {table.getHeaderGroups().map((headerGroup) => (
@@ -206,7 +217,7 @@ function App() {
         <div className="controls">
           <button
             className="demo-button demo-button-sm"
-            onClick={() => table.setPageIndex(0)}
+            onClick={() => table.firstPage()}
             disabled={!table.getCanPreviousPage()}
           >
             {'<<'}
@@ -227,8 +238,8 @@ function App() {
           </button>
           <button
             className="demo-button demo-button-sm"
-            onClick={() => table.setPageIndex(table.getPageCount() - 1)}
-            disabled={!table.getCanNextPage()}
+            onClick={() => table.lastPage()}
+            disabled={!table.getCanLastPage()}
           >
             {'>>'}
           </button>
@@ -245,7 +256,7 @@ function App() {
               type="number"
               min="1"
               max={table.getPageCount()}
-              defaultValue={table.state.pagination.pageIndex + 1}
+              value={table.state.pagination.pageIndex + 1}
               onChange={(e) => {
                 const page = e.target.value ? Number(e.target.value) - 1 : 0
                 table.setPageIndex(page)
@@ -277,14 +288,7 @@ function App() {
         </div>
         <hr />
         <br />
-        <div>
-          <button
-            className="demo-button demo-button-spaced"
-            onClick={() => rerender()}
-          >
-            Force Rerender
-          </button>
-        </div>
+        <div></div>
         <div>
           <button
             className="demo-button demo-button-spaced"
@@ -299,8 +303,10 @@ function App() {
           </button>
         </div>
         <div>
-          <label>Row Selection State:</label>
-          <pre>{JSON.stringify(table.state, null, 2)}</pre>
+          <label>State:</label>
+          <pre data-testid="table-state">
+            {JSON.stringify(table.state, null, 2)}
+          </pre>
         </div>
       </div>
     </>
@@ -311,8 +317,8 @@ function Filter({
   column,
   table,
 }: {
-  column: Column<typeof _features, Person>
-  table: Table<typeof _features, Person>
+  column: Column<typeof features, Person>
+  table: Table<typeof features, Person>
 }) {
   const firstValue = table
     .getPreFilteredRowModel()
@@ -392,13 +398,15 @@ function IndeterminateCheckbox({
     if (typeof indeterminate === 'boolean') {
       ref.current.indeterminate = !rest.checked && indeterminate
     }
-  }, [ref, indeterminate])
+    // `checked` belongs here too: `getIsSomePageRowsSelected` stays true when
+    // every page row is selected, so deselecting one only changes `checked`.
+  }, [ref, indeterminate, rest.checked])
 
   return (
     <input
       type="checkbox"
       ref={ref}
-      className={className + ' sortable-header'}
+      className={className + ' selection-checkbox'}
       {...rest}
     />
   )

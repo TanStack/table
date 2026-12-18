@@ -1,9 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import {
-  columnVisibilityFeature,
-  coreFeatures,
-  tableFeatures,
-} from '../../../../src'
+import { columnVisibilityFeature, constructTable } from '../../../../src'
 import {
   column_getCanHide,
   column_getIsVisible,
@@ -11,6 +7,7 @@ import {
   column_toggleVisibility,
   getDefaultColumnVisibilityState,
   row_getVisibleCells,
+  row_getVisibleCellsByColumnId,
   table_getIsAllColumnsVisible,
   table_getIsSomeColumnsVisible,
   table_getToggleAllColumnsVisibilityHandler,
@@ -20,14 +17,31 @@ import {
   table_setColumnVisibility,
   table_toggleAllColumnsVisible,
 } from '../../../../src/static-functions'
-import { generateTestTableWithData } from '../../../helpers/generateTestTable'
+import { generateTestColumnDefs } from '../../../fixtures/data/generateTestColumnDefs'
+import { generateTestData } from '../../../fixtures/data/generateTestData'
+import { testFeatures } from '../../../fixtures/features'
 import { getUpdaterResult } from '../../../helpers/testUtils'
-import type { Column } from '../../../../src'
+import type { ColumnDef, Table, TableOptions } from '../../../../src'
+import type { Person } from '../../../fixtures/data/types'
 
-const _features = tableFeatures({
-  ...coreFeatures,
+const features = testFeatures({
   columnVisibilityFeature,
 })
+
+function makeTable(
+  rowCount: number,
+  options?: Partial<
+    Omit<TableOptions<typeof features, Person>, 'data' | 'columns' | 'features'>
+  >,
+): Table<typeof features, Person> {
+  const data = generateTestData(rowCount)
+  return constructTable({
+    features,
+    data,
+    columns: generateTestColumnDefs<typeof features>(data),
+    ...options,
+  })
+}
 
 describe('columnVisibilityFeature.utils', () => {
   describe('getDefaultColumnVisibilityState', () => {
@@ -39,7 +53,7 @@ describe('columnVisibilityFeature.utils', () => {
 
   describe('column_getIsVisible', () => {
     it('should return true by default', () => {
-      const table = generateTestTableWithData(1, { _features })
+      const table = makeTable(1)
       const column = table.getAllColumns()[0]!
 
       const result = column_getIsVisible(column)
@@ -48,19 +62,14 @@ describe('columnVisibilityFeature.utils', () => {
     })
 
     it('should return false when column is hidden', () => {
-      const table = generateTestTableWithData(1, {
-        _features,
+      const table = makeTable(1, {
         initialState: {
           columnVisibility: {
             firstName: false,
           },
         },
       })
-      const column = {
-        ...table.getAllColumns()[0]!,
-        id: 'firstName',
-        table,
-      }
+      const column = table.getColumn('firstName')!
 
       const result = column_getIsVisible(column)
 
@@ -68,15 +77,27 @@ describe('columnVisibilityFeature.utils', () => {
     })
 
     it('should return true if any child column is visible', () => {
-      const table = generateTestTableWithData(1, { _features })
-      const baseColumn = table.getAllColumns()[0]!
-      const parentColumn = {
-        ...baseColumn,
-        columns: [
-          { ...baseColumn, id: 'child1', columns: [], table },
-          { ...table.getAllColumns()[1]!, id: 'child2', columns: [], table },
-        ],
-      }
+      const columns: Array<ColumnDef<typeof features, Person, any>> = [
+        {
+          id: 'name',
+          header: 'Name',
+          columns: [
+            { accessorKey: 'firstName', id: 'firstName' },
+            { accessorKey: 'lastName', id: 'lastName' },
+          ],
+        },
+      ]
+      const table = constructTable({
+        features,
+        data: generateTestData(1),
+        columns,
+        initialState: {
+          columnVisibility: {
+            firstName: false,
+          },
+        },
+      })
+      const parentColumn = table.getAllColumns()[0]!
 
       const result = column_getIsVisible(parentColumn)
 
@@ -86,7 +107,7 @@ describe('columnVisibilityFeature.utils', () => {
 
   describe('column_getCanHide', () => {
     it('should return true by default', () => {
-      const table = generateTestTableWithData(1, { _features })
+      const table = makeTable(1)
       const column = table.getAllColumns()[0]!
 
       const result = column_getCanHide(column)
@@ -95,9 +116,8 @@ describe('columnVisibilityFeature.utils', () => {
     })
 
     it('should return false when hiding is disabled globally', () => {
-      const table = generateTestTableWithData(1, {
+      const table = makeTable(1, {
         enableHiding: false,
-        _features,
       })
       const column = table.getAllColumns()[0]!
 
@@ -107,11 +127,15 @@ describe('columnVisibilityFeature.utils', () => {
     })
 
     it('should return false when hiding is disabled for column', () => {
-      const table = generateTestTableWithData(1, { _features })
-      const column = {
-        ...table.getAllColumns()[0]!,
-        columnDef: { enableHiding: false },
-      }
+      const columns: Array<ColumnDef<typeof features, Person, any>> = [
+        { accessorKey: 'firstName', id: 'firstName', enableHiding: false },
+      ]
+      const table = constructTable({
+        features,
+        data: generateTestData(1),
+        columns,
+      })
+      const column = table.getAllColumns()[0]!
 
       const result = column_getCanHide(column)
 
@@ -122,15 +146,10 @@ describe('columnVisibilityFeature.utils', () => {
   describe('column_toggleVisibility', () => {
     it('should toggle column visibility', () => {
       const onColumnVisibilityChange = vi.fn()
-      const table = generateTestTableWithData(1, {
-        _features,
+      const table = makeTable(1, {
         onColumnVisibilityChange,
       })
-      const column = {
-        ...table.getAllColumns()[0]!,
-        id: 'firstName',
-        table,
-      }
+      const column = table.getColumn('firstName')!
 
       column_toggleVisibility(column)
 
@@ -140,15 +159,10 @@ describe('columnVisibilityFeature.utils', () => {
 
     it('should set specific visibility when provided', () => {
       const onColumnVisibilityChange = vi.fn()
-      const table = generateTestTableWithData(1, {
-        _features,
+      const table = makeTable(1, {
         onColumnVisibilityChange,
       })
-      const column = {
-        ...table.getAllColumns()[0]!,
-        id: 'firstName',
-        table,
-      }
+      const column = table.getColumn('firstName')!
 
       column_toggleVisibility(column, true)
 
@@ -156,18 +170,68 @@ describe('columnVisibilityFeature.utils', () => {
       expect(result).toEqual({ firstName: true })
     })
 
-    it('should not toggle when column cannot be hidden', () => {
+    it('should toggle hideable leaf columns for a group column', () => {
       const onColumnVisibilityChange = vi.fn()
-      const table = generateTestTableWithData(1, {
-        enableHiding: false,
-        _features,
+      const columns: Array<ColumnDef<typeof features, Person, any>> = [
+        {
+          id: 'name',
+          columns: [
+            { accessorKey: 'firstName', id: 'firstName' },
+            {
+              accessorKey: 'lastName',
+              id: 'lastName',
+              enableHiding: false,
+            },
+          ],
+        },
+      ]
+      const table = constructTable({
+        features,
+        data: generateTestData(1),
+        columns,
         onColumnVisibilityChange,
       })
-      const column = {
-        ...table.getAllColumns()[0]!,
-        id: 'firstName',
-        table,
-      }
+      const groupColumn = table.getColumn('name')!
+
+      column_toggleVisibility(groupColumn, false)
+
+      const result = getUpdaterResult(onColumnVisibilityChange, {})
+      expect(result).toEqual({ firstName: false })
+      expect(result).not.toHaveProperty('name')
+    })
+
+    it('should infer group visibility toggles from its leaf columns', () => {
+      const onColumnVisibilityChange = vi.fn()
+      const columns: Array<ColumnDef<typeof features, Person, any>> = [
+        {
+          id: 'name',
+          columns: [
+            { accessorKey: 'firstName', id: 'firstName' },
+            { accessorKey: 'lastName', id: 'lastName' },
+          ],
+        },
+      ]
+      const table = constructTable({
+        features,
+        data: generateTestData(1),
+        columns,
+        onColumnVisibilityChange,
+      })
+      const groupColumn = table.getColumn('name')!
+
+      column_toggleVisibility(groupColumn)
+
+      const result = getUpdaterResult(onColumnVisibilityChange, {})
+      expect(result).toEqual({ firstName: false, lastName: false })
+    })
+
+    it('should not toggle when column cannot be hidden', () => {
+      const onColumnVisibilityChange = vi.fn()
+      const table = makeTable(1, {
+        enableHiding: false,
+        onColumnVisibilityChange,
+      })
+      const column = table.getColumn('firstName')!
 
       column_toggleVisibility(column)
 
@@ -178,15 +242,10 @@ describe('columnVisibilityFeature.utils', () => {
   describe('column_getToggleVisibilityHandler', () => {
     it('should return handler that toggles visibility based on checkbox state', () => {
       const onColumnVisibilityChange = vi.fn()
-      const table = generateTestTableWithData(1, {
-        _features,
+      const table = makeTable(1, {
         onColumnVisibilityChange,
       })
-      const column = {
-        ...table.getAllColumns()[0]!,
-        id: 'firstName',
-        table,
-      }
+      const column = table.getColumn('firstName')!
       const handler = column_getToggleVisibilityHandler(column)
 
       handler({ target: { checked: true } })
@@ -198,8 +257,7 @@ describe('columnVisibilityFeature.utils', () => {
 
   describe('row_getVisibleCells', () => {
     it('should return only visible cells', () => {
-      const table = generateTestTableWithData(1, {
-        _features,
+      const table = makeTable(1, {
         initialState: {
           columnVisibility: {
             firstName: false,
@@ -218,8 +276,7 @@ describe('columnVisibilityFeature.utils', () => {
 
   describe('table_getVisibleFlatColumns', () => {
     it('should return only visible flat columns', () => {
-      const table = generateTestTableWithData(1, {
-        _features,
+      const table = makeTable(1, {
         initialState: {
           columnVisibility: {
             firstName: false,
@@ -237,8 +294,7 @@ describe('columnVisibilityFeature.utils', () => {
 
   describe('table_getVisibleLeafColumns', () => {
     it('should return only visible leaf columns', () => {
-      const table = generateTestTableWithData(1, {
-        _features,
+      const table = makeTable(1, {
         initialState: {
           columnVisibility: {
             firstName: false,
@@ -257,14 +313,13 @@ describe('columnVisibilityFeature.utils', () => {
   describe('table_setColumnVisibility', () => {
     it('should call onColumnVisibilityChange with updater', () => {
       const onColumnVisibilityChange = vi.fn()
-      const table = generateTestTableWithData(1, {
-        _features,
+      const table = makeTable(1, {
         onColumnVisibilityChange,
       })
 
       table_setColumnVisibility(table, { firstName: false })
 
-      expect(onColumnVisibilityChange).toHaveBeenCalledWith({
+      expect(getUpdaterResult(onColumnVisibilityChange, {})).toEqual({
         firstName: false,
       })
     })
@@ -273,28 +328,30 @@ describe('columnVisibilityFeature.utils', () => {
   describe('table_resetColumnVisibility', () => {
     it('should reset to empty state when defaultState is true', () => {
       const onColumnVisibilityChange = vi.fn()
-      const table = generateTestTableWithData(1, {
-        _features,
+      const table = makeTable(1, {
         onColumnVisibilityChange,
+        state: { columnVisibility: { firstName: false } },
       })
 
       table_resetColumnVisibility(table, true)
 
-      expect(onColumnVisibilityChange).toHaveBeenCalledWith({})
+      expect(
+        getUpdaterResult(onColumnVisibilityChange, { firstName: false }),
+      ).toEqual({})
     })
 
     it('should reset to initial state when defaultState is false', () => {
       const initialState = { columnVisibility: { firstName: false } }
       const onColumnVisibilityChange = vi.fn()
-      const table = generateTestTableWithData(1, {
-        _features,
+      const table = makeTable(1, {
         initialState,
         onColumnVisibilityChange,
+        state: { columnVisibility: {} },
       })
 
       table_resetColumnVisibility(table, false)
 
-      expect(onColumnVisibilityChange).toHaveBeenCalledWith({
+      expect(getUpdaterResult(onColumnVisibilityChange, {})).toEqual({
         firstName: false,
       })
     })
@@ -303,46 +360,40 @@ describe('columnVisibilityFeature.utils', () => {
   describe('table_toggleAllColumnsVisible', () => {
     it('should show all columns when value is true', () => {
       const onColumnVisibilityChange = vi.fn()
-      const table = generateTestTableWithData(1, {
-        _features,
+      const table = makeTable(1, {
         onColumnVisibilityChange,
       })
 
       table_toggleAllColumnsVisible(table, true)
 
       expect(onColumnVisibilityChange).toHaveBeenCalled()
-      const result = onColumnVisibilityChange.mock.calls[0]?.[0]
-      const allColumnIds = table
-        .getAllLeafColumns()
-        .map((col: Column<any, any>) => col.id)
+      const result = getUpdaterResult(onColumnVisibilityChange, {})
+      const allColumnIds = table.getAllLeafColumns().map((col) => col.id)
       expect(Object.entries(result)).toEqual(
-        allColumnIds.map((id: string) => [id, true]),
+        allColumnIds.map((id) => [id, true]),
       )
     })
 
     it('should hide all columns that can be hidden when value is false', () => {
       const onColumnVisibilityChange = vi.fn()
-      const table = generateTestTableWithData(1, {
-        _features,
+      const table = makeTable(1, {
         onColumnVisibilityChange,
       })
 
       table_toggleAllColumnsVisible(table, false)
 
       expect(onColumnVisibilityChange).toHaveBeenCalled()
-      const result = onColumnVisibilityChange.mock.calls[0]?.[0]
-      const allColumnIds = table
-        .getAllLeafColumns()
-        .map((col: Column<any, any>) => col.id)
+      const result = getUpdaterResult(onColumnVisibilityChange, {})
+      const allColumnIds = table.getAllLeafColumns().map((col) => col.id)
       expect(Object.entries(result)).toEqual(
-        allColumnIds.map((id: string) => [id, false]),
+        allColumnIds.map((id) => [id, false]),
       )
     })
   })
 
   describe('table_getIsAllColumnsVisible', () => {
     it('should return true when all columns are visible', () => {
-      const table = generateTestTableWithData(1, { _features })
+      const table = makeTable(1)
 
       const result = table_getIsAllColumnsVisible(table)
 
@@ -350,7 +401,7 @@ describe('columnVisibilityFeature.utils', () => {
     })
 
     it('should return false when some columns are hidden', () => {
-      const table = generateTestTableWithData(1, {
+      const table = makeTable(1, {
         initialState: {
           columnVisibility: {
             firstName: false,
@@ -366,8 +417,7 @@ describe('columnVisibilityFeature.utils', () => {
 
   describe('table_getIsSomeColumnsVisible', () => {
     it('should return true when some columns are visible', () => {
-      const table = generateTestTableWithData(1, {
-        _features,
+      const table = makeTable(1, {
         initialState: {
           columnVisibility: {
             firstName: false,
@@ -381,16 +431,13 @@ describe('columnVisibilityFeature.utils', () => {
     })
 
     it('should return false when no columns are visible', () => {
-      const table = generateTestTableWithData(1, { _features })
-      const allColumnIds = table
-        .getAllLeafColumns()
-        .map((col: Column<any, any>) => col.id)
+      const table = makeTable(1)
+      const allColumnIds = table.getAllLeafColumns().map((col) => col.id)
       const hideAllColumns = Object.fromEntries(
-        allColumnIds.map((id: string) => [id, false]),
+        allColumnIds.map((id) => [id, false]),
       )
 
-      const tableWithHiddenColumns = generateTestTableWithData(1, {
-        _features,
+      const tableWithHiddenColumns = makeTable(1, {
         initialState: {
           columnVisibility: hideAllColumns,
         },
@@ -405,8 +452,7 @@ describe('columnVisibilityFeature.utils', () => {
   describe('table_getToggleAllColumnsVisibilityHandler', () => {
     it('should return handler that toggles all columns visibility based on checkbox state', () => {
       const onColumnVisibilityChange = vi.fn()
-      const table = generateTestTableWithData(1, {
-        _features,
+      const table = makeTable(1, {
         onColumnVisibilityChange,
       })
       const handler = table_getToggleAllColumnsVisibilityHandler(table)
@@ -414,13 +460,32 @@ describe('columnVisibilityFeature.utils', () => {
       handler({ target: { checked: true } })
 
       expect(onColumnVisibilityChange).toHaveBeenCalled()
-      const result = onColumnVisibilityChange.mock.calls[0]?.[0]
-      const allColumnIds = table
-        .getAllLeafColumns()
-        .map((col: Column<any, any>) => col.id)
+      const result = getUpdaterResult(onColumnVisibilityChange, {})
+      const allColumnIds = table.getAllLeafColumns().map((col) => col.id)
       expect(Object.entries(result)).toEqual(
-        allColumnIds.map((id: string) => [id, true]),
+        allColumnIds.map((id) => [id, true]),
       )
     })
+  })
+})
+
+describe('row_getVisibleCellsByColumnId', () => {
+  it('should key only visible cells by column id', () => {
+    const table = makeTable(1, {
+      initialState: {
+        columnVisibility: {
+          firstName: false,
+        },
+      },
+    })
+    const row = table.getRowModel().rows[0]!
+
+    const cellsById = row_getVisibleCellsByColumnId(row)
+
+    expect(cellsById['firstName']).toBeUndefined()
+    expect(cellsById['lastName']!.column.id).toBe('lastName')
+    expect(Object.keys(cellsById)).toEqual(
+      row.getVisibleCells().map((cell) => cell.column.id),
+    )
   })
 })

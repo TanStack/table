@@ -3,13 +3,11 @@ id: table_nextPage
 title: table_nextPage
 ---
 
-# Function: table\_nextPage()
-
 ```ts
 function table_nextPage<TFeatures, TData>(table): void;
 ```
 
-Defined in: [features/row-pagination/rowPaginationFeature.utils.ts:316](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-pagination/rowPaginationFeature.utils.ts#L316)
+Defined in: [features/row-pagination/rowPaginationFeature.utils.ts:340](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-pagination/rowPaginationFeature.utils.ts#L340)
 
 Moves the table to the next page.
 
@@ -30,7 +28,7 @@ updater semantics remain consistent.
 
 ### table
 
-[`Table_Internal`](../../index/type-aliases/Table_Internal.md)\<`TFeatures`, `TData`\>
+[`Table_Internal`](../../index/interfaces/Table_Internal.md)\<`TFeatures`, `TData`\>
 
 ## Returns
 

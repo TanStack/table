@@ -3,9 +3,7 @@ id: AppCellPropsWithSelector
 title: AppCellPropsWithSelector
 ---
 
-# Interface: AppCellPropsWithSelector\<TFeatures, TData, TValue, TCellComponents, TSelected\>
-
-Defined in: [createTableHook.tsx:313](https://github.com/TanStack/table/blob/main/packages/preact-table/src/createTableHook.tsx#L313)
+Defined in: [createTableHook.tsx:412](https://github.com/TanStack/table/blob/main/packages/preact-table/src/createTableHook.tsx#L412)
 
 Props for AppCell component - with selector
 
@@ -39,23 +37,23 @@ Props for AppCell component - with selector
 cell: Cell<TFeatures, TData, TValue>;
 ```
 
-Defined in: [createTableHook.tsx:320](https://github.com/TanStack/table/blob/main/packages/preact-table/src/createTableHook.tsx#L320)
+Defined in: [createTableHook.tsx:419](https://github.com/TanStack/table/blob/main/packages/preact-table/src/createTableHook.tsx#L419)
 
 ***
 
-### children()
+### children
 
 ```ts
 children: (cell, state) => ComponentChildren;
 ```
 
-Defined in: [createTableHook.tsx:321](https://github.com/TanStack/table/blob/main/packages/preact-table/src/createTableHook.tsx#L321)
+Defined in: [createTableHook.tsx:420](https://github.com/TanStack/table/blob/main/packages/preact-table/src/createTableHook.tsx#L420)
 
 #### Parameters
 
 ##### cell
 
-`Cell_Cell`\<`TFeatures`, `TData`, `TValue`\> & `UnionToIntersection`\<`"columnGroupingFeature"` *extends* keyof `TFeatures` ? `Cell_ColumnGrouping` : `never`\> & `UnionToIntersection`\<\{ \[K in string \| number \| symbol\]: K extends "coreReativityFeature" ? never : TFeatures\[K\] extends TableFeature\<FeatureConstructorOptions\> ? "Cell" extends keyof FeatureConstructorOptions ? FeatureConstructorOptions\[keyof (...) & "Cell"\] : never : any \}\[keyof `TFeatures`\]\> & `Cell_Plugins`\<`TFeatures`, `TData`, `TValue`\> & `TCellComponents` & `object`
+`Cell_Core`\<`TFeatures`, `TData`, `TValue`\> & `ExtractFeatureMapTypes`\<`TFeatures`, `Cell_FeatureMap`\> & `TCellComponents` & `object`
 
 ##### state
 
@@ -67,13 +65,13 @@ Defined in: [createTableHook.tsx:321](https://github.com/TanStack/table/blob/mai
 
 ***
 
-### selector()
+### selector
 
 ```ts
 selector: (state) => TSelected;
 ```
 
-Defined in: [createTableHook.tsx:326](https://github.com/TanStack/table/blob/main/packages/preact-table/src/createTableHook.tsx#L326)
+Defined in: [createTableHook.tsx:425](https://github.com/TanStack/table/blob/main/packages/preact-table/src/createTableHook.tsx#L425)
 
 #### Parameters
 

@@ -3,13 +3,11 @@ id: column_setFilterValue
 title: column_setFilterValue
 ---
 
-# Function: column\_setFilterValue()
-
 ```ts
 function column_setFilterValue<TFeatures, TData, TValue>(column, value): void;
 ```
 
-Defined in: [features/column-filtering/columnFilteringFeature.utils.ts:206](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-filtering/columnFilteringFeature.utils.ts#L206)
+Defined in: [features/column-filtering/columnFilteringFeature.utils.ts:234](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-filtering/columnFilteringFeature.utils.ts#L234)
 
 Adds, updates, or removes this column's filter value.
 
@@ -34,7 +32,7 @@ decide whether the filter should be removed instead of stored.
 
 ### column
 
-[`Column_Internal`](../../index/type-aliases/Column_Internal.md)\<`TFeatures`, `TData`, `TValue`\>
+[`Column_Internal`](../../index/interfaces/Column_Internal.md)\<`TFeatures`, `TData`, `TValue`\>
 
 ### value
 

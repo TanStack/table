@@ -3,17 +3,15 @@ id: table_getCenterLeafColumns
 title: table_getCenterLeafColumns
 ---
 
-# Function: table\_getCenterLeafColumns()
-
 ```ts
 function table_getCenterLeafColumns<TFeatures, TData>(table): Column<TFeatures, TData, unknown>[];
 ```
 
-Defined in: [features/column-pinning/columnPinningFeature.utils.ts:746](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-pinning/columnPinningFeature.utils.ts#L746)
+Defined in: [features/column-pinning/columnPinningFeature.utils.ts:735](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-pinning/columnPinningFeature.utils.ts#L735)
 
-Resolves leaf columns that are not pinned to either side.
+Resolves leaf columns that are not pinned to either logical side.
 
-Left- and right-pinned ids are removed from `table.getAllLeafColumns()`.
+Start- and end-pinned ids are removed from `table.getAllLeafColumns()`.
 
 ## Type Parameters
 
@@ -29,7 +27,7 @@ Left- and right-pinned ids are removed from `table.getAllLeafColumns()`.
 
 ### table
 
-[`Table_Internal`](../../index/type-aliases/Table_Internal.md)\<`TFeatures`, `TData`\>
+[`Table_Internal`](../../index/interfaces/Table_Internal.md)\<`TFeatures`, `TData`\>
 
 ## Returns
 

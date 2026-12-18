@@ -3,13 +3,11 @@ id: memo
 title: memo
 ---
 
-# Function: memo()
-
 ```ts
 function memo<TDeps, TDepArgs, TResult>(__namedParameters): (depArgs?) => TResult;
 ```
 
-Defined in: [utils.ts:113](https://github.com/TanStack/table/blob/main/packages/table-core/src/utils.ts#L113)
+Defined in: [utils.ts:299](https://github.com/TanStack/table/blob/main/packages/table-core/src/utils.ts#L299)
 
 Creates a dependency-tracked memoized function for table internals.
 
@@ -37,16 +35,4 @@ The memo recomputes only when its dependency tuple changes and can emit debug ti
 
 ## Returns
 
-```ts
-(depArgs?): TResult;
-```
-
-### Parameters
-
-#### depArgs?
-
-`TDepArgs`
-
-### Returns
-
-`TResult`
+(`depArgs?`) => `TResult`

@@ -1,10 +1,8 @@
-import { useCallback, useMemo } from 'react'
-
 import { useVirtualizer } from '@tanstack/react-virtual'
+import { useCallback, useMemo } from 'react'
 import { parseFromValuesOrFunc } from '../utils/utils'
 import { extraIndexRangeExtractor } from '../utils/virtualization.utils'
 import type { Range } from '@tanstack/react-virtual'
-
 import type {
   MRT_ColumnVirtualizer,
   MRT_RowData,
@@ -19,8 +17,8 @@ export const useMRT_ColumnVirtualizer = <
   table: MRT_TableInstance<TData>,
 ): MRT_ColumnVirtualizer | undefined => {
   const {
-    getLeftLeafColumns,
-    getRightLeafColumns,
+    getStartLeafColumns,
+    getEndLeafColumns,
     state,
     getVisibleLeafColumns,
     options: {
@@ -48,8 +46,8 @@ export const useMRT_ColumnVirtualizer = <
     () =>
       enableColumnPinning
         ? [
-            getLeftLeafColumns().map((c) => c.getPinnedIndex()),
-            getRightLeafColumns()
+            getStartLeafColumns().map((c) => c.getPinnedIndex()),
+            getEndLeafColumns()
               .map(
                 (column) => visibleColumns.length - column.getPinnedIndex() - 1,
               )
@@ -120,7 +118,7 @@ export const useMRT_ColumnVirtualizer = <
   }
 
   if (columnVirtualizerInstanceRef) {
-    // @ts-ignore
+    // @ts-ignore - TODO: fix this
     columnVirtualizerInstanceRef.current = columnVirtualizer
   }
 

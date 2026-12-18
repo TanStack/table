@@ -1,8 +1,8 @@
-import type { Table_Internal } from '../../types/Table'
-import type { CellData, RowData } from '../../types/type-utils'
-import type { TableFeatures } from '../../types/TableFeatures'
-import type { Header } from '../../types/Header'
 import type { Column } from '../../types/Column'
+import type { Header } from '../../types/Header'
+import type { Table_Internal } from '../../types/Table'
+import type { TableFeatures } from '../../types/TableFeatures'
+import type { CellData, RowData } from '../../types/type-utils'
 import type { Header_CoreProperties } from './coreHeadersFeature.types'
 
 /**
@@ -62,6 +62,12 @@ export function constructHeader<
   header.placeholderId = options.placeholderId
   header.rowSpan = 0
   header.subHeaders = []
+
+  // Initialize instance-specific data for features that need it
+  const initFns = table._headerInstanceInitFns
+  for (let i = 0; i < initFns.length; i++) {
+    initFns[i]!(header as Header<TFeatures, TData, TValue>)
+  }
 
   return header as Header<TFeatures, TData, TValue>
 }

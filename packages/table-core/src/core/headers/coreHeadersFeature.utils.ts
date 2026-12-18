@@ -1,16 +1,25 @@
-import { getDefaultColumnPinningState } from '../../features/column-pinning/columnPinningFeature.utils'
-import {
-  column_getIsVisible,
-  table_getVisibleLeafColumns,
-} from '../../features/column-visibility/columnVisibilityFeature.utils'
-import { callMemoOrStaticFn } from '../../utils'
+import { getVisibleLeafColumns, orderByColumnPinning } from '../featureStubs'
 import { buildHeaderGroups } from './buildHeaderGroups'
-import type { Table_Internal } from '../../types/Table'
 import type { Header } from '../../types/Header'
-import type { RowData } from '../../types/type-utils'
+import type { Table_Internal } from '../../types/Table'
 import type { TableFeatures } from '../../types/TableFeatures'
+import type { RowData } from '../../types/type-utils'
 import type { Header_Header } from './coreHeadersFeature.types'
-import type { Column } from '../../types/Column'
+
+function collectLeafHeaders<
+  TFeatures extends TableFeatures,
+  TData extends RowData,
+  TValue,
+>(
+  header: Header_Header<TFeatures, TData, TValue>,
+  leafHeaders: Array<Header<TFeatures, TData, TValue>>,
+): void {
+  for (let i = 0; i < header.subHeaders.length; i++) {
+    collectLeafHeaders(header.subHeaders[i]!, leafHeaders)
+  }
+
+  leafHeaders.push(header as Header<TFeatures, TData, TValue>)
+}
 
 /**
  * Walks a header tree and collects all descendant leaf headers.
@@ -30,14 +39,7 @@ export function header_getLeafHeaders<
 >(header: Header<TFeatures, TData, TValue>) {
   const leafHeaders: Array<Header<TFeatures, TData, TValue>> = []
 
-  const recurseHeader = (h: Header_Header<TFeatures, TData, TValue>) => {
-    if (h.subHeaders.length) {
-      h.subHeaders.map(recurseHeader)
-    }
-    leafHeaders.push(h as Header<TFeatures, TData, TValue>)
-  }
-
-  recurseHeader(header)
+  collectLeafHeaders(header, leafHeaders)
 
   return leafHeaders
 }
@@ -79,51 +81,15 @@ export function table_getHeaderGroups<
   TFeatures extends TableFeatures,
   TData extends RowData,
 >(table: Table_Internal<TFeatures, TData>) {
-  const { left, right } =
-    table.atoms.columnPinning?.get() ?? getDefaultColumnPinningState()
-  const allColumns = table.getAllColumns()
-  const leafColumns = callMemoOrStaticFn(
-    table,
-    'getVisibleLeafColumns',
-    table_getVisibleLeafColumns,
-  ) as Array<Column<TFeatures, TData, unknown>>
-
-  // Fast path: no columns are pinned — skip per-side lookups, partition, and spread.
-  if (!left.length && !right.length) {
-    return buildHeaderGroups(allColumns, leafColumns, table)
-  }
-
-  const leafColumnsById = table.getAllLeafColumnsById()
-
-  const leftColumns: typeof leafColumns = []
-  for (let i = 0; i < left.length; i++) {
-    const column = leafColumnsById[left[i]!]
-    if (
-      column &&
-      callMemoOrStaticFn(column, 'getIsVisible', column_getIsVisible)
-    ) {
-      leftColumns.push(column)
-    }
-  }
-
-  const rightColumns: typeof leafColumns = []
-  for (let i = 0; i < right.length; i++) {
-    const column = leafColumnsById[right[i]!]
-    if (
-      column &&
-      callMemoOrStaticFn(column, 'getIsVisible', column_getIsVisible)
-    ) {
-      rightColumns.push(column)
-    }
-  }
-
-  const centerColumns = leafColumns.filter(
-    (column) => !left.includes(column.id) && !right.includes(column.id),
-  )
-
+  // Pinning and visibility are optional features; without them nothing is
+  // pinned and every leaf column is visible
   return buildHeaderGroups(
-    allColumns,
-    [...leftColumns, ...centerColumns, ...rightColumns],
+    table.getAllColumns(),
+    orderByColumnPinning(
+      table,
+      getVisibleLeafColumns(table),
+      (column) => column.id,
+    ),
     table,
   )
 }

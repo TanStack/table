@@ -3,10 +3,8 @@ id: table_getGlobalFilterFn
 title: table_getGlobalFilterFn
 ---
 
-# Function: table\_getGlobalFilterFn()
-
 ```ts
-function table_getGlobalFilterFn<TFeatures, TData>(table): 
+function table_getGlobalFilterFn<TFeatures, TData>(table):
   | FilterFn<TFeatures, TData>
   | undefined;
 ```
@@ -33,7 +31,7 @@ the table's filter function registry.
 
 ### table
 
-[`Table_Internal`](../../index/type-aliases/Table_Internal.md)\<`TFeatures`, `TData`\>
+[`Table_Internal`](../../index/interfaces/Table_Internal.md)\<`TFeatures`, `TData`\>
 
 ## Returns
 

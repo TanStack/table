@@ -3,15 +3,11 @@ id: aggregationFn_sum
 title: aggregationFn_sum
 ---
 
-# Variable: aggregationFn\_sum
-
 ```ts
-const aggregationFn_sum: AggregationFn<any, any>;
+const aggregationFn_sum: AggregationFnDef<any, any, unknown, number>;
 ```
 
-Defined in: [fns/aggregationFns.ts:12](https://github.com/TanStack/table/blob/main/packages/table-core/src/fns/aggregationFns.ts#L12)
+Defined in: [features/row-aggregation/aggregationFns.ts:52](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-aggregation/aggregationFns.ts#L52)
 
-Sums numeric child-row values for a grouped column.
-
-Non-number values contribute `0`. Child rows are used so nested group totals
-can reuse already aggregated values.
+Sums numeric selected-row values. Non-number values contribute zero. As in
+the previous API, `NaN` is a number and therefore propagates through the sum.

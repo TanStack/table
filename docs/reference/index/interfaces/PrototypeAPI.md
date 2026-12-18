@@ -3,29 +3,27 @@ id: PrototypeAPI
 title: PrototypeAPI
 ---
 
-# Interface: PrototypeAPI\<TDeps, TDepArgs\>
-
-Defined in: [utils.ts:365](https://github.com/TanStack/table/blob/main/packages/table-core/src/utils.ts#L365)
+Defined in: [utils.ts:567](https://github.com/TanStack/table/blob/main/packages/table-core/src/utils.ts#L567)
 
 ## Type Parameters
 
-### TDeps
+### _TDeps
 
-`TDeps` *extends* `ReadonlyArray`\<`any`\>
+`_TDeps` *extends* `ReadonlyArray`\<`any`\>
 
-### TDepArgs
+### _TDepArgs
 
-`TDepArgs`
+`_TDepArgs`
 
 ## Properties
 
-### fn()
+### fn
 
 ```ts
 fn: (self, ...args) => any;
 ```
 
-Defined in: [utils.ts:366](https://github.com/TanStack/table/blob/main/packages/table-core/src/utils.ts#L366)
+Defined in: [utils.ts:568](https://github.com/TanStack/table/blob/main/packages/table-core/src/utils.ts#L568)
 
 #### Parameters
 
@@ -43,13 +41,13 @@ Defined in: [utils.ts:366](https://github.com/TanStack/table/blob/main/packages/
 
 ***
 
-### memoDeps()?
+### memoDeps?
 
 ```ts
-optional memoDeps: (self, depArgs?) => any[] | undefined;
+optional memoDeps?: (self, depArgs?) => any[] | undefined;
 ```
 
-Defined in: [utils.ts:367](https://github.com/TanStack/table/blob/main/packages/table-core/src/utils.ts#L367)
+Defined in: [utils.ts:569](https://github.com/TanStack/table/blob/main/packages/table-core/src/utils.ts#L569)
 
 #### Parameters
 

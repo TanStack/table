@@ -1,5 +1,3 @@
-import { useState } from 'preact/hooks'
-import { render } from 'preact'
 import { faker } from '@faker-js/faker'
 import {
   columnOrderingFeature,
@@ -8,16 +6,18 @@ import {
   tableFeatures,
   useTable,
 } from '@tanstack/preact-table'
+import { render } from 'preact'
+import { useState } from 'preact/hooks'
 import { makeData } from './makeData'
 import type { Person } from './makeData'
 import './index.css'
 
-const _features = tableFeatures({
+const features = tableFeatures({
   columnOrderingFeature,
   columnVisibilityFeature,
 })
 
-const columnHelper = createColumnHelper<typeof _features, Person>()
+const columnHelper = createColumnHelper<typeof features, Person>()
 
 const defaultColumns = columnHelper.columns([
   columnHelper.group({
@@ -74,10 +74,13 @@ function App() {
 
   const table = useTable(
     {
-      _features,
-      _rowModels: {},
+      features,
       columns,
       data,
+      // initialState: { columnOrder: ['lastName', 'firstName'] }, // set column order on first render
+      // atoms: { columnOrder: columnOrderAtom }, // preferred: own ordering state with an external atom
+      // state: { columnOrder }, // classic controlled state; pair with onColumnOrderChange
+      // onColumnOrderChange: setColumnOrder,
       debugTable: true,
       debugHeaders: true,
       debugColumns: true,
@@ -180,7 +183,9 @@ function App() {
           ))}
         </tfoot>
       </table>
-      <pre>{JSON.stringify(table.state, null, 2)}</pre>
+      <pre data-testid="table-state">
+        {JSON.stringify(table.state, null, 2)}
+      </pre>
     </div>
   )
 }

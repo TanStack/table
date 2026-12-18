@@ -3,17 +3,15 @@ id: table_getCenterHeaderGroups
 title: table_getCenterHeaderGroups
 ---
 
-# Function: table\_getCenterHeaderGroups()
-
 ```ts
 function table_getCenterHeaderGroups<TFeatures, TData>(table): HeaderGroup<TFeatures, TData>[];
 ```
 
-Defined in: [features/column-pinning/columnPinningFeature.utils.ts:438](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-pinning/columnPinningFeature.utils.ts#L438)
+Defined in: [features/column-pinning/columnPinningFeature.utils.ts:430](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-pinning/columnPinningFeature.utils.ts#L430)
 
 Builds header groups for visible columns that are not pinned.
 
-Left- and right-pinned column ids are removed from the visible leaf column
+Start- and end-pinned column ids are removed from the visible leaf column
 list before header groups are built for the center region.
 
 ## Type Parameters
@@ -30,11 +28,11 @@ list before header groups are built for the center region.
 
 ### table
 
-[`Table_Internal`](../../index/type-aliases/Table_Internal.md)\<`TFeatures`, `TData`\>
+[`Table_Internal`](../../index/interfaces/Table_Internal.md)\<`TFeatures`, `TData`\>
 
 ## Returns
 
-[`HeaderGroup`](../../index/type-aliases/HeaderGroup.md)\<`TFeatures`, `TData`\>[]
+[`HeaderGroup`](../../index/interfaces/HeaderGroup.md)\<`TFeatures`, `TData`\>[]
 
 ## Example
 

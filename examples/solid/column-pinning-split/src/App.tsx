@@ -11,13 +11,13 @@ import { makeData } from './makeData'
 import type { ColumnDef } from '@tanstack/solid-table'
 import type { Person } from './makeData'
 
-const _features = tableFeatures({
+const features = tableFeatures({
   columnVisibilityFeature,
   columnPinningFeature,
   columnOrderingFeature,
 })
 
-const defaultColumns: Array<ColumnDef<typeof _features, Person>> = [
+const defaultColumns: Array<ColumnDef<typeof features, Person>> = [
   {
     header: 'Name',
     footer: (props) => props.column.id,
@@ -73,15 +73,19 @@ function App() {
   const [data, setData] = createSignal(makeData(1_000))
   const columns = defaultColumns
   const refreshData = () => setData(makeData(1_000))
-  const stressTest = () => setData(makeData(500_000))
+  const stressTest = () => setData(makeData(1_000_000))
 
   const table = createTable({
-    _features,
-    _rowModels: {},
+    features,
     columns,
     get data() {
       return data()
     },
+    // initialState: { columnPinning: { start: ['firstName'], end: [] } }, // `start`/`end` follow layout direction
+    // atoms: { columnPinning: columnPinningAtom }, // preferred: own pinning state with an external atom
+    // state: { columnPinning }, // classic controlled state; pair with onColumnPinningChange
+    // onColumnPinningChange: setColumnPinning,
+    // enableColumnPinning: false, // disable pinning for every column; default true
     debugTable: true,
     debugHeaders: true,
     debugColumns: true,
@@ -97,8 +101,8 @@ function App() {
     column: ReturnType<typeof table.getAllLeafColumns>[0]
   }) => (
     <div class="pin-actions">
-      {props.column.getIsPinned() !== 'left' ? (
-        <button class="pin-button" onClick={() => props.column.pin('left')}>
+      {props.column.getIsPinned() !== 'start' ? (
+        <button class="pin-button" onClick={() => props.column.pin('start')}>
           {'<='}
         </button>
       ) : null}
@@ -107,8 +111,8 @@ function App() {
           X
         </button>
       ) : null}
-      {props.column.getIsPinned() !== 'right' ? (
-        <button class="pin-button" onClick={() => props.column.pin('right')}>
+      {props.column.getIsPinned() !== 'end' ? (
+        <button class="pin-button" onClick={() => props.column.pin('end')}>
           {'=>'}
         </button>
       ) : null}
@@ -152,7 +156,7 @@ function App() {
           Regenerate Data
         </button>
         <button onClick={() => stressTest()} class="demo-button demo-button-sm">
-          Stress Test (500k rows)
+          Stress Test (1M rows)
         </button>
         <button
           onClick={() => randomizeColumns()}
@@ -169,7 +173,7 @@ function App() {
       <div class="split-tables">
         <table class="outlined-table">
           <thead>
-            <For each={table.getLeftHeaderGroups()}>
+            <For each={table.getStartHeaderGroups()}>
               {(headerGroup) => (
                 <tr>
                   <For each={headerGroup.headers}>
@@ -194,7 +198,7 @@ function App() {
             <For each={table.getRowModel().rows.slice(0, 20)}>
               {(row) => (
                 <tr>
-                  <For each={row.getLeftVisibleCells()}>
+                  <For each={row.getStartVisibleCells()}>
                     {(cell) => (
                       <td>
                         <table.FlexRender cell={cell} />
@@ -247,7 +251,7 @@ function App() {
         </table>
         <table class="outlined-table">
           <thead>
-            <For each={table.getRightHeaderGroups()}>
+            <For each={table.getEndHeaderGroups()}>
               {(headerGroup) => (
                 <tr>
                   <For each={headerGroup.headers}>
@@ -272,7 +276,7 @@ function App() {
             <For each={table.getRowModel().rows.slice(0, 20)}>
               {(row) => (
                 <tr>
-                  <For each={row.getRightVisibleCells()}>
+                  <For each={row.getEndVisibleCells()}>
                     {(cell) => (
                       <td>
                         <table.FlexRender cell={cell} />
@@ -285,7 +289,9 @@ function App() {
           </tbody>
         </table>
       </div>
-      <pre>{JSON.stringify(table.state(), null, 2)}</pre>
+      <pre data-testid="table-state">
+        {JSON.stringify(table.store.get(), null, 2)}
+      </pre>
     </div>
   )
 }

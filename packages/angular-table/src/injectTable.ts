@@ -1,28 +1,27 @@
 import {
-  DestroyRef,
   Injector,
   NgZone,
   assertInInjectionContext,
+  computed,
   effect,
   inject,
   untracked,
 } from '@angular/core'
 import { constructTable } from '@tanstack/table-core'
-import { lazyInit } from './lazySignalInitializer'
+import { injectLazyInit } from './injectLazyInit'
 import { angularReactivity } from './reactivity'
-import type {
-  RowData,
-  Table,
-  TableFeatures,
-  TableOptions,
-  TableState,
-} from '@tanstack/table-core'
 import type {
   Atom,
   ReadonlyAtom,
   ReadonlyStore,
   Store,
 } from '@tanstack/angular-store'
+import type {
+  RowData,
+  Table,
+  TableFeatures,
+  TableOptions,
+} from '@tanstack/table-core'
 
 export type SubscribeSource<TValue> =
   | Atom<TValue>
@@ -33,70 +32,7 @@ export type SubscribeSource<TValue> =
 export type AngularTable<
   TFeatures extends TableFeatures,
   TData extends RowData,
-> = Table<TFeatures, TData> & {
-  /**
-   * @deprecated Prefer `table.atoms.<slice>.get()` for template/render reads
-   * of a specific state slice, `table.state` for full-state debug snapshots, or
-   * Angular computed values around explicit selectors. `table.store.state` is a
-   * current-value snapshot and is easy to misuse in render code.
-   */
-  readonly store: Table<TFeatures, TData>['store']
-  /**
-   * The current table state exposed as a flat proxy. Prefer
-   * `table.atoms.<slice>.get()` when reading a specific slice.
-   */
-  readonly state: Readonly<TableState<TFeatures>>
-}
-
-function createStateProxy<
-  TFeatures extends TableFeatures,
-  TData extends RowData,
->(table: Table<TFeatures, TData>): Readonly<TableState<TFeatures>> {
-  const getSnapshot = () => {
-    const snapshot = {} as TableState<TFeatures>
-    const stateKeys = Object.keys(table.initialState) as Array<
-      keyof TableState<TFeatures>
-    >
-
-    for (const key of stateKeys) {
-      snapshot[key] = table.atoms[key].get()
-    }
-
-    return snapshot
-  }
-
-  const target = {} as TableState<TFeatures>
-
-  return new Proxy(target, {
-    get(target, prop, receiver) {
-      if (prop === 'toJSON') {
-        return getSnapshot
-      }
-
-      if (typeof prop === 'string' && prop in table.initialState) {
-        return table.atoms[prop as keyof TableState<TFeatures>]?.get()
-      }
-
-      return Reflect.get(target, prop, receiver)
-    },
-    has(_, prop) {
-      return typeof prop === 'string' && prop in table.initialState
-    },
-    ownKeys() {
-      return Reflect.ownKeys(table.initialState)
-    },
-    getOwnPropertyDescriptor(_, prop) {
-      if (typeof prop !== 'string' || !(prop in table.initialState)) {
-        return undefined
-      }
-
-      return {
-        enumerable: true,
-        configurable: true,
-      }
-    },
-  })
-}
+> = Table<TFeatures, TData>
 
 /**
  * Creates and returns an Angular-reactive table instance.
@@ -115,14 +51,14 @@ function createStateProxy<
  * ```ts
  * // Register only the features you need
  * import {tableFeatures, rowPaginationFeature} from '@tanstack/angular-table';
- * const _features = tableFeatures({
+ * const features = tableFeatures({
  *  rowPaginationFeature,
  *  // ...all other features you need
  * })
  *
  * // Use all table core features
  * import {stockFeatures} from '@tanstack/angular-table';
- * const _features = tableFeatures(stockFeatures);
+ * const features = tableFeatures(stockFeatures);
  * ```
  * 2. Prepare the table columns
  * ```ts
@@ -130,13 +66,13 @@ function createStateProxy<
  *
  * type MyData = {}
  *
- * const columns: ColumnDef<typeof _features, MyData>[] = [
+ * const columns: ColumnDef<typeof features, MyData>[] = [
  *   // ...column definitions
  * ]
  *
  * // or using createColumnHelper
  * import {createColumnHelper} from '@tanstack/angular-table';
- * const columnHelper = createColumnHelper<typeof _features, MyData>();
+ * const columnHelper = createColumnHelper<typeof features, MyData>();
  * const columns = columnHelper.columns([
  *  columnHelper.accessor(...),
  *  // ...other columns
@@ -146,7 +82,7 @@ function createStateProxy<
  * ```ts
  * const table = injectTable(() => {
  *   // ...table options,
- *   _features,
+ *   features,
  *   columns: columns,
  *   data: myDataSignal(),
  * })
@@ -158,55 +94,43 @@ export function injectTable<
   TFeatures extends TableFeatures,
   TData extends RowData,
 >(
-  options: () => TableOptions<TFeatures, TData>,
+  optionsFactory: () => TableOptions<TFeatures, TData>,
 ): AngularTable<TFeatures, TData> {
   assertInInjectionContext(injectTable)
   const injector = inject(Injector)
   const ngZone = inject(NgZone)
+  const options = computed(() => optionsFactory())
+  const coreReactivityFeature = angularReactivity(injector)
 
-  return ngZone.runOutsideAngular(() =>
-    lazyInit(() => {
-      const table = constructTable({
-        ...options(),
-        _features: {
-          coreReativityFeature: angularReactivity(injector),
-          ...options()._features,
-        },
-      }) as AngularTable<TFeatures, TData>
-
-      injector.get(DestroyRef).onDestroy(() => {
-        table._reactivity.unmount?.()
-      })
-
-      const stateProxy = createStateProxy(table)
-
-      Object.defineProperty(table, 'state', {
-        get() {
-          return stateProxy
-        },
-        configurable: true,
-        enumerable: true,
-      })
-
-      let isMount = true
-      effect(
-        () => {
-          const newOptions = options()
-          if (isMount) {
-            isMount = false
-            return
-          }
-          untracked(() =>
-            table.setOptions((previous) => ({
-              ...previous,
-              ...newOptions,
-            })),
-          )
-        },
-        { injector, debugName: 'tableOptionsUpdate' },
-      )
-
-      return table
-    }),
+  const lazyTable = ngZone.runOutsideAngular(() =>
+    injectLazyInit(
+      () => {
+        const currentOptions = options()
+        const features = {
+          coreReactivityFeature,
+          ...currentOptions.features,
+        } satisfies TableFeatures
+        return constructTable<TFeatures, TData>({
+          ...currentOptions,
+          features,
+        })
+      },
+      (table) => table._reactivity.unmount?.(),
+    ),
   )
+
+  effect(
+    () => {
+      const currentOptions = options()
+      untracked(() =>
+        lazyTable.setOptions((previous) => ({
+          ...previous,
+          ...currentOptions,
+        })),
+      )
+    },
+    { injector, debugName: 'tableOptionsUpdate' },
+  )
+
+  return lazyTable
 }

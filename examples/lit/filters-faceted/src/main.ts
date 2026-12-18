@@ -1,6 +1,3 @@
-import { customElement, property, state } from 'lit/decorators.js'
-import { LitElement, html } from 'lit'
-import { repeat } from 'lit/directives/repeat.js'
 import {
   FlexRender,
   TableController,
@@ -11,11 +8,15 @@ import {
   createFacetedUniqueValues,
   createFilteredRowModel,
   createPaginatedRowModel,
-  filterFns,
+  filterFn_inNumberRange,
+  filterFn_includesString,
   globalFilteringFeature,
   rowPaginationFeature,
   tableFeatures,
 } from '@tanstack/lit-table'
+import { LitElement, html } from 'lit'
+import { customElement, property, state } from 'lit/decorators.js'
+import { repeat } from 'lit/directives/repeat.js'
 import { makeData } from './makeData'
 import type {
   CellData,
@@ -27,14 +28,23 @@ import type {
 } from '@tanstack/lit-table'
 import type { Person } from './makeData'
 
-const _features = tableFeatures({
+const features = tableFeatures({
   columnFilteringFeature,
   globalFilteringFeature,
   columnFacetingFeature,
   rowPaginationFeature,
+  facetedRowModel: createFacetedRowModel(),
+  facetedMinMaxValues: createFacetedMinMaxValues(),
+  facetedUniqueValues: createFacetedUniqueValues(),
+  filteredRowModel: createFilteredRowModel(),
+  paginatedRowModel: createPaginatedRowModel(),
+  filterFns: {
+    includesString: filterFn_includesString,
+    inNumberRange: filterFn_inNumberRange,
+  },
 })
 
-const columns: Array<ColumnDef<typeof _features, Person>> = [
+const columns: Array<ColumnDef<typeof features, Person>> = [
   {
     header: 'Name',
     footer: (props) => props.column.id,
@@ -89,10 +99,10 @@ const columns: Array<ColumnDef<typeof _features, Person>> = [
 @customElement('faceted-filter')
 class FacetedFilter extends LitElement {
   @property({ attribute: false })
-  column!: Column<typeof _features, Person>
+  column!: Column<typeof features, Person>
 
   @property({ attribute: false })
-  table!: Table<typeof _features, Person>
+  table!: Table<typeof features, Person>
 
   private _debounceTimer: ReturnType<typeof setTimeout> | undefined
 
@@ -184,7 +194,7 @@ class LitTableExample extends LitElement {
   @state()
   private _data: Array<Person> = makeData(1_000)
 
-  private tableController = new TableController<typeof _features, Person>(this)
+  private tableController = new TableController<typeof features, Person>(this)
 
   private _globalFilterDebounce: ReturnType<typeof setTimeout> | undefined
   private _globalFilterValue = ''
@@ -192,17 +202,20 @@ class LitTableExample extends LitElement {
   protected render() {
     const table = this.tableController.table(
       {
-        _features,
-        _rowModels: {
-          facetedRowModel: createFacetedRowModel(),
-          facetedMinMaxValues: createFacetedMinMaxValues(),
-          facetedUniqueValues: createFacetedUniqueValues(),
-          filteredRowModel: createFilteredRowModel(filterFns),
-          paginatedRowModel: createPaginatedRowModel(),
-        },
+        features,
         data: this._data,
         columns,
         globalFilterFn: 'includesString',
+        // Column faceting has no table-level options; configure its row-model factories in `features`.
+        // initialState: { columnFilters: [{ id: 'firstName', value: 'Jane' }] }, // set filters once
+        // atoms: { columnFilters: columnFiltersAtom }, // preferred: own column filters with an external atom
+        // state: { columnFilters }, // classic controlled state; pair with onColumnFiltersChange
+        // onColumnFiltersChange: setColumnFilters,
+        // enableFilters: false, // disable all column and global filtering; default true
+        // enableColumnFilters: false, // disable per-column filters; default true
+        // filterFromLeafRows: true, // keep parents whose descendants match; default filters from parents down
+        // maxLeafRowFilterDepth: 1, // only filter through this nested-row depth; default 100
+        // manualFiltering: true, // pass data that is already filtered, for example from a server
         debugTable: true,
         debugHeaders: true,
         debugColumns: false,
@@ -226,10 +239,10 @@ class LitTableExample extends LitElement {
           </button>
           <button
             @click=${() => {
-              this._data = makeData(200_000)
+              this._data = makeData(1_000_000)
             }}
           >
-            Stress Test (200k rows)
+            Stress Test (1M rows)
           </button>
         </div>
         <input
@@ -255,19 +268,23 @@ class LitTableExample extends LitElement {
                   ${headerGroup.headers.map(
                     (header) => html`
                       <th colspan=${header.colSpan}>
-                        ${header.isPlaceholder
-                          ? null
-                          : html`
-                              ${FlexRender({ header })}
-                              ${header.column.getCanFilter()
-                                ? html`<div>
-                                    <faceted-filter
-                                      .column=${header.column}
-                                      .table=${table}
-                                    ></faceted-filter>
-                                  </div>`
-                                : null}
-                            `}
+                        ${
+                          header.isPlaceholder
+                            ? null
+                            : html`
+                                ${FlexRender({ header })}
+                                ${
+                                  header.column.getCanFilter()
+                                    ? html`<div>
+                                        <faceted-filter
+                                          .column=${header.column}
+                                          .table=${table}
+                                        ></faceted-filter>
+                                      </div>`
+                                    : null
+                                }
+                              `
+                        }
                       </th>
                     `,
                   )}
@@ -312,7 +329,7 @@ class LitTableExample extends LitElement {
           <button
             class="demo-button demo-button-sm"
             @click="${() => table.lastPage()}"
-            ?disabled="${!table.getCanNextPage()}"
+            ?disabled="${!table.getCanLastPage()}"
           >
             &gt;&gt;
           </button>
@@ -355,7 +372,8 @@ class LitTableExample extends LitElement {
           Showing ${table.getRowModel().rows.length.toLocaleString()} of
           ${table.getPrePaginatedRowModel().rows.length.toLocaleString()} Rows
         </div>
-        <pre>${JSON.stringify(table.state, null, 2)}</pre>
+        <pre data-testid="table-state">
+${JSON.stringify(table.state, null, 2)}</pre>
       </div>
       <style>
         * {

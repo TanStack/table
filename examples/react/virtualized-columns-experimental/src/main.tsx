@@ -1,16 +1,19 @@
-import React from 'react'
-import ReactDOM from 'react-dom/client'
-import './index.css'
 import {
   FlexRender,
+  Subscribe,
+  columnResizingFeature,
   columnSizingFeature,
   createColumnHelper,
   createSortedRowModel,
   rowSortingFeature,
-  sortFns,
+  sortFn_alphanumeric,
+  sortFn_text,
   useTable,
 } from '@tanstack/react-table'
 import { useVirtualizer } from '@tanstack/react-virtual'
+import './index.css'
+import React from 'react'
+import ReactDOM from 'react-dom/client'
 import { makeColumns, makeData } from './makeData'
 import type {
   Cell,
@@ -22,12 +25,18 @@ import type {
 import type { Virtualizer } from '@tanstack/react-virtual'
 import type { Person } from './makeData'
 
-const _features = {
+const features = {
+  columnResizingFeature,
   columnSizingFeature,
   rowSortingFeature,
+  sortedRowModel: createSortedRowModel(),
+  sortFns: {
+    alphanumeric: sortFn_alphanumeric,
+    text: sortFn_text,
+  },
 }
 
-const columnHelper = createColumnHelper<typeof _features, Person>()
+const columnHelper = createColumnHelper<typeof features, Person>()
 
 const DEFAULT_ROW_COUNT = 1_000
 const DEFAULT_COLUMN_COUNT = 1_000
@@ -73,10 +82,10 @@ function App() {
   // The table does not live in the same scope as the virtualizers
   const table = useTable(
     {
-      _features,
-      _rowModels: { sortedRowModel: createSortedRowModel(sortFns) },
+      features,
       columns,
       data,
+      columnResizeMode: 'onChange',
       debugTable: true,
     },
     (state) => state, // default selector
@@ -104,7 +113,7 @@ function App() {
 }
 
 interface TableContainerProps {
-  table: ReactTable<typeof _features, Person>
+  table: ReactTable<typeof features, Person>
 }
 
 function TableContainer({ table }: TableContainerProps) {
@@ -144,6 +153,15 @@ function TableContainer({ table }: TableContainerProps) {
     },
   })
 
+  // re-measure virtual column widths when a column is resized so the
+  // virtualizer's scroll math stays in sync with the rendered widths
+  const columnSizing = table.state.columnSizing
+  React.useEffect(() => {
+    columnVirtualizer.measure()
+  }, [columnVirtualizer, columnSizing])
+
+  const virtualColumnIndexes = columnVirtualizer.getVirtualIndexes()
+
   return (
     <div
       className="container"
@@ -154,13 +172,18 @@ function TableContainer({ table }: TableContainerProps) {
         height: '800px', // should be a fixed height
       }}
     >
-      {/* Even though we're still using sematic table tags, we must use CSS grid and flexbox for dynamic row heights */}
+      {/* Even though we're still using semantic table tags, we must use CSS grid and flexbox for dynamic row heights */}
       <table style={{ display: 'grid' }}>
-        <TableHead table={table} columnVirtualizer={columnVirtualizer} />
+        <TableHead
+          table={table}
+          columnVirtualizer={columnVirtualizer}
+          virtualColumnIndexes={virtualColumnIndexes}
+        />
         <TableBody
           columnVirtualizer={columnVirtualizer}
           table={table}
           tableContainerRef={tableContainerRef}
+          virtualColumnIndexes={virtualColumnIndexes}
         />
       </table>
     </div>
@@ -169,10 +192,15 @@ function TableContainer({ table }: TableContainerProps) {
 
 interface TableHeadProps {
   columnVirtualizer: Virtualizer<HTMLDivElement, HTMLTableCellElement>
-  table: ReactTable<typeof _features, Person>
+  table: ReactTable<typeof features, Person>
+  virtualColumnIndexes: Array<number>
 }
 
-function TableHead({ table, columnVirtualizer }: TableHeadProps) {
+function TableHead({
+  table,
+  columnVirtualizer,
+  virtualColumnIndexes,
+}: TableHeadProps) {
   return (
     <thead
       style={{
@@ -188,6 +216,7 @@ function TableHead({ table, columnVirtualizer }: TableHeadProps) {
           columnVirtualizer={columnVirtualizer}
           key={headerGroup.id}
           headerGroup={headerGroup}
+          virtualColumnIndexes={virtualColumnIndexes}
         />
       ))}
     </thead>
@@ -196,12 +225,15 @@ function TableHead({ table, columnVirtualizer }: TableHeadProps) {
 
 interface TableHeadRowProps {
   columnVirtualizer: Virtualizer<HTMLDivElement, HTMLTableCellElement>
-  headerGroup: HeaderGroup<typeof _features, Person>
+  headerGroup: HeaderGroup<typeof features, Person>
+  virtualColumnIndexes: Array<number>
 }
 
-function TableHeadRow({ columnVirtualizer, headerGroup }: TableHeadRowProps) {
-  const virtualColumnIndexes = columnVirtualizer.getVirtualIndexes()
-
+function TableHeadRow({
+  columnVirtualizer,
+  headerGroup,
+  virtualColumnIndexes,
+}: TableHeadRowProps) {
   return (
     <tr
       key={headerGroup.id}
@@ -227,7 +259,7 @@ function TableHeadRow({ columnVirtualizer, headerGroup }: TableHeadRowProps) {
 
 interface TableHeadCellProps {
   columnVirtualizer: Virtualizer<HTMLDivElement, HTMLTableCellElement>
-  header: Header<typeof _features, Person, unknown>
+  header: Header<typeof features, Person, unknown>
 }
 
 function TableHeadCell({
@@ -235,35 +267,55 @@ function TableHeadCell({
   header,
 }: TableHeadCellProps) {
   return (
-    <th
-      key={header.id}
-      style={{
-        alignItems: 'center',
-        display: 'flex',
-        height: '34px',
-        width: header.getSize(),
-      }}
+    <Subscribe
+      source={header.table.store}
+      selector={(state) => [
+        state.columnSizing[header.column.id],
+        state.columnResizing.isResizingColumn === header.column.id,
+        state.sorting.find((sort) => sort.id === header.column.id)?.desc,
+      ]}
     >
-      <div
-        className={header.column.getCanSort() ? 'sortable-header' : ''}
-        onClick={header.column.getToggleSortingHandler()}
-        title={
-          header.column.getCanSort()
-            ? header.column.getNextSortingOrder() === 'asc'
-              ? 'Sort ascending'
-              : header.column.getNextSortingOrder() === 'desc'
-                ? 'Sort descending'
-                : 'Clear sort'
-            : undefined
-        }
-      >
-        <FlexRender header={header} />
-        {{
-          asc: ' 🔼',
-          desc: ' 🔽',
-        }[header.column.getIsSorted() as string] ?? null}
-      </div>
-    </th>
+      {() => (
+        <th
+          key={header.id}
+          style={{
+            alignItems: 'center',
+            display: 'flex',
+            height: '34px',
+            position: 'relative', // needed for absolute positioning of the resizer
+            width: header.getSize(),
+          }}
+        >
+          <div
+            className={header.column.getCanSort() ? 'sortable-header' : ''}
+            onClick={header.column.getToggleSortingHandler()}
+            title={
+              header.column.getCanSort()
+                ? header.column.getNextSortingOrder() === 'asc'
+                  ? 'Sort ascending'
+                  : header.column.getNextSortingOrder() === 'desc'
+                    ? 'Sort descending'
+                    : 'Clear sort'
+                : undefined
+            }
+          >
+            <FlexRender header={header} />
+            {{
+              asc: ' 🔼',
+              desc: ' 🔽',
+            }[header.column.getIsSorted() as string] ?? null}
+          </div>
+          <div
+            onDoubleClick={() => header.column.resetSize()}
+            onMouseDown={header.getResizeHandler()}
+            onTouchStart={header.getResizeHandler()}
+            className={`resizer ${
+              header.column.getIsResizing() ? 'isResizing' : ''
+            }`}
+          />
+        </th>
+      )}
+    </Subscribe>
   )
 }
 
@@ -274,14 +326,16 @@ const TableHeadCellMemo = React.memo(
 
 interface TableBodyProps {
   columnVirtualizer: Virtualizer<HTMLDivElement, HTMLTableCellElement>
-  table: ReactTable<typeof _features, Person>
+  table: ReactTable<typeof features, Person>
   tableContainerRef: React.RefObject<HTMLDivElement | null>
+  virtualColumnIndexes: Array<number>
 }
 
 function TableBody({
   columnVirtualizer,
   table,
   tableContainerRef,
+  virtualColumnIndexes,
 }: TableBodyProps) {
   const tableBodyRef = React.useRef<HTMLTableSectionElement>(null)
   const rowRefsMap = React.useRef<Map<number, HTMLTableRowElement>>(new Map())
@@ -336,6 +390,7 @@ function TableBody({
             row={row}
             rowRefsMap={rowRefsMap}
             rowVirtualizer={rowVirtualizer}
+            virtualColumnIndexes={virtualColumnIndexes}
             virtualRowIndex={virtualRowIndex}
           />
         )
@@ -346,8 +401,9 @@ function TableBody({
 
 interface TableBodyRowProps {
   columnVirtualizer: Virtualizer<HTMLDivElement, HTMLTableCellElement>
-  row: Row<typeof _features, Person>
+  row: Row<typeof features, Person>
   rowVirtualizer: Virtualizer<HTMLDivElement, HTMLTableRowElement>
+  virtualColumnIndexes: Array<number>
   virtualRowIndex: number
   rowRefsMap: React.RefObject<Map<number, HTMLTableRowElement>>
 }
@@ -356,11 +412,11 @@ function TableBodyRow({
   columnVirtualizer,
   row,
   rowVirtualizer,
+  virtualColumnIndexes,
   virtualRowIndex,
   rowRefsMap,
 }: TableBodyRowProps) {
   const visibleCells = row.getAllCells()
-  const virtualColumnIndexes = columnVirtualizer.getVirtualIndexes()
 
   return (
     <tr
@@ -403,7 +459,7 @@ function TableBodyRow({
 // )
 
 interface TableBodyCellProps {
-  cell: Cell<typeof _features, Person, unknown>
+  cell: Cell<typeof features, Person, unknown>
   columnVirtualizer: Virtualizer<HTMLDivElement, HTMLTableCellElement>
 }
 
@@ -412,15 +468,22 @@ function TableBodyCell({
   columnVirtualizer: _columnVirtualizer,
 }: TableBodyCellProps) {
   return (
-    <td
-      key={cell.id}
-      style={{
-        display: 'flex',
-        width: cell.column.getSize(),
-      }}
+    <Subscribe
+      source={cell.table.atoms.columnSizing}
+      selector={(columnSizing) => columnSizing[cell.column.id]}
     >
-      <FlexRender cell={cell} />
-    </td>
+      {() => (
+        <td
+          key={cell.id}
+          style={{
+            display: 'flex',
+            width: cell.column.getSize(),
+          }}
+        >
+          <FlexRender cell={cell} />
+        </td>
+      )}
+    </Subscribe>
   )
 }
 

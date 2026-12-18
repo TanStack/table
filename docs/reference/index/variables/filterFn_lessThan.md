@@ -3,13 +3,11 @@ id: filterFn_lessThan
 title: filterFn_lessThan
 ---
 
-# Variable: filterFn\_lessThan
-
 ```ts
-const filterFn_lessThan: FilterFn<any, any>;
+const filterFn_lessThan: CreatedFilterFn<any, any>;
 ```
 
-Defined in: [fns/filterFns.ts:190](https://github.com/TanStack/table/blob/main/packages/table-core/src/fns/filterFns.ts#L190)
+Defined in: [features/column-filtering/filterFns.ts:237](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-filtering/filterFns.ts#L237)
 
 Keeps rows whose value is less than the filter value.
 

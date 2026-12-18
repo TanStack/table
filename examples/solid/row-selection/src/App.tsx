@@ -1,17 +1,18 @@
-import { For, Show, createEffect, createSignal } from 'solid-js'
 import {
   FlexRender,
   columnFilteringFeature,
   createFilteredRowModel,
   createPaginatedRowModel,
   createTable,
-  filterFns,
+  filterFn_inNumberRange,
+  filterFn_includesString,
   globalFilteringFeature,
   rowPaginationFeature,
   rowSelectionFeature,
   tableFeatures,
 } from '@tanstack/solid-table'
 import { useTanStackTableDevtools } from '@tanstack/solid-table-devtools'
+import { For, Show, createEffect, createSignal } from 'solid-js'
 import { makeData } from './makeData'
 import type {
   Column,
@@ -22,22 +23,28 @@ import type {
 import type { Person } from './makeData'
 import './index.css'
 
-export const _features = tableFeatures({
+export const features = tableFeatures({
   rowPaginationFeature,
   rowSelectionFeature,
   columnFilteringFeature,
   globalFilteringFeature,
+  filteredRowModel: createFilteredRowModel(),
+  paginatedRowModel: createPaginatedRowModel(),
+  filterFns: {
+    includesString: filterFn_includesString,
+    inNumberRange: filterFn_inNumberRange,
+  },
 })
 
 function App() {
   const [data, setData] = createSignal(makeData(1_000))
   const refreshData = () => setData(makeData(1_000))
-  const stressTest = () => setData(makeData(200_000))
+  const stressTest = () => setData(makeData(1_000_000))
   const [enableRowSelection, setEnableRowSelection] = createSignal(true)
 
-  const tableRef: { current?: SolidTable<typeof _features, Person> } = {}
+  const tableRef: { current?: SolidTable<typeof features, Person> } = {}
 
-  const columns: Array<ColumnDef<typeof _features, Person>> = [
+  const columns: Array<ColumnDef<typeof features, Person>> = [
     {
       id: 'select',
       header: () => (
@@ -54,7 +61,9 @@ function App() {
               checked={row.getIsSelected()}
               disabled={!row.getCanSelect()}
               indeterminate={row.getIsSomeSelected()}
-              onChange={row.getToggleSelectedHandler()}
+              onClick={row.getToggleSelectedHandler({
+                // selectChildren: false
+              })}
             />
           </div>
         )
@@ -113,11 +122,7 @@ function App() {
 
   const table = createTable({
     key: 'row-selection', // needed for devtools
-    _features,
-    _rowModels: {
-      filteredRowModel: createFilteredRowModel(filterFns),
-      paginatedRowModel: createPaginatedRowModel(),
-    },
+    features,
     get data() {
       return data()
     },
@@ -126,6 +131,15 @@ function App() {
     get enableRowSelection() {
       return enableRowSelection()
     },
+    // enableRowSelection: row => row.original.age > 18, // or enable selection conditionally
+    // initialState: { rowSelection: { '0': true } }, // select rows on first render
+    // atoms: { rowSelection: rowSelectionAtom }, // preferred: own selection state with an external atom
+    // state: { rowSelection }, // classic controlled state; pair with onRowSelectionChange
+    // onRowSelectionChange: setRowSelection,
+    // enableMultiRowSelection: false, // allow only one selected row at a time; default true
+    // enableRowRangeSelection: false, // disable Shift-click range selection; default true
+    // enableSubRowSelection: false, // do not select a parent's subrows with it; default true
+    // isRowRangeSelectionEvent: event => Boolean(event.metaKey), // use Meta instead of Shift
     debugTable: true,
   })
 
@@ -136,11 +150,11 @@ function App() {
     <div class="demo-root">
       <div>
         <button onClick={() => refreshData()}>Regenerate Data</button>
-        <button onClick={() => stressTest()}>Stress Test (200k rows)</button>
+        <button onClick={() => stressTest()}>Stress Test (1M rows)</button>
       </div>
       <div>
         <input
-          value={table.state().globalFilter ?? ''}
+          value={table.atoms.globalFilter.get() ?? ''}
           onInput={(e) => table.setGlobalFilter(e.target.value)}
           class="summary-panel"
           placeholder="Search all columns..."
@@ -227,15 +241,15 @@ function App() {
         </button>
         <button
           class="demo-button demo-button-sm"
-          onClick={() => table.setPageIndex(table.getPageCount() - 1)}
-          disabled={!table.getCanNextPage()}
+          onClick={() => table.lastPage()}
+          disabled={!table.getCanLastPage()}
         >
           {'>>'}
         </button>
         <span class="inline-controls">
           <div>Page</div>
           <strong>
-            {(table.state().pagination.pageIndex + 1).toLocaleString()} of{' '}
+            {(table.atoms.pagination.get().pageIndex + 1).toLocaleString()} of{' '}
             {table.getPageCount().toLocaleString()}
           </strong>
         </span>
@@ -245,7 +259,7 @@ function App() {
             type="number"
             min="1"
             max={table.getPageCount()}
-            value={table.state().pagination.pageIndex + 1}
+            value={table.atoms.pagination.get().pageIndex + 1}
             onInput={(e) => {
               const page = e.target.value ? Number(e.target.value) - 1 : 0
               table.setPageIndex(page)
@@ -254,7 +268,7 @@ function App() {
           />
         </span>
         <select
-          value={table.state().pagination.pageSize}
+          value={table.atoms.pagination.get().pageSize}
           onChange={(e) => {
             table.setPageSize(Number(e.target.value))
           }}
@@ -266,7 +280,7 @@ function App() {
       </div>
       <br />
       <div>
-        {Object.keys(table.state().rowSelection).length.toLocaleString()} of{' '}
+        {Object.keys(table.atoms.rowSelection.get()).length.toLocaleString()} of{' '}
         {table.getPreFilteredRowModel().rows.length.toLocaleString()} Total Rows
         Selected
       </div>
@@ -293,15 +307,17 @@ function App() {
       </div>
       <div>
         <label>Row Selection State:</label>
-        <pre>{JSON.stringify(table.state(), null, 2)}</pre>
+        <pre data-testid="table-state">
+          {JSON.stringify(table.store.get(), null, 2)}
+        </pre>
       </div>
     </div>
   )
 }
 
 function Filter(props: {
-  column: Column<typeof _features, Person>
-  table: Table<typeof _features, Person>
+  column: Column<typeof features, Person>
+  table: Table<typeof features, Person>
 }) {
   const firstValue = props.table
     .getPreFilteredRowModel()
@@ -345,6 +361,7 @@ function IndeterminateCheckbox(props: {
   checked?: boolean
   disabled?: boolean
   onChange?: (event: Event) => void
+  onClick?: (event: MouseEvent) => void
 }) {
   let ref: HTMLInputElement | undefined
 
@@ -362,6 +379,7 @@ function IndeterminateCheckbox(props: {
       checked={props.checked}
       disabled={props.disabled}
       onChange={props.onChange}
+      onClick={props.onClick}
     />
   )
 }

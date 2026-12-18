@@ -7,7 +7,8 @@
     createPaginatedRowModel,
     createTable,
     createTableState,
-    filterFns,
+    filterFn_includesString,
+    filterFn_inNumberRange,
     FlexRender,
     rowExpandingFeature,
     rowPaginationFeature,
@@ -24,12 +25,19 @@
   import type { Person } from './makeData'
   import './index.css'
 
-  const _features = tableFeatures({
+  const features = tableFeatures({
     columnSizingFeature,
     rowPinningFeature,
     rowExpandingFeature,
     columnFilteringFeature,
     rowPaginationFeature,
+    filteredRowModel: createFilteredRowModel(),
+    expandedRowModel: createExpandedRowModel(),
+    paginatedRowModel: createPaginatedRowModel(),
+    filterFns: {
+      includesString: filterFn_includesString,
+      inNumberRange: filterFn_inNumberRange,
+    },
   })
 
   const [rowPinning, setRowPinning] = createTableState<RowPinningState>({
@@ -44,96 +52,86 @@
   let copyPinnedRows = $state(false)
 
   let data = $state(makeData(1_000, 2, 2))
-  const refreshData = () => { data = makeData(1_000, 2, 2) }
-  const stressTest = () => { data = makeData(200_000, 2, 2) }
+  const refreshData = () => {
+    data = makeData(1_000, 2, 2)
+  }
+  const stressTest = () => {
+    data = makeData(200_000, 2, 2)
+  }
 
-  const table = createTable(
-    {
-      debugTable: true,
-      _features,
-      _rowModels: {
-        filteredRowModel: createFilteredRowModel(filterFns),
-        expandedRowModel: createExpandedRowModel(),
-        paginatedRowModel: createPaginatedRowModel(),
-      },
-      columns: [
-        {
-          id: 'pin',
-          header: () => 'Pin',
-          cell: ({ row }) => {
-            if (row.getIsPinned()) {
-              return 'pinned'
-            }
-            return 'not-pinned'
-          },
+  const table = createTable({
+    features,
+    columns: [
+      {
+        id: 'pin',
+        header: () => 'Pin',
+        cell: ({ row }) => {
+          if (row.getIsPinned()) {
+            return 'pinned'
+          }
+          return 'not-pinned'
         },
-        {
-          accessorKey: 'firstName',
-          header: () => 'First Name',
-          cell: ({ getValue }) => getValue(),
-          footer: (props) => props.column.id,
-        },
-        {
-          accessorFn: (row) => row.lastName,
-          id: 'lastName',
-          cell: (info) => info.getValue(),
-          header: () => 'Last Name',
-        },
-        { accessorKey: 'age', header: () => 'Age', size: 50 },
-        { accessorKey: 'visits', header: () => 'Visits', size: 50 },
-        { accessorKey: 'status', header: 'Status' },
-        { accessorKey: 'progress', header: 'Profile Progress', size: 80 },
-      ],
-      get data() {
-        return data
       },
-      initialState: { pagination: { pageSize: 20, pageIndex: 0 } },
-      get state() {
-        return {
-          expanded: expanded(),
-          rowPinning: rowPinning(),
-        }
+      {
+        accessorKey: 'firstName',
+        header: () => 'First Name',
+        cell: ({ getValue }) => getValue(),
+        footer: (props) => props.column.id,
       },
-      onExpandedChange: setExpanded,
-      onRowPinningChange: setRowPinning,
-      getSubRows: (row) => row.subRows,
-      get keepPinnedRows() {
-        return keepPinnedRows
+      {
+        accessorFn: (row) => row.lastName,
+        id: 'lastName',
+        cell: (info) => info.getValue(),
+        header: () => 'Last Name',
       },
-      debugAll: true,
+      { accessorKey: 'age', header: () => 'Age', size: 50 },
+      { accessorKey: 'visits', header: () => 'Visits', size: 50 },
+      { accessorKey: 'status', header: 'Status' },
+      { accessorKey: 'progress', header: 'Profile Progress', size: 80 },
+    ],
+    get data() {
+      return data
     },
-    (state) => ({
-      pagination: state.pagination,
-      rowPinning: state.rowPinning,
-      expanded: state.expanded,
-    }),
-  )
+    initialState: {
+      pagination: { pageSize: 20, pageIndex: 0 },
+      // rowPinning: { top: ['0'], bottom: ['1'] }, // pin rows on first render
+    },
+    get state() {
+      return {
+        expanded: expanded(),
+        rowPinning: rowPinning(),
+      }
+    },
+    onExpandedChange: setExpanded,
+    onRowPinningChange: setRowPinning,
+    getSubRows: (row) => row.subRows,
+    get keepPinnedRows() {
+      return keepPinnedRows
+    },
+    // atoms: { rowPinning: rowPinningAtom }, // preferred: own pinning state with an external atom
+    // enableRowPinning: row => row.original.age > 18, // allow pinning only for matching rows; default true
+    debugTable: true,
+    debugAll: true,
+  })
+  const pagination = $derived(table.atoms.pagination.get())
 </script>
 
 {#snippet PinCell(row: ReturnType<typeof table.getRowModel>['rows'][0])}
   {#if row.getIsPinned()}
-    <button
-      onclick={() =>
-        row.pin(false, includeLeafRows, includeParentRows)
-      }
-    >
-      X
+    <button onclick={() => row.pin(false, includeLeafRows, includeParentRows)}>
+      ❌
     </button>
   {:else}
     <div style="display: flex; gap: 4px">
       <button
-        onclick={() =>
-          row.pin('top', includeLeafRows, includeParentRows)
-        }
+        onclick={() => row.pin('top', includeLeafRows, includeParentRows)}
       >
-        Up
+        ⬆️
       </button>
       <button
-        onclick={() =>
-          row.pin('bottom', includeLeafRows, includeParentRows)
-        }
+        onclick={() => row.pin('bottom', includeLeafRows, includeParentRows)}
       >
-        Down
+        ⬇️
       </button>
     </div>
   {/if}
@@ -142,11 +140,8 @@
 {#snippet ExpandCell(row: ReturnType<typeof table.getRowModel>['rows'][0])}
   <div style="padding-left: {row.depth * 2}rem">
     {#if row.getCanExpand()}
-      <button
-        onclick={row.getToggleExpandedHandler()}
-        style="cursor: pointer"
-      >
-        {row.getIsExpanded() ? 'v' : '>'}
+      <button onclick={row.getToggleExpandedHandler()} style="cursor: pointer">
+        {row.getIsExpanded() ? '👇' : '👉'}
       </button>
     {:else}
       *
@@ -156,13 +151,18 @@
 
 {#snippet ExpandAllButton()}
   <button onclick={table.getToggleAllRowsExpandedHandler()}>
-    {table.getIsAllRowsExpanded() ? 'v' : '>'}{' '}First Name
+    {table.getIsAllRowsExpanded() ? '👇' : '👉'}{' '}First Name
   </button>
 {/snippet}
 
 {#snippet PinnedRow(row: ReturnType<typeof table.getRowModel>['rows'][0])}
   <tr
-    style="background-color: lightblue; position: sticky; top: {row.getIsPinned() === 'top' ? `${row.getPinnedIndex() * 26 + 48}px` : 'auto'}; bottom: {row.getIsPinned() === 'bottom' ? `${(table.getBottomRows().length - 1 - row.getPinnedIndex()) * 26}px` : 'auto'}"
+    style="background-color: lightblue; position: sticky; top: {row.getIsPinned() ===
+    'top'
+      ? `${row.getPinnedIndex() * 26 + 48}px`
+      : 'auto'}; bottom: {row.getIsPinned() === 'bottom'
+      ? `${(table.getBottomRows().length - 1 - row.getPinnedIndex()) * 26}px`
+      : 'auto'}"
   >
     {#each row.getAllCells() as cell (cell.id)}
       <td>
@@ -170,16 +170,19 @@
           {@render PinCell(row)}
         {:else if cell.column.id === 'firstName'}
           {@render ExpandCell(row)}
-          <FlexRender cell={cell} />
+          <FlexRender {cell} />
         {:else}
-          <FlexRender cell={cell} />
+          <FlexRender {cell} />
         {/if}
       </td>
     {/each}
   </tr>
 {/snippet}
 
-{#snippet Filter(column: Column<typeof _features, Person>, tableRef: SvelteTable<typeof _features, Person, any>)}
+{#snippet Filter(
+  column: Column<typeof features, Person>,
+  tableRef: SvelteTable<typeof features, Person>,
+)}
   {@const firstValue = tableRef
     .getPreFilteredRowModel()
     .flatRows[0]?.getValue(column.id)}
@@ -190,8 +193,10 @@
         type="number"
         value={((column.getFilterValue() as any)?.[0] ?? '') as string}
         oninput={(e) =>
-          column.setFilterValue((old: any) => [(e.target as HTMLInputElement).value, old?.[1]])
-        }
+          column.setFilterValue((old: any) => [
+            (e.target as HTMLInputElement).value,
+            old?.[1],
+          ])}
         placeholder="Min"
         class="filter-input"
       />
@@ -199,8 +204,10 @@
         type="number"
         value={((column.getFilterValue() as any)?.[1] ?? '') as string}
         oninput={(e) =>
-          column.setFilterValue((old: any) => [old?.[0], (e.target as HTMLInputElement).value])
-        }
+          column.setFilterValue((old: any) => [
+            old?.[0],
+            (e.target as HTMLInputElement).value,
+          ])}
         placeholder="Max"
         class="filter-input"
       />
@@ -209,7 +216,8 @@
     <input
       type="text"
       value={(column.getFilterValue() ?? '') as string}
-      oninput={(e) => column.setFilterValue((e.target as HTMLInputElement).value)}
+      oninput={(e) =>
+        column.setFilterValue((e.target as HTMLInputElement).value)}
       placeholder="Search..."
       class="filter-select"
     />
@@ -225,8 +233,7 @@
     <div class="spacer-sm"></div>
     <table>
       <thead>
-        {#each table.getHeaderGroups() as headerGroup (headerGroup.id)
-        }
+        {#each table.getHeaderGroups() as headerGroup (headerGroup.id)}
           <tr>
             {#each headerGroup.headers as header (header.id)}
               <th colSpan={header.colSpan}>
@@ -234,7 +241,7 @@
                   {#if header.column.id === 'firstName'}
                     {@render ExpandAllButton()}
                   {:else}
-                    <FlexRender header={header} />
+                    <FlexRender {header} />
                   {/if}
                   {#if header.column.getCanFilter()}
                     <div>
@@ -259,9 +266,9 @@
                   {@render PinCell(row)}
                 {:else if cell.column.id === 'firstName'}
                   {@render ExpandCell(row)}
-                  <FlexRender cell={cell} />
+                  <FlexRender {cell} />
                 {:else}
-                  <FlexRender cell={cell} />
+                  <FlexRender {cell} />
                 {/if}
               </td>
             {/each}
@@ -278,8 +285,7 @@
   <div class="controls">
     <button
       class="demo-button demo-button-sm"
-      onclick={() => table.setPageIndex(0)
-      }
+      onclick={() => table.setPageIndex(0)}
       disabled={!table.getCanPreviousPage()}
     >
       {'<<'}
@@ -300,15 +306,15 @@
     </button>
     <button
       class="demo-button demo-button-sm"
-      onclick={() => table.setPageIndex(table.getPageCount() - 1)}
-      disabled={!table.getCanNextPage()}
+      onclick={() => table.lastPage()}
+      disabled={!table.getCanLastPage()}
     >
       {'>>'}
     </button>
     <span class="inline-controls">
       <div>Page</div>
       <strong>
-        {(table.state.pagination.pageIndex + 1).toLocaleString()} of{' '}
+        {(pagination.pageIndex + 1).toLocaleString()} of{' '}
         {table.getPageCount().toLocaleString()}
       </strong>
     </span>
@@ -318,7 +324,7 @@
         type="number"
         min="1"
         max={table.getPageCount()}
-        value={table.state.pagination.pageIndex + 1}
+        value={pagination.pageIndex + 1}
         oninput={(e) => {
           const page = (e.target as HTMLInputElement).value
             ? Number((e.target as HTMLInputElement).value) - 1
@@ -329,8 +335,9 @@
       />
     </span>
     <select
-      value={table.state.pagination.pageSize}
-      onchange={(e) => table.setPageSize(Number((e.target as HTMLSelectElement).value))}
+      value={pagination.pageSize}
+      onchange={(e) =>
+        table.setPageSize(Number((e.target as HTMLSelectElement).value))}
     >
       {#each [10, 20, 30, 40, 50] as pageSize}
         <option value={pageSize}>Show {pageSize}</option>
@@ -346,7 +353,7 @@
         <input
           type="checkbox"
           checked={keepPinnedRows}
-          onchange={() => keepPinnedRows = !keepPinnedRows}
+          onchange={() => (keepPinnedRows = !keepPinnedRows)}
         />
         Keep/Persist Pinned Rows across Pagination and Filtering
       </label>
@@ -356,7 +363,7 @@
         <input
           type="checkbox"
           checked={includeLeafRows}
-          onchange={() => includeLeafRows = !includeLeafRows}
+          onchange={() => (includeLeafRows = !includeLeafRows)}
         />
         Include Leaf Rows When Pinning Parent
       </label>
@@ -366,7 +373,7 @@
         <input
           type="checkbox"
           checked={includeParentRows}
-          onchange={() => includeParentRows = !includeParentRows}
+          onchange={() => (includeParentRows = !includeParentRows)}
         />
         Include Parent Rows When Pinning Child
       </label>
@@ -376,11 +383,15 @@
         <input
           type="checkbox"
           checked={copyPinnedRows}
-          onchange={() => copyPinnedRows = !copyPinnedRows}
+          onchange={() => (copyPinnedRows = !copyPinnedRows)}
         />
         Duplicate/Keep Pinned Rows in main table
       </label>
     </div>
   </div>
-  <pre>{JSON.stringify(table.state, null, 2)}</pre>
+  <pre data-testid="table-state">{JSON.stringify(
+      table.store.get(),
+      null,
+      2,
+    )}</pre>
 </div>

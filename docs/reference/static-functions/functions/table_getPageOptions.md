@@ -3,13 +3,11 @@ id: table_getPageOptions
 title: table_getPageOptions
 ---
 
-# Function: table\_getPageOptions()
-
 ```ts
 function table_getPageOptions<TFeatures, TData>(table): number[];
 ```
 
-Defined in: [features/row-pagination/rowPaginationFeature.utils.ts:227](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-pagination/rowPaginationFeature.utils.ts#L227)
+Defined in: [features/row-pagination/rowPaginationFeature.utils.ts:228](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-pagination/rowPaginationFeature.utils.ts#L228)
 
 Builds the zero-based page indexes available for the current page count.
 
@@ -30,7 +28,7 @@ Unknown or empty page counts return an empty array; otherwise the result is
 
 ### table
 
-[`Table_Internal`](../../index/type-aliases/Table_Internal.md)\<`TFeatures`, `TData`\>
+[`Table_Internal`](../../index/interfaces/Table_Internal.md)\<`TFeatures`, `TData`\>
 
 ## Returns
 

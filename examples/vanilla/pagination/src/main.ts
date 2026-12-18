@@ -1,5 +1,4 @@
 import './index.css'
-
 import {
   constructTable,
   createColumnHelper,
@@ -10,19 +9,25 @@ import {
 import { FlexRender } from '@tanstack/table-core/flex-render'
 import { storeReactivityBindings } from '@tanstack/table-core/store-reactivity-bindings'
 import { makeData } from './makeData'
-import type { Person } from './makeData'
 import type { Table } from '@tanstack/table-core'
+import type { Person } from './makeData'
 
 let data = makeData(200_000)
 
-const _features = tableFeatures({
+const features = tableFeatures({
   rowPaginationFeature,
-  coreReativityFeature: storeReactivityBindings(),
+  coreReactivityFeature: storeReactivityBindings(),
+  paginatedRowModel: createPaginatedRowModel(),
 })
 
-const columnHelper = createColumnHelper<typeof _features, Person>()
+const columnHelper = createColumnHelper<typeof features, Person>()
 
 const columns = columnHelper.columns([
+  columnHelper.display({
+    id: 'rowNumber',
+    header: '#',
+    cell: ({ row }) => row.getDisplayIndex() + 1,
+  }),
   columnHelper.accessor('firstName', {
     cell: (info) => info.getValue(),
     footer: (info) => info.column.id,
@@ -52,7 +57,7 @@ const columns = columnHelper.columns([
   }),
 ])
 
-const renderTable = (table: Table<typeof _features, Person>) => {
+const renderTable = (table: Table<typeof features, Person>) => {
   // Create buttons container
   const buttonsDiv = document.createElement('div')
 
@@ -61,13 +66,15 @@ const renderTable = (table: Table<typeof _features, Person>) => {
   regenerateBtn.addEventListener('click', () => {
     data = makeData(1_000)
     table.setOptions((prev) => ({ ...prev, data }))
+    renderTable(table)
   })
 
   const stressTestBtn = document.createElement('button')
-  stressTestBtn.textContent = 'Stress Test (200k rows)'
+  stressTestBtn.textContent = 'Stress Test (1M rows)'
   stressTestBtn.addEventListener('click', () => {
-    data = makeData(200_000)
+    data = makeData(1_000_000)
     table.setOptions((prev) => ({ ...prev, data }))
+    renderTable(table)
   })
 
   buttonsDiv.appendChild(regenerateBtn)
@@ -142,7 +149,7 @@ const renderTable = (table: Table<typeof _features, Person>) => {
   // Render pagination last page button
   const lastPageButton = document.createElement('button')
   lastPageButton.classList.add('demo-button', 'demo-button', 'cell-padding')
-  lastPageButton.disabled = !table.getCanNextPage()
+  lastPageButton.disabled = !table.getCanLastPage()
   lastPageButton.innerHTML = '>>'
   lastPageButton.onclick = () => table.lastPage()
   paginationElement.appendChild(lastPageButton)
@@ -195,11 +202,11 @@ const renderTable = (table: Table<typeof _features, Person>) => {
     const target = e.target as HTMLSelectElement
     table.setPageSize(Number(target.value))
   }
-  ;[10, 20, 30, 40, 50].map((pageSize) => {
+  ;[10, 20, 30, 40, 50, Infinity].map((pageSize) => {
     const option = document.createElement('option')
     option.value = String(pageSize)
     option.selected = table.store.state.pagination.pageSize === pageSize
-    option.textContent = `Show ${pageSize}`
+    option.textContent = `Show ${pageSize === Infinity ? 'All' : pageSize}`
     paginationPageSizeSelect.appendChild(option)
   })
   paginationElement.appendChild(paginationPageSizeSelect)
@@ -224,10 +231,7 @@ const renderTable = (table: Table<typeof _features, Person>) => {
 }
 
 const table = constructTable({
-  _features,
-  _rowModels: {
-    paginatedRowModel: createPaginatedRowModel(),
-  },
+  features,
   data,
   columns,
   initialState: {
@@ -236,6 +240,14 @@ const table = constructTable({
       pageSize: 10,
     },
   },
+  // atoms: { pagination: paginationAtom }, // preferred: own pagination state with an external atom
+  // state: { pagination }, // classic controlled state; pair with onPaginationChange
+  // onPaginationChange: setPagination,
+  // autoResetPageIndex: false, // keep the current page after page-altering changes; default true
+  // autoResetAll: false, // turn off every feature's automatic reset, including page index
+  // manualPagination: true, // pass data that is already paginated, for example from a server
+  // pageCount: 10, // total pages for manual pagination; use -1 when unknown
+  // rowCount: 1_000, // total rows for manual pagination; pageCount is calculated from this and pageSize
   debugTable: true,
 })
 

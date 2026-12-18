@@ -3,13 +3,11 @@ id: useTable
 title: useTable
 ---
 
-# Function: useTable()
-
 ```ts
 function useTable<TFeatures, TData, TSelected>(tableOptions, selector?): ReactTable<TFeatures, TData, TSelected>;
 ```
 
-Defined in: [useTable.ts:142](https://github.com/TanStack/table/blob/main/packages/react-table/src/useTable.ts#L142)
+Defined in: [src/useTable.ts:149](https://github.com/TanStack/table/blob/main/packages/react-table/src/useTable.ts#L149)
 
 Creates a React table instance backed by TanStack Store atoms.
 
@@ -52,8 +50,7 @@ subscriptions.
 ```tsx
 const table = useTable(
   {
-    _features,
-    _rowModels: {},
+    features,
     columns,
     data,
   },

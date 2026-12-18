@@ -3,13 +3,11 @@ id: header_getResizeHandler
 title: header_getResizeHandler
 ---
 
-# Function: header\_getResizeHandler()
-
 ```ts
 function header_getResizeHandler<TFeatures, TData, TValue>(header, _contextDocument?): (event) => void;
 ```
 
-Defined in: [features/column-resizing/columnResizingFeature.utils.ts:92](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-resizing/columnResizingFeature.utils.ts#L92)
+Defined in: [features/column-resizing/columnResizingFeature.utils.ts:91](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-resizing/columnResizingFeature.utils.ts#L91)
 
 Creates the pointer/touch start handler for resizing a header.
 
@@ -43,19 +41,7 @@ depending on `columnResizeMode`.
 
 ## Returns
 
-```ts
-(event): void;
-```
-
-### Parameters
-
-#### event
-
-`unknown`
-
-### Returns
-
-`void`
+(`event`) => `void`
 
 ## Example
 

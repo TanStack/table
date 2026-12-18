@@ -1,21 +1,21 @@
-import { customElement, state } from 'lit/decorators.js'
-import { LitElement, html } from 'lit'
-import { repeat } from 'lit/directives/repeat.js'
 import {
   FlexRender,
   TableController,
   columnVisibilityFeature,
   tableFeatures,
 } from '@tanstack/lit-table'
+import { LitElement, html } from 'lit'
+import { customElement, state } from 'lit/decorators.js'
+import { repeat } from 'lit/directives/repeat.js'
 import { makeData } from './makeData'
 import type { ColumnDef } from '@tanstack/lit-table'
 import type { Person } from './makeData'
 
-const _features = tableFeatures({
+const features = tableFeatures({
   columnVisibilityFeature,
 })
 
-const columns: Array<ColumnDef<typeof _features, Person>> = [
+const columns: Array<ColumnDef<typeof features, Person>> = [
   {
     header: 'Name',
     footer: (props) => props.column.id,
@@ -72,15 +72,19 @@ class LitTableExample extends LitElement {
   @state()
   private _data: Array<Person> = makeData(20)
 
-  private tableController = new TableController<typeof _features, Person>(this)
+  private tableController = new TableController<typeof features, Person>(this)
 
   protected render() {
     const table = this.tableController.table(
       {
-        _features,
-        _rowModels: {},
+        features,
         columns,
         data: this._data,
+        // initialState: { columnVisibility: { visits: false } }, // hide columns on first render
+        // atoms: { columnVisibility: columnVisibilityAtom }, // preferred: own visibility state with an external atom
+        // state: { columnVisibility }, // classic controlled state; pair with onColumnVisibilityChange
+        // onColumnVisibilityChange: setColumnVisibility,
+        // enableHiding: false, // prevent every column from being hidden; default true
         debugTable: true,
       },
       (state) => ({ columnVisibility: state.columnVisibility }),
@@ -170,9 +174,11 @@ class LitTableExample extends LitElement {
                   ${footerGroup.headers.map(
                     (header) => html`
                       <th colspan="${header.colSpan}">
-                        ${header.isPlaceholder
-                          ? null
-                          : FlexRender({ footer: header })}
+                        ${
+                          header.isPlaceholder
+                            ? null
+                            : FlexRender({ footer: header })
+                        }
                       </th>
                     `,
                   )}
@@ -182,7 +188,8 @@ class LitTableExample extends LitElement {
           </tfoot>
         </table>
         <div class="spacer-md"></div>
-        <pre>${JSON.stringify(table.state, null, 2)}</pre>
+        <pre data-testid="table-state">
+${JSON.stringify(table.state, null, 2)}</pre>
       </div>
       <style>
         * {

@@ -1,13 +1,13 @@
-import { Component, computed } from '@angular/core'
-import { injectFlexRenderContext } from '@tanstack/angular-table'
 import { CurrencyPipe } from '@angular/common'
+import { ChangeDetectionStrategy, Component, computed } from '@angular/core'
+import { injectFlexRenderContext } from '@tanstack/angular-table'
 import { injectTableCellContext } from '../table'
 import type { CellContext, TableFeatures } from '@tanstack/angular-table'
 import type { Person } from '../makeData'
 
 @Component({
   // Using dynamic components with Angular, we can just put a simple selector
-  // that will be rendered, but we need to specify an unique host property
+  // that will be rendered, but we need to specify a unique host property
   // that will identify this component
   selector: 'span',
   host: {
@@ -18,6 +18,27 @@ import type { Person } from '../makeData'
 export class TextCell {
   readonly cell =
     injectFlexRenderContext<CellContext<TableFeatures, any, string>>()
+}
+
+@Component({
+  selector: 'table-select-cell',
+  host: {
+    class: 'selection-cell',
+  },
+  template: `
+    <input
+      type="checkbox"
+      [checked]="row().getIsSelected()"
+      [disabled]="!row().getCanSelect()"
+      [indeterminate]="row().getIsSomeSelected()"
+      (click)="row().getToggleSelectedHandler()($event)"
+    />
+  `,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class SelectCell {
+  readonly cell = injectTableCellContext()
+  readonly row = computed(() => this.cell().row)
 }
 
 @Component({

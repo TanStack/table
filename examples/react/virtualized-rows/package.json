@@ -1,29 +1,32 @@
 {
   "name": "tanstack-react-table-example-virtualized-rows",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "serve": "vite preview",
     "start": "vite",
-    "lint": "eslint ./src",
+    "lint": "oxlint ./src",
+    "test:e2e": "PLAYWRIGHT_TEST_DIR=$PWD/tests/e2e playwright test --config ../../../playwright.config.ts",
     "test:types": "tsc"
   },
   "dependencies": {
-    "@faker-js/faker": "^10.4.0",
-    "@tanstack/react-table": "^9.0.0-alpha.54",
-    "@tanstack/react-virtual": "^3.14.2",
-    "react": "^19.2.7",
-    "react-dom": "^19.2.7"
+    "@faker-js/faker": "^10.6.0",
+    "@tanstack/react-table": "^9.3.1",
+    "@tanstack/react-virtual": "^3.15.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@rolldown/plugin-babel": "^0.2.3",
-    "@rollup/plugin-replace": "^6.0.3",
-    "@types/react": "^19.2.16",
-    "@types/react-dom": "^19.2.3",
-    "@vitejs/plugin-react": "^6.0.2",
+    "@rolldown/binding-wasm32-wasi": "~1.5.1",
+    "@rolldown/plugin-babel": "^0.3.2",
+    "@rollup/plugin-replace": "^6.1.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "babel-plugin-react-compiler": "^1.0.0",
     "typescript": "6.0.3",
-    "vite": "^8.0.16"
+    "vite": "^8.4.4"
   }
 }

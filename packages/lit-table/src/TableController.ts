@@ -1,26 +1,21 @@
+import { shallow } from '@tanstack/lit-store'
 import { constructTable } from '@tanstack/table-core'
-import { litReactivity } from './reactivity'
+import { createRenderPhaseSource } from '@tanstack/table-core/reactivity'
+import {
+  table_publishExternalState,
+  table_setOptions,
+} from '@tanstack/table-core/static-functions'
 import { FlexRender } from './flexRender'
-import type { Atom, ReadonlyAtom, ReadonlyStore, Store } from '@tanstack/store'
+import { litReactivity } from './reactivity'
+import { subscribe } from './subscribe-directive'
 import type {
-  NoInfer,
   RowData,
   Table,
   TableFeatures,
   TableOptions,
   TableState,
 } from '@tanstack/table-core'
-import type {
-  ReactiveController,
-  ReactiveControllerHost,
-  TemplateResult,
-} from 'lit'
-
-export type SubscribeSource<TValue> =
-  | Atom<TValue>
-  | ReadonlyAtom<TValue>
-  | Store<TValue>
-  | ReadonlyStore<TValue>
+import type { ReactiveController, ReactiveControllerHost } from 'lit'
 
 /**
  * The extended table type returned by the Lit adapter.
@@ -34,51 +29,40 @@ export type LitTable<
 > = Omit<Table<TFeatures, TData>, 'store'> & {
   /**
    * @deprecated Prefer `table.state` for render reads,
-   * `table.atoms.<slice>.get()` for slice snapshots, or `table.Subscribe` for
+   * `table.atoms.<slice>.get()` for slice snapshots, or `table.subscribe` for
    * explicit subscriptions. `table.store.state` is a current-value snapshot and
    * is easy to misuse in render code.
    */
   readonly store: Table<TFeatures, TData>['store']
   /**
-   * Subscribe to a selected slice of table state, or to a single source (atom or store).
-   *
-   * **Lit note:** `TableController` still wires host updates via the full `table.store`
-   * subscription — source mode matches the React API and reads `source.get()` at render
-   * time. True source-only invalidation can be added later via `source.subscribe`.
+   * Subscribes to the table's underlying state store within a Lit template.
+   * Re-renders only the targeted template slice when the observed state changes.
    *
    * @example
    * ```ts
-   * table.Subscribe({
-   *   selector: (state) => ({ rowSelection: state.rowSelection }),
-   *   children: (state) => html`<div>${JSON.stringify(state)}</div>`,
-   * })
+   * // 1. Subscribe to a specific state slice (re-renders ONLY when rowSelection changes)
+   * html`
+   * <div>
+   * ${table.subscribe(
+   * table.store,
+   * (state) => state.rowSelection,
+   * (rowSelection) => html`<span>Selected: ${JSON.stringify(rowSelection)}</span>`
+   * )}
+   * </div>
+   * `
+   *
+   * // 2. Subscribe to the full state (re-renders on any state mutation)
+   * html`
+   * <div>
+   * ${table.subscribe(
+   * table.store,
+   * (state) => html`<span>Total rows: ${state.rowModel.rows.length}</span>`
+   * )}
+   * </div>
+   * `
    * ```
    */
-  Subscribe: {
-    <TSourceValue>(props: {
-      source: SubscribeSource<TSourceValue>
-      selector?: undefined
-      children:
-        | ((state: Readonly<TSourceValue>) => TemplateResult | string)
-        | TemplateResult
-        | string
-    }): TemplateResult | string
-    <TSourceValue, TSubscribeSelected>(props: {
-      source: SubscribeSource<TSourceValue>
-      selector: (state: TSourceValue) => TSubscribeSelected
-      children:
-        | ((state: Readonly<TSubscribeSelected>) => TemplateResult | string)
-        | TemplateResult
-        | string
-    }): TemplateResult | string
-    <TSubscribeSelected>(props: {
-      selector: (state: NoInfer<TableState<TFeatures>>) => TSubscribeSelected
-      children:
-        | ((state: Readonly<TSubscribeSelected>) => TemplateResult | string)
-        | TemplateResult
-        | string
-    }): TemplateResult | string
-  }
+  subscribe: typeof subscribe
   /**
    * The selected state of the table. This state may not match the structure of
    * the full table state because it is selected by the selector function that
@@ -119,13 +103,12 @@ export type LitTable<
  * ```ts
  * @customElement('my-table')
  * class MyTable extends LitElement {
- *   private tableController = new TableController<typeof _features, Person>(this)
+ *   private tableController = new TableController<typeof features, Person>(this)
  *
  *   protected render() {
  *     const table = this.tableController.table(
  *       {
- *         _features,
- *         _rowModels: {},
+ *         features,
  *         columns,
  *         data,
  *       },
@@ -143,9 +126,19 @@ export class TableController<
   host: ReactiveControllerHost
 
   private _table: Table<TFeatures, TData> | null = null
+  private _rootSource?: {
+    get: () => TableState<TFeatures>
+    markCommitted: (snapshot: TableState<TFeatures>) => void
+    subscribe: (listener: (value: TableState<TFeatures>) => void) => {
+      unsubscribe: () => void
+    }
+  }
   private _storeSubscription?: { unsubscribe: () => void }
-  private _optionsSubscription?: { unsubscribe: () => void }
-  private _notifier = 0
+  private _capturedState?: Partial<TableState<TFeatures>>
+  private _capturedSnapshot?: TableState<TFeatures>
+  private _hasSelector = false
+  private _latestSelector?: (state: TableState<TFeatures>) => unknown
+  private _lastSelected: unknown
 
   constructor(host: ReactiveControllerHost) {
     ;(this.host = host).addController(this)
@@ -162,7 +155,7 @@ export class TableController<
    * @example
    * ```ts
    * const table = this.tableController.table(
-   *   { _features, _rowModels: {}, columns, data },
+   *   { features, columns, data },
    *   (state) => ({ sorting: state.sorting }),
    * )
    * ```
@@ -174,9 +167,9 @@ export class TableController<
     if (!this._table) {
       const mergedOptions: TableOptions<TFeatures, TData> = {
         ...tableOptions,
-        _features: {
-          coreReativityFeature: litReactivity(),
-          ...tableOptions._features,
+        features: {
+          coreReactivityFeature: litReactivity(),
+          ...tableOptions.features,
         },
         mergeOptions: (
           defaultOptions: TableOptions<TFeatures, TData>,
@@ -191,58 +184,62 @@ export class TableController<
 
       this._table = constructTable(mergedOptions)
 
+      this._rootSource = createRenderPhaseSource<TableState<TFeatures>>(
+        this._table.store,
+        shallow,
+      )
+
       // Set up subscriptions immediately when table is created
       this._setupSubscriptions()
     }
 
-    // Update options when they change
-    this._table.setOptions((prev) => ({
-      ...prev,
-      ...tableOptions,
-    }))
+    // Stage current options for same-render table reads. Publication happens
+    // in hostUpdated() after Lit commits this render.
+    table_setOptions(
+      this._table,
+      (prev) => ({
+        ...prev,
+        ...tableOptions,
+      }),
+      { syncExternalState: false },
+    )
 
-    // Capture for closure
-    const tableInstance = this._table
+    this._capturedState = this._table.options.state
+    const renderSnapshot = this._rootSource!.get()
+    this._capturedSnapshot = renderSnapshot
 
-    // Attach Subscribe function
-    const Subscribe = function Subscribe(props: {
-      source?: SubscribeSource<unknown>
-      selector?: (state: unknown) => unknown
-      children:
-        | ((state: Readonly<unknown>) => TemplateResult | string)
-        | TemplateResult
-        | string
-    }): TemplateResult | string {
-      const source = props.source ?? tableInstance.store
-      const value = source.get()
-      const selectedState =
-        props.selector !== undefined ? props.selector(value) : value
-      if (typeof props.children === 'function') {
-        return props.children(selectedState as Readonly<unknown>)
-      }
-      return props.children
-    } as LitTable<TFeatures, TData, TSelected>['Subscribe']
+    // Record the latest selector each render pass and re-baseline what the
+    // store-subscription gate compares against, so renders triggered by
+    // anything else (e.g. a @state change) reset the gate too. The gate lets
+    // a selector like `() => ({})` opt the host out of state-driven updates
+    // entirely, pushing granular reactivity into `table.subscribe` islands.
+    this._hasSelector = selector !== undefined
+    this._latestSelector = selector
+    this._lastSelected = selector ? selector(renderSnapshot) : renderSnapshot
 
     return {
       ...this._table,
-      Subscribe,
+      subscribe,
       FlexRender,
       get state() {
-        return (selector?.(tableInstance.store.state) ??
-          tableInstance.store.state) as TSelected
+        return (selector?.(renderSnapshot) ?? renderSnapshot) as TSelected
       },
     } as unknown as LitTable<TFeatures, TData, TSelected>
   }
 
   private _setupSubscriptions() {
     if (this._table && !this._storeSubscription) {
-      this._storeSubscription = this._table.store.subscribe(() => {
-        this._notifier++
-        this.host.requestUpdate()
-      })
-
-      this._optionsSubscription = this._table.optionsStore!.subscribe(() => {
-        this._notifier++
+      this._storeSubscription = this._rootSource!.subscribe((state) => {
+        // With a selector, only update the host when the selected state
+        // actually changes (shallow compare). No selector keeps the previous
+        // behavior of updating on every state change.
+        if (this._hasSelector) {
+          const nextSelected = this._latestSelector!(state)
+          if (shallow(this._lastSelected as any, nextSelected as any)) {
+            return
+          }
+          this._lastSelected = nextSelected
+        }
         this.host.requestUpdate()
       })
     }
@@ -250,12 +247,25 @@ export class TableController<
 
   hostConnected() {
     this._setupSubscriptions()
+    if (this._table) {
+      this.host.requestUpdate()
+    }
+  }
+
+  hostUpdated() {
+    if (!this._table) {
+      return
+    }
+    this._rootSource!.markCommitted(this._capturedSnapshot!)
+    table_publishExternalState(
+      this._table,
+      this._capturedState ?? null,
+      shallow,
+    )
   }
 
   hostDisconnected() {
     this._storeSubscription?.unsubscribe()
     this._storeSubscription = undefined
-    this._optionsSubscription?.unsubscribe()
-    this._optionsSubscription = undefined
   }
 }

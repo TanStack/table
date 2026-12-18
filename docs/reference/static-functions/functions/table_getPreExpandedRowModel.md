@@ -3,8 +3,6 @@ id: table_getPreExpandedRowModel
 title: table_getPreExpandedRowModel
 ---
 
-# Function: table\_getPreExpandedRowModel()
-
 ```ts
 function table_getPreExpandedRowModel<TFeatures, TData>(table): RowModel<TFeatures, TData>;
 ```
@@ -29,7 +27,7 @@ Expansion runs after sorting, so this aliases `table.getSortedRowModel()`.
 
 ### table
 
-[`Table_Internal`](../../index/type-aliases/Table_Internal.md)\<`TFeatures`, `TData`\>
+[`Table_Internal`](../../index/interfaces/Table_Internal.md)\<`TFeatures`, `TData`\>
 
 ## Returns
 

@@ -11,14 +11,12 @@ import type {
   Observer,
   ReadonlyAtom,
   Subscription,
-} from '@tanstack/solid-store'
-import type { Accessor, Owner, Setter } from 'solid-js'
+} from '@tanstack/store'
 import type {
   TableAtomOptions,
   TableReactivityBindings,
 } from '@tanstack/table-core/reactivity'
-
-const optionsStoreDebugName = 'table/optionsStore'
+import type { Accessor, Owner, Setter } from 'solid-js'
 
 function signalToReadonlyAtom<T>(
   signal: Accessor<T>,

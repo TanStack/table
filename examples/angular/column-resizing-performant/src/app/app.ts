@@ -13,16 +13,21 @@ import {
   tableFeatures,
 } from '@tanstack/angular-table'
 import { makeData } from './makeData'
-import { TableResizableCells } from './resizable-cell/resizable-cell'
+import type { ColumnDef } from '@tanstack/angular-table'
 import type { Person } from './makeData'
-import type { ColumnDef, ColumnResizeMode } from '@tanstack/angular-table'
 
-const _features = tableFeatures({
+/**
+ * This example implements column resizing with fine-grained signals!
+ * All column widths flow through CSS variables computed in ONE signal bound
+ * to the <table> element's style, so a resize tick is a single style write
+ */
+
+const features = tableFeatures({
   columnSizingFeature,
   columnResizingFeature,
 })
 
-const defaultColumns: Array<ColumnDef<typeof _features, Person>> = [
+const defaultColumns: Array<ColumnDef<typeof features, Person>> = [
   {
     header: 'Name',
     footer: (props) => props.column.id,
@@ -71,7 +76,7 @@ const defaultColumns: Array<ColumnDef<typeof _features, Person>> = [
 
 @Component({
   selector: 'app-root',
-  imports: [FlexRender, TableResizableCells],
+  imports: [FlexRender],
   templateUrl: './app.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -80,41 +85,48 @@ export class App {
 
   readonly table = injectTable(() => ({
     data: this.data(),
-    _features,
+    features,
     columns: defaultColumns,
     columnResizeMode: 'onChange' as const,
     defaultColumn: {
       minSize: 60,
       maxSize: 800,
     },
+    // initialState: { columnSizing: { firstName: 200 } }, // set column sizes on first render
+    // atoms: { columnResizing: columnResizingAtom }, // preferred: own transient resize state with an external atom
+    // state: { columnResizing }, // classic controlled state; pair with onColumnResizingChange
+    // onColumnResizingChange: setColumnResizing,
+    // columnResizeDirection: 'rtl', // calculate resize offsets right-to-left; default 'ltr'
+    // enableColumnResizing: false, // disable resizing for every column; default true
     debugTable: true,
     debugHeaders: true,
     debugColumns: true,
   }))
 
   /**
-   * Instead of calling `column.getSize()` on every render for every header
-   * and especially every data cell (very expensive),
-   * we will calculate all column sizes at once at the root table level in a useMemo
-   * and pass the column sizes down as CSS variables to the <table> element.
+   * All column widths flow through CSS variables computed in ONE signal and
+   * bound to the <table> element's style. The explicit `columnSizing` read
+   * establishes the signal dependency; the header walk runs `untracked` so
+   * no other reads register. Header and data cells reference the variables,
+   * so a resize tick updates only this one style binding.
    */
-  readonly columnSizeVars = computed(() => {
+  readonly tableStyle = computed(() => {
     void this.table.atoms.columnSizing.get()
-    const headers = untracked(() => this.table.getFlatHeaders())
-    const colSizes: { [key: string]: number } = {}
-    let i = headers.length
-    while (--i >= 0) {
-      const header = headers[i]
-      colSizes[`--header-${header.id}-size`] = header.getSize()
-      colSizes[`--col-${header.column.id}-size`] = header.column.getSize()
-    }
-    return colSizes
+    return untracked(() => {
+      const styles: Record<string, string> = { display: 'grid' }
+      for (const header of this.table.getFlatHeaders()) {
+        styles[`--header-${header.id}-size`] = `${header.getSize()}`
+        styles[`--col-${header.column.id}-size`] = `${header.column.getSize()}`
+      }
+      styles['width'] = `${this.table.getTotalSize()}px`
+      return styles
+    })
   })
 
   readonly stringifiedState = computed(() =>
-    JSON.stringify(this.table.state, null, 2),
+    JSON.stringify(this.table.store.get(), null, 2),
   )
 
   refreshData = () => this.data.set(makeData(200))
-  stressTest = () => this.data.set(makeData(2_000))
+  stressTest = () => this.data.set(makeData(5_000))
 }

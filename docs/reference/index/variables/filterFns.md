@@ -3,88 +3,132 @@ id: filterFns
 title: filterFns
 ---
 
-# Variable: filterFns
-
 ```ts
 const filterFns: object;
 ```
 
-Defined in: [fns/filterFns.ts:394](https://github.com/TanStack/table/blob/main/packages/table-core/src/fns/filterFns.ts#L394)
+Defined in: [features/column-filtering/filterFns.ts:447](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-filtering/filterFns.ts#L447)
 
 The built-in filter function registry.
 
-Pass this object to filtered row model creation or extend it with custom filter functions.
+Registering this full object opts out of tree-shaking: every built-in
+filter function ends up in your bundle. Prefer importing the `filterFn_*`
+functions you actually use and registering just those in the `filterFns`
+slot, or passing them directly to the `filterFn` column option.
 
 ## Type Declaration
 
-### arrHas
+### ~~arrHas~~
 
 ```ts
-arrHas: FilterFn<any, any> = filterFn_arrHas;
+arrHas: CreatedFilterFn<any, any> = filterFn_arrHas;
 ```
 
-### arrIncludes
+### ~~arrIncludes~~
 
 ```ts
-arrIncludes: FilterFn<any, any> = filterFn_arrIncludes;
+arrIncludes: CreatedFilterFn<any, any> = filterFn_arrIncludes;
 ```
 
-### arrIncludesAll
+### ~~arrIncludesAll~~
 
 ```ts
-arrIncludesAll: FilterFn<any, any> = filterFn_arrIncludesAll;
+arrIncludesAll: CreatedFilterFn<any, any> = filterFn_arrIncludesAll;
 ```
 
-### arrIncludesSome
+### ~~arrIncludesSome~~
 
 ```ts
-arrIncludesSome: FilterFn<any, any> = filterFn_arrIncludesSome;
+arrIncludesSome: CreatedFilterFn<any, any> = filterFn_arrIncludesSome;
 ```
 
-### between
+### ~~between~~
 
 ```ts
-between: FilterFn<any, any> = filterFn_between;
+between: CreatedFilterFn<any, any> = filterFn_between;
 ```
 
-### betweenInclusive
+### ~~betweenInclusive~~
 
 ```ts
-betweenInclusive: FilterFn<any, any> = filterFn_betweenInclusive;
+betweenInclusive: CreatedFilterFn<any, any> = filterFn_betweenInclusive;
 ```
 
-### equals
+### ~~empty~~
 
 ```ts
-equals: FilterFn<any, any> = filterFn_equals;
+empty: CreatedFilterFn<any, any> = filterFn_empty;
 ```
 
-### equalsString
+### ~~endsWith~~
 
 ```ts
-equalsString: FilterFn<any, any> = filterFn_equalsString;
+endsWith: CreatedFilterFn<any, any> = filterFn_endsWith;
 ```
 
-### includesString
+### ~~equals~~
 
 ```ts
-includesString: FilterFn<any, any> = filterFn_includesString;
+equals: CreatedFilterFn<any, any> = filterFn_equals;
 ```
 
-### includesStringSensitive
+### ~~equalsString~~
 
 ```ts
-includesStringSensitive: FilterFn<any, any> = filterFn_includesStringSensitive;
+equalsString: CreatedFilterFn<any, any> = filterFn_equalsString;
 ```
 
-### inNumberRange
+### ~~equalsStringSensitive~~
 
 ```ts
-inNumberRange: FilterFn<any, any> = filterFn_inNumberRange;
+equalsStringSensitive: CreatedFilterFn<any, any> = filterFn_equalsStringSensitive;
 ```
 
-### weakEquals
+### ~~includesString~~
 
 ```ts
-weakEquals: FilterFn<any, any> = filterFn_weakEquals;
+includesString: CreatedFilterFn<any, any> = filterFn_includesString;
 ```
+
+### ~~includesStringSensitive~~
+
+```ts
+includesStringSensitive: CreatedFilterFn<any, any> = filterFn_includesStringSensitive;
+```
+
+### ~~inDateRange~~
+
+```ts
+inDateRange: CreatedFilterFn<any, any> = filterFn_inDateRange;
+```
+
+### ~~inNumberRange~~
+
+```ts
+inNumberRange: CreatedFilterFn<any, any> = filterFn_inNumberRange;
+```
+
+### ~~notEmpty~~
+
+```ts
+notEmpty: CreatedFilterFn<any, any> = filterFn_notEmpty;
+```
+
+### ~~startsWith~~
+
+```ts
+startsWith: CreatedFilterFn<any, any> = filterFn_startsWith;
+```
+
+### ~~weakEquals~~
+
+```ts
+weakEquals: CreatedFilterFn<any, any> = filterFn_weakEquals;
+```
+
+## Deprecated
+
+Import individual `filterFn_*` functions instead for a smaller
+bundle. This export still works and is not going away in v9, but built-in
+name resolution (including `filterFn: 'auto'`) only finds functions you
+register yourself.

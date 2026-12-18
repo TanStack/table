@@ -3,13 +3,11 @@ id: table_setColumnOrder
 title: table_setColumnOrder
 ---
 
-# Function: table\_setColumnOrder()
-
 ```ts
 function table_setColumnOrder<TFeatures, TData>(table, updater): void;
 ```
 
-Defined in: [features/column-ordering/columnOrderingFeature.utils.ts:104](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-ordering/columnOrderingFeature.utils.ts#L104)
+Defined in: [features/column-ordering/columnOrderingFeature.utils.ts:160](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-ordering/columnOrderingFeature.utils.ts#L160)
 
 Routes a column order updater through the table's column-order change handler.
 
@@ -30,7 +28,7 @@ array, matching the instance `table.setColumnOrder` behavior.
 
 ### table
 
-[`Table_Internal`](../../index/type-aliases/Table_Internal.md)\<`TFeatures`, `TData`\>
+[`Table_Internal`](../../index/interfaces/Table_Internal.md)\<`TFeatures`, `TData`\>
 
 ### updater
 

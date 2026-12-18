@@ -1,4 +1,5 @@
 import { Component, signal } from '@angular/core'
+import { faker } from '@faker-js/faker'
 import {
   FlexRender,
   columnOrderingFeature,
@@ -10,17 +11,16 @@ import {
   injectTable,
   tableFeatures,
 } from '@tanstack/angular-table'
-import { faker } from '@faker-js/faker'
 import { makeData } from './makeData'
-import type { Person } from './makeData'
 import type {
   Column,
   ColumnOrderState,
   ColumnPinningState,
   ColumnVisibilityState,
 } from '@tanstack/angular-table'
+import type { Person } from './makeData'
 
-const _features = tableFeatures({
+const features = tableFeatures({
   columnOrderingFeature,
   columnPinningFeature,
   columnResizingFeature,
@@ -28,7 +28,7 @@ const _features = tableFeatures({
   columnVisibilityFeature,
 })
 
-const columnHelper = createColumnHelper<typeof _features, Person>()
+const columnHelper = createColumnHelper<typeof features, Person>()
 
 const defaultColumns = columnHelper.columns([
   columnHelper.accessor('firstName', {
@@ -82,33 +82,38 @@ export class App {
   readonly columnVisibility = signal<ColumnVisibilityState>({})
   readonly columnOrder = signal<ColumnOrderState>([])
   readonly columnPinning = signal<ColumnPinningState>({
-    left: [],
-    right: [],
+    start: [],
+    end: [],
   })
   readonly split = signal(false)
 
   table = injectTable(() => ({
-    _features,
+    features,
     columns: this.columns(),
     data: this.data(),
+    columnResizeMode: 'onChange' as const,
+    // initialState: { columnPinning: { start: ['firstName'], end: [] } }, // `start`/`end` follow layout direction
+    // atoms: { columnPinning: columnPinningAtom }, // preferred: own pinning state with an external atom
+    // state: { columnPinning }, // classic controlled state; pair with onColumnPinningChange
+    // onColumnPinningChange: setColumnPinning,
+    // enableColumnPinning: false, // disable pinning for every column; default true
     debugTable: true,
     debugHeaders: true,
     debugColumns: true,
-    columnResizeMode: 'onChange' as const,
   }))
 
   stringifiedState() {
-    return JSON.stringify(this.table.state, null, 2)
+    return JSON.stringify(this.table.store.get(), null, 2)
   }
 
   readonly getCommonPinningStyles = (
-    column: Column<any, Person>,
+    column: Column<typeof features, Person>,
   ): Record<string, any> => {
     const isPinned = column.getIsPinned()
     const isLastLeftPinnedColumn =
-      isPinned === 'left' && column.getIsLastColumn('left')
+      isPinned === 'start' && column.getIsLastColumn('start')
     const isFirstRightPinnedColumn =
-      isPinned === 'right' && column.getIsFirstColumn('right')
+      isPinned === 'end' && column.getIsFirstColumn('end')
 
     return {
       boxShadow: isLastLeftPinnedColumn
@@ -116,8 +121,10 @@ export class App {
         : isFirstRightPinnedColumn
           ? '4px 0 4px -4px gray inset'
           : undefined,
-      left: isPinned === 'left' ? `${column.getStart('left')}px` : undefined,
-      right: isPinned === 'right' ? `${column.getAfter('right')}px` : undefined,
+      insetInlineStart:
+        isPinned === 'start' ? `${column.getStart('start')}px` : undefined,
+      insetInlineEnd:
+        isPinned === 'end' ? `${column.getAfter('end')}px` : undefined,
       opacity: isPinned ? 0.95 : 1,
       position: isPinned ? 'sticky' : 'relative',
       width: `${column.getSize()}px`,

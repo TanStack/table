@@ -3,9 +3,7 @@ id: TableController
 title: TableController
 ---
 
-# Class: TableController\<TFeatures, TData\>
-
-Defined in: [TableController.ts:139](https://github.com/TanStack/table/blob/main/packages/lit-table/src/TableController.ts#L139)
+Defined in: [packages/lit-table/src/TableController.ts:123](https://github.com/TanStack/table/blob/main/packages/lit-table/src/TableController.ts#L123)
 
 A Lit ReactiveController for TanStack Table integration.
 
@@ -18,13 +16,12 @@ all other framework adapters (React, Vue, Solid, Svelte, Angular).
 ```ts
 @customElement('my-table')
 class MyTable extends LitElement {
-  private tableController = new TableController<typeof _features, Person>(this)
+  private tableController = new TableController<typeof features, Person>(this)
 
   protected render() {
     const table = this.tableController.table(
       {
-        _features,
-        _rowModels: {},
+        features,
         columns,
         data,
       },
@@ -57,7 +54,7 @@ class MyTable extends LitElement {
 new TableController<TFeatures, TData>(host): TableController<TFeatures, TData>;
 ```
 
-Defined in: [TableController.ts:150](https://github.com/TanStack/table/blob/main/packages/lit-table/src/TableController.ts#L150)
+Defined in: [packages/lit-table/src/TableController.ts:144](https://github.com/TanStack/table/blob/main/packages/lit-table/src/TableController.ts#L144)
 
 #### Parameters
 
@@ -77,7 +74,7 @@ Defined in: [TableController.ts:150](https://github.com/TanStack/table/blob/main
 host: ReactiveControllerHost;
 ```
 
-Defined in: [TableController.ts:143](https://github.com/TanStack/table/blob/main/packages/lit-table/src/TableController.ts#L143)
+Defined in: [packages/lit-table/src/TableController.ts:127](https://github.com/TanStack/table/blob/main/packages/lit-table/src/TableController.ts#L127)
 
 ## Methods
 
@@ -87,7 +84,7 @@ Defined in: [TableController.ts:143](https://github.com/TanStack/table/blob/main
 hostConnected(): void;
 ```
 
-Defined in: [TableController.ts:251](https://github.com/TanStack/table/blob/main/packages/lit-table/src/TableController.ts#L251)
+Defined in: [packages/lit-table/src/TableController.ts:250](https://github.com/TanStack/table/blob/main/packages/lit-table/src/TableController.ts#L250)
 
 Called when the host is connected to the component tree. For custom
 element hosts, this corresponds to the `connectedCallback()` lifecycle,
@@ -111,7 +108,7 @@ ReactiveController.hostConnected
 hostDisconnected(): void;
 ```
 
-Defined in: [TableController.ts:255](https://github.com/TanStack/table/blob/main/packages/lit-table/src/TableController.ts#L255)
+Defined in: [packages/lit-table/src/TableController.ts:269](https://github.com/TanStack/table/blob/main/packages/lit-table/src/TableController.ts#L269)
 
 Called when the host is disconnected from the component tree. For custom
 element hosts, this corresponds to the `disconnectedCallback()` lifecycle,
@@ -130,13 +127,36 @@ ReactiveController.hostDisconnected
 
 ***
 
+### hostUpdated()
+
+```ts
+hostUpdated(): void;
+```
+
+Defined in: [packages/lit-table/src/TableController.ts:257](https://github.com/TanStack/table/blob/main/packages/lit-table/src/TableController.ts#L257)
+
+Called after a host update, just before the host calls firstUpdated and
+updated. It is not called in server-side rendering.
+
+#### Returns
+
+`void`
+
+#### Implementation of
+
+```ts
+ReactiveController.hostUpdated
+```
+
+***
+
 ### table()
 
 ```ts
 table<TSelected>(tableOptions, selector?): LitTable<TFeatures, TData, TSelected>;
 ```
 
-Defined in: [TableController.ts:170](https://github.com/TanStack/table/blob/main/packages/lit-table/src/TableController.ts#L170)
+Defined in: [packages/lit-table/src/TableController.ts:164](https://github.com/TanStack/table/blob/main/packages/lit-table/src/TableController.ts#L164)
 
 Returns the Lit-backed table instance for the current render pass.
 
@@ -169,7 +189,7 @@ options into the same table instance and expose selected state through
 
 ```ts
 const table = this.tableController.table(
-  { _features, _rowModels: {}, columns, data },
+  { features, columns, data },
   (state) => ({ sorting: state.sorting }),
 )
 ```

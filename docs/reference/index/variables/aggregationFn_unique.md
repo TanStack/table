@@ -3,14 +3,10 @@ id: aggregationFn_unique
 title: aggregationFn_unique
 ---
 
-# Variable: aggregationFn\_unique
-
 ```ts
-const aggregationFn_unique: AggregationFn<any, any>;
+const aggregationFn_unique: AggregationFnDef<any, any, unknown, unknown[]>;
 ```
 
-Defined in: [fns/aggregationFns.ts:196](https://github.com/TanStack/table/blob/main/packages/table-core/src/fns/aggregationFns.ts#L196)
+Defined in: [features/row-aggregation/aggregationFns.ts:304](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-aggregation/aggregationFns.ts#L304)
 
-Collects unique leaf-row values for a grouped column.
-
-Values are compared with JavaScript `Set` semantics.
+Collects distinct row values using JavaScript `Set` semantics.

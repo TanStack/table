@@ -1,12 +1,5 @@
 <script lang="ts">
   import { faker } from '@faker-js/faker'
-  import type {
-    ColumnDef,
-    ColumnOrderState,
-    ColumnPinningState,
-    ColumnVisibilityState,
-    Header,
-  } from '@tanstack/svelte-table'
   import {
     columnPinningFeature,
     columnVisibilityFeature,
@@ -17,19 +10,32 @@
     createTable,
     createTableState,
     tableFeatures,
-    sortFns,
+    sortFn_alphanumeric,
+    sortFn_text,
   } from '@tanstack/svelte-table'
-  import './index.css'
   import { makeData, type Person } from './makeData'
+  import './index.css'
+  import type {
+    ColumnDef,
+    ColumnOrderState,
+    ColumnPinningState,
+    ColumnVisibilityState,
+    Header,
+  } from '@tanstack/svelte-table'
 
-  const _features = tableFeatures({
+  const features = tableFeatures({
     columnOrderingFeature,
     columnPinningFeature,
     columnVisibilityFeature,
     rowSortingFeature,
+    sortedRowModel: createSortedRowModel(),
+    sortFns: {
+      alphanumeric: sortFn_alphanumeric,
+      text: sortFn_text,
+    },
   })
 
-  const columns: ColumnDef<typeof _features, Person>[] = [
+  const columns: ColumnDef<typeof features, Person>[] = [
     {
       header: 'Name',
       footer: (props) => props.column.id,
@@ -82,14 +88,18 @@
   ]
 
   let data = $state(makeData(1_000))
-  const refreshData = () => { data = makeData(1_000) }
-  const stressTest = () => { data = makeData(500_000) }
+  const refreshData = () => {
+    data = makeData(1_000)
+  }
+  const stressTest = () => {
+    data = makeData(1_000_000)
+  }
 
   let isSplit = $state(false)
 
   const [columnOrder, setColumnOrder] = createTableState<ColumnOrderState>([])
   const [columnPinning, setColumnPinning] =
-    createTableState<ColumnPinningState>({ left: [], right: [] })
+    createTableState<ColumnPinningState>({ start: [], end: [] })
   const [columnVisibility, setColumnVisibility] =
     createTableState<ColumnVisibilityState>({})
 
@@ -100,10 +110,7 @@
   }
 
   const table = createTable({
-    _features,
-    _rowModels: {
-      sortedRowModel: createSortedRowModel(sortFns),
-    },
+    features,
     get data() {
       return data
     },
@@ -122,24 +129,27 @@
     onColumnOrderChange: setColumnOrder,
     onColumnPinningChange: setColumnPinning,
     onColumnVisibilityChange: setColumnVisibility,
+    // initialState: { columnPinning: { start: ['firstName'], end: [] } }, // `start`/`end` follow layout direction
+    // atoms: { columnPinning: columnPinningAtom }, // preferred: own pinning state with an external atom
+    // enableColumnPinning: false, // disable pinning for every column; default true
     debugTable: true,
   })
 </script>
 
-{#snippet headerCell(header: Header<typeof _features, Person, unknown>)}
+{#snippet headerCell(header: Header<typeof features, Person, unknown>)}
   <th colSpan={header.colSpan}>
     <div class="nowrap">
       {#if !header.isPlaceholder}
-        <FlexRender header={header} />
+        <FlexRender {header} />
       {/if}
     </div>
     {#if !header.isPlaceholder && header.column.getCanPin()}
       <div class="pin-actions">
-        {#if header.column.getIsPinned() !== 'left'}
+        {#if header.column.getIsPinned() !== 'start'}
           <button
             class="pin-button"
             onclick={() => {
-              header.column.pin('left')
+              header.column.pin('start')
             }}
           >
             {'<='}
@@ -155,11 +165,11 @@
             X
           </button>
         {/if}
-        {#if header.column.getIsPinned() !== 'right'}
+        {#if header.column.getIsPinned() !== 'end'}
           <button
             class="pin-button"
             onclick={() => {
-              header.column.pin('right')
+              header.column.pin('end')
             }}
           >
             {'=>'}
@@ -173,7 +183,7 @@
 <div class="demo-root">
   <div>
     <button onclick={() => refreshData()}>Regenerate Data</button>
-    <button onclick={() => stressTest()}>Stress Test (500k rows)</button>
+    <button onclick={() => stressTest()}>Stress Test (1M rows)</button>
   </div>
   <div class="column-toggle-panel">
     <div class="column-toggle-panel-header">
@@ -203,7 +213,10 @@
   </div>
   <div class="spacer-md"></div>
   <div class="button-row">
-    <button onclick={() => randomizeColumns()} class="demo-button demo-button-sm">
+    <button
+      onclick={() => randomizeColumns()}
+      class="demo-button demo-button-sm"
+    >
       Shuffle Columns
     </button>
   </div>
@@ -222,8 +235,7 @@
     {#if isSplit}
       <table class="outlined-table">
         <thead>
-          {#each table.getLeftHeaderGroups() as headerGroup (headerGroup.id)
-          }
+          {#each table.getStartHeaderGroups() as headerGroup (headerGroup.id)}
             <tr>
               {#each headerGroup.headers as header (header.id)}
                 {@render headerCell(header)}
@@ -234,21 +246,19 @@
         <tbody>
           {#each table.getCoreRowModel().rows.slice(0, 20) as row (row.id)}
             <tr>
-              {#each row.getLeftVisibleCells() as cell (cell.id)}
+              {#each row.getStartVisibleCells() as cell (cell.id)}
                 <td>
-                  <FlexRender cell={cell} />
+                  <FlexRender {cell} />
                 </td>
               {/each}
             </tr>
           {/each}
         </tbody>
       </table>
-    {/if
-    }
+    {/if}
     <table class="outlined-table">
       <thead>
-        {#each isSplit ? table.getCenterHeaderGroups() : table.getHeaderGroups() as headerGroup (headerGroup.id)
-        }
+        {#each isSplit ? table.getCenterHeaderGroups() : table.getHeaderGroups() as headerGroup (headerGroup.id)}
           <tr>
             {#each headerGroup.headers as header (header.id)}
               {@render headerCell(header)}
@@ -261,19 +271,17 @@
           <tr>
             {#each isSplit ? row.getCenterVisibleCells() : row.getVisibleCells() as cell (cell.id)}
               <td>
-                <FlexRender cell={cell} />
+                <FlexRender {cell} />
               </td>
             {/each}
           </tr>
         {/each}
       </tbody>
     </table>
-    {#if isSplit
-    }
+    {#if isSplit}
       <table class="outlined-table">
         <thead>
-          {#each table.getRightHeaderGroups() as headerGroup (headerGroup.id)
-          }
+          {#each table.getEndHeaderGroups() as headerGroup (headerGroup.id)}
             <tr>
               {#each headerGroup.headers as header (header.id)}
                 {@render headerCell(header)}
@@ -284,18 +292,21 @@
         <tbody>
           {#each table.getRowModel().rows.slice(0, 20) as row (row.id)}
             <tr>
-              {#each row.getRightVisibleCells() as cell (cell.id)}
+              {#each row.getEndVisibleCells() as cell (cell.id)}
                 <td>
-                  <FlexRender cell={cell} />
+                  <FlexRender {cell} />
                 </td>
               {/each}
             </tr>
           {/each}
         </tbody>
       </table>
-    {/if
-    }
+    {/if}
   </div>
   <br />
-  <pre>{JSON.stringify(table.state, null, 2)}</pre>
+  <pre data-testid="table-state">{JSON.stringify(
+      table.store.get(),
+      null,
+      2,
+    )}</pre>
 </div>

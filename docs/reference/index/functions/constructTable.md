@@ -3,13 +3,11 @@ id: constructTable
 title: constructTable
 ---
 
-# Function: constructTable()
-
 ```ts
 function constructTable<TFeatures, TData>(tableOptions): Table<TFeatures, TData>;
 ```
 
-Defined in: [core/table/constructTable.ts:31](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/table/constructTable.ts#L31)
+Defined in: [core/table/constructTable.ts:33](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/table/constructTable.ts#L33)
 
 Constructs a table instance from normalized table internals.
 

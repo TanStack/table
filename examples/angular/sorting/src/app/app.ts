@@ -4,16 +4,26 @@ import {
   createSortedRowModel,
   injectTable,
   rowSortingFeature,
-  sortFns,
+  sortFn_alphanumeric,
+  sortFn_datetime,
+  sortFn_text,
   tableFeatures,
 } from '@tanstack/angular-table'
 import { makeData } from './makeData'
 import type { ColumnDef, SortFn } from '@tanstack/angular-table'
 import type { Person } from './makeData'
 
-const _features = tableFeatures({ rowSortingFeature })
+const features = tableFeatures({
+  rowSortingFeature,
+  sortedRowModel: createSortedRowModel(),
+  sortFns: {
+    alphanumeric: sortFn_alphanumeric,
+    datetime: sortFn_datetime,
+    text: sortFn_text,
+  },
+})
 
-const sortStatusFn: SortFn<typeof _features, Person> = (rowA, rowB) => {
+const sortStatusFn: SortFn<typeof features, Person> = (rowA, rowB) => {
   const statusOrder = ['single', 'complicated', 'relationship']
   return (
     statusOrder.indexOf(rowA.original.status) -
@@ -21,7 +31,12 @@ const sortStatusFn: SortFn<typeof _features, Person> = (rowA, rowB) => {
   )
 }
 
-const columns: Array<ColumnDef<typeof _features, Person>> = [
+const columns: Array<ColumnDef<typeof features, Person>> = [
+  {
+    id: 'rowNumber',
+    header: '#',
+    cell: ({ row }) => row.getDisplayIndex() + 1,
+  },
   { accessorKey: 'firstName', cell: (info) => info.getValue() },
   {
     accessorFn: (row) => row.lastName,
@@ -31,6 +46,7 @@ const columns: Array<ColumnDef<typeof _features, Person>> = [
     sortUndefined: 'last',
     sortDescFirst: false,
   },
+  { accessorKey: 'email', header: 'Email', sortFn: 'alphanumeric' },
   { accessorKey: 'age', header: () => 'Age' },
   { accessorKey: 'visits', header: () => 'Visits', sortUndefined: 'last' },
   { accessorKey: 'status', header: 'Status', sortFn: sortStatusFn },
@@ -53,23 +69,32 @@ const sortIndicators: Record<'asc' | 'desc', string> = {
 export class App {
   readonly data = signal<Array<Person>>(makeData(1_000))
 
-  readonly table = injectTable<typeof _features, Person>(() => ({
-    _features,
-    _rowModels: {
-      sortedRowModel: createSortedRowModel<typeof _features, Person>(sortFns),
-    },
+  readonly table = injectTable<typeof features, Person>(() => ({
+    features,
     columns,
     data: this.data(),
+    // initialState: { sorting: [{ id: 'firstName', desc: false }] }, // set the initial sort once
+    // atoms: { sorting: sortingAtom }, // preferred: own sorting state with an external atom
+    // state: { sorting }, // classic controlled state; pair with onSortingChange
+    // onSortingChange: setSorting,
+    // enableSorting: false, // disable sorting for every column; default true
+    // sortDescFirst: true, // start every sort cycle with descending order; inferred by column data by default
+    // enableSortingRemoval: false, // keep a sorted column sorted when toggling; default true
+    // enableMultiSort: false, // disable Shift-click multi-sorting; default true
+    // enableMultiRemove: false, // prevent a multi-sort toggle from removing a sorted column; default true
+    // isMultiSortEvent: () => true, // make every sort interaction a multi-sort; default requires Shift
+    // maxMultiSortColCount: 3, // limit multi-sorting to three columns; default Infinity
+    // manualSorting: true, // pass data that is already sorted, for example from a server
+    // autoResetPageIndex: false, // with pagination, keep the current page when sorting changes; default true
     debugTable: true,
   }))
 
   stringifiedState() {
-    return JSON.stringify(this.table.state, null, 2)
+    return JSON.stringify(this.table.store.get(), null, 2)
   }
 
   refreshData = () => this.data.set(makeData(1_000))
-  stressTest = () => this.data.set(makeData(500_000))
-  rerender = () => this.data.update((data) => [...data])
+  stressTest = () => this.data.set(makeData(1_000_000))
 
   getSortTitle(canSort: boolean, nextSortOrder: false | 'asc' | 'desc') {
     if (!canSort) return undefined

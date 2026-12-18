@@ -1,7 +1,4 @@
-import { useState } from 'preact/hooks'
-import { render } from 'preact'
 import { faker } from '@faker-js/faker'
-import './index.css'
 import {
   columnOrderingFeature,
   columnPinningFeature,
@@ -10,16 +7,19 @@ import {
   tableFeatures,
   useTable,
 } from '@tanstack/preact-table'
+import { render } from 'preact'
+import './index.css'
+import { useState } from 'preact/hooks'
 import { makeData } from './makeData'
 import type { Person } from './makeData'
 
-const _features = tableFeatures({
+const features = tableFeatures({
   columnVisibilityFeature,
   columnPinningFeature,
   columnOrderingFeature,
 })
 
-const columnHelper = createColumnHelper<typeof _features, Person>()
+const columnHelper = createColumnHelper<typeof features, Person>()
 const defaultColumns = columnHelper.columns([
   columnHelper.group({
     header: 'Name',
@@ -71,14 +71,18 @@ function App() {
   const [columns] = useState(() => [...defaultColumns])
 
   const refreshData = () => setData(() => makeData(1_000))
-  const stressTest = () => setData(() => makeData(500_000))
+  const stressTest = () => setData(() => makeData(1_000_000))
 
   const table = useTable(
     {
-      _features,
-      _rowModels: {},
+      features,
       columns,
       data,
+      // initialState: { columnPinning: { start: ['firstName'], end: [] } }, // `start`/`end` follow layout direction
+      // atoms: { columnPinning: columnPinningAtom }, // preferred: own pinning state with an external atom
+      // state: { columnPinning }, // classic controlled state; pair with onColumnPinningChange
+      // onColumnPinningChange: setColumnPinning,
+      // enableColumnPinning: false, // disable pinning for every column; default true
       debugTable: true,
       debugHeaders: true,
       debugColumns: true,
@@ -132,7 +136,7 @@ function App() {
           onClick={() => stressTest()}
           className="demo-button demo-button-sm"
         >
-          Stress Test (500k rows)
+          Stress Test (1M rows)
         </button>
         <button
           onClick={() => randomizeColumns()}
@@ -149,7 +153,7 @@ function App() {
       <div className="split-tables">
         <table className="outlined-table">
           <thead>
-            {table.getLeftHeaderGroups().map((headerGroup) => (
+            {table.getStartHeaderGroups().map((headerGroup) => (
               <tr key={headerGroup.id}>
                 {headerGroup.headers.map((header) => (
                   <th key={header.id} colSpan={header.colSpan}>
@@ -160,11 +164,11 @@ function App() {
                     </div>
                     {!header.isPlaceholder && header.column.getCanPin() && (
                       <div className="pin-actions">
-                        {header.column.getIsPinned() !== 'left' ? (
+                        {header.column.getIsPinned() !== 'start' ? (
                           <button
                             className="pin-button"
                             onClick={() => {
-                              header.column.pin('left')
+                              header.column.pin('start')
                             }}
                           >
                             {'<='}
@@ -180,11 +184,11 @@ function App() {
                             X
                           </button>
                         ) : null}
-                        {header.column.getIsPinned() !== 'right' ? (
+                        {header.column.getIsPinned() !== 'end' ? (
                           <button
                             className="pin-button"
                             onClick={() => {
-                              header.column.pin('right')
+                              header.column.pin('end')
                             }}
                           >
                             {'=>'}
@@ -204,7 +208,7 @@ function App() {
               .map((row) => {
                 return (
                   <tr key={row.id}>
-                    {row.getLeftVisibleCells().map((cell) => {
+                    {row.getStartVisibleCells().map((cell) => {
                       return (
                         <td key={cell.id}>
                           <table.FlexRender cell={cell} />
@@ -229,11 +233,11 @@ function App() {
                     </div>
                     {!header.isPlaceholder && header.column.getCanPin() && (
                       <div className="pin-actions">
-                        {header.column.getIsPinned() !== 'left' ? (
+                        {header.column.getIsPinned() !== 'start' ? (
                           <button
                             className="pin-button"
                             onClick={() => {
-                              header.column.pin('left')
+                              header.column.pin('start')
                             }}
                           >
                             {'<='}
@@ -249,11 +253,11 @@ function App() {
                             X
                           </button>
                         ) : null}
-                        {header.column.getIsPinned() !== 'right' ? (
+                        {header.column.getIsPinned() !== 'end' ? (
                           <button
                             className="pin-button"
                             onClick={() => {
-                              header.column.pin('right')
+                              header.column.pin('end')
                             }}
                           >
                             {'=>'}
@@ -287,7 +291,7 @@ function App() {
         </table>
         <table className="outlined-table">
           <thead>
-            {table.getRightHeaderGroups().map((headerGroup) => (
+            {table.getEndHeaderGroups().map((headerGroup) => (
               <tr key={headerGroup.id}>
                 {headerGroup.headers.map((header) => (
                   <th key={header.id} colSpan={header.colSpan}>
@@ -298,11 +302,11 @@ function App() {
                     </div>
                     {!header.isPlaceholder && header.column.getCanPin() && (
                       <div className="pin-actions">
-                        {header.column.getIsPinned() !== 'left' ? (
+                        {header.column.getIsPinned() !== 'start' ? (
                           <button
                             className="pin-button"
                             onClick={() => {
-                              header.column.pin('left')
+                              header.column.pin('start')
                             }}
                           >
                             {'<='}
@@ -318,11 +322,11 @@ function App() {
                             X
                           </button>
                         ) : null}
-                        {header.column.getIsPinned() !== 'right' ? (
+                        {header.column.getIsPinned() !== 'end' ? (
                           <button
                             className="pin-button"
                             onClick={() => {
-                              header.column.pin('right')
+                              header.column.pin('end')
                             }}
                           >
                             {'=>'}
@@ -342,7 +346,7 @@ function App() {
               .map((row) => {
                 return (
                   <tr key={row.id}>
-                    {row.getRightVisibleCells().map((cell) => {
+                    {row.getEndVisibleCells().map((cell) => {
                       return (
                         <td key={cell.id}>
                           <table.FlexRender cell={cell} />
@@ -355,7 +359,9 @@ function App() {
           </tbody>
         </table>
       </div>
-      <pre>{JSON.stringify(table.state, null, 2)}</pre>
+      <pre data-testid="table-state">
+        {JSON.stringify(table.state, null, 2)}
+      </pre>
     </div>
   )
 }

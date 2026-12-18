@@ -3,12 +3,10 @@ id: constructHeader
 title: constructHeader
 ---
 
-# Function: constructHeader()
-
 ```ts
 function constructHeader<TFeatures, TData, TValue>(
-   table, 
-   column, 
+   table,
+   column,
 options): Header<TFeatures, TData, TValue>;
 ```
 
@@ -36,7 +34,7 @@ This wires core properties, feature prototype APIs, and instance data used by ta
 
 ### table
 
-[`Table_Internal`](../type-aliases/Table_Internal.md)\<`TFeatures`, `TData`\>
+[`Table_Internal`](../interfaces/Table_Internal.md)\<`TFeatures`, `TData`\>
 
 ### column
 

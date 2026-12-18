@@ -3,17 +3,15 @@ id: table_getRowId
 title: table_getRowId
 ---
 
-# Function: table\_getRowId()
-
 ```ts
 function table_getRowId<TFeatures, TData>(
-   originalRow, 
-   table, 
-   index, 
+   originalRow,
+   table,
+   index,
    parent?): string;
 ```
 
-Defined in: [core/rows/coreRowsFeature.utils.ts:215](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/rows/coreRowsFeature.utils.ts#L215)
+Defined in: [core/rows/coreRowsFeature.utils.ts:295](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/rows/coreRowsFeature.utils.ts#L295)
 
 Resolves the stable id for a row.
 
@@ -38,7 +36,7 @@ and child rows append their index to the parent id, such as `0.2`.
 
 ### table
 
-[`Table_Internal`](../../index/type-aliases/Table_Internal.md)\<`TFeatures`, `TData`\>
+[`Table_Internal`](../../index/interfaces/Table_Internal.md)\<`TFeatures`, `TData`\>
 
 ### index
 

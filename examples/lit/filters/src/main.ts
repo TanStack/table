@@ -1,32 +1,49 @@
-import { customElement, property, state } from 'lit/decorators.js'
-import { LitElement, html } from 'lit'
-import { repeat } from 'lit/directives/repeat.js'
 import {
   FlexRender,
   TableController,
   columnFilteringFeature,
   createFilteredRowModel,
   createPaginatedRowModel,
-  filterFns,
+  filterFn_equalsString,
+  filterFn_inDateRange,
+  filterFn_inNumberRange,
+  filterFn_includesString,
+  metaHelper,
   rowPaginationFeature,
   tableFeatures,
 } from '@tanstack/lit-table'
+import { LitElement, html } from 'lit'
+import { customElement, property, state } from 'lit/decorators.js'
+import { repeat } from 'lit/directives/repeat.js'
 import { makeData } from './makeData'
-import type {
-  CellData,
-  Column,
-  ColumnDef,
-  RowData,
-  TableFeatures,
-} from '@tanstack/lit-table'
+import type { Column, ColumnDef } from '@tanstack/lit-table'
 import type { Person } from './makeData'
 
-const _features = tableFeatures({
+// allows us to define custom properties for our columns
+interface MyColumnMeta {
+  filterVariant?: 'text' | 'range' | 'select' | 'dateRange'
+}
+
+const features = tableFeatures({
   columnFilteringFeature,
   rowPaginationFeature,
+  filteredRowModel: createFilteredRowModel(),
+  paginatedRowModel: createPaginatedRowModel(),
+  filterFns: {
+    includesString: filterFn_includesString,
+    inNumberRange: filterFn_inNumberRange,
+    inDateRange: filterFn_inDateRange,
+    equalsString: filterFn_equalsString,
+  },
+  columnMeta: metaHelper<MyColumnMeta>(),
 })
 
-const columns: Array<ColumnDef<typeof _features, Person>> = [
+const columns: Array<ColumnDef<typeof features, Person>> = [
+  {
+    id: 'rowNumber',
+    header: '#',
+    cell: ({ row }) => row.getDisplayIndex() + 1,
+  },
   {
     accessorKey: 'firstName',
     cell: (info) => info.getValue(),
@@ -60,6 +77,7 @@ const columns: Array<ColumnDef<typeof _features, Person>> = [
   {
     accessorKey: 'status',
     header: 'Status',
+    filterFn: 'equalsString', // filterFn string to pick from filterFns
     meta: {
       filterVariant: 'select',
     },
@@ -70,24 +88,25 @@ const columns: Array<ColumnDef<typeof _features, Person>> = [
     meta: {
       filterVariant: 'range',
     },
+    filterFn: filterFn_inNumberRange, // or just reference static filterFn from import
+    // you could also write your own custom filter function here
+  },
+  {
+    accessorKey: 'birthDate',
+    header: 'Birth Date',
+    // A locale-independent date format keeps the demo (and its tests) stable
+    cell: (info) => (info.getValue() as Date).toISOString().slice(0, 10),
+    filterFn: 'inDateRange', // accepts Date objects, timestamps, or parseable date strings
+    meta: {
+      filterVariant: 'dateRange',
+    },
   },
 ]
-
-declare module '@tanstack/lit-table' {
-  // allows us to define custom properties for our columns
-  interface ColumnMeta<
-    TFeatures extends TableFeatures,
-    TData extends RowData,
-    TValue extends CellData = CellData,
-  > {
-    filterVariant?: 'text' | 'range' | 'select'
-  }
-}
 
 @customElement('column-filter')
 class ColumnFilter extends LitElement {
   @property()
-  private column!: Column<typeof _features, Person>
+  private column!: Column<typeof features, Person>
 
   private onChange(evt: InputEvent) {
     this.column.setFilterValue((evt.target as HTMLInputElement).value)
@@ -119,9 +138,9 @@ class ColumnFilter extends LitElement {
                   parseInt((e.target as HTMLInputElement).value, 10),
                   old[1],
                 ])}"
-              value=${(
-                columnFilterValue as [number, number] | undefined
-              )?.[0] ?? ''}
+              value=${
+                (columnFilterValue as [number, number] | undefined)?.[0] ?? ''
+              }
             />
             <input
               type="number"
@@ -131,9 +150,42 @@ class ColumnFilter extends LitElement {
                   parseInt((e.target as HTMLInputElement).value, 10),
                   old[0],
                 ])}"
-              value=${(
-                columnFilterValue as [number, number] | undefined
-              )?.[1] ?? ''}
+              value=${
+                (columnFilterValue as [number, number] | undefined)?.[1] ?? ''
+              }
+            />
+          </div>
+        `
+      case 'dateRange':
+        return html`
+          <div style="display:flex;gap:2px">
+            <input
+              type="date"
+              aria-label="${this.column.id} min"
+              @change="${(e: Event) =>
+                this.column.setFilterValue(
+                  (old: [string, string] | undefined) => [
+                    (e.target as HTMLInputElement).value,
+                    old?.[1],
+                  ],
+                )}"
+              value=${
+                (columnFilterValue as [string, string] | undefined)?.[0] ?? ''
+              }
+            />
+            <input
+              type="date"
+              aria-label="${this.column.id} max"
+              @change="${(e: Event) =>
+                this.column.setFilterValue(
+                  (old: [string, string] | undefined) => [
+                    old?.[0],
+                    (e.target as HTMLInputElement).value,
+                  ],
+                )}"
+              value=${
+                (columnFilterValue as [string, string] | undefined)?.[1] ?? ''
+              }
             />
           </div>
         `
@@ -149,18 +201,23 @@ class LitTableExample extends LitElement {
   @state()
   private _data: Array<Person> = makeData(50_000)
 
-  private tableController = new TableController<typeof _features, Person>(this)
+  private tableController = new TableController<typeof features, Person>(this)
 
   protected render() {
     const table = this.tableController.table(
       {
-        _features,
-        _rowModels: {
-          filteredRowModel: createFilteredRowModel(filterFns),
-          paginatedRowModel: createPaginatedRowModel(),
-        },
+        features,
         data: this._data,
         columns,
+        // initialState: { columnFilters: [{ id: 'firstName', value: 'Jane' }] }, // set filters once
+        // atoms: { columnFilters: columnFiltersAtom }, // preferred: own column filters with an external atom
+        // state: { columnFilters }, // classic controlled state; pair with onColumnFiltersChange
+        // onColumnFiltersChange: setColumnFilters,
+        // enableFilters: false, // disable all column and global filtering; default true
+        // enableColumnFilters: false, // disable per-column filters; default true
+        // filterFromLeafRows: true, // keep parents whose descendants match; default filters from parents down
+        // maxLeafRowFilterDepth: 1, // only filter through this nested-row depth; default 100
+        // manualFiltering: true, // pass data that is already filtered, for example from a server
         debugTable: true,
         debugHeaders: true,
         debugColumns: false,
@@ -182,10 +239,10 @@ class LitTableExample extends LitElement {
         </button>
         <button
           @click=${() => {
-            this._data = makeData(200_000)
+            this._data = makeData(1_000_000)
           }}
         >
-          Stress Test (200k rows)
+          Stress Test (1M rows)
         </button>
       </div>
       <table>
@@ -200,16 +257,20 @@ class LitTableExample extends LitElement {
                   (header) => header.id,
                   (header) => html`
                     <th colspan="${header.colSpan}">
-                      ${header.isPlaceholder
-                        ? null
-                        : html`<div>${FlexRender({ header })}</div>
-                            ${header.column.getCanFilter()
-                              ? html` <div>
-                                  <column-filter
-                                    .column="${header.column}"
-                                  ></column-filter>
-                                </div>`
-                              : null} `}
+                      ${
+                        header.isPlaceholder
+                          ? null
+                          : html`<div>${FlexRender({ header })}</div>
+                              ${
+                                header.column.getCanFilter()
+                                  ? html` <div>
+                                      <column-filter
+                                        .column="${header.column}"
+                                      ></column-filter>
+                                    </div>`
+                                  : null
+                              } `
+                      }
                     </th>
                   `,
                 )}
@@ -249,8 +310,8 @@ class LitTableExample extends LitElement {
           >
         </button>
         <button
-          @click=${() => table.setPageIndex(table.getPageCount() - 1)}
-          ?disabled="${!table.getCanNextPage()}"
+          @click=${() => table.lastPage()}
+          ?disabled="${!table.getCanLastPage()}"
         >
           >>
         </button>
@@ -262,7 +323,8 @@ class LitTableExample extends LitElement {
           </strong>
         </span>
       </div>
-      <pre>${JSON.stringify(table.state, null, 2)}</pre>
+      <pre data-testid="table-state">
+${JSON.stringify(table.state, null, 2)}</pre>
       <style>
         * {
           font-family: sans-serif;

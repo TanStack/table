@@ -3,8 +3,6 @@ id: CachedRowModel_Expanded
 title: CachedRowModel_Expanded
 ---
 
-# Interface: CachedRowModel\_Expanded\<TFeatures, TData\>
-
 Defined in: [features/row-expanding/rowExpandingFeature.types.ts:142](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-expanding/rowExpandingFeature.types.ts#L142)
 
 ## Type Parameters
@@ -19,7 +17,7 @@ Defined in: [features/row-expanding/rowExpandingFeature.types.ts:142](https://gi
 
 ## Properties
 
-### expandedRowModel()
+### expandedRowModel
 
 ```ts
 expandedRowModel: () => RowModel<TFeatures, TData>;

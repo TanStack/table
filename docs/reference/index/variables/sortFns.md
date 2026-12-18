@@ -3,52 +3,60 @@ id: sortFns
 title: sortFns
 ---
 
-# Variable: sortFns
-
 ```ts
 const sortFns: object;
 ```
 
-Defined in: [fns/sortFns.ts:209](https://github.com/TanStack/table/blob/main/packages/table-core/src/fns/sortFns.ts#L209)
+Defined in: [features/row-sorting/sortFns.ts:361](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-sorting/sortFns.ts#L361)
 
 The built-in sorting function registry.
 
-Pass this object to sorted row model creation or extend it with custom sorting functions.
+Registering this full object opts out of tree-shaking: every built-in
+sorting function ends up in your bundle. Prefer importing the `sortFn_*`
+functions you actually use and registering just those in the `sortFns`
+slot, or passing them directly to the `sortFn` column option.
 
 ## Type Declaration
 
-### alphanumeric
+### ~~alphanumeric~~
 
 ```ts
-alphanumeric: SortFn<any, any> = sortFn_alphanumeric;
+alphanumeric: CreatedSortFn<any, any> = sortFn_alphanumeric;
 ```
 
-### alphanumericCaseSensitive
+### ~~alphanumericCaseSensitive~~
 
 ```ts
-alphanumericCaseSensitive: SortFn<any, any> = sortFn_alphanumericCaseSensitive;
+alphanumericCaseSensitive: CreatedSortFn<any, any> = sortFn_alphanumericCaseSensitive;
 ```
 
-### basic
+### ~~basic~~
 
 ```ts
-basic: SortFn<any, any> = sortFn_basic;
+basic: CreatedSortFn<any, any> = sortFn_basic;
 ```
 
-### datetime
+### ~~datetime~~
 
 ```ts
-datetime: SortFn<any, any> = sortFn_datetime;
+datetime: CreatedSortFn<any, any> = sortFn_datetime;
 ```
 
-### text
+### ~~text~~
 
 ```ts
-text: SortFn<any, any> = sortFn_text;
+text: CreatedSortFn<any, any> = sortFn_text;
 ```
 
-### textCaseSensitive
+### ~~textCaseSensitive~~
 
 ```ts
-textCaseSensitive: SortFn<any, any> = sortFn_textCaseSensitive;
+textCaseSensitive: CreatedSortFn<any, any> = sortFn_textCaseSensitive;
 ```
+
+## Deprecated
+
+Import individual `sortFn_*` functions instead for a smaller
+bundle. This export still works and is not going away in v9, but built-in
+name resolution (including `sortFn: 'auto'`) only finds functions you
+register yourself.

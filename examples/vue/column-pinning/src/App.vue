@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { faker } from '@faker-js/faker'
 import {
   FlexRender,
   columnOrderingFeature,
@@ -9,20 +10,19 @@ import {
   useTable,
 } from '@tanstack/vue-table'
 import { ref } from 'vue'
-import { faker } from '@faker-js/faker'
 import { makeData } from './makeData'
-import type { Person } from './makeData'
 import type { Column } from '@tanstack/vue-table'
+import type { Person } from './makeData'
 
 const data = ref(makeData(1_000))
 
-const _features = tableFeatures({
+const features = tableFeatures({
   columnOrderingFeature,
   columnPinningFeature,
   columnVisibilityFeature,
 })
 
-const columnHelper = createColumnHelper<typeof _features, Person>()
+const columnHelper = createColumnHelper<typeof features, Person>()
 
 const columns = ref(
   columnHelper.columns([
@@ -79,40 +79,38 @@ const refreshData = () => {
 }
 
 const stressTest = () => {
-  data.value = makeData(500_000)
+  data.value = makeData(1_000_000)
 }
 
-const table = useTable(
-  {
-    _features,
-    data,
-    get columns() {
-      return columns.value
-    },
-    debugTable: true,
-    debugHeaders: true,
-    debugColumns: true,
+const table = useTable({
+  features,
+  data,
+  get columns() {
+    return columns.value
   },
-  (state) => ({
-    columnOrder: state.columnOrder,
-    columnPinning: state.columnPinning,
-    columnVisibility: state.columnVisibility,
-  }),
-)
+  // initialState: { columnPinning: { start: ['firstName'], end: [] } }, // `start`/`end` follow layout direction
+  // atoms: { columnPinning: columnPinningAtom }, // preferred: own pinning state with an external atom
+  // state: { columnPinning }, // classic controlled state; pair with onColumnPinningChange
+  // onColumnPinningChange: setColumnPinning,
+  // enableColumnPinning: false, // disable pinning for every column; default true
+  debugTable: true,
+  debugHeaders: true,
+  debugColumns: true,
+})
 
 const randomizeColumns = () => {
   table.setColumnOrder(
     faker.helpers.shuffle(
       table
         .getAllLeafColumns()
-        .map((column: Column<typeof _features, Person>) => column.id),
+        .map((column: Column<typeof features, Person>) => column.id),
     ),
   )
 }
 
-function toggleColumnVisibility(column: Column<typeof _features, Person>) {
+function toggleColumnVisibility(column: Column<typeof features, Person>) {
   table.setColumnVisibility({
-    ...table.state.columnVisibility,
+    ...table.atoms.columnVisibility.get(),
     [column.id]: !column.getIsVisible(),
   })
 }
@@ -120,7 +118,7 @@ function toggleColumnVisibility(column: Column<typeof _features, Person>) {
 function toggleAllColumnsVisibility() {
   table
     .getAllLeafColumns()
-    .forEach((column: Column<typeof _features, Person>) => {
+    .forEach((column: Column<typeof features, Person>) => {
       toggleColumnVisibility(column)
     })
 }
@@ -160,7 +158,7 @@ function toggleAllColumnsVisibility() {
         Regenerate Data
       </button>
       <button @click="stressTest" class="demo-button demo-button-sm">
-        Stress Test (500k rows)
+        Stress Test (1M rows)
       </button>
       <button @click="randomizeColumns" class="demo-button demo-button-sm">
         Shuffle Columns
@@ -179,7 +177,7 @@ function toggleAllColumnsVisibility() {
       <table v-if="isSplit" class="outlined-table table-left">
         <thead>
           <tr
-            v-for="headerGroup in table.getLeftHeaderGroups()"
+            v-for="headerGroup in table.getStartHeaderGroups()"
             :key="headerGroup.id"
           >
             <th
@@ -195,8 +193,8 @@ function toggleAllColumnsVisibility() {
                 class="pin-actions"
               >
                 <button
-                  v-if="header.column.getIsPinned() !== 'left'"
-                  @click="header.column.pin('left')"
+                  v-if="header.column.getIsPinned() !== 'start'"
+                  @click="header.column.pin('start')"
                   class="pin-button"
                 >
                   {{ '<=' }}
@@ -209,8 +207,8 @@ function toggleAllColumnsVisibility() {
                   X
                 </button>
                 <button
-                  v-if="header.column.getIsPinned() !== 'right'"
-                  @click="header.column.pin('right')"
+                  v-if="header.column.getIsPinned() !== 'end'"
+                  @click="header.column.pin('end')"
                   class="pin-button"
                 >
                   {{ '=>' }}
@@ -224,7 +222,7 @@ function toggleAllColumnsVisibility() {
             v-for="row in table.getRowModel().rows.slice(0, 20)"
             :key="row.id"
           >
-            <td v-for="cell in row.getLeftVisibleCells()" :key="cell.id">
+            <td v-for="cell in row.getStartVisibleCells()" :key="cell.id">
               <FlexRender :cell="cell" />
             </td>
           </tr>
@@ -252,8 +250,8 @@ function toggleAllColumnsVisibility() {
                 class="pin-actions"
               >
                 <button
-                  v-if="header.column.getIsPinned() !== 'left'"
-                  @click="header.column.pin('left')"
+                  v-if="header.column.getIsPinned() !== 'start'"
+                  @click="header.column.pin('start')"
                   class="pin-button"
                 >
                   {{ '<=' }}
@@ -266,8 +264,8 @@ function toggleAllColumnsVisibility() {
                   X
                 </button>
                 <button
-                  v-if="header.column.getIsPinned() !== 'right'"
-                  @click="header.column.pin('right')"
+                  v-if="header.column.getIsPinned() !== 'end'"
+                  @click="header.column.pin('end')"
                   class="pin-button"
                 >
                   {{ '=>' }}
@@ -296,7 +294,7 @@ function toggleAllColumnsVisibility() {
       <table v-if="isSplit" class="outlined-table table-right">
         <thead>
           <tr
-            v-for="headerGroup in table.getRightHeaderGroups()"
+            v-for="headerGroup in table.getEndHeaderGroups()"
             :key="headerGroup.id"
           >
             <th
@@ -312,8 +310,8 @@ function toggleAllColumnsVisibility() {
                 class="pin-actions"
               >
                 <button
-                  v-if="header.column.getIsPinned() !== 'left'"
-                  @click="header.column.pin('left')"
+                  v-if="header.column.getIsPinned() !== 'start'"
+                  @click="header.column.pin('start')"
                   class="pin-button"
                 >
                   {{ '<=' }}
@@ -326,8 +324,8 @@ function toggleAllColumnsVisibility() {
                   X
                 </button>
                 <button
-                  v-if="header.column.getIsPinned() !== 'right'"
-                  @click="header.column.pin('right')"
+                  v-if="header.column.getIsPinned() !== 'end'"
+                  @click="header.column.pin('end')"
                   class="pin-button"
                 >
                   {{ '=>' }}
@@ -341,14 +339,16 @@ function toggleAllColumnsVisibility() {
             v-for="row in table.getRowModel().rows.slice(0, 20)"
             :key="row.id"
           >
-            <td v-for="cell in row.getRightVisibleCells()" :key="cell.id">
+            <td v-for="cell in row.getEndVisibleCells()" :key="cell.id">
               <FlexRender :cell="cell" />
             </td>
           </tr>
         </tbody>
       </table>
     </div>
-    <pre>{{ JSON.stringify(table.state.columnOrder, null, 2) }}</pre>
+    <pre data-testid="table-state">{{
+      JSON.stringify(table.store.get(), null, 2)
+    }}</pre>
   </div>
 </template>
 

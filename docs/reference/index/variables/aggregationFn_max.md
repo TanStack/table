@@ -3,15 +3,11 @@ id: aggregationFn_max
 title: aggregationFn_max
 ---
 
-# Variable: aggregationFn\_max
-
 ```ts
-const aggregationFn_max: AggregationFn<any, any>;
+const aggregationFn_max: AggregationFnDef<any, any, unknown, RangeValue | undefined>;
 ```
 
-Defined in: [fns/aggregationFns.ts:65](https://github.com/TanStack/table/blob/main/packages/table-core/src/fns/aggregationFns.ts#L65)
+Defined in: [features/row-aggregation/aggregationFns.ts:130](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-aggregation/aggregationFns.ts#L130)
 
-Finds the maximum numeric child-row value for a grouped column.
-
-Nullish and non-number values are ignored. Returns `undefined` when no
-numeric value is found.
+Finds the maximum numeric or Date value from the selected rows. Invalid value
+types are ignored; `NaN` preserves the legacy numeric seeding behavior.

@@ -3,9 +3,7 @@ id: StringHeaderIdentifier
 title: StringHeaderIdentifier
 ---
 
-# Interface: StringHeaderIdentifier
-
-Defined in: [types/ColumnDef.ts:57](https://github.com/TanStack/table/blob/main/packages/table-core/src/types/ColumnDef.ts#L57)
+Defined in: [types/ColumnDef.ts:73](https://github.com/TanStack/table/blob/main/packages/table-core/src/types/ColumnDef.ts#L73)
 
 ## Properties
 
@@ -15,7 +13,7 @@ Defined in: [types/ColumnDef.ts:57](https://github.com/TanStack/table/blob/main/
 header: string;
 ```
 
-Defined in: [types/ColumnDef.ts:61](https://github.com/TanStack/table/blob/main/packages/table-core/src/types/ColumnDef.ts#L61)
+Defined in: [types/ColumnDef.ts:77](https://github.com/TanStack/table/blob/main/packages/table-core/src/types/ColumnDef.ts#L77)
 
 Header text used both for rendering and as a fallback column id.
 
@@ -24,9 +22,9 @@ Header text used both for rendering and as a fallback column id.
 ### id?
 
 ```ts
-optional id: string;
+optional id?: string;
 ```
 
-Defined in: [types/ColumnDef.ts:65](https://github.com/TanStack/table/blob/main/packages/table-core/src/types/ColumnDef.ts#L65)
+Defined in: [types/ColumnDef.ts:81](https://github.com/TanStack/table/blob/main/packages/table-core/src/types/ColumnDef.ts#L81)
 
 Optional explicit id that overrides the header-derived id.

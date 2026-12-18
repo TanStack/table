@@ -1,25 +1,25 @@
 import TableCell from '@mui/material/TableCell'
 import { useTheme } from '@mui/material/styles'
+import { useMRTContext } from '../../hooks/mrtTableHook'
+import { cellKeyboardShortcuts } from '../../utils/cell.utils'
 import { getCommonMRTCellStyles } from '../../utils/style.utils'
 import { parseFromValuesOrFunc } from '../../utils/utils'
-import { cellKeyboardShortcuts } from '../../utils/cell.utils'
-import type { MRT_Header, MRT_RowData, MRT_TableInstance } from '../../types'
 import type { TableCellProps } from '@mui/material/TableCell'
+import type { MRT_Header, MRT_RowData } from '../../types'
 
 export interface MRT_TableFooterCellProps<
   TData extends MRT_RowData,
 > extends TableCellProps {
   footer: MRT_Header<TData>
   staticColumnIndex?: number
-  table: MRT_TableInstance<TData>
 }
 
 export const MRT_TableFooterCell = <TData extends MRT_RowData>({
   footer,
   staticColumnIndex,
-  table,
   ...rest
 }: MRT_TableFooterCellProps<TData>) => {
+  const table = useMRTContext<TData>()
   const theme = useTheme()
   const {
     state,

@@ -3,12 +3,10 @@ id: coreColumnsFeature
 title: coreColumnsFeature
 ---
 
-# Variable: coreColumnsFeature
-
 ```ts
-const coreColumnsFeature: TableFeature<CoreColumnsFeatureConstructors<TableFeatures, RowData>>;
+const coreColumnsFeature: TableFeature;
 ```
 
-Defined in: [core/columns/coreColumnsFeature.ts:100](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/columns/coreColumnsFeature.ts#L100)
+Defined in: [core/columns/coreColumnsFeature.ts:18](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/columns/coreColumnsFeature.ts#L18)
 
-The Core Columns feature provides the core column functionality.
+Core feature that builds the column tree and exposes table/column APIs.

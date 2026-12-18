@@ -1,6 +1,3 @@
-import { customElement, state } from 'lit/decorators.js'
-import { LitElement, html } from 'lit'
-import { repeat } from 'lit/directives/repeat.js'
 import { faker } from '@faker-js/faker'
 import {
   FlexRender,
@@ -9,6 +6,9 @@ import {
   columnVisibilityFeature,
   tableFeatures,
 } from '@tanstack/lit-table'
+import { LitElement, html } from 'lit'
+import { customElement, state } from 'lit/decorators.js'
+import { repeat } from 'lit/directives/repeat.js'
 import { makeData } from './makeData'
 import type {
   ColumnDef,
@@ -17,12 +17,12 @@ import type {
 } from '@tanstack/lit-table'
 import type { Person } from './makeData'
 
-const _features = tableFeatures({
+const features = tableFeatures({
   columnOrderingFeature,
   columnVisibilityFeature,
 })
 
-const defaultColumns: Array<ColumnDef<typeof _features, Person>> = [
+const defaultColumns: Array<ColumnDef<typeof features, Person>> = [
   {
     header: 'Name',
     footer: (props) => props.column.id,
@@ -76,7 +76,7 @@ const defaultColumns: Array<ColumnDef<typeof _features, Person>> = [
 
 @customElement('lit-table-example')
 class LitTableExample extends LitElement {
-  private tableController = new TableController<typeof _features, Person>(this)
+  private tableController = new TableController<typeof features, Person>(this)
 
   @state()
   private _data: Array<Person> = makeData(20)
@@ -90,8 +90,7 @@ class LitTableExample extends LitElement {
   protected render() {
     const table = this.tableController.table(
       {
-        _features,
-        _rowModels: {},
+        features,
         columns: defaultColumns,
         data: this._data,
         state: {
@@ -112,6 +111,8 @@ class LitTableExample extends LitElement {
             this.columnVisibility = updaterOrValue
           }
         },
+        // initialState: { columnOrder: ['lastName', 'firstName'] }, // set column order on first render
+        // atoms: { columnOrder: columnOrderAtom }, // preferred: own ordering state with an external atom
       },
       (state) => ({
         columnOrder: state.columnOrder,
@@ -227,9 +228,11 @@ class LitTableExample extends LitElement {
                   ${footerGroup.headers.map(
                     (header) => html`
                       <th colspan="${header.colSpan}">
-                        ${header.isPlaceholder
-                          ? null
-                          : FlexRender({ footer: header })}
+                        ${
+                          header.isPlaceholder
+                            ? null
+                            : FlexRender({ footer: header })
+                        }
                       </th>
                     `,
                   )}
@@ -239,7 +242,8 @@ class LitTableExample extends LitElement {
           </tfoot>
         </table>
         <div class="spacer-md"></div>
-        <pre>${JSON.stringify(table.state, null, 2)}</pre>
+        <pre data-testid="table-state">
+${JSON.stringify(table.state, null, 2)}</pre>
       </div>
       <style>
         * {

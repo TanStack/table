@@ -32,6 +32,15 @@ tfoot th {
   padding: 0.5rem;
 }
 
+.example-section {
+  max-width: 100%;
+}
+
+.example-section + .example-section {
+  border-top: 1px solid lightgray;
+  padding-top: 1rem;
+}
+
 .spacer-xs {
   height: 0.25rem;
 }
@@ -79,6 +88,7 @@ tfoot th {
 .form-actions {
   gap: 1rem;
   margin-bottom: 1rem;
+  flex-wrap: wrap;
 }
 
 .split-tables {
@@ -173,6 +183,7 @@ tfoot th {
 
 .section-title {
   font-size: 1.25rem;
+  margin: 0 0 0.75rem;
 }
 
 .scroll-container {
@@ -244,6 +255,10 @@ tfoot th {
 
 .submit-button:disabled {
   opacity: 0.5;
+}
+
+.row-action-cell {
+  min-width: 4.5rem;
 }
 
 .error-text {

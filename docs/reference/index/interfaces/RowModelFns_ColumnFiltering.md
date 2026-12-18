@@ -3,9 +3,7 @@ id: RowModelFns_ColumnFiltering
 title: RowModelFns_ColumnFiltering
 ---
 
-# Interface: RowModelFns\_ColumnFiltering\<TFeatures, TData\>
-
-Defined in: [features/column-filtering/columnFilteringFeature.types.ts:38](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-filtering/columnFilteringFeature.types.ts#L38)
+Defined in: [features/column-filtering/columnFilteringFeature.types.ts:53](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-filtering/columnFilteringFeature.types.ts#L53)
 
 ## Type Parameters
 
@@ -22,7 +20,7 @@ Defined in: [features/column-filtering/columnFilteringFeature.types.ts:38](https
 ### filterFns
 
 ```ts
-filterFns: Record<keyof FilterFns, FilterFn<TFeatures, TData>>;
+filterFns: Record<string, FilterFn<TFeatures, TData>>;
 ```
 
-Defined in: [features/column-filtering/columnFilteringFeature.types.ts:42](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-filtering/columnFilteringFeature.types.ts#L42)
+Defined in: [features/column-filtering/columnFilteringFeature.types.ts:57](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-filtering/columnFilteringFeature.types.ts#L57)

@@ -1,25 +1,8 @@
 import { Component, computed, input } from '@angular/core'
 import { DebouncedInput } from '../debounced-input/debounced-input'
-import type { _features } from '../app'
+import type { Column, Table } from '@tanstack/angular-table'
+import type { features } from '../app'
 import type { Person } from '../makeData'
-import type {
-  CellData,
-  Column,
-  RowData,
-  Table,
-  TableFeatures,
-} from '@tanstack/angular-table'
-
-declare module '@tanstack/angular-table' {
-  // allows us to define custom properties for our columns
-  interface ColumnMeta<
-    TFeatures extends TableFeatures,
-    TData extends RowData,
-    TValue extends CellData = CellData,
-  > {
-    filterVariant?: 'text' | 'range' | 'select'
-  }
-}
 
 @Component({
   selector: 'app-table-filter',
@@ -95,9 +78,9 @@ declare module '@tanstack/angular-table' {
   imports: [DebouncedInput],
 })
 export class TableFilter {
-  readonly column = input.required<Column<typeof _features, Person>>()
+  readonly column = input.required<Column<typeof features, Person>>()
 
-  readonly table = input.required<Table<typeof _features, Person>>()
+  readonly table = input.required<Table<typeof features, Person>>()
 
   readonly filterVariant = computed(() => {
     return (this.column().columnDef.meta ?? {}).filterVariant

@@ -3,17 +3,15 @@ id: constructColumn
 title: constructColumn
 ---
 
-# Function: constructColumn()
-
 ```ts
 function constructColumn<TFeatures, TData, TValue>(
-   table, 
-   columnDef, 
-   depth, 
+   table,
+   columnDef,
+   depth,
 parent?): Column<TFeatures, TData, TValue>;
 ```
 
-Defined in: [core/columns/constructColumn.ts:36](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/columns/constructColumn.ts#L36)
+Defined in: [core/columns/constructColumn.ts:35](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/columns/constructColumn.ts#L35)
 
 Constructs a column instance from normalized table internals.
 
@@ -37,7 +35,7 @@ This wires core properties, feature prototype APIs, and instance data used by ta
 
 ### table
 
-[`Table_Internal`](../type-aliases/Table_Internal.md)\<`TFeatures`, `TData`\>
+[`Table_Internal`](../interfaces/Table_Internal.md)\<`TFeatures`, `TData`\>
 
 ### columnDef
 

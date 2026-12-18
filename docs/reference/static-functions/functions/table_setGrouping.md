@@ -3,13 +3,11 @@ id: table_setGrouping
 title: table_setGrouping
 ---
 
-# Function: table\_setGrouping()
-
 ```ts
 function table_setGrouping<TFeatures, TData>(table, updater): void;
 ```
 
-Defined in: [features/column-grouping/columnGroupingFeature.utils.ts:211](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-grouping/columnGroupingFeature.utils.ts#L211)
+Defined in: [features/column-grouping/columnGroupingFeature.utils.ts:148](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-grouping/columnGroupingFeature.utils.ts#L148)
 
 Routes a grouping updater through the table's grouping change handler.
 
@@ -30,7 +28,7 @@ grouping state, matching the instance `table.setGrouping` behavior.
 
 ### table
 
-[`Table_Internal`](../../index/type-aliases/Table_Internal.md)\<`TFeatures`, `TData`\>
+[`Table_Internal`](../../index/interfaces/Table_Internal.md)\<`TFeatures`, `TData`\>
 
 ### updater
 

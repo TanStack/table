@@ -1,11 +1,9 @@
 import { createColumnHelper as coreCreateColumnHelper } from '@tanstack/table-core'
-import { useSelector } from '@tanstack/vue-store'
-import { defineComponent, h, inject, provide } from 'vue'
+import { computed, defineComponent, h, inject, provide } from 'vue'
 import { FlexRender } from './FlexRender'
+import { createLiveProxy } from './live-proxy'
 import { mergeProxy } from './merge-proxy'
 import { useTable } from './useTable'
-import type { TableOptionsWithReactiveData, VueTable } from './useTable'
-import type { Component, InjectionKey, PropType, VNodeChild } from 'vue'
 import type {
   AccessorFn,
   AccessorFnColumnDef,
@@ -26,8 +24,10 @@ import type {
   RowData,
   Table,
   TableFeatures,
-  TableState,
 } from '@tanstack/table-core'
+import type { Component, InjectionKey, PropType } from 'vue'
+import type { FlexRenderCell, FlexRenderHeader } from './FlexRender'
+import type { TableOptionsWithReactiveData, VueTable } from './useTable'
 
 export type ComponentType<T extends Record<string, any>> = Component<T>
 
@@ -121,7 +121,7 @@ export type AppGroupColumnDef<
   footer?: AppColumnDefTemplate<
     AppHeaderContext<TFeatures, TData, unknown, THeaderComponents>
   >
-  columns?: Array<ColumnDef<TFeatures, TData, unknown>>
+  columns?: ReadonlyArray<ColumnDef<TFeatures, TData, unknown>>
 }
 
 export type AppColumnHelper<
@@ -132,11 +132,11 @@ export type AppColumnHelper<
 > = {
   accessor: <
     TAccessor extends AccessorFn<TData> | DeepKeys<TData>,
-    TValue extends TAccessor extends AccessorFn<TData, infer TReturn>
+    TValue extends (TAccessor extends AccessorFn<TData, infer TReturn>
       ? TReturn
       : TAccessor extends DeepKeys<TData>
         ? DeepValue<TData, TAccessor>
-        : never,
+        : never),
   >(
     accessor: TAccessor,
     column: TAccessor extends AccessorFn<TData>
@@ -192,62 +192,121 @@ export type CreateTableHookOptions<
   headerComponents?: THeaderComponents
 }
 
-export interface AppTableProps<
-  TFeatures extends TableFeatures,
-  TSelected = unknown,
-> {
-  selector?: (state: TableState<TFeatures>) => TSelected
-}
+export interface AppTableProps {}
 
 export interface AppCellProps<
   TFeatures extends TableFeatures,
   TData extends RowData,
   TValue extends CellData = CellData,
-  TSelected = unknown,
 > {
   cell: Cell<TFeatures, TData, TValue>
-  selector?: (state: TableState<TFeatures>) => TSelected
 }
 
 export interface AppHeaderProps<
   TFeatures extends TableFeatures,
   TData extends RowData,
   TValue extends CellData = CellData,
-  TSelected = unknown,
 > {
   header: Header<TFeatures, TData, TValue>
-  selector?: (state: TableState<TFeatures>) => TSelected
 }
 
 export type AppVueTable<
   TFeatures extends TableFeatures,
   TData extends RowData,
-  TSelected,
   TTableComponents extends Record<string, ComponentType<any>>,
-  TCellComponents extends Record<string, ComponentType<any>>,
-  THeaderComponents extends Record<string, ComponentType<any>>,
-> = VueTable<TFeatures, TData, TSelected> &
+  _TCellComponents extends Record<string, ComponentType<any>>,
+  _THeaderComponents extends Record<string, ComponentType<any>>,
+> = VueTable<TFeatures, TData> &
   NoInfer<TTableComponents> & {
-    AppTable: Component<AppTableProps<TFeatures>>
+    AppTable: Component<AppTableProps>
     AppCell: Component<AppCellProps<TFeatures, TData>>
     AppHeader: Component<AppHeaderProps<TFeatures, TData>>
     AppFooter: Component<AppHeaderProps<TFeatures, TData>>
     FlexRender: typeof AppFlexRender
   }
 
+export interface CreateTableHookResult<
+  TFeatures extends TableFeatures,
+  TTableComponents extends Record<string, ComponentType<any>>,
+  TCellComponents extends Record<string, ComponentType<any>>,
+  THeaderComponents extends Record<string, ComponentType<any>>,
+> {
+  /** The features object that was passed to `createTableHook`. */
+  appFeatures: TFeatures
+  /**
+   * A column helper pre-bound to `TFeatures` and the registered components, so
+   * the cell/header/footer render props expose the bound components.
+   */
+  createAppColumnHelper: <TData extends RowData>() => AppColumnHelper<
+    TFeatures,
+    TData,
+    TCellComponents,
+    THeaderComponents
+  >
+  /**
+   * Creates a table with the `App*` wrapper components and registered
+   * `tableComponents` attached. `TData` is inferred from the `data` option.
+   */
+  useAppTable: <TData extends RowData>(
+    tableOptions: Omit<
+      TableOptionsWithReactiveData<TFeatures, TData>,
+      'features'
+    >,
+  ) => AppVueTable<
+    TFeatures,
+    TData,
+    TTableComponents,
+    TCellComponents,
+    THeaderComponents
+  >
+  /**
+   * Reads the table provided by the nearest `<table.AppTable>`. This is the same
+   * extended instance `useAppTable` returns, so the `App*` components and your
+   * `tableComponents` are available on it.
+   */
+  useTableContext: <TData extends RowData = RowData>() => AppVueTable<
+    TFeatures,
+    TData,
+    TTableComponents,
+    TCellComponents,
+    THeaderComponents
+  >
+  /**
+   * Reads the cell provided by the nearest `<table.AppCell>`, extended with your
+   * `cellComponents` and a context-bound `FlexRender`.
+   */
+  useCellContext: <TValue extends CellData = CellData>() => Cell<
+    TFeatures,
+    any,
+    TValue
+  > &
+    TCellComponents & { FlexRender: Component }
+  /**
+   * Reads the header provided by the nearest `<table.AppHeader>` /
+   * `<table.AppFooter>`, extended with your `headerComponents` and a
+   * context-bound `FlexRender`.
+   */
+  useHeaderContext: <TValue extends CellData = CellData>() => Header<
+    TFeatures,
+    any,
+    TValue
+  > &
+    THeaderComponents & { FlexRender: Component }
+}
+
 export const AppFlexRender = defineComponent({
   name: 'TableFlexRender',
   props: {
     cell: {
-      type: Object as PropType<Cell<any, any, any>>,
+      type: Object as PropType<FlexRenderCell>,
       default: undefined,
     },
     header: {
-      type: Object as PropType<Header<any, any, any>>,
+      type: Object as PropType<FlexRenderHeader>,
       default: undefined,
     },
     footer: {
-      type: Object as PropType<Header<any, any, any>>,
+      type: Object as PropType<FlexRenderHeader>,
       default: undefined,
     },
   },
@@ -255,22 +314,19 @@ export const AppFlexRender = defineComponent({
     return () => {
       if (props.cell) {
         return h(FlexRender, {
-          render: props.cell.column.columnDef.cell,
-          props: props.cell.getContext(),
+          cell: props.cell,
         })
       }
 
       if (props.header) {
         return h(FlexRender, {
-          render: props.header.column.columnDef.header,
-          props: props.header.getContext(),
+          header: props.header,
         })
       }
 
       if (props.footer) {
         return h(FlexRender, {
-          render: props.footer.column.columnDef.footer,
-          props: props.footer.getContext(),
+          footer: props.footer,
         })
       }
 
@@ -289,8 +345,7 @@ export const AppFlexRender = defineComponent({
  * @example
  * ```ts
  * const { useAppTable, createAppColumnHelper } = createTableHook({
- *   _features,
- *   _rowModels: {},
+ *   features,
  *   tableComponents: {},
  *   cellComponents: {},
  *   headerComponents: {},
@@ -312,9 +367,14 @@ export function createTableHook<
   TTableComponents,
   TCellComponents,
   THeaderComponents
->) {
+>): CreateTableHookResult<
+  TFeatures,
+  TTableComponents,
+  TCellComponents,
+  THeaderComponents
+> {
   const TableContext = Symbol('TableContext') as InjectionKey<
-    VueTable<TFeatures, any, any>
+    VueTable<TFeatures, any>
   >
   const CellContext = Symbol('CellContext') as InjectionKey<
     Cell<TFeatures, any, any>
@@ -337,9 +397,12 @@ export function createTableHook<
     >
   }
 
-  function useTableContext<TData extends RowData = RowData>(): VueTable<
+  function useTableContext<TData extends RowData = RowData>(): AppVueTable<
     TFeatures,
-    TData
+    TData,
+    TTableComponents,
+    TCellComponents,
+    THeaderComponents
   > {
     const table = inject(TableContext)
 
@@ -350,14 +413,24 @@ export function createTableHook<
       )
     }
 
-    return table as VueTable<TFeatures, TData>
+    // The value provided by `<table.AppTable>` is the extended table (the App*
+    // wrapper components and `tableComponents` are Object.assign-ed onto the same
+    // instance `useAppTable` returns), so this asserts the runtime shape.
+    return table as unknown as AppVueTable<
+      TFeatures,
+      TData,
+      TTableComponents,
+      TCellComponents,
+      THeaderComponents
+    >
   }
 
   function useCellContext<TValue extends CellData = CellData>(): Cell<
     TFeatures,
     any,
     TValue
-  > {
+  > &
+    TCellComponents & { FlexRender: Component } {
     const cell = inject(CellContext)
 
     if (!cell) {
@@ -367,14 +440,19 @@ export function createTableHook<
       )
     }
 
-    return cell as Cell<TFeatures, any, TValue>
+    // `<table.AppCell>` Object.assign-es `cellComponents` and `FlexRender` onto
+    // its cell and provides a live view of the current cell, so this asserts
+    // the runtime shape.
+    return cell as unknown as Cell<TFeatures, any, TValue> &
+      TCellComponents & { FlexRender: Component }
   }
 
   function useHeaderContext<TValue extends CellData = CellData>(): Header<
     TFeatures,
     any,
     TValue
-  > {
+  > &
+    THeaderComponents & { FlexRender: Component } {
     const header = inject(HeaderContext)
 
     if (!header) {
@@ -383,7 +461,10 @@ export function createTableHook<
       )
     }
 
-    return header as Header<TFeatures, any, TValue>
+    // `<table.AppHeader>` / `<table.AppFooter>` Object.assign `headerComponents`
+    // and `FlexRender` onto their header and provide a live view of it.
+    return header as unknown as Header<TFeatures, any, TValue> &
+      THeaderComponents & { FlexRender: Component }
   }
 
   const CellFlexRender = defineComponent({
@@ -410,19 +491,14 @@ export function createTableHook<
     },
   })
 
-  function useAppTable<
-    TData extends RowData,
-    TSelected = TableState<TFeatures>,
-  >(
+  function useAppTable<TData extends RowData>(
     tableOptions: Omit<
       TableOptionsWithReactiveData<TFeatures, TData>,
-      '_features' | '_rowModels'
+      'features'
     >,
-    selector?: (state: TableState<TFeatures>) => TSelected,
   ): AppVueTable<
     TFeatures,
     TData,
-    TSelected,
     TTableComponents,
     TCellComponents,
     THeaderComponents
@@ -432,28 +508,14 @@ export function createTableHook<
       tableOptions,
     ) as TableOptionsWithReactiveData<TFeatures, TData>
 
-    const table = useTable<TFeatures, TData, TSelected>(mergedOptions, selector)
+    const table = useTable<TFeatures, TData>(mergedOptions)
 
     const AppTable = defineComponent({
       name: 'AppTable',
-      props: {
-        selector: {
-          type: Function as PropType<(state: TableState<TFeatures>) => unknown>,
-          default: undefined,
-        },
-      },
-      setup(props, { slots }) {
+      setup(_, { slots }) {
         provide(TableContext, table)
-        const selected = props.selector
-          ? useSelector(table.store, props.selector)
-          : undefined
-
         return () => {
-          if (!props.selector) {
-            return slots.default?.()
-          }
-
-          return slots.default?.({ state: selected?.value })
+          return slots.default?.()
         }
       },
     })
@@ -465,32 +527,27 @@ export function createTableHook<
           type: Object as PropType<object>,
           required: true,
         },
-        selector: {
-          type: Function as PropType<(state: TableState<TFeatures>) => unknown>,
-          default: undefined,
-        },
       },
       setup(props, { slots }) {
-        const cell = props.cell as Cell<TFeatures, TData, any>
+        // A keyed `v-for` reuses this component when `data` is replaced, passing
+        // a new cell with the same id. Read the prop reactively and provide a
+        // live view so consumers never keep the cell from the first render.
+        const extendedCell = computed(
+          () =>
+            Object.assign(props.cell as Cell<TFeatures, TData, any>, {
+              FlexRender: CellFlexRender,
+              ...(cellComponents ?? {}),
+            }) as Cell<TFeatures, TData, any> &
+              TCellComponents & { FlexRender: Component },
+        )
 
-        provide(CellContext, cell)
-
-        const selected = props.selector
-          ? useSelector(table.store, props.selector)
-          : undefined
-
-        const extendedCell = Object.assign(cell, {
-          FlexRender: CellFlexRender,
-          ...(cellComponents ?? {}),
-        }) as Cell<TFeatures, TData, any> &
-          TCellComponents & { FlexRender: Component }
+        provide(
+          CellContext,
+          createLiveProxy(() => extendedCell.value),
+        )
 
         return () => {
-          return slots.default?.(
-            props.selector
-              ? { cell: extendedCell, state: selected?.value }
-              : { cell: extendedCell },
-          )
+          return slots.default?.({ cell: extendedCell.value })
         }
       },
     })
@@ -502,32 +559,24 @@ export function createTableHook<
           type: Object as PropType<object>,
           required: true,
         },
-        selector: {
-          type: Function as PropType<(state: TableState<TFeatures>) => unknown>,
-          default: undefined,
-        },
       },
       setup(props, { slots }) {
-        const header = props.header as Header<TFeatures, TData, any>
+        const extendedHeader = computed(
+          () =>
+            Object.assign(props.header as Header<TFeatures, TData, any>, {
+              FlexRender: HeaderFlexRender,
+              ...(headerComponents ?? {}),
+            }) as Header<TFeatures, TData, any> &
+              THeaderComponents & { FlexRender: Component },
+        )
 
-        provide(HeaderContext, header)
-
-        const selected = props.selector
-          ? useSelector(table.store, props.selector)
-          : undefined
-
-        const extendedHeader = Object.assign(header, {
-          FlexRender: HeaderFlexRender,
-          ...(headerComponents ?? {}),
-        }) as Header<TFeatures, TData, any> &
-          THeaderComponents & { FlexRender: Component }
+        provide(
+          HeaderContext,
+          createLiveProxy(() => extendedHeader.value),
+        )
 
         return () => {
-          return slots.default?.(
-            props.selector
-              ? { header: extendedHeader, state: selected?.value }
-              : { header: extendedHeader },
-          )
+          return slots.default?.({ header: extendedHeader.value })
         }
       },
     })
@@ -539,32 +588,24 @@ export function createTableHook<
           type: Object as PropType<object>,
           required: true,
         },
-        selector: {
-          type: Function as PropType<(state: TableState<TFeatures>) => unknown>,
-          default: undefined,
-        },
       },
       setup(props, { slots }) {
-        const header = props.header as Header<TFeatures, TData, any>
+        const extendedHeader = computed(
+          () =>
+            Object.assign(props.header as Header<TFeatures, TData, any>, {
+              FlexRender: FooterFlexRender,
+              ...(headerComponents ?? {}),
+            }) as Header<TFeatures, TData, any> &
+              THeaderComponents & { FlexRender: Component },
+        )
 
-        provide(HeaderContext, header)
-
-        const selected = props.selector
-          ? useSelector(table.store, props.selector)
-          : undefined
-
-        const extendedHeader = Object.assign(header, {
-          FlexRender: FooterFlexRender,
-          ...(headerComponents ?? {}),
-        }) as Header<TFeatures, TData, any> &
-          THeaderComponents & { FlexRender: Component }
+        provide(
+          HeaderContext,
+          createLiveProxy(() => extendedHeader.value),
+        )
 
         return () => {
-          return slots.default?.(
-            props.selector
-              ? { header: extendedHeader, state: selected?.value }
-              : { header: extendedHeader },
-          )
+          return slots.default?.({ header: extendedHeader.value })
         }
       },
     })
@@ -579,7 +620,6 @@ export function createTableHook<
     }) as AppVueTable<
       TFeatures,
       TData,
-      TSelected,
       TTableComponents,
       TCellComponents,
       THeaderComponents
@@ -587,7 +627,9 @@ export function createTableHook<
   }
 
   return {
-    appFeatures: defaultTableOptions._features as TFeatures,
+    // `TableOptionsWithReactiveData` widens `features` to allow a reactive ref,
+    // so this narrows it back to the resolved `TFeatures` for `appFeatures`.
+    appFeatures: defaultTableOptions.features as TFeatures,
     createAppColumnHelper,
     useAppTable,
     useTableContext,

@@ -14,7 +14,7 @@ import type { Column } from '@tanstack/solid-table'
 import type { JSX } from 'solid-js'
 import type { Person } from './makeData'
 
-const _features = tableFeatures({
+const features = tableFeatures({
   columnOrderingFeature,
   columnPinningFeature,
   columnResizingFeature,
@@ -23,13 +23,13 @@ const _features = tableFeatures({
 })
 
 const getCommonPinningStyles = (
-  column: Column<typeof _features, Person>,
+  column: Column<typeof features, Person>,
 ): JSX.CSSProperties => {
   const isPinned = column.getIsPinned()
   const isLastLeftPinnedColumn =
-    isPinned === 'left' && column.getIsLastColumn('left')
+    isPinned === 'start' && column.getIsLastColumn('start')
   const isFirstRightPinnedColumn =
-    isPinned === 'right' && column.getIsFirstColumn('right')
+    isPinned === 'end' && column.getIsFirstColumn('end')
 
   return {
     'box-shadow': isLastLeftPinnedColumn
@@ -37,8 +37,10 @@ const getCommonPinningStyles = (
       : isFirstRightPinnedColumn
         ? '4px 0 4px -4px gray inset'
         : undefined,
-    left: isPinned === 'left' ? `${column.getStart('left')}px` : undefined,
-    right: isPinned === 'right' ? `${column.getAfter('right')}px` : undefined,
+    'inset-inline-start':
+      isPinned === 'start' ? `${column.getStart('start')}px` : undefined,
+    'inset-inline-end':
+      isPinned === 'end' ? `${column.getAfter('end')}px` : undefined,
     opacity: isPinned ? 0.95 : 1,
     position: isPinned ? 'sticky' : 'relative',
     width: `${column.getSize()}px`,
@@ -98,21 +100,22 @@ function App() {
   const refreshData = () => setData(makeData(20))
   const stressTest = () => setData(makeData(1_000))
 
-  const table = createTable(
-    {
-      _features,
-      _rowModels: {},
-      columns: defaultColumns,
-      get data() {
-        return data()
-      },
-      debugTable: true,
-      debugHeaders: true,
-      debugColumns: true,
-      columnResizeMode: 'onChange',
+  const table = createTable({
+    features,
+    columns: defaultColumns,
+    get data() {
+      return data()
     },
-    (state) => state,
-  )
+    columnResizeMode: 'onChange',
+    // initialState: { columnPinning: { start: ['firstName'], end: [] } }, // `start`/`end` follow layout direction
+    // atoms: { columnPinning: columnPinningAtom }, // preferred: own pinning state with an external atom
+    // state: { columnPinning }, // classic controlled state; pair with onColumnPinningChange
+    // onColumnPinningChange: setColumnPinning,
+    // enableColumnPinning: false, // disable pinning for every column; default true
+    debugTable: true,
+    debugHeaders: true,
+    debugColumns: true,
+  })
 
   const randomizeColumns = () => {
     table.setColumnOrder(
@@ -192,10 +195,10 @@ function App() {
                           {!header.isPlaceholder &&
                             header.column.getCanPin() && (
                               <div class="pin-actions">
-                                {header.column.getIsPinned() !== 'left' ? (
+                                {header.column.getIsPinned() !== 'start' ? (
                                   <button
                                     class="pin-button"
-                                    onClick={() => header.column.pin('left')}
+                                    onClick={() => header.column.pin('start')}
                                   >
                                     {'<='}
                                   </button>
@@ -208,10 +211,10 @@ function App() {
                                     X
                                   </button>
                                 ) : null}
-                                {header.column.getIsPinned() !== 'right' ? (
+                                {header.column.getIsPinned() !== 'end' ? (
                                   <button
                                     class="pin-button"
-                                    onClick={() => header.column.pin('right')}
+                                    onClick={() => header.column.pin('end')}
                                   >
                                     {'=>'}
                                   </button>
@@ -254,7 +257,9 @@ function App() {
           </tbody>
         </table>
       </div>
-      <pre>{JSON.stringify(table.state(), null, 2)}</pre>
+      <pre data-testid="table-state">
+        {JSON.stringify(table.store.get(), null, 2)}
+      </pre>
     </div>
   )
 }

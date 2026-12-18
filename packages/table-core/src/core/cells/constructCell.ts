@@ -1,9 +1,9 @@
-import type { Table_Internal } from '../../types/Table'
-import type { CellData, RowData } from '../../types/type-utils'
-import type { TableFeatures } from '../../types/TableFeatures'
-import type { Row } from '../../types/Row'
 import type { Cell } from '../../types/Cell'
 import type { Column } from '../../types/Column'
+import type { Row } from '../../types/Row'
+import type { Table_Internal } from '../../types/Table'
+import type { TableFeatures } from '../../types/TableFeatures'
+import type { CellData, RowData } from '../../types/type-utils'
 import type { Cell_CoreProperties } from './coreCellsFeature.types'
 
 /**
@@ -50,6 +50,12 @@ export function constructCell<
   cell.column = column
   cell.id = `${row.id}_${column.id}`
   cell.row = row
+
+  // Initialize instance-specific data for features that need it
+  const initFns = table._cellInstanceInitFns
+  for (let i = 0; i < initFns.length; i++) {
+    initFns[i]!(cell as Cell<TFeatures, TData, TValue>)
+  }
 
   return cell as Cell<TFeatures, TData, TValue>
 }

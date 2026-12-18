@@ -1,3 +1,5 @@
+import { keepPreviousData, useInfiniteQuery } from '@tanstack/solid-query'
+import { createAtom, useSelector } from '@tanstack/solid-store'
 import {
   FlexRender,
   columnSizingFeature,
@@ -8,20 +10,22 @@ import {
   sortFns,
   tableFeatures,
 } from '@tanstack/solid-table'
-import { keepPreviousData, useInfiniteQuery } from '@tanstack/solid-query'
-import { createAtom, useSelector } from '@tanstack/solid-store'
 import { createVirtualizer } from '@tanstack/solid-virtual'
 import { For, Show, createMemo, onMount } from 'solid-js'
 import { fetchData } from './makeData'
-import type { Person, PersonApiResponse } from './makeData'
 import type { SortingState } from '@tanstack/solid-table'
-import type { Virtualizer } from '@tanstack/solid-virtual'
+import type { Person, PersonApiResponse } from './makeData'
 
 const fetchSize = 50
 
-const _features = tableFeatures({ columnSizingFeature, rowSortingFeature })
+const features = tableFeatures({
+  columnSizingFeature,
+  rowSortingFeature,
+  sortedRowModel: createSortedRowModel(),
+  sortFns,
+})
 
-const columnHelper = createColumnHelper<typeof _features, Person>()
+const columnHelper = createColumnHelper<typeof features, Person>()
 
 const columns = columnHelper.columns([
   columnHelper.accessor('id', {
@@ -106,8 +110,7 @@ function App() {
   })
 
   const table = createTable({
-    _features,
-    _rowModels: { sortedRowModel: createSortedRowModel(sortFns) },
+    features,
     get data() {
       return flatData()
     },
@@ -211,7 +214,10 @@ function App() {
           >
             <For each={rowVirtualizer.getVirtualItems()}>
               {(virtualRow) => {
-                const row = rows()[virtualRow.index]
+                // keep the row lookup an accessor - For's callback is
+                // non-tracking, so a captured row would go stale when
+                // data or sorting changes
+                const row = () => rows()[virtualRow.index]
                 return (
                   <tr
                     data-index={virtualRow.index}
@@ -223,7 +229,7 @@ function App() {
                       width: '100%',
                     }}
                   >
-                    <For each={row.getAllCells()}>
+                    <For each={row().getAllCells()}>
                       {(cell) => (
                         <td
                           style={{

@@ -3,8 +3,6 @@ id: table_setRowPinning
 title: table_setRowPinning
 ---
 
-# Function: table\_setRowPinning()
-
 ```ts
 function table_setRowPinning<TFeatures, TData>(table, updater): void;
 ```
@@ -30,7 +28,7 @@ previous state, matching the instance `table.setRowPinning` behavior.
 
 ### table
 
-[`Table_Internal`](../../index/type-aliases/Table_Internal.md)\<`TFeatures`, `TData`\>
+[`Table_Internal`](../../index/interfaces/Table_Internal.md)\<`TFeatures`, `TData`\>
 
 ### updater
 

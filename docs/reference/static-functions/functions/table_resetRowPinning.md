@@ -3,8 +3,6 @@ id: table_resetRowPinning
 title: table_resetRowPinning
 ---
 
-# Function: table\_resetRowPinning()
-
 ```ts
 function table_resetRowPinning<TFeatures, TData>(table, defaultState?): void;
 ```
@@ -31,7 +29,7 @@ arrays.
 
 ### table
 
-[`Table_Internal`](../../index/type-aliases/Table_Internal.md)\<`TFeatures`, `TData`\>
+[`Table_Internal`](../../index/interfaces/Table_Internal.md)\<`TFeatures`, `TData`\>
 
 ### defaultState?
 

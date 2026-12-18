@@ -1,12 +1,18 @@
-import { callMemoOrStaticFn, cloneState } from '../../utils'
-import { getDefaultColumnPinningState } from '../column-pinning/columnPinningFeature.utils'
-import type { CellData, RowData, Updater } from '../../types/type-utils'
-import type { TableFeatures } from '../../types/TableFeatures'
-import type { Table_Internal } from '../../types/Table'
+import { orderByColumnPinning } from '../../core/featureStubs'
+import {
+  callMemoOrStaticFn,
+  cloneState,
+  hasOwn,
+  makeObjectMap,
+  setStateSlice,
+} from '../../utils'
 import type { Cell } from '../../types/Cell'
 import type { Column_Internal } from '../../types/Column'
-import type { ColumnVisibilityState } from './columnVisibilityFeature.types'
 import type { Row } from '../../types/Row'
+import type { Table_Internal } from '../../types/Table'
+import type { TableFeatures } from '../../types/TableFeatures'
+import type { CellData, RowData, Updater } from '../../types/type-utils'
+import type { ColumnVisibilityState } from './columnVisibilityFeature.types'
 
 /**
  * Creates the default column visibility state.
@@ -20,14 +26,16 @@ import type { Row } from '../../types/Row'
  * ```
  */
 export function getDefaultColumnVisibilityState(): ColumnVisibilityState {
-  return {}
+  return makeObjectMap()
 }
 
 /**
  * Updates this column's visibility when hiding is allowed.
  *
  * Passing `visible` stores that value. Omitting it flips the column's current
- * visibility state. Columns that cannot hide are left unchanged.
+ * visibility state. Group columns update their hideable leaf columns because
+ * visibility state is keyed by leaf column ids. Columns that cannot hide stay
+ * unchanged.
  *
  * @example
  * ```ts
@@ -40,12 +48,22 @@ export function column_toggleVisibility<
   TValue extends CellData = CellData,
 >(column: Column_Internal<TFeatures, TData, TValue>, visible?: boolean): void {
   if (column_getCanHide(column)) {
-    table_setColumnVisibility(column.table, (old) => ({
-      ...old,
-      [column.id]:
+    table_setColumnVisibility(column.table, (old) => {
+      const next = Object.assign(makeObjectMap<boolean>(), old)
+      const nextVisible =
         visible ??
-        !callMemoOrStaticFn(column, 'getIsVisible', column_getIsVisible),
-    }))
+        !callMemoOrStaticFn(column, 'getIsVisible', column_getIsVisible)
+
+      const leafColumns = column.getLeafColumns()
+      for (let i = 0; i < leafColumns.length; i++) {
+        const leafColumn = leafColumns[i]!
+        if (column_getCanHide(leafColumn)) {
+          next[leafColumn.id] = nextVisible
+        }
+      }
+
+      return next
+    })
   }
 }
 
@@ -66,13 +84,20 @@ export function column_getIsVisible<
   TData extends RowData,
   TValue extends CellData = CellData,
 >(column: Column_Internal<TFeatures, TData, TValue>): boolean {
+  const columnVisibility = column.table.atoms.columnVisibility?.get()
+  if (!columnVisibility) return true
+
   const childColumns = column.columns
+  if (childColumns.length) {
+    return childColumns.some((childColumn) =>
+      callMemoOrStaticFn(childColumn, 'getIsVisible', column_getIsVisible),
+    )
+  }
+
   return (
-    (childColumns.length
-      ? childColumns.some((childColumn) =>
-          callMemoOrStaticFn(childColumn, 'getIsVisible', column_getIsVisible),
-        )
-      : column.table.atoms.columnVisibility?.get()?.[column.id]) ?? true
+    (hasOwn(columnVisibility, column.id)
+      ? columnVisibility[column.id]
+      : undefined) ?? true
   )
 }
 
@@ -124,8 +149,8 @@ export function column_getToggleVisibilityHandler<
 /**
  * Collects the cells from this row whose columns are visible.
  *
- * When column pinning is active, the result is ordered as left-pinned cells,
- * center cells, then right-pinned cells.
+ * When column pinning is active, the result is ordered as start-pinned cells,
+ * center cells, then end-pinned cells.
  *
  * @example
  * ```ts
@@ -145,37 +170,17 @@ export function row_getVisibleCells<
     }
   }
 
-  const { left, right } =
-    row.table.atoms.columnPinning?.get() ?? getDefaultColumnPinningState()
-  if (!left.length && !right.length) return visibleCells // no pinning, return early
-
-  const visibleCellsByColumnId = callMemoOrStaticFn(
-    row,
-    'getVisibleCellsByColumnId',
-    row_getVisibleCellsByColumnId,
+  return orderByColumnPinning(
+    row.table,
+    visibleCells,
+    (cell) => cell.column.id,
+    () =>
+      callMemoOrStaticFn(
+        row,
+        'getVisibleCellsByColumnId',
+        row_getVisibleCellsByColumnId,
+      ),
   )
-
-  const leftCells: Array<Cell<TFeatures, TData, unknown>> = []
-  for (let i = 0; i < left.length; i++) {
-    const cell = visibleCellsByColumnId[left[i]!]
-    if (cell) leftCells.push(cell)
-  }
-
-  const rightCells: Array<Cell<TFeatures, TData, unknown>> = []
-  for (let i = 0; i < right.length; i++) {
-    const cell = visibleCellsByColumnId[right[i]!]
-    if (cell) rightCells.push(cell)
-  }
-
-  // Center cells: visible cells in natural column order, minus pinned ones.
-  const centerCells: Array<Cell<TFeatures, TData, unknown>> = []
-  for (let i = 0; i < visibleCells.length; i++) {
-    const cell = visibleCells[i]!
-    const id = cell.column.id
-    if (!left.includes(id) && !right.includes(id)) centerCells.push(cell)
-  }
-
-  return [...leftCells, ...centerCells, ...rightCells]
 }
 
 /**
@@ -192,7 +197,7 @@ export function row_getVisibleCellsByColumnId<
   TFeatures extends TableFeatures,
   TData extends RowData,
 >(row: Row<TFeatures, TData>): Record<string, Cell<TFeatures, TData, unknown>> {
-  const result: Record<string, Cell<TFeatures, TData, unknown>> = {}
+  const result = makeObjectMap<Cell<TFeatures, TData, unknown>>()
   const allCells = row.getAllCells()
   for (let i = 0; i < allCells.length; i++) {
     const cell = allCells[i]!
@@ -265,7 +270,7 @@ export function table_setColumnVisibility<
   table: Table_Internal<TFeatures, TData>,
   updater: Updater<ColumnVisibilityState>,
 ) {
-  table.options.onColumnVisibilityChange?.(updater)
+  setStateSlice(table, 'columnVisibility', updater)
 }
 
 /**
@@ -286,7 +291,12 @@ export function table_resetColumnVisibility<
 >(table: Table_Internal<TFeatures, TData>, defaultState?: boolean) {
   table_setColumnVisibility(
     table,
-    defaultState ? {} : cloneState(table.initialState.columnVisibility ?? {}),
+    defaultState
+      ? makeObjectMap()
+      : Object.assign(
+          makeObjectMap<boolean>(),
+          cloneState(table.initialState.columnVisibility ?? {}),
+        ),
   )
 }
 
@@ -306,7 +316,7 @@ export function table_toggleAllColumnsVisible<
 >(table: Table_Internal<TFeatures, TData>, value?: boolean) {
   value = value ?? !table_getIsAllColumnsVisible(table)
 
-  const visibility: Record<string, boolean> = {}
+  const visibility = makeObjectMap<boolean>()
   const leafColumns = table.getAllLeafColumns()
   for (let i = 0; i < leafColumns.length; i++) {
     const column = leafColumns[i]!

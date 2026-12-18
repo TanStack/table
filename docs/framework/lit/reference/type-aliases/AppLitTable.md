@@ -3,22 +3,20 @@ id: AppLitTable
 title: AppLitTable
 ---
 
-# Type Alias: AppLitTable\<TFeatures, TData, TSelected, TTableComponents, TCellComponents, THeaderComponents\>
-
 ```ts
 type AppLitTable<TFeatures, TData, TSelected, TTableComponents, TCellComponents, THeaderComponents> = LitTable<TFeatures, TData, TSelected> & NoInfer<TTableComponents> & object;
 ```
 
-Defined in: [createTableHook.ts:282](https://github.com/TanStack/table/blob/main/packages/lit-table/src/createTableHook.ts#L282)
+Defined in: [packages/lit-table/src/createTableHook.ts:288](https://github.com/TanStack/table/blob/main/packages/lit-table/src/createTableHook.ts#L288)
 
 Extended table API returned by useAppTable with all App wrapper functions
 
 ## Type Declaration
 
-### AppCell()
+### AppCell
 
 ```ts
-AppCell: <TValue>(cell, renderFn) => TemplateResult | string;
+AppCell: <TValue>(cell, renderFn) => LitRenderable;
 ```
 
 Wraps a cell and provides cell context with pre-bound cellComponents.
@@ -37,11 +35,11 @@ Wraps a cell and provides cell context with pre-bound cellComponents.
 
 ##### renderFn
 
-(`cell`) => `TemplateResult` \| `string`
+(`cell`) => [`LitRenderable`](LitRenderable.md)
 
 #### Returns
 
-`TemplateResult` \| `string`
+[`LitRenderable`](LitRenderable.md)
 
 #### Example
 
@@ -49,10 +47,10 @@ Wraps a cell and provides cell context with pre-bound cellComponents.
 ${table.AppCell(cell, (c) => html`<td>${c.FlexRender()}</td>`)}
 ```
 
-### AppFooter()
+### AppFooter
 
 ```ts
-AppFooter: <TValue>(header, renderFn) => TemplateResult | string;
+AppFooter: <TValue>(header, renderFn) => LitRenderable;
 ```
 
 Wraps a footer and provides header context with pre-bound headerComponents.
@@ -71,11 +69,11 @@ Wraps a footer and provides header context with pre-bound headerComponents.
 
 ##### renderFn
 
-(`header`) => `TemplateResult` \| `string`
+(`header`) => [`LitRenderable`](LitRenderable.md)
 
 #### Returns
 
-`TemplateResult` \| `string`
+[`LitRenderable`](LitRenderable.md)
 
 #### Example
 
@@ -83,10 +81,10 @@ Wraps a footer and provides header context with pre-bound headerComponents.
 ${table.AppFooter(footer, (f) => html`<td>${f.FlexRender()}</td>`)}
 ```
 
-### AppHeader()
+### AppHeader
 
 ```ts
-AppHeader: <TValue>(header, renderFn) => TemplateResult | string;
+AppHeader: <TValue>(header, renderFn) => LitRenderable;
 ```
 
 Wraps a header and provides header context with pre-bound headerComponents.
@@ -105,11 +103,11 @@ Wraps a header and provides header context with pre-bound headerComponents.
 
 ##### renderFn
 
-(`header`) => `TemplateResult` \| `string`
+(`header`) => [`LitRenderable`](LitRenderable.md)
 
 #### Returns
 
-`TemplateResult` \| `string`
+[`LitRenderable`](LitRenderable.md)
 
 #### Example
 

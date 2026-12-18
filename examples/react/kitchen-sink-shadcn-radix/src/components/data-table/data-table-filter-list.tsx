@@ -1,6 +1,5 @@
 'use client'
 
-import * as React from 'react'
 import { format } from 'date-fns'
 import {
   CalendarIcon,
@@ -9,22 +8,29 @@ import {
   ListFilter,
   Trash2,
 } from 'lucide-react'
-import type {
-  ExtendedColumnFilter,
-  FilterOperator,
-  JoinOperator,
-  TableFilterFeatures,
-} from '@/types'
-import type {
-  Column,
-  ColumnMeta,
-  RowData,
-  Table,
-  TableFeatures,
-} from '@tanstack/react-table'
-
+import * as React from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Calendar } from '@/components/ui/calendar'
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from '@/components/ui/command'
+import {
+  Faceted,
+  FacetedBadgeList,
+  FacetedContent,
+  FacetedEmpty,
+  FacetedGroup,
+  FacetedInput,
+  FacetedItem,
+  FacetedList,
+  FacetedTrigger,
+} from '@/components/ui/faceted'
 import { Input } from '@/components/ui/input'
 import {
   Popover,
@@ -38,73 +44,27 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { Calendar } from '@/components/ui/calendar'
+import { useTableContext } from '@/hooks/table'
 import { getFilterOperators } from '@/lib/data-table'
 import { cn } from '@/lib/utils'
-import {
-  Faceted,
-  FacetedBadgeList,
-  FacetedContent,
-  FacetedEmpty,
-  FacetedGroup,
-  FacetedInput,
-  FacetedItem,
-  FacetedList,
-  FacetedTrigger,
-} from '@/components/ui/faceted'
-import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from '@/components/ui/command'
+import type { Column, RowData } from '@tanstack/react-table'
+import type { features } from '@/hooks/features'
+import type {
+  ExtendedColumnFilter,
+  FilterOperator,
+  JoinOperator,
+} from '@/types'
 
-// TODO: column.getFacetedUniqueValues() is broken rn, remove this once it's fixed
-function createManualFacetedValues<TData extends RowData>(
-  table: Table<TableFilterFeatures<TableFeatures>, TData>,
-  columnId: string,
-): Map<unknown, number> {
-  const facetedValues = new Map<unknown, number>()
-
-  const rows = table.getPreFilteredRowModel().flatRows
-
-  for (const row of rows) {
-    const value = row.getValue(columnId)
-    if (value !== undefined && value !== null) {
-      const count = facetedValues.get(value) ?? 0
-      facetedValues.set(value, count + 1)
-    }
-  }
-
-  return facetedValues
-}
-
-function getColumnOptions<
-  TFeatures extends TableFeatures,
-  TData extends RowData,
->({
+function getColumnOptions({
   column,
-  table,
 }: {
-  column: Column<TableFilterFeatures<TFeatures>, TData>
-  table: Table<TableFilterFeatures<TFeatures>, TData>
+  column: Column<typeof features, RowData>
 }): Array<{ label: string; value: string; count?: number }> {
   const customOptions = column.columnDef.meta?.options
 
   if (customOptions) return customOptions
 
-  let uniqueValues: Map<unknown, number>
-  try {
-    uniqueValues = column.getFacetedUniqueValues()
-
-    if (!(uniqueValues instanceof Map)) {
-      uniqueValues = createManualFacetedValues(table, column.id)
-    }
-  } catch (_err) {
-    uniqueValues = createManualFacetedValues(table, column.id)
-  }
+  const uniqueValues = column.getFacetedUniqueValues()
 
   return Array.from(uniqueValues.entries()).map(([value, count]) => ({
     label: String(value),
@@ -113,23 +73,18 @@ function getColumnOptions<
   }))
 }
 
-interface DataTableFilterListProps<
-  TFeatures extends TableFeatures,
-  TData extends RowData,
-> {
-  table: Table<TableFilterFeatures<TFeatures>, TData>
-  columnFilters: Array<ExtendedColumnFilter>
-  onColumnFiltersChange: (filters: Array<ExtendedColumnFilter>) => void
-}
+export function DataTableFilterList(): React.ReactNode {
+  const table = useTableContext()
+  const columnFilters = table.state.columnFilters as Array<ExtendedColumnFilter>
 
-export function DataTableFilterList<
-  TFeatures extends TableFeatures,
-  TData extends RowData,
->({
-  table,
-  columnFilters,
-  onColumnFiltersChange,
-}: DataTableFilterListProps<TFeatures, TData>) {
+  // Write through the raw controlled-state handler instead of
+  // `table.setColumnFilters`: the table API auto-removes filters with empty
+  // values, but a just-added filter row legitimately starts with `value: ''`
+  // while the user is still building it.
+  const setColumnFilters = (filters: Array<ExtendedColumnFilter>) => {
+    table.options.onColumnFiltersChange?.(filters)
+  }
+
   const id = React.useId()
   const labelId = React.useId()
   const descriptionId = React.useId()
@@ -142,9 +97,7 @@ export function DataTableFilterList<
   )
 
   const getColumnFilterVariant = React.useCallback(
-    (
-      column: Column<TableFilterFeatures<TFeatures>, TData>,
-    ): ColumnMeta<TFeatures, TData>['variant'] => {
+    (column: Column<typeof features, RowData>) => {
       if (column.columnDef.meta?.variant) {
         return column.columnDef.meta.variant
       }
@@ -188,9 +141,9 @@ export function DataTableFilterList<
 
     const newFilter = onFilterAddImpl(firstFilterableColumn.id)
     if (newFilter) {
-      onColumnFiltersChange([...columnFilters, newFilter])
+      setColumnFilters([...columnFilters, newFilter])
     }
-  }, [columnFilters, onFilterAddImpl, filterableColumns, onColumnFiltersChange])
+  }, [columnFilters, onFilterAddImpl, filterableColumns, table])
 
   const onFilterUpdate = React.useCallback(
     (
@@ -246,14 +199,14 @@ export function DataTableFilterList<
         }
         return filter
       })
-      onColumnFiltersChange(newFilters)
+      setColumnFilters(newFilters)
     },
     [
       columnFilters,
       filterableColumns,
       getColumnFilterVariant,
       getFilterOperators,
-      onColumnFiltersChange,
+      table,
     ],
   )
 
@@ -262,9 +215,9 @@ export function DataTableFilterList<
       const newFilters = columnFilters.filter((filter) => {
         return filter.filterId !== filterId
       })
-      onColumnFiltersChange(newFilters)
+      setColumnFilters(newFilters)
     },
-    [columnFilters, onColumnFiltersChange],
+    [columnFilters, table],
   )
 
   const onFilterInputRender = React.useCallback(
@@ -274,7 +227,7 @@ export function DataTableFilterList<
       filterId,
       inputId,
     }: {
-      column: Column<TableFilterFeatures<TFeatures>, TData>
+      column: Column<typeof features, RowData>
       operator: FilterOperator
       filterId: string
       inputId: string
@@ -527,7 +480,7 @@ export function DataTableFilterList<
             />
           )
         case 'select':
-          const selectOptions = getColumnOptions({ column, table })
+          const selectOptions = getColumnOptions({ column })
 
           return (
             <Faceted
@@ -582,7 +535,7 @@ export function DataTableFilterList<
           )
 
         case 'multi-select':
-          const multiSelectOptions = getColumnOptions({ column, table })
+          const multiSelectOptions = getColumnOptions({ column })
           const selectedValues = Array.isArray(currentFilter?.value)
             ? currentFilter.value
             : []
@@ -709,7 +662,7 @@ export function DataTableFilterList<
                     ...f,
                     joinOperator: value,
                   }))
-                  onColumnFiltersChange(updatedFilters)
+                  setColumnFilters(updatedFilters)
                 }
               }}
             >
@@ -946,7 +899,7 @@ export function DataTableFilterList<
               aria-label="Reset all filters"
               variant="outline"
               size="sm"
-              onClick={() => onColumnFiltersChange([])}
+              onClick={() => setColumnFilters([])}
             >
               Reset filters
             </Button>

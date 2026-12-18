@@ -3,13 +3,11 @@ id: table_resetColumnOrder
 title: table_resetColumnOrder
 ---
 
-# Function: table\_resetColumnOrder()
-
 ```ts
 function table_resetColumnOrder<TFeatures, TData>(table, defaultState?): void;
 ```
 
-Defined in: [features/column-ordering/columnOrderingFeature.utils.ts:123](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-ordering/columnOrderingFeature.utils.ts#L123)
+Defined in: [features/column-ordering/columnOrderingFeature.utils.ts:179](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-ordering/columnOrderingFeature.utils.ts#L179)
 
 Resets `columnOrder` to the configured initial state or feature default.
 
@@ -30,7 +28,7 @@ exists. Passing `true` ignores initial state and resets to `[]`.
 
 ### table
 
-[`Table_Internal`](../../index/type-aliases/Table_Internal.md)\<`TFeatures`, `TData`\>
+[`Table_Internal`](../../index/interfaces/Table_Internal.md)\<`TFeatures`, `TData`\>
 
 ### defaultState?
 

@@ -3,13 +3,11 @@ id: CreateTableHookOptions
 title: CreateTableHookOptions
 ---
 
-# Type Alias: CreateTableHookOptions\<TFeatures, TTableComponents, TCellComponents, THeaderComponents\>
-
 ```ts
 type CreateTableHookOptions<TFeatures, TTableComponents, TCellComponents, THeaderComponents> = Omit<TableOptions<TFeatures, any>, "columns" | "data" | "store" | "state" | "initialState"> & object;
 ```
 
-Defined in: [createTableHook.tsx:242](https://github.com/TanStack/table/blob/main/packages/solid-table/src/createTableHook.tsx#L242)
+Defined in: [createTableHook.tsx:240](https://github.com/TanStack/table/blob/main/packages/solid-table/src/createTableHook.tsx#L240)
 
 Options for creating a table hook with pre-bound components and default table options.
 Extends all TableOptions except 'columns' | 'data' | 'store' | 'state' | 'initialState'.
@@ -19,7 +17,7 @@ Extends all TableOptions except 'columns' | 'data' | 'store' | 'state' | 'initia
 ### cellComponents?
 
 ```ts
-optional cellComponents: TCellComponents;
+optional cellComponents?: TCellComponents;
 ```
 
 Cell-level components that need access to the cell instance.
@@ -35,7 +33,7 @@ Use `useCellContext()` inside these components.
 ### headerComponents?
 
 ```ts
-optional headerComponents: THeaderComponents;
+optional headerComponents?: THeaderComponents;
 ```
 
 Header-level components that need access to the header instance.
@@ -51,7 +49,7 @@ Use `useHeaderContext()` inside these components.
 ### tableComponents?
 
 ```ts
-optional tableComponents: TTableComponents;
+optional tableComponents?: TTableComponents;
 ```
 
 Table-level components that need access to the table instance.

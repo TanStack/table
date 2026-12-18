@@ -3,13 +3,11 @@ id: table_resetGrouping
 title: table_resetGrouping
 ---
 
-# Function: table\_resetGrouping()
-
 ```ts
 function table_resetGrouping<TFeatures, TData>(table, defaultState?): void;
 ```
 
-Defined in: [features/column-grouping/columnGroupingFeature.utils.ts:230](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-grouping/columnGroupingFeature.utils.ts#L230)
+Defined in: [features/column-grouping/columnGroupingFeature.utils.ts:167](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-grouping/columnGroupingFeature.utils.ts#L167)
 
 Resets `grouping` to the configured initial state or feature default.
 
@@ -30,7 +28,7 @@ exists. Passing `true` ignores initial state and resets to `[]`.
 
 ### table
 
-[`Table_Internal`](../../index/type-aliases/Table_Internal.md)\<`TFeatures`, `TData`\>
+[`Table_Internal`](../../index/interfaces/Table_Internal.md)\<`TFeatures`, `TData`\>
 
 ### defaultState?
 

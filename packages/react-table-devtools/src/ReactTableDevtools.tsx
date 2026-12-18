@@ -1,6 +1,6 @@
-import { createElement } from 'react'
 import { createReactPanel } from '@tanstack/devtools-utils/react'
 import { TableDevtoolsCore } from '@tanstack/table-devtools'
+import { createElement, useMemo } from 'react'
 import type { DevtoolsPanelProps } from '@tanstack/devtools-utils/react'
 import type { JSX } from 'react'
 
@@ -16,12 +16,26 @@ const [TableDevtoolsPanelBase, TableDevtoolsPanelNoOpBase] =
 function resolvePanelProps(props?: TableDevtoolsReactInit): DevtoolsPanelProps {
   return {
     theme: props?.theme ?? 'dark',
-    devtoolsOpen: props?.devtoolsOpen ?? false,
+    devtoolsOpen: props?.devtoolsOpen ?? true,
   }
 }
 
-export const TableDevtoolsPanel: TableDevtoolsPanelComponent = (props) =>
-  createElement(TableDevtoolsPanelBase, resolvePanelProps(props))
+export const TableDevtoolsPanel: TableDevtoolsPanelComponent = (props) => {
+  const theme = props?.theme
+  const devtoolsOpen = props?.devtoolsOpen
+  const panelProps = useMemo(
+    () => resolvePanelProps({ theme, devtoolsOpen }),
+    [devtoolsOpen, theme],
+  )
+  return createElement(TableDevtoolsPanelBase, panelProps)
+}
 
-export const TableDevtoolsPanelNoOp: TableDevtoolsPanelComponent = (props) =>
-  createElement(TableDevtoolsPanelNoOpBase, resolvePanelProps(props))
+export const TableDevtoolsPanelNoOp: TableDevtoolsPanelComponent = (props) => {
+  const theme = props?.theme
+  const devtoolsOpen = props?.devtoolsOpen
+  const panelProps = useMemo(
+    () => resolvePanelProps({ theme, devtoolsOpen }),
+    [devtoolsOpen, theme],
+  )
+  return createElement(TableDevtoolsPanelNoOpBase, panelProps)
+}

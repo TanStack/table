@@ -3,17 +3,15 @@ id: table_getTotalSize
 title: table_getTotalSize
 ---
 
-# Function: table\_getTotalSize()
-
 ```ts
 function table_getTotalSize<TFeatures, TData>(table): number;
 ```
 
-Defined in: [features/column-sizing/columnSizingFeature.utils.ts:297](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-sizing/columnSizingFeature.utils.ts#L297)
+Defined in: [features/column-sizing/columnSizingFeature.utils.ts:393](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-sizing/columnSizingFeature.utils.ts#L393)
 
 Sums the rendered size of the full table header row.
 
-This includes left, center, and right columns in the main header group.
+This includes start, center, and end columns in the main header group.
 
 ## Type Parameters
 
@@ -29,7 +27,7 @@ This includes left, center, and right columns in the main header group.
 
 ### table
 
-[`Table_Internal`](../../index/type-aliases/Table_Internal.md)\<`TFeatures`, `TData`\>
+[`Table_Internal`](../../index/interfaces/Table_Internal.md)\<`TFeatures`, `TData`\>
 
 ## Returns
 

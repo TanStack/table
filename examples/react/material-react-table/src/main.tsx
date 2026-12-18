@@ -1,5 +1,3 @@
-import * as React from 'react'
-import ReactDOM from 'react-dom/client'
 import {
   Box,
   Button,
@@ -9,13 +7,16 @@ import {
   Typography,
   createTheme,
 } from '@mui/material'
+import * as React from 'react'
+import ReactDOM from 'react-dom/client'
+import { makeData } from './makeData'
 import {
   MaterialReactTable,
   createMRTColumnHelper,
   useMaterialReactTable,
 } from './material-react-table'
-import { makeData } from './makeData'
 import type { Person } from './makeData'
+import type { MRT_ColumnDef } from './material-react-table'
 import './index.css'
 
 const columnHelper = createMRTColumnHelper<Person>()
@@ -66,17 +67,21 @@ const columns = columnHelper.columns([
         currency: 'USD',
         maximumFractionDigits: 0,
       }),
-    aggregationFn: 'mean',
-    AggregatedCell: ({ cell }) => (
-      <Box component="span" sx={{ fontStyle: 'italic' }}>
-        Avg:{' '}
-        {cell.getValue<number>().toLocaleString('en-US', {
+    aggregationFn: ['mean', 'min'],
+    AggregatedCell: ({ cell }) => {
+      const value = cell.getValue<{ mean: number; min: number }>()
+      const format = (amount: number) =>
+        amount.toLocaleString('en-US', {
           style: 'currency',
           currency: 'USD',
           maximumFractionDigits: 0,
-        })}
-      </Box>
-    ),
+        })
+      return (
+        <Box component="span" sx={{ fontStyle: 'italic' }}>
+          Avg: {format(value.mean)} · Min: {format(value.min)}
+        </Box>
+      )
+    },
   }),
   columnHelper.accessor('status', {
     header: 'Status',
@@ -109,8 +114,8 @@ const theme = createTheme({
 function App() {
   const [data, setData] = React.useState(() => makeData(50))
 
-  const table = useMaterialReactTable({
-    columns,
+  const table = useMaterialReactTable<Person>({
+    columns: columns as Array<MRT_ColumnDef<Person>>,
     data,
     enableColumnFilters: true,
     enableColumnOrdering: true,
@@ -139,7 +144,7 @@ function App() {
         View Profile
       </Box>,
       <Box
-        key="edit"
+        key="custom-edit"
         onClick={closeMenu}
         sx={{ p: '6px 16px', cursor: 'pointer' }}
       >

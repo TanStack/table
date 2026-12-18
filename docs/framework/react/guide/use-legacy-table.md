@@ -4,7 +4,8 @@ title: Using useLegacyTable for Incremental Migration
 
 The `useLegacyTable` hook provides a compatibility layer that accepts the v8-style API while using v9 under the hood. This is useful for teams that need to migrate incrementally or have large codebases where a full migration isn't immediately practical.
 
-> **Warning:** `useLegacyTable` is **deprecated** and intended only as a temporary migration aid. It includes all features by default, resulting in a larger bundle size compared to the tree-shakeable v9 API. Plan to migrate to `useTable` for better performance and smaller bundles.
+> [!WARNING]
+> `useLegacyTable` is **deprecated** and intended only as a temporary migration aid. It includes all features by default, so the bundle is larger than with the tree-shakeable v9 API. Plan to migrate to `useTable` for better performance and smaller bundles.
 
 ## When to Use `useLegacyTable`
 
@@ -15,7 +16,6 @@ The `useLegacyTable` hook provides a compatibility layer that accepts the v8-sty
 ## Basic Usage
 
 ```tsx
-import { useState } from 'react'
 import { flexRender } from '@tanstack/react-table'
 import {
   getCoreRowModel,
@@ -25,6 +25,7 @@ import {
   legacyCreateColumnHelper,
   useLegacyTable,
 } from '@tanstack/react-table/legacy'
+import { useState } from 'react'
 import type {
   ColumnFiltersState,
   PaginationState,
@@ -82,7 +83,7 @@ function MyTable({ data }: { data: Person[] }) {
               <th key={header.id}>
                 {flexRender(
                   header.column.columnDef.header,
-                  header.getContext()
+                  header.getContext(),
                 )}
                 {header.column.getCanFilter() ? (
                   <Filter column={header.column} />
@@ -130,18 +131,18 @@ function RowActions({ row }: { row: LegacyRow<Person> }) {
 
 When using `useLegacyTable`, use these type helpers for proper TypeScript support:
 
-| Type | Description |
-|------|-------------|
-| `LegacyColumnDef<TData>` | Column definition type (equivalent to v8's `ColumnDef<TData>`) |
-| `LegacyColumn<TData>` | Column instance type |
-| `LegacyRow<TData>` | Row instance type |
-| `LegacyCell<TData>` | Cell instance type |
-| `LegacyTable<TData>` | Table instance type |
-| `legacyCreateColumnHelper<TData>()` | Column helper with StockFeatures pre-bound—only requires TData |
+| Type                                | Description                                                     |
+| ----------------------------------- | --------------------------------------------------------------- |
+| `LegacyColumnDef<TData>`            | Column definition type (equivalent to v8's `ColumnDef<TData>`)  |
+| `LegacyColumn<TData>`               | Column instance type                                            |
+| `LegacyRow<TData>`                  | Row instance type                                               |
+| `LegacyCell<TData>`                 | Cell instance type                                              |
+| `LegacyTable<TData>`                | Table instance type                                             |
+| `legacyCreateColumnHelper<TData>()` | Column helper with StockFeatures pre-bound; only requires TData |
 
 ### Using `legacyCreateColumnHelper`
 
-Use `legacyCreateColumnHelper` instead of `createColumnHelper`—it has StockFeatures pre-bound, so you only need to specify `TData`:
+Use `legacyCreateColumnHelper` instead of `createColumnHelper`. It has StockFeatures pre-bound, so you only need to specify `TData`:
 
 ```tsx
 import { legacyCreateColumnHelper } from '@tanstack/react-table/legacy'
@@ -181,8 +182,8 @@ import {
 
 Note that in v9, sorting-related APIs have been renamed. If you're using custom sorting functions in column definitions:
 
-| v8 | v9 |
-|----|-----|
+| v8          | v9       |
+| ----------- | -------- |
 | `sortingFn` | `sortFn` |
 
 The legacy table adapter handles this internally for built-in sorting, but if you're defining custom sorting functions, be aware of the rename.
@@ -194,7 +195,7 @@ The legacy table adapter handles this internally for built-in sorting, but if yo
 `useLegacyTable` includes **all features** by default, similar to v8. This means:
 
 - No tree-shaking benefits
-- Bundle size is **much larger** than v8—each feature has grown since v8, and you pay for all of them
+- Bundle size is **much larger** than v8, since each feature has grown since v8 and you pay for all of them
 - The tree-shakeable v9 API exists so TanStack Table can add features over time without bloating everyone's bundles; only users who opt into a feature pay for it
 - If bundle size is a concern, prioritize migrating to the full v9 API
 
@@ -202,9 +203,9 @@ The legacy table adapter handles this internally for built-in sorting, but if yo
 
 `useLegacyTable` is deprecated and will be removed in a future major version. It exists solely to ease migration. Plan your migration timeline accordingly.
 
-### No `table.Subscribe`
+### Full-State Subscription Only
 
-The fine-grained reactivity feature (`table.Subscribe`) is not available with `useLegacyTable`. The table re-renders on every state change, like v8.
+`useLegacyTable` always subscribes to the entire table state, so the component that creates the table re-renders on every state change, just like v8. The fine-grained rendering optimizations of v9 (narrow `useTable` selectors) are not available through the legacy hook.
 
 ### No `createTableHook` Integration
 
@@ -215,8 +216,8 @@ The fine-grained reactivity feature (`table.Subscribe`) is not available with `u
 Once you're ready to migrate to the full v9 API:
 
 1. Replace `useLegacyTable` with `useTable`
-2. Define your `_features` using `tableFeatures()`
-3. Convert `get*RowModel()` options to `_rowModels`
+2. Define your `features` using `tableFeatures()`
+3. Convert `get*RowModel()` options to `rowModels`
 4. Update types from `Legacy*` to the standard v9 types
 
 See the [main migration guide](./migrating.md) for complete instructions.

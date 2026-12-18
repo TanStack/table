@@ -3,67 +3,17 @@ id: Column_ColumnGrouping
 title: Column_ColumnGrouping
 ---
 
-# Interface: Column\_ColumnGrouping\<TFeatures, TData\>
-
-Defined in: [features/column-grouping/columnGroupingFeature.types.ts:80](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-grouping/columnGroupingFeature.types.ts#L80)
-
-## Type Parameters
-
-### TFeatures
-
-`TFeatures` *extends* [`TableFeatures`](TableFeatures.md)
-
-### TData
-
-`TData` *extends* [`RowData`](../type-aliases/RowData.md)
+Defined in: [features/column-grouping/columnGroupingFeature.types.ts:36](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-grouping/columnGroupingFeature.types.ts#L36)
 
 ## Properties
 
-### getAggregationFn()
-
-```ts
-getAggregationFn: () => 
-  | AggregationFn<TFeatures, TData>
-  | undefined;
-```
-
-Defined in: [features/column-grouping/columnGroupingFeature.types.ts:87](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-grouping/columnGroupingFeature.types.ts#L87)
-
-Returns the aggregation function for the column.
-
-#### Returns
-
-  \| [`AggregationFn`](../type-aliases/AggregationFn.md)\<`TFeatures`, `TData`\>
-  \| `undefined`
-
-***
-
-### getAutoAggregationFn()
-
-```ts
-getAutoAggregationFn: () => 
-  | AggregationFn<TFeatures, TData>
-  | undefined;
-```
-
-Defined in: [features/column-grouping/columnGroupingFeature.types.ts:91](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-grouping/columnGroupingFeature.types.ts#L91)
-
-Returns the automatically inferred aggregation function for the column.
-
-#### Returns
-
-  \| [`AggregationFn`](../type-aliases/AggregationFn.md)\<`TFeatures`, `TData`\>
-  \| `undefined`
-
-***
-
-### getCanGroup()
+### getCanGroup
 
 ```ts
 getCanGroup: () => boolean;
 ```
 
-Defined in: [features/column-grouping/columnGroupingFeature.types.ts:95](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-grouping/columnGroupingFeature.types.ts#L95)
+Defined in: [features/column-grouping/columnGroupingFeature.types.ts:40](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-grouping/columnGroupingFeature.types.ts#L40)
 
 Checks whether this column can currently be grouped.
 
@@ -73,13 +23,13 @@ Checks whether this column can currently be grouped.
 
 ***
 
-### getGroupedIndex()
+### getGroupedIndex
 
 ```ts
 getGroupedIndex: () => number;
 ```
 
-Defined in: [features/column-grouping/columnGroupingFeature.types.ts:99](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-grouping/columnGroupingFeature.types.ts#L99)
+Defined in: [features/column-grouping/columnGroupingFeature.types.ts:44](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-grouping/columnGroupingFeature.types.ts#L44)
 
 Finds this column's position in the ordered grouping state.
 
@@ -89,13 +39,13 @@ Finds this column's position in the ordered grouping state.
 
 ***
 
-### getIsGrouped()
+### getIsGrouped
 
 ```ts
 getIsGrouped: () => boolean;
 ```
 
-Defined in: [features/column-grouping/columnGroupingFeature.types.ts:103](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-grouping/columnGroupingFeature.types.ts#L103)
+Defined in: [features/column-grouping/columnGroupingFeature.types.ts:48](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-grouping/columnGroupingFeature.types.ts#L48)
 
 Checks whether this column id is present in grouping state.
 
@@ -105,35 +55,29 @@ Checks whether this column id is present in grouping state.
 
 ***
 
-### getToggleGroupingHandler()
+### getToggleGroupingHandler
 
 ```ts
 getToggleGroupingHandler: () => () => void;
 ```
 
-Defined in: [features/column-grouping/columnGroupingFeature.types.ts:107](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-grouping/columnGroupingFeature.types.ts#L107)
+Defined in: [features/column-grouping/columnGroupingFeature.types.ts:52](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-grouping/columnGroupingFeature.types.ts#L52)
 
 Returns a function that toggles the grouping state of the column. This is useful for passing to the `onClick` prop of a button.
 
 #### Returns
 
-```ts
-(): void;
-```
-
-##### Returns
-
-`void`
+() => `void`
 
 ***
 
-### toggleGrouping()
+### toggleGrouping
 
 ```ts
 toggleGrouping: () => void;
 ```
 
-Defined in: [features/column-grouping/columnGroupingFeature.types.ts:111](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-grouping/columnGroupingFeature.types.ts#L111)
+Defined in: [features/column-grouping/columnGroupingFeature.types.ts:56](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-grouping/columnGroupingFeature.types.ts#L56)
 
 Toggles the grouping state of the column.
 

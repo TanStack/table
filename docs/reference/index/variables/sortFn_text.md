@@ -3,13 +3,11 @@ id: sortFn_text
 title: sortFn_text
 ---
 
-# Variable: sortFn\_text
-
 ```ts
-const sortFn_text: SortFn<any, any>;
+const sortFn_text: CreatedSortFn<any, any>;
 ```
 
-Defined in: [fns/sortFns.ts:59](https://github.com/TanStack/table/blob/main/packages/table-core/src/fns/sortFns.ts#L59)
+Defined in: [features/row-sorting/sortFns.ts:101](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-sorting/sortFns.ts#L101)
 
 Sorts rows with the built-in text strategy.
 

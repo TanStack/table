@@ -2,14 +2,19 @@
 import { ref } from 'vue'
 import DebouncedInput from './DebouncedInput.vue'
 import Filter from './Filter.vue'
-import { createAppColumnHelper, useAppTable } from './tableHelper'
 import { makeData } from './makeData'
+import { createAppColumnHelper, useAppTable } from './tableHelper'
 import type { Person } from './tableHelper'
 
 const columnHelper = createAppColumnHelper<Person>()
 
 const columns = ref(
   columnHelper.columns([
+    columnHelper.display({
+      id: 'rowNumber',
+      header: '#',
+      cell: ({ row }) => row.getDisplayIndex() + 1,
+    }),
     columnHelper.group({
       header: 'Name',
       footer: (props) => props.column.id,
@@ -49,6 +54,13 @@ const columns = ref(
               header: 'Profile Progress',
               footer: (props) => props.column.id,
             }),
+            columnHelper.accessor('birthDate', {
+              header: 'Birth Date',
+              // A locale-independent date format keeps the demo (and its tests) stable
+              cell: (info) => info.getValue().toISOString().slice(0, 10),
+              filterFn: 'inDateRange', // accepts Date objects, timestamps, or parseable date strings
+              footer: (props) => props.column.id,
+            }),
           ]),
         }),
       ]),
@@ -67,23 +79,25 @@ const refreshData = () => {
 }
 
 const stressTest = () => {
-  data.value = makeData(200_000)
+  data.value = makeData(1_000_000)
 }
 
-const table = useAppTable(
-  {
-    debugTable: true,
-    data,
-    get columns() {
-      return columns.value
-    },
+const table = useAppTable({
+  data,
+  get columns() {
+    return columns.value
   },
-  (state) => ({
-    columnFilters: state.columnFilters,
-    globalFilter: state.globalFilter,
-    pagination: state.pagination,
-  }),
-)
+  // initialState: { columnFilters: [{ id: 'firstName', value: 'Jane' }] }, // set filters once
+  // atoms: { columnFilters: columnFiltersAtom }, // preferred: own column filters with an external atom
+  // state: { columnFilters }, // classic controlled state; pair with onColumnFiltersChange
+  // onColumnFiltersChange: setColumnFilters,
+  // enableFilters: false, // disable all column and global filtering; default true
+  // enableColumnFilters: false, // disable per-column filters; default true
+  // filterFromLeafRows: true, // keep parents whose descendants match; default filters from parents down
+  // maxLeafRowFilterDepth: 1, // only filter through this nested-row depth; default 100
+  // manualFiltering: true, // pass data that is already filtered, for example from a server
+  debugTable: true,
+})
 
 function handleGoToPage(e: any) {
   const page = e.target.value ? Number(e.target.value) - 1 : 0
@@ -101,13 +115,13 @@ function handlePageSizeChange(e: any) {
     <div class="button-row">
       <button @click="refreshData" class="demo-button">Regenerate Data</button>
       <button @click="stressTest" class="demo-button">
-        Stress Test (200k rows)
+        Stress Test (1M rows)
       </button>
     </div>
     <div class="spacer-md" />
     <div>
       <DebouncedInput
-        :modelValue="table.state.globalFilter ?? ''"
+        :modelValue="table.atoms.globalFilter.get() ?? ''"
         @update:modelValue="(value) => table.setGlobalFilter(String(value))"
         className="summary-panel"
         placeholder="Search all columns..."
@@ -168,36 +182,36 @@ function handlePageSizeChange(e: any) {
     <div class="controls">
       <button
         class="demo-button demo-button-sm"
-        @click="() => table.setPageIndex(0)"
+        @click="() => table.firstPage()"
         :disabled="!table.getCanPreviousPage()"
       >
-        «
+        <<
       </button>
       <button
         class="demo-button demo-button-sm"
         @click="() => table.previousPage()"
         :disabled="!table.getCanPreviousPage()"
       >
-        ‹
+        <
       </button>
       <button
         class="demo-button demo-button-sm"
         @click="() => table.nextPage()"
         :disabled="!table.getCanNextPage()"
       >
-        ›
+        >
       </button>
       <button
         class="demo-button demo-button-sm"
-        @click="() => table.setPageIndex(table.getPageCount() - 1)"
-        :disabled="!table.getCanNextPage()"
+        @click="() => table.lastPage()"
+        :disabled="!table.getCanLastPage()"
       >
-        »
+        >>
       </button>
       <span class="inline-controls">
         <div>Page</div>
         <strong>
-          {{ (table.state.pagination.pageIndex + 1).toLocaleString() }} of
+          {{ (table.atoms.pagination.get().pageIndex + 1).toLocaleString() }} of
           {{ table.getPageCount().toLocaleString() }}
         </strong>
       </span>
@@ -211,7 +225,7 @@ function handlePageSizeChange(e: any) {
         />
       </span>
       <select
-        :value="table.state.pagination.pageSize"
+        :value="table.atoms.pagination.get().pageSize"
         @change="handlePageSizeChange"
       >
         <option :key="pageSize" :value="pageSize" v-for="pageSize in pageSizes">
@@ -222,7 +236,9 @@ function handlePageSizeChange(e: any) {
     <div>
       {{ table.getPrePaginatedRowModel().rows.length.toLocaleString() }} Rows
     </div>
-    <pre>{{ JSON.stringify(table.state, null, 2) }}</pre>
+    <pre data-testid="table-state">{{
+      JSON.stringify(table.store.get(), null, 2)
+    }}</pre>
     <div class="spacer-md" />
   </div>
 </template>

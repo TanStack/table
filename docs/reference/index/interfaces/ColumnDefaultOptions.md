@@ -3,9 +3,7 @@ id: ColumnDefaultOptions
 title: ColumnDefaultOptions
 ---
 
-# Interface: ColumnDefaultOptions
-
-Defined in: [features/column-grouping/columnGroupingFeature.types.ts:149](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-grouping/columnGroupingFeature.types.ts#L149)
+Defined in: [features/column-grouping/columnGroupingFeature.types.ts:90](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-grouping/columnGroupingFeature.types.ts#L90)
 
 ## Properties
 
@@ -15,7 +13,7 @@ Defined in: [features/column-grouping/columnGroupingFeature.types.ts:149](https:
 enableGrouping: boolean;
 ```
 
-Defined in: [features/column-grouping/columnGroupingFeature.types.ts:150](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-grouping/columnGroupingFeature.types.ts#L150)
+Defined in: [features/column-grouping/columnGroupingFeature.types.ts:91](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-grouping/columnGroupingFeature.types.ts#L91)
 
 ***
 
@@ -25,4 +23,4 @@ Defined in: [features/column-grouping/columnGroupingFeature.types.ts:150](https:
 onGroupingChange: OnChangeFn<GroupingState>;
 ```
 
-Defined in: [features/column-grouping/columnGroupingFeature.types.ts:151](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-grouping/columnGroupingFeature.types.ts#L151)
+Defined in: [features/column-grouping/columnGroupingFeature.types.ts:92](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-grouping/columnGroupingFeature.types.ts#L92)

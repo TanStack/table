@@ -3,15 +3,13 @@ id: table_getGroupedRowModel
 title: table_getGroupedRowModel
 ---
 
-# Function: table\_getGroupedRowModel()
-
 ```ts
 function table_getGroupedRowModel<TFeatures, TData>(table): RowModel<TFeatures, TData>;
 ```
 
 Defined in: [core/row-models/coreRowModelsFeature.utils.ts:105](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/row-models/coreRowModelsFeature.utils.ts#L105)
 
-Resolves the row model after grouping has produced grouped and aggregated rows.
+Resolves the row model after grouping has produced grouped rows.
 
 When `manualGrouping` is enabled, or no grouped row-model factory was
 registered, this returns the pre-grouped row model unchanged.
@@ -30,7 +28,7 @@ registered, this returns the pre-grouped row model unchanged.
 
 ### table
 
-[`Table_Internal`](../../index/type-aliases/Table_Internal.md)\<`TFeatures`, `TData`\>
+[`Table_Internal`](../../index/interfaces/Table_Internal.md)\<`TFeatures`, `TData`\>
 
 ## Returns
 

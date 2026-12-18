@@ -3,13 +3,11 @@ id: useTable
 title: useTable
 ---
 
-# Function: useTable()
-
 ```ts
 function useTable<TFeatures, TData, TSelected>(tableOptions, selector?): PreactTable<TFeatures, TData, TSelected>;
 ```
 
-Defined in: [useTable.ts:113](https://github.com/TanStack/table/blob/main/packages/preact-table/src/useTable.ts#L113)
+Defined in: [useTable.ts:120](https://github.com/TanStack/table/blob/main/packages/preact-table/src/useTable.ts#L120)
 
 Creates a Preact table instance backed by TanStack Store atoms.
 
@@ -52,8 +50,7 @@ subscriptions.
 ```tsx
 const table = useTable(
   {
-    _features,
-    _rowModels: {},
+    features,
     columns,
     data,
   },

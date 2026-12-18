@@ -3,15 +3,12 @@ id: aggregationFn_extent
 title: aggregationFn_extent
 ---
 
-# Variable: aggregationFn\_extent
-
 ```ts
-const aggregationFn_extent: AggregationFn<any, any>;
+const aggregationFn_extent: AggregationFnDef<any, any, unknown, [RangeValue | undefined, RangeValue | undefined]>;
 ```
 
-Defined in: [fns/aggregationFns.ts:95](https://github.com/TanStack/table/blob/main/packages/table-core/src/fns/aggregationFns.ts#L95)
+Defined in: [features/row-aggregation/aggregationFns.ts:180](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-aggregation/aggregationFns.ts#L180)
 
-Finds the numeric extent for a grouped column.
-
-Returns `[min, max]`, where each entry is `undefined` when no numeric value is
-present.
+Finds the minimum and maximum numeric or Date values from the selected rows.
+Empty inputs return
+`[undefined, undefined]`, preserving the previous built-in result shape.

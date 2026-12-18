@@ -7,14 +7,14 @@ import {
   tableFeatures,
 } from '@tanstack/angular-table'
 import { makeData } from './makeData'
-import type { Person } from './makeData'
 import type { ColumnDef, ColumnVisibilityState } from '@tanstack/angular-table'
+import type { Person } from './makeData'
 
-const _features = tableFeatures({
+const features = tableFeatures({
   columnVisibilityFeature,
 })
 
-const defaultColumns: Array<ColumnDef<typeof _features, Person>> = [
+const defaultColumns: Array<ColumnDef<typeof features, Person>> = [
   {
     header: 'Name',
     footer: (props) => props.column.id,
@@ -77,7 +77,7 @@ export class App {
   readonly columnVisibility = signal<ColumnVisibilityState>({})
 
   readonly table = injectTable(() => ({
-    _features,
+    features,
     columns: defaultColumns,
     data: this.data(),
     state: {
@@ -89,16 +89,18 @@ export class App {
         : updaterOrValue
       this.columnVisibility.set(visibilityState)
     },
+    // initialState: { columnVisibility: { visits: false } }, // hide columns on first render
+    // atoms: { columnVisibility: columnVisibilityAtom }, // preferred: own visibility state with an external atom
+    // enableHiding: false, // prevent every column from being hidden; default true
     debugTable: true,
     debugHeaders: true,
     debugColumns: true,
   }))
 
   stringifiedState() {
-    return JSON.stringify(this.table.state, null, 2)
+    return JSON.stringify(this.table.store.get(), null, 2)
   }
 
   refreshData = () => this.data.set(makeData(20))
   stressTest = () => this.data.set(makeData(1_000))
-  rerender = () => this.data.update((data) => [...data])
 }

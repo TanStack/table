@@ -3,15 +3,12 @@ id: aggregationFn_median
 title: aggregationFn_median
 ---
 
-# Variable: aggregationFn\_median
-
 ```ts
-const aggregationFn_median: AggregationFn<any, any>;
+const aggregationFn_median: AggregationFnDef<any, any, unknown, number | undefined>;
 ```
 
-Defined in: [fns/aggregationFns.ts:162](https://github.com/TanStack/table/blob/main/packages/table-core/src/fns/aggregationFns.ts#L162)
+Defined in: [features/row-aggregation/aggregationFns.ts:281](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-aggregation/aggregationFns.ts#L281)
 
-Computes the median of numeric leaf-row values for a grouped column.
-
-All values must be numbers. If any value is non-numeric, or no leaf rows are
-present, the result is `undefined`.
+Computes the median of the numeric row values. Non-numeric values are
+ignored, matching the `sum`/`min`/`max`/`mean` aggregations. Returns
+`undefined` when no numeric values remain.

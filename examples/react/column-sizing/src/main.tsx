@@ -1,18 +1,18 @@
-import React from 'react'
-import ReactDOM from 'react-dom/client'
 import {
   columnSizingFeature,
   createColumnHelper,
   tableFeatures,
   useTable,
 } from '@tanstack/react-table'
+import React from 'react'
+import ReactDOM from 'react-dom/client'
 import { makeData } from './makeData'
 import type { Person } from './makeData'
 import './index.css'
 
-const _features = tableFeatures({ columnSizingFeature })
+const features = tableFeatures({ columnSizingFeature })
 
-const columnHelper = createColumnHelper<typeof _features, Person>()
+const columnHelper = createColumnHelper<typeof features, Person>()
 
 // This is not the Column Resizing Example, this is a simplified version that just sets static column sizes
 function App() {
@@ -59,14 +59,16 @@ function App() {
     [],
   )
 
-  const rerender = React.useReducer(() => ({}), {})[1]
-
   const table = useTable(
     {
-      _features,
-      _rowModels: {},
+      features,
       columns,
       data,
+      // defaultColumn: { size: 150, minSize: 50, maxSize: 500 }, // set sizing defaults for every column
+      // initialState: { columnSizing: { firstName: 200 } }, // set column sizes on first render
+      // atoms: { columnSizing: columnSizingAtom }, // preferred: own sizing state with an external atom
+      // state: { columnSizing }, // classic controlled state; pair with onColumnSizingChange
+      // onColumnSizingChange: setColumnSizing,
       debugTable: true,
       debugHeaders: true,
       debugColumns: true,
@@ -269,10 +271,9 @@ function App() {
         </div>
       </div>
       <div className="spacer-md" />
-      <button onClick={() => rerender()} className="demo-button">
-        Rerender
-      </button>
-      <pre>{JSON.stringify(table.state, null, 2)}</pre>
+      <pre data-testid="table-state">
+        {JSON.stringify(table.state, null, 2)}
+      </pre>
     </div>
   )
 }

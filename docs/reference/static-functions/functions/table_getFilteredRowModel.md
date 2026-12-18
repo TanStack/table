@@ -3,8 +3,6 @@ id: table_getFilteredRowModel
 title: table_getFilteredRowModel
 ---
 
-# Function: table\_getFilteredRowModel()
-
 ```ts
 function table_getFilteredRowModel<TFeatures, TData>(table): RowModel<TFeatures, TData>;
 ```
@@ -31,7 +29,7 @@ expected to happen outside the table.
 
 ### table
 
-[`Table_Internal`](../../index/type-aliases/Table_Internal.md)\<`TFeatures`, `TData`\>
+[`Table_Internal`](../../index/interfaces/Table_Internal.md)\<`TFeatures`, `TData`\>
 
 ## Returns
 

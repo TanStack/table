@@ -3,13 +3,11 @@ id: SolidTable
 title: SolidTable
 ---
 
-# Type Alias: SolidTable\<TFeatures, TData, TSelected\>
-
 ```ts
-type SolidTable<TFeatures, TData, TSelected> = Omit<Table<TFeatures, TData>, "store"> & object;
+type SolidTable<TFeatures, TData> = Table<TFeatures, TData> & object;
 ```
 
-Defined in: [createTable.ts:27](https://github.com/TanStack/table/blob/main/packages/solid-table/src/createTable.ts#L27)
+Defined in: [createTable.ts:19](https://github.com/TanStack/table/blob/main/packages/solid-table/src/createTable.ts#L19)
 
 ## Type Declaration
 
@@ -31,148 +29,30 @@ rendering headers, cells, or footers with custom markup. Mirrors the
 <table.FlexRender footer={footer} />
 ```
 
-### state
+### ~~Subscribe~~
 
 ```ts
-readonly state: Accessor<Readonly<TSelected>>;
+Subscribe: (props) => JSX.Element;
 ```
 
-The selected state of the table. This state may not match the structure of
-the full table state because it is selected by the selector function that
-you pass as the 2nd argument to `createTable`.
+#### Parameters
 
-#### Example
+##### props
 
-```ts
-const table = createTable(options, (state) => ({ globalFilter: state.globalFilter })) // only globalFilter is part of the selected state
+###### children
 
-console.log(table.state().globalFilter)
-```
+(`atoms`) => `JSX.Element`
 
-### ~~store~~
+#### Returns
 
-```ts
-readonly store: Table<TFeatures, TData>["store"];
-```
+`JSX.Element`
 
 #### Deprecated
 
-Prefer `table.state()` for component-level reactive reads,
-`table.atoms.<slice>.get()` for slice-level reactive reads, or
-`table.Subscribe` / `useSelector(table.store, selector)` for explicit
-subscriptions. Reading `table.state` directly does not follow Solid's
-accessor convention and may not update render code as expected.
-
-### Subscribe()
-
-```ts
-Subscribe: {
-<TSourceValue>  (props): Element;
-<TSourceValue, TSubSelected>  (props): Element;
-<TSubSelected>  (props): Element;
-};
-```
-
-Subscribe to the store (selector required) or a single source (atom or store).
-Source **without** `selector` is a separate overload so children receive
-`Accessor<TSourceValue>` (identity projection). Source overloads are listed first
-for JSX contextual typing.
-
-#### Call Signature
-
-```ts
-<TSourceValue>(props): Element;
-```
-
-##### Type Parameters
-
-###### TSourceValue
-
-`TSourceValue`
-
-##### Parameters
-
-###### props
-
-###### children
-
-(`state`) => `JSX.Element` \| `JSX.Element`
-
-###### selector?
-
-`undefined`
-
-###### source
-
-[`SubscribeSource`](SubscribeSource.md)\<`TSourceValue`\>
-
-##### Returns
-
-`Element`
-
-#### Call Signature
-
-```ts
-<TSourceValue, TSubSelected>(props): Element;
-```
-
-##### Type Parameters
-
-###### TSourceValue
-
-`TSourceValue`
-
-###### TSubSelected
-
-`TSubSelected`
-
-##### Parameters
-
-###### props
-
-###### children
-
-(`state`) => `JSX.Element` \| `JSX.Element`
-
-###### selector
-
-(`state`) => `TSubSelected`
-
-###### source
-
-[`SubscribeSource`](SubscribeSource.md)\<`TSourceValue`\>
-
-##### Returns
-
-`Element`
-
-#### Call Signature
-
-```ts
-<TSubSelected>(props): Element;
-```
-
-##### Type Parameters
-
-###### TSubSelected
-
-`TSubSelected`
-
-##### Parameters
-
-###### props
-
-###### children
-
-(`state`) => `JSX.Element` \| `JSX.Element`
-
-###### selector
-
-(`state`) => `TSubSelected`
-
-##### Returns
-
-`Element`
+Read table APIs or `table.atoms` directly inside JSX,
+`createMemo`, or `createEffect`. Solid tracks those reads natively.
+This compatibility wrapper only passes atoms to its child function;
+it does not create a subscription or tracking scope.
 
 ## Type Parameters
 
@@ -183,7 +63,3 @@ for JSX contextual typing.
 ### TData
 
 `TData` *extends* `RowData`
-
-### TSelected
-
-`TSelected` = `TableState`\<`TFeatures`\>

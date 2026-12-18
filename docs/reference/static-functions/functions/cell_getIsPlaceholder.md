@@ -3,13 +3,11 @@ id: cell_getIsPlaceholder
 title: cell_getIsPlaceholder
 ---
 
-# Function: cell\_getIsPlaceholder()
-
 ```ts
 function cell_getIsPlaceholder<TFeatures, TData, TValue>(cell): boolean;
 ```
 
-Defined in: [features/column-grouping/columnGroupingFeature.utils.ts:326](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-grouping/columnGroupingFeature.utils.ts#L326)
+Defined in: [features/column-grouping/columnGroupingFeature.utils.ts:265](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-grouping/columnGroupingFeature.utils.ts#L265)
 
 Checks whether this cell is a placeholder hidden by grouping.
 

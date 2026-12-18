@@ -1,5 +1,4 @@
-import React from 'react'
-import ReactDOM from 'react-dom/client'
+import { faker } from '@faker-js/faker'
 import {
   columnOrderingFeature,
   columnPinningFeature,
@@ -10,14 +9,15 @@ import {
   tableFeatures,
   useTable,
 } from '@tanstack/react-table'
-import { faker } from '@faker-js/faker'
+import React from 'react'
+import ReactDOM from 'react-dom/client'
 import { makeData } from './makeData'
 import type { Column } from '@tanstack/react-table'
 import type { CSSProperties } from 'react'
 import type { Person } from './makeData'
 import './index.css'
 
-const _features = tableFeatures({
+const features = tableFeatures({
   columnOrderingFeature,
   columnPinningFeature,
   columnResizingFeature,
@@ -25,18 +25,18 @@ const _features = tableFeatures({
   columnVisibilityFeature,
 })
 
-const columnHelper = createColumnHelper<typeof _features, Person>()
+const columnHelper = createColumnHelper<typeof features, Person>()
 // These are the important styles to make sticky column pinning work!
 // Apply styles like this using your CSS strategy of choice with this kind of logic to head cells, data cells, footer cells, etc.
 // View the index.css file for more needed styles such as border-collapse: collapse
 const getCommonPinningStyles = (
-  column: Column<typeof _features, Person>,
+  column: Column<typeof features, Person>,
 ): CSSProperties => {
   const isPinned = column.getIsPinned()
   const isLastLeftPinnedColumn =
-    isPinned === 'left' && column.getIsLastColumn('left')
+    isPinned === 'start' && column.getIsLastColumn('start')
   const isFirstRightPinnedColumn =
-    isPinned === 'right' && column.getIsFirstColumn('right')
+    isPinned === 'end' && column.getIsFirstColumn('end')
 
   return {
     boxShadow: isLastLeftPinnedColumn
@@ -44,8 +44,10 @@ const getCommonPinningStyles = (
       : isFirstRightPinnedColumn
         ? '4px 0 4px -4px gray inset'
         : undefined,
-    left: isPinned === 'left' ? `${column.getStart('left')}px` : undefined,
-    right: isPinned === 'right' ? `${column.getAfter('right')}px` : undefined,
+    insetInlineStart:
+      isPinned === 'start' ? `${column.getStart('start')}px` : undefined,
+    insetInlineEnd:
+      isPinned === 'end' ? `${column.getAfter('end')}px` : undefined,
     opacity: isPinned ? 0.95 : 1,
     position: isPinned ? 'sticky' : 'relative',
     width: column.getSize(),
@@ -103,14 +105,18 @@ function App() {
 
   const table = useTable(
     {
-      _features,
-      _rowModels: {},
+      features,
       columns,
       data,
-      debugTable: true,
-      debugHeaders: true,
-      debugColumns: true,
       columnResizeMode: 'onChange',
+      // initialState: { columnPinning: { start: ['firstName'], end: [] } }, // `start`/`end` follow layout direction
+      // atoms: { columnPinning: columnPinningAtom }, // preferred: own pinning state with an external atom
+      // state: { columnPinning }, // classic controlled state; pair with onColumnPinningChange
+      // onColumnPinningChange: setColumnPinning,
+      // enableColumnPinning: false, // disable pinning for every column; default true
+      debugColumnVisibilityFeature: true,
+      debugColumnPinningFeature: true,
+      debugColumnSizingFeature: true,
     },
     (state) => state, // default selector
   )
@@ -201,11 +207,11 @@ function App() {
                       </div>
                       {!header.isPlaceholder && header.column.getCanPin() && (
                         <div className="pin-actions">
-                          {header.column.getIsPinned() !== 'left' ? (
+                          {header.column.getIsPinned() !== 'start' ? (
                             <button
                               className="pin-button"
                               onClick={() => {
-                                header.column.pin('left')
+                                header.column.pin('start')
                               }}
                             >
                               {'<='}
@@ -221,11 +227,11 @@ function App() {
                               X
                             </button>
                           ) : null}
-                          {header.column.getIsPinned() !== 'right' ? (
+                          {header.column.getIsPinned() !== 'end' ? (
                             <button
                               className="pin-button"
                               onClick={() => {
-                                header.column.pin('right')
+                                header.column.pin('end')
                               }}
                             >
                               {'=>'}
@@ -267,7 +273,9 @@ function App() {
           </tbody>
         </table>
       </div>
-      <pre>{JSON.stringify(table.state, null, 2)}</pre>
+      <pre data-testid="table-state">
+        {JSON.stringify(table.state, null, 2)}
+      </pre>
     </div>
   )
 }

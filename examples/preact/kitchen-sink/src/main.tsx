@@ -1,9 +1,10 @@
-import { render } from 'preact'
-import { TanStackDevtools } from '@tanstack/preact-devtools'
-import { useEffect, useMemo, useReducer, useRef, useState } from 'preact/hooks'
 import { faker } from '@faker-js/faker'
+import { compareItems, rankItem } from '@tanstack/match-sorter-utils'
+import { TanStackDevtools } from '@tanstack/preact-devtools'
 import {
-  aggregationFns,
+  aggregationFn_mean,
+  aggregationFn_median,
+  aggregationFn_sum,
   createColumnHelper,
   createExpandedRowModel,
   createFacetedMinMaxValues,
@@ -13,51 +14,52 @@ import {
   createGroupedRowModel,
   createPaginatedRowModel,
   createSortedRowModel,
-  filterFns,
-  sortFns,
+  filterFn_inNumberRange,
+  filterFn_includesString,
+  metaHelper,
+  sortFn_alphanumeric,
+  sortFn_text,
   stockFeatures,
+  tableFeatures,
   useTable,
 } from '@tanstack/preact-table'
 import {
   tableDevtoolsPlugin,
   useTanStackTableDevtools,
 } from '@tanstack/preact-table-devtools'
-import { compareItems, rankItem } from '@tanstack/match-sorter-utils'
+import { render } from 'preact'
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { makeData } from './makeData'
-import type { JSX } from 'preact'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
-import type { Person } from './makeData'
 import type {
   Cell,
-  CellData,
   Column,
   FilterFn,
   Header,
   PreactTable,
   Row,
-  RowData,
   SortFn,
   TableFeatures,
 } from '@tanstack/preact-table'
+import type { CSSProperties, ComponentProps, InputHTMLAttributes } from 'preact'
+import type { Person } from './makeData'
 import './index.css'
 
-declare module '@tanstack/preact-table' {
-  interface ColumnMeta<
-    TFeatures extends TableFeatures,
-    TData extends RowData,
-    TValue extends CellData = CellData,
-  > {
-    filterVariant?: 'text' | 'range' | 'select'
-  }
-  interface FilterFns {
-    fuzzy: FilterFn<typeof stockFeatures, Person>
-  }
-  interface FilterMeta {
-    itemRank?: RankingInfo
-  }
+interface MyColumnMeta {
+  filterVariant?: 'text' | 'range' | 'select'
 }
 
-const fuzzyFilter: FilterFn<typeof stockFeatures, Person> = (
+// The filter meta that the fuzzy filter attaches to rows, declared per-table
+// via the `filterMeta` slot below. No declaration merging needed!
+interface FuzzyFilterMeta {
+  itemRank?: RankingInfo
+}
+
+// Broad features type for writing the custom fns below before the `features`
+// object exists, with the filter meta type plugged in
+type FuzzyFeatures = TableFeatures & { filterMeta: FuzzyFilterMeta }
+
+const fuzzyFilter: FilterFn<FuzzyFeatures, any> = (
   row,
   columnId,
   value,
@@ -68,11 +70,7 @@ const fuzzyFilter: FilterFn<typeof stockFeatures, Person> = (
   return itemRank.passed
 }
 
-const fuzzySort: SortFn<typeof stockFeatures, Person> = (
-  rowA,
-  rowB,
-  columnId,
-) => {
+const fuzzySort: SortFn<FuzzyFeatures, any> = (rowA, rowB, columnId) => {
   let dir = 0
   if (rowA.columnFiltersMeta[columnId]) {
     dir = compareItems(
@@ -80,25 +78,53 @@ const fuzzySort: SortFn<typeof stockFeatures, Person> = (
       rowB.columnFiltersMeta[columnId].itemRank!,
     )
   }
-  return dir === 0 ? sortFns.alphanumeric(rowA, rowB, columnId) : dir
+  return dir === 0 ? sortFn_alphanumeric(rowA, rowB, columnId) : dir
 }
 
-const sortStatusFn: SortFn<typeof stockFeatures, Person> = (rowA, rowB) => {
-  const statusOrder = ['single', 'complicated', 'relationship']
-  return (
-    statusOrder.indexOf(rowA.original.status) -
-    statusOrder.indexOf(rowB.original.status)
-  )
-}
+const features = tableFeatures({
+  ...stockFeatures,
+  expandedRowModel: createExpandedRowModel(),
+  filteredRowModel: createFilteredRowModel(),
+  facetedRowModel: createFacetedRowModel(),
+  facetedMinMaxValues: createFacetedMinMaxValues(),
+  facetedUniqueValues: createFacetedUniqueValues(),
+  groupedRowModel: createGroupedRowModel(),
+  paginatedRowModel: createPaginatedRowModel(),
+  sortedRowModel: createSortedRowModel(),
+  filterFns: {
+    includesString: filterFn_includesString,
+    inNumberRange: filterFn_inNumberRange,
+    fuzzy: fuzzyFilter,
+  },
+  sortFns: {
+    alphanumeric: sortFn_alphanumeric,
+    text: sortFn_text,
+    fuzzy: fuzzySort,
+    sortStatus: (rowA: any, rowB: any) => {
+      const statusOrder = ['single', 'complicated', 'relationship']
+      return (
+        statusOrder.indexOf(rowA.original.status) -
+        statusOrder.indexOf(rowB.original.status)
+      )
+    },
+  },
+  aggregationFns: {
+    mean: aggregationFn_mean,
+    median: aggregationFn_median,
+    sum: aggregationFn_sum,
+  },
+  filterMeta: metaHelper<FuzzyFilterMeta>(),
+  columnMeta: metaHelper<MyColumnMeta>(),
+})
 
 const getCommonPinningStyles = (
-  column: Column<typeof stockFeatures, Person>,
-): JSX.CSSProperties => {
+  column: Column<typeof features, Person>,
+): CSSProperties => {
   const isPinned = column.getIsPinned()
   const isLastLeftPinnedColumn =
-    isPinned === 'left' && column.getIsLastColumn('left')
+    isPinned === 'start' && column.getIsLastColumn('start')
   const isFirstRightPinnedColumn =
-    isPinned === 'right' && column.getIsFirstColumn('right')
+    isPinned === 'end' && column.getIsFirstColumn('end')
 
   return {
     boxShadow: isLastLeftPinnedColumn
@@ -106,8 +132,10 @@ const getCommonPinningStyles = (
       : isFirstRightPinnedColumn
         ? '4px 0 4px -4px gray inset'
         : undefined,
-    left: isPinned === 'left' ? `${column.getStart('left')}px` : undefined,
-    right: isPinned === 'right' ? `${column.getAfter('right')}px` : undefined,
+    insetInlineStart:
+      isPinned === 'start' ? `${column.getStart('start')}px` : undefined,
+    insetInlineEnd:
+      isPinned === 'end' ? `${column.getAfter('end')}px` : undefined,
     opacity: isPinned ? 0.97 : 1,
     position: isPinned ? 'sticky' : 'relative',
     zIndex: isPinned ? 1 : 0,
@@ -118,7 +146,10 @@ function IndeterminateCheckbox({
   indeterminate,
   className = '',
   ...rest
-}: { indeterminate?: boolean } & JSX.InputHTMLAttributes<HTMLInputElement>) {
+}: { indeterminate?: boolean } & Omit<
+  InputHTMLAttributes<HTMLInputElement>,
+  'type' | 'role' | 'list'
+>) {
   const ref = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -130,6 +161,11 @@ function IndeterminateCheckbox({
   return <input type="checkbox" ref={ref} className={className} {...rest} />
 }
 
+// Keeps Preact's per-`type` <input> prop union intact.
+type DistributiveOmit<T, K extends PropertyKey> = T extends unknown
+  ? Omit<T, K>
+  : never
+
 function DebouncedInput({
   value: initialValue,
   onChange,
@@ -139,7 +175,7 @@ function DebouncedInput({
   value: string | number
   onChange: (value: string | number) => void
   debounce?: number
-} & Omit<JSX.InputHTMLAttributes<HTMLInputElement>, 'onChange' | 'value'>) {
+} & DistributiveOmit<ComponentProps<'input'>, 'onChange' | 'value'>) {
   const [value, setValue] = useState(initialValue)
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined,
@@ -169,7 +205,7 @@ function DebouncedInput({
   )
 }
 
-function Filter({ column }: { column: Column<typeof stockFeatures, Person> }) {
+function Filter({ column }: { column: Column<typeof features, Person> }) {
   const { filterVariant } = column.columnDef.meta ?? {}
   const columnFilterValue = column.getFilterValue()
   const minMaxValues =
@@ -251,11 +287,11 @@ function TableHeader({
   header,
   table,
 }: {
-  header: Header<typeof stockFeatures, Person, unknown>
-  table: PreactTable<typeof stockFeatures, Person>
+  header: Header<typeof features, Person, unknown>
+  table: PreactTable<typeof features, Person>
 }) {
   const column = header.column
-  const style: JSX.CSSProperties = {
+  const style: CSSProperties = {
     ...getCommonPinningStyles(column),
     whiteSpace: 'nowrap',
     width: `calc(var(--header-${header.id}-size) * 1px)`,
@@ -272,10 +308,10 @@ function TableHeader({
           <div className="header-controls">
             {column.getCanPin() ? (
               <span className="pin-actions">
-                {column.getIsPinned() !== 'left' ? (
+                {column.getIsPinned() !== 'start' ? (
                   <button
                     className="pin-button"
-                    onClick={() => column.pin('left')}
+                    onClick={() => column.pin('start')}
                     title="Pin left"
                   >
                     {'<'}
@@ -290,10 +326,10 @@ function TableHeader({
                     x
                   </button>
                 ) : null}
-                {column.getIsPinned() !== 'right' ? (
+                {column.getIsPinned() !== 'end' ? (
                   <button
                     className="pin-button"
-                    onClick={() => column.pin('right')}
+                    onClick={() => column.pin('end')}
                     title="Pin right"
                   >
                     {'>'}
@@ -354,8 +390,8 @@ function TableCell({
   cell,
   table,
 }: {
-  cell: Cell<typeof stockFeatures, Person, unknown>
-  table: PreactTable<typeof stockFeatures, Person>
+  cell: Cell<typeof features, Person, unknown>
+  table: PreactTable<typeof features, Person>
 }) {
   const groupingActive = table.state.grouping.length > 0
   const hasAggregation = !!cell.column.columnDef.aggregationFn
@@ -397,8 +433,8 @@ function PinnedRow({
   row,
   table,
 }: {
-  row: Row<typeof stockFeatures, Person>
-  table: PreactTable<typeof stockFeatures, Person>
+  row: Row<typeof features, Person>
+  table: PreactTable<typeof features, Person>
 }) {
   const bottomRows = table.getBottomRows()
   return (
@@ -425,10 +461,8 @@ function PinnedRow({
 }
 
 function App() {
-  const rerender = useReducer(() => ({}), {})[1]
-
   const columns = useMemo(() => {
-    const columnHelper = createColumnHelper<typeof stockFeatures, Person>()
+    const columnHelper = createColumnHelper<typeof features, Person>()
     return columnHelper.columns([
       columnHelper.display({
         id: 'select',
@@ -453,7 +487,7 @@ function App() {
               checked={row.getIsSelected()}
               disabled={!row.getCanSelect()}
               indeterminate={row.getIsSomeSelected()}
-              onChange={row.getToggleSelectedHandler()}
+              onClick={row.getToggleSelectedHandler()}
             />{' '}
             <button
               className="pin-button"
@@ -472,12 +506,15 @@ function App() {
         size: 200,
         header: 'First Name',
         filterFn: 'fuzzy',
-        sortFn: fuzzySort,
+        sortFn: 'fuzzy',
         meta: { filterVariant: 'text' },
         getGroupingValue: (row) => `${row.firstName} ${row.lastName}`,
         cell: ({ row, getValue }) => (
           <div style={{ paddingLeft: `${row.depth * 1.5}rem` }}>
-            {row.getCanExpand() ? (
+            {/* On a grouped row the grouped-cell wrapper already renders the
+                expander, so don't render a second one here. This expander is
+                only for expanding nested sub-rows. */}
+            {row.getIsGrouped() ? null : row.getCanExpand() ? (
               <button
                 onClick={row.getToggleExpandedHandler()}
                 style={{ cursor: 'pointer', marginRight: '0.25rem' }}
@@ -518,7 +555,7 @@ function App() {
         id: 'status',
         size: 200,
         header: 'Status',
-        sortFn: sortStatusFn,
+        sortFn: 'sortStatus',
         meta: { filterVariant: 'select' },
       }),
       columnHelper.accessor('progress', {
@@ -544,20 +581,7 @@ function App() {
   const table = useTable(
     {
       key: 'kitchen-sink', // needed for devtools
-      _features: stockFeatures,
-      _rowModels: {
-        expandedRowModel: createExpandedRowModel(),
-        filteredRowModel: createFilteredRowModel({
-          ...filterFns,
-          fuzzy: fuzzyFilter,
-        }),
-        facetedRowModel: createFacetedRowModel(),
-        facetedMinMaxValues: createFacetedMinMaxValues(),
-        facetedUniqueValues: createFacetedUniqueValues(),
-        groupedRowModel: createGroupedRowModel(aggregationFns),
-        paginatedRowModel: createPaginatedRowModel(),
-        sortedRowModel: createSortedRowModel(sortFns),
-      },
+      features,
       columns,
       data,
       getSubRows: (row) => row.subRows,
@@ -566,13 +590,13 @@ function App() {
       defaultColumn: { minSize: 200, maxSize: 800 },
       initialState: {
         columnOrder: columns.map((c) => c.id!),
-        columnPinning: { left: ['select'], right: [] },
+        columnPinning: { start: ['select'], end: [] },
         pagination: { pageIndex: 0, pageSize: 20 },
       },
       keepPinnedRows: true,
       debugTable: true,
     },
-    (state) => state,
+    (state) => state, // default selector
   )
 
   useTanStackTableDevtools(table)
@@ -632,12 +656,6 @@ function App() {
           >
             Shuffle Columns
           </button>
-          <button
-            onClick={() => rerender(undefined)}
-            className="demo-button demo-button-sm"
-          >
-            Force Rerender
-          </button>
           <span className="nowrap">
             {selectedCount.toLocaleString()} of{' '}
             {table.getCoreRowModel().flatRows.length.toLocaleString()} selected
@@ -673,7 +691,9 @@ function App() {
         </details>
       </div>
       <div className="table-container">
-        <table style={{ ...columnSizeVars, width: table.getTotalSize() }}>
+        <table
+          style={{ ...columnSizeVars, width: `${table.getTotalSize()}px` }}
+        >
           <thead>
             {table.getHeaderGroups().map((headerGroup) => (
               <tr key={headerGroup.id}>
@@ -725,8 +745,8 @@ function App() {
         </button>
         <button
           className="demo-button demo-button-sm"
-          onClick={() => table.setPageIndex(table.getPageCount() - 1)}
-          disabled={!table.getCanNextPage()}
+          onClick={() => table.lastPage()}
+          disabled={!table.getCanLastPage()}
         >
           {'>>'}
         </button>
@@ -762,6 +782,7 @@ function App() {
               Show {pageSize}
             </option>
           ))}
+          <option value={Infinity}>Show All</option>
         </select>
       </div>
       <div className="spacer-sm" />

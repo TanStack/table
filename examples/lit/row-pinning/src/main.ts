@@ -1,6 +1,3 @@
-import { customElement, state } from 'lit/decorators.js'
-import { LitElement, html } from 'lit'
-import { repeat } from 'lit/directives/repeat.js'
 import {
   FlexRender,
   TableController,
@@ -8,26 +5,37 @@ import {
   createExpandedRowModel,
   createFilteredRowModel,
   createPaginatedRowModel,
-  filterFns,
+  filterFn_inNumberRange,
+  filterFn_includesString,
   rowExpandingFeature,
   rowPaginationFeature,
   rowPinningFeature,
   tableFeatures,
 } from '@tanstack/lit-table'
+import { LitElement, html } from 'lit'
+import { customElement, state } from 'lit/decorators.js'
+import { repeat } from 'lit/directives/repeat.js'
 import { makeData } from './makeData'
 import type { Column, ColumnDef, Row, Table } from '@tanstack/lit-table'
 import type { Person } from './makeData'
 
-const _features = tableFeatures({
+const features = tableFeatures({
   rowPinningFeature,
   rowExpandingFeature,
   columnFilteringFeature,
   rowPaginationFeature,
+  filteredRowModel: createFilteredRowModel(),
+  expandedRowModel: createExpandedRowModel(),
+  paginatedRowModel: createPaginatedRowModel(),
+  filterFns: {
+    includesString: filterFn_includesString,
+    inNumberRange: filterFn_inNumberRange,
+  },
 })
 
 function renderFilter(
-  column: Column<typeof _features, Person>,
-  table: Table<typeof _features, Person>,
+  column: Column<typeof features, Person>,
+  table: Table<typeof features, Person>,
 ) {
   const firstValue = table
     .getPreFilteredRowModel()
@@ -81,8 +89,8 @@ function renderFilter(
 }
 
 function renderPinnedRow(
-  row: Row<typeof _features, Person>,
-  table: Table<typeof _features, Person>,
+  row: Row<typeof features, Person>,
+  table: Table<typeof features, Person>,
 ) {
   const isPinnedTop = row.getIsPinned() === 'top'
   const topOffset = isPinnedTop
@@ -94,9 +102,9 @@ function renderPinnedRow(
 
   return html`
     <tr
-      style="background-color:lightblue;position:sticky;${topOffset
-        ? `top:${topOffset}`
-        : ''}${bottomOffset ? `bottom:${bottomOffset}` : ''}"
+      style="background-color:lightblue;position:sticky;${
+        topOffset ? `top:${topOffset}` : ''
+      }${bottomOffset ? `bottom:${bottomOffset}` : ''}"
     >
       ${row
         .getAllCells()
@@ -105,7 +113,7 @@ function renderPinnedRow(
   `
 }
 
-const columns: Array<ColumnDef<typeof _features, Person>> = [
+const columns: Array<ColumnDef<typeof features, Person>> = [
   {
     id: 'pin',
     header: () => 'Pin',
@@ -129,14 +137,16 @@ const columns: Array<ColumnDef<typeof _features, Person>> = [
     `,
     cell: ({ row, getValue }) => html`
       <div style="padding-left:${row.depth * 2}rem">
-        ${row.getCanExpand()
-          ? html`<button
-              @click="${row.getToggleExpandedHandler()}"
-              style="cursor:pointer"
-            >
-              ${row.getIsExpanded() ? '👇' : '👉'}
-            </button>`
-          : '🔵'}
+        ${
+          row.getCanExpand()
+            ? html`<button
+                @click="${row.getToggleExpandedHandler()}"
+                style="cursor:pointer"
+              >
+                ${row.getIsExpanded() ? '👇' : '👉'}
+              </button>`
+            : '🔵'
+        }
         ${getValue()}
       </div>
     `,
@@ -171,24 +181,24 @@ class LitTableExample extends LitElement {
   @state()
   private _data: Array<Person> = makeData(1_000, 2, 2)
 
-  private tableController = new TableController<typeof _features, Person>(this)
+  private tableController = new TableController<typeof features, Person>(this)
 
   protected render() {
     const table = this.tableController.table(
       {
-        _features,
-        _rowModels: {
-          filteredRowModel: createFilteredRowModel(filterFns),
-          expandedRowModel: createExpandedRowModel(),
-          paginatedRowModel: createPaginatedRowModel(),
-        },
+        features,
         columns,
         data: this._data,
         initialState: {
           pagination: { pageSize: 20, pageIndex: 0 },
+          // rowPinning: { top: ['0'], bottom: ['1'] }, // pin rows on first render
         },
         getSubRows: (row) => row.subRows,
         keepPinnedRows: true,
+        // atoms: { rowPinning: rowPinningAtom }, // preferred: own pinning state with an external atom
+        // state: { rowPinning }, // classic controlled state; pair with onRowPinningChange
+        // onRowPinningChange: setRowPinning,
+        // enableRowPinning: row => row.original.age > 18, // allow pinning only for matching rows; default true
         debugAll: true,
       },
       (state) => ({
@@ -229,18 +239,22 @@ class LitTableExample extends LitElement {
                     ${headerGroup.headers.map(
                       (header) => html`
                         <th colspan="${header.colSpan}">
-                          ${header.isPlaceholder
-                            ? null
-                            : html`
-                                <div>
-                                  ${FlexRender({ header })}
-                                  ${header.column.getCanFilter()
-                                    ? html`<div>
-                                        ${renderFilter(header.column, table)}
-                                      </div>`
-                                    : null}
-                                </div>
-                              `}
+                          ${
+                            header.isPlaceholder
+                              ? null
+                              : html`
+                                  <div>
+                                    ${FlexRender({ header })}
+                                    ${
+                                      header.column.getCanFilter()
+                                        ? html`<div>
+                                            ${renderFilter(header.column, table)}
+                                          </div>`
+                                        : null
+                                    }
+                                  </div>
+                                `
+                          }
                         </th>
                       `,
                     )}
@@ -285,8 +299,8 @@ class LitTableExample extends LitElement {
             &gt;
           </button>
           <button
-            @click="${() => table.setPageIndex(table.getPageCount() - 1)}"
-            ?disabled="${!table.getCanNextPage()}"
+            @click="${() => table.lastPage()}"
+            ?disabled="${!table.getCanLastPage()}"
           >
             &gt;&gt;
           </button>
@@ -326,7 +340,8 @@ class LitTableExample extends LitElement {
           </select>
         </div>
         <div class="spacer-sm"></div>
-        <pre>${JSON.stringify(table.state, null, 2)}</pre>
+        <pre data-testid="table-state">
+${JSON.stringify(table.state, null, 2)}</pre>
       </div>
       <style>
         * {

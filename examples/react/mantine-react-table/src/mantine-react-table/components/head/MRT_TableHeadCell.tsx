@@ -1,28 +1,24 @@
-import clsx from 'clsx'
-
-import { useMemo, useState } from 'react'
-
 import { Flex, TableTh, useDirection } from '@mantine/core'
 import { useHover } from '@mantine/hooks'
-
+import clsx from 'clsx'
+import { useMemo, useState } from 'react'
 import { parseCSSVarId } from '../../utils/style.utils'
 import { parseFromValuesOrFunc } from '../../utils/utils'
 import { MRT_ColumnActionMenu } from '../menus/MRT_ColumnActionMenu'
+import classes from './MRT_TableHeadCell.module.css'
 import { MRT_TableHeadCellFilterContainer } from './MRT_TableHeadCellFilterContainer'
 import { MRT_TableHeadCellFilterLabel } from './MRT_TableHeadCellFilterLabel'
 import { MRT_TableHeadCellGrabHandle } from './MRT_TableHeadCellGrabHandle'
 import { MRT_TableHeadCellResizeHandle } from './MRT_TableHeadCellResizeHandle'
 import { MRT_TableHeadCellSortLabel } from './MRT_TableHeadCellSortLabel'
-
-import classes from './MRT_TableHeadCell.module.css'
+import type { TableThProps } from '@mantine/core'
+import type { CSSProperties, DragEventHandler, ReactNode } from 'react'
 import type {
   MRT_ColumnVirtualizer,
   MRT_Header,
   MRT_RowData,
   MRT_TableInstance,
 } from '../../types'
-import type { TableThProps } from '@mantine/core'
-import type { CSSProperties, DragEventHandler, ReactNode } from 'react'
 
 interface Props<TData extends MRT_RowData> extends TableThProps {
   columnVirtualizer?: MRT_ColumnVirtualizer
@@ -152,15 +148,15 @@ export const MRT_TableHeadCell = <TData extends MRT_RowData>({
       colSpan={header.colSpan}
       data-column-pinned={isColumnPinned || undefined}
       data-dragging-column={isDraggingColumn || undefined}
-      data-first-right-pinned={
-        (isColumnPinned === 'right' &&
-          column.getIsFirstColumn(isColumnPinned)) ||
+      data-first-end-pinned={
+        (isColumnPinned === 'end' && column.getIsFirstColumn(isColumnPinned)) ||
         undefined
       }
       data-hovered-column-target={isHoveredColumn || undefined}
       data-index={renderedHeaderIndex}
-      data-last-left-pinned={
-        (isColumnPinned === 'left' && column.getIsLastColumn(isColumnPinned)) ||
+      data-last-start-pinned={
+        (isColumnPinned === 'start' &&
+          column.getIsLastColumn(isColumnPinned)) ||
         undefined
       }
       data-resizing={
@@ -171,12 +167,12 @@ export const MRT_TableHeadCell = <TData extends MRT_RowData>({
       }
       {...tableCellProps}
       __vars={{
-        '--mrt-table-cell-left':
-          isColumnPinned === 'left'
+        '--mrt-table-cell-start':
+          isColumnPinned === 'start'
             ? `${column.getStart(isColumnPinned)}`
             : undefined,
-        '--mrt-table-cell-right':
-          isColumnPinned === 'right'
+        '--mrt-table-cell-end':
+          isColumnPinned === 'end'
             ? `${column.getAfter(isColumnPinned)}`
             : undefined,
       }}

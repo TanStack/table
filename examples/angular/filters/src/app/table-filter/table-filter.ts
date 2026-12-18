@@ -1,25 +1,8 @@
 import { Component, computed, input } from '@angular/core'
 import { DebouncedInput } from '../debounced-input/debounced-input'
-import type { _features } from '../app'
+import type { Column, Table } from '@tanstack/angular-table'
+import type { features } from '../app'
 import type { Person } from '../makeData'
-import type {
-  CellData,
-  Column,
-  RowData,
-  Table,
-  TableFeatures,
-} from '@tanstack/angular-table'
-
-declare module '@tanstack/angular-table' {
-  // allows us to define custom properties for our columns
-  interface ColumnMeta<
-    TFeatures extends TableFeatures,
-    TData extends RowData,
-    TValue extends CellData = CellData,
-  > {
-    filterVariant?: 'text' | 'range' | 'select'
-  }
-}
 
 @Component({
   selector: 'app-table-filter',
@@ -44,6 +27,28 @@ declare module '@tanstack/angular-table' {
             [value]="columnFilterValue()?.[1] ?? ''"
             placeholder="Max"
             (changeEvent)="changeMaxRangeValue($event)"
+          />
+        </div>
+      }
+      @case ('dateRange') {
+        <div class="filter-row">
+          <input
+            debouncedInput
+            [debounce]="500"
+            type="date"
+            class="filter-input"
+            [attr.aria-label]="column().id + ' min'"
+            [value]="columnFilterValue()?.[0] ?? ''"
+            (changeEvent)="changeMinDateValue($event)"
+          />
+          <input
+            debouncedInput
+            [debounce]="500"
+            type="date"
+            class="filter-input"
+            [attr.aria-label]="column().id + ' max'"
+            [value]="columnFilterValue()?.[1] ?? ''"
+            (changeEvent)="changeMaxDateValue($event)"
           />
         </div>
       }
@@ -80,8 +85,8 @@ declare module '@tanstack/angular-table' {
   imports: [DebouncedInput],
 })
 export class TableFilter {
-  readonly column = input.required<Column<typeof _features, Person>>()
-  readonly table = input.required<Table<typeof _features, Person>>()
+  readonly column = input.required<Column<typeof features, Person>>()
+  readonly table = input.required<Table<typeof features, Person>>()
   readonly filterVariant = computed(
     () => (this.column().columnDef.meta ?? {}).filterVariant,
   )
@@ -90,7 +95,8 @@ export class TableFilter {
   )
 
   readonly sortedUniqueValues = computed(() => {
-    if (this.filterVariant() === 'range') return []
+    const filterVariant = this.filterVariant()
+    if (filterVariant === 'range' || filterVariant === 'dateRange') return []
     const columnId = this.column().id
     return Array.from(
       new Set(
@@ -110,5 +116,14 @@ export class TableFilter {
   readonly changeMaxRangeValue = (event: Event) => {
     const value = (event.target as HTMLInputElement).value
     this.column().setFilterValue((old?: [number, number]) => [old?.[0], value])
+  }
+
+  readonly changeMinDateValue = (event: Event) => {
+    const value = (event.target as HTMLInputElement).value
+    this.column().setFilterValue((old?: [string, string]) => [value, old?.[1]])
+  }
+  readonly changeMaxDateValue = (event: Event) => {
+    const value = (event.target as HTMLInputElement).value
+    this.column().setFilterValue((old?: [string, string]) => [old?.[0], value])
   }
 }

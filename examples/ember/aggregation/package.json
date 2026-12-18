@@ -1,0 +1,58 @@
+{
+  "name": "tanstack-ember-table-example-aggregation",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#app/*": "./app/*",
+    "#config": "./app/config.ts",
+    "#components/*": "./app/components/*",
+    "#services/*": "./app/services/*",
+    "#test-helpers/*": "./tests/helpers/*",
+    "#utils/*": "./app/utils/*"
+  },
+  "exports": {
+    "./tests/*": "./tests/*",
+    "./*": "./app/*"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "serve": "vite preview",
+    "start": "vite",
+    "test:e2e": "PLAYWRIGHT_TEST_DIR=$PWD/tests/e2e playwright test --config ../../../playwright.config.ts",
+    "test:types": "ember-tsc --noEmit"
+  },
+  "dependencies": {
+    "@embroider/macros": "1.21.4",
+    "@embroider/router": "4.1.0",
+    "@faker-js/faker": "^10.6.0",
+    "@glimmer/component": "2.2.1",
+    "@tanstack/ember-table": "^9.3.2",
+    "decorator-transforms": "2.4.0",
+    "ember-source": "7.5.0",
+    "ember-strict-application-resolver": "0.2.0"
+  },
+  "devDependencies": {
+    "@babel/core": "8.1.8",
+    "@babel/plugin-transform-runtime": "8.1.6",
+    "@babel/plugin-transform-typescript": "8.1.8",
+    "@babel/runtime": "8.1.8",
+    "@ember/app-tsconfig": "2.1.0",
+    "@embroider/core": "4.6.11",
+    "@glint/ember-tsc": "1.14.6",
+    "@glint/template": "1.11.2",
+    "@glint/tsserver-plugin": "2.7.19",
+    "@nullvoxpopuli/ember-vite": "2.4.0",
+    "@rolldown/binding-wasm32-wasi": "~1.5.1",
+    "@rollup/plugin-babel": "7.2.1",
+    "babel-plugin-ember-template-compilation": "4.0.2",
+    "typescript": "6.0.3",
+    "vite": "^8.4.4"
+  },
+  "engines": {
+    "node": ">= 24.11"
+  },
+  "ember": {
+    "edition": "octane"
+  }
+}

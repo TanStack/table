@@ -3,13 +3,11 @@ id: row_getCanSelectSubRows
 title: row_getCanSelectSubRows
 ---
 
-# Function: row\_getCanSelectSubRows()
-
 ```ts
 function row_getCanSelectSubRows<TFeatures, TData>(row): boolean;
 ```
 
-Defined in: [features/row-selection/rowSelectionFeature.utils.ts:536](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.utils.ts#L536)
+Defined in: [features/row-selection/rowSelectionFeature.utils.ts:647](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.utils.ts#L647)
 
 Checks whether selecting this row should also select its subRows.
 

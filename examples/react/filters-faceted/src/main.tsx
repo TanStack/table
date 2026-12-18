@@ -1,6 +1,4 @@
-import React from 'react'
-import ReactDOM from 'react-dom/client'
-import './index.css'
+import { useDebouncedCallback } from '@tanstack/react-pacer/debouncer'
 import {
   columnFacetingFeature,
   columnFilteringFeature,
@@ -10,39 +8,44 @@ import {
   createFacetedUniqueValues,
   createFilteredRowModel,
   createPaginatedRowModel,
-  filterFns,
+  filterFn_equalsString,
+  filterFn_inNumberRange,
+  filterFn_includesString,
+  metaHelper,
   rowPaginationFeature,
   tableFeatures,
   useTable,
 } from '@tanstack/react-table'
-import { useDebouncedCallback } from '@tanstack/react-pacer/debouncer'
+import './index.css'
+import React from 'react'
+import ReactDOM from 'react-dom/client'
 import { makeData } from './makeData'
-import type {
-  CellData,
-  Column,
-  RowData,
-  TableFeatures,
-} from '@tanstack/react-table'
+import type { Column } from '@tanstack/react-table'
 import type { Person } from './makeData'
 
-const _features = tableFeatures({
+// allows us to define custom properties for our columns
+interface MyColumnMeta {
+  filterVariant?: 'text' | 'range' | 'select'
+}
+
+const features = tableFeatures({
   columnFacetingFeature,
   columnFilteringFeature,
   rowPaginationFeature,
+  filteredRowModel: createFilteredRowModel(),
+  paginatedRowModel: createPaginatedRowModel(),
+  facetedRowModel: createFacetedRowModel(),
+  facetedMinMaxValues: createFacetedMinMaxValues(),
+  facetedUniqueValues: createFacetedUniqueValues(),
+  filterFns: {
+    includesString: filterFn_includesString,
+    inNumberRange: filterFn_inNumberRange,
+    equalsString: filterFn_equalsString,
+  },
+  columnMeta: metaHelper<MyColumnMeta>(),
 })
 
-const columnHelper = createColumnHelper<typeof _features, Person>()
-
-declare module '@tanstack/react-table' {
-  // allows us to define custom properties for our columns
-  interface ColumnMeta<
-    TFeatures extends TableFeatures,
-    TData extends RowData,
-    TValue extends CellData = CellData,
-  > {
-    filterVariant?: 'text' | 'range' | 'select'
-  }
-}
+const columnHelper = createColumnHelper<typeof features, Person>()
 
 function App() {
   const columns = React.useMemo(
@@ -70,6 +73,7 @@ function App() {
         }),
         columnHelper.accessor('status', {
           header: 'Status',
+          filterFn: 'equalsString', // filterFn string to pick from filterFns
           meta: {
             filterVariant: 'select',
           },
@@ -79,6 +83,8 @@ function App() {
           meta: {
             filterVariant: 'range',
           },
+          filterFn: filterFn_inNumberRange, // or just reference static filterFn from import
+          // you could also write your own custom filter function here
         }),
       ]),
     [],
@@ -86,21 +92,23 @@ function App() {
 
   const [data, setData] = React.useState<Array<Person>>(() => makeData(5_000))
   const refreshData = () => setData(makeData(5_000))
-  const stressTest = () => setData(makeData(200_000))
-  const rerender = React.useReducer(() => ({}), {})[1]
+  const stressTest = () => setData(makeData(1_000_000))
 
   const table = useTable(
     {
-      _features,
-      _rowModels: {
-        filteredRowModel: createFilteredRowModel(filterFns), // client-side filtering
-        paginatedRowModel: createPaginatedRowModel(),
-        facetedRowModel: createFacetedRowModel(), // client-side faceting
-        facetedMinMaxValues: createFacetedMinMaxValues(), // generate min/max values for range filter
-        facetedUniqueValues: createFacetedUniqueValues(), // generate unique values for select filter/autocomplete
-      },
+      features,
       columns,
       data,
+      // Column faceting has no table-level options; configure its row-model factories in `features`.
+      // initialState: { columnFilters: [{ id: 'firstName', value: 'Jane' }] }, // set filters once
+      // atoms: { columnFilters: columnFiltersAtom }, // preferred: own column filters with an external atom
+      // state: { columnFilters }, // classic controlled state; pair with onColumnFiltersChange
+      // onColumnFiltersChange: setColumnFilters,
+      // enableFilters: false, // disable all column and global filtering; default true
+      // enableColumnFilters: false, // disable per-column filters; default true
+      // filterFromLeafRows: true, // keep parents whose descendants match; default filters from parents down
+      // maxLeafRowFilterDepth: 1, // only filter through this nested-row depth; default 100
+      // manualFiltering: true, // pass data that is already filtered, for example from a server
       debugTable: true,
       debugHeaders: true,
       debugColumns: false,
@@ -112,7 +120,7 @@ function App() {
     <div className="demo-root">
       <div>
         <button onClick={() => refreshData()}>Regenerate Data</button>
-        <button onClick={() => stressTest()}>Stress Test (200k rows)</button>
+        <button onClick={() => stressTest()}>Stress Test (1M rows)</button>
       </div>
       <table>
         <thead>
@@ -159,7 +167,7 @@ function App() {
       <div className="controls">
         <button
           className="demo-button demo-button-sm"
-          onClick={() => table.setPageIndex(0)}
+          onClick={() => table.firstPage()}
           disabled={!table.getCanPreviousPage()}
         >
           {'<<'}
@@ -180,8 +188,8 @@ function App() {
         </button>
         <button
           className="demo-button demo-button-sm"
-          onClick={() => table.setPageIndex(table.getPageCount() - 1)}
-          disabled={!table.getCanNextPage()}
+          onClick={() => table.lastPage()}
+          disabled={!table.getCanLastPage()}
         >
           {'>>'}
         </button>
@@ -196,7 +204,7 @@ function App() {
           | Go to page:
           <input
             type="number"
-            defaultValue={table.state.pagination.pageIndex + 1}
+            value={table.state.pagination.pageIndex + 1}
             onChange={(e) => {
               const page = e.target.value ? Number(e.target.value) - 1 : 0
               table.setPageIndex(page)
@@ -220,15 +228,15 @@ function App() {
       <div>
         {table.getPrePaginatedRowModel().rows.length.toLocaleString()} Rows
       </div>
-      <div>
-        <button onClick={rerender}>Force Rerender</button>
-      </div>
-      <pre>{JSON.stringify(table.state, null, 2)}</pre>
+      <div></div>
+      <pre data-testid="table-state">
+        {JSON.stringify(table.state, null, 2)}
+      </pre>
     </div>
   )
 }
 
-function Filter({ column }: { column: Column<typeof _features, Person> }) {
+function Filter({ column }: { column: Column<typeof features, Person> }) {
   const { filterVariant } = column.columnDef.meta ?? {}
 
   const columnFilterValue = column.getFilterValue()

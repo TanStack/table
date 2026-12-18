@@ -1,29 +1,46 @@
-import { customElement, state } from 'lit/decorators.js'
-import { LitElement, html } from 'lit'
-import { repeat } from 'lit/directives/repeat.js'
 import {
   FlexRender,
   TableController,
   createSortedRowModel,
   rowSortingFeature,
-  sortFns,
+  sortFn_alphanumeric,
+  sortFn_datetime,
+  sortFn_text,
   tableFeatures,
 } from '@tanstack/lit-table'
+import { LitElement, html } from 'lit'
+import { customElement, state } from 'lit/decorators.js'
+import { repeat } from 'lit/directives/repeat.js'
 import { Person, makeData } from './makeData'
 import type { ColumnDef, SortFn } from '@tanstack/lit-table'
 
-const _features = tableFeatures({
+const features = tableFeatures({
   rowSortingFeature,
+  sortedRowModel: createSortedRowModel(),
+  sortFns: {
+    alphanumeric: sortFn_alphanumeric,
+    datetime: sortFn_datetime,
+    text: sortFn_text,
+  },
 })
 
-const sortStatusFn: SortFn<any, any> = (rowA, rowB, _columnId) => {
+const sortStatusFn: SortFn<typeof features, Person> = (
+  rowA,
+  rowB,
+  _columnId,
+) => {
   const statusA = rowA.original.status
   const statusB = rowB.original.status
   const statusOrder = ['single', 'complicated', 'relationship']
   return statusOrder.indexOf(statusA) - statusOrder.indexOf(statusB)
 }
 
-const columns: Array<ColumnDef<typeof _features, Person>> = [
+const columns: Array<ColumnDef<typeof features, Person>> = [
+  {
+    id: 'rowNumber',
+    header: '#',
+    cell: ({ row }) => row.getDisplayIndex() + 1,
+  },
   {
     accessorKey: 'firstName',
     cell: (info) => info.getValue(),
@@ -36,6 +53,11 @@ const columns: Array<ColumnDef<typeof _features, Person>> = [
     header: () => html`<span>Last Name</span>`,
     sortUndefined: 'last', // force undefined values to the end
     sortDescFirst: false, // first sort order will be ascending (nullable values can mess up auto detection of sort order)
+  },
+  {
+    accessorKey: 'email',
+    header: 'Email',
+    sortFn: 'alphanumeric',
   },
   {
     accessorKey: 'age',
@@ -74,17 +96,27 @@ class LitTableExample extends LitElement {
   @state()
   private _data: Array<Person> = makeData(1_000)
 
-  private tableController = new TableController<typeof _features, Person>(this)
+  private tableController = new TableController<typeof features, Person>(this)
 
   protected render() {
     const table = this.tableController.table(
       {
-        _features,
-        _rowModels: {
-          sortedRowModel: createSortedRowModel(sortFns),
-        },
+        features,
         columns,
         data: this._data,
+        // initialState: { sorting: [{ id: 'firstName', desc: false }] }, // set the initial sort once
+        // atoms: { sorting: sortingAtom }, // preferred: own sorting state with an external atom
+        // state: { sorting }, // classic controlled state; pair with onSortingChange
+        // onSortingChange: setSorting,
+        // enableSorting: false, // disable sorting for every column; default true
+        // sortDescFirst: true, // start every sort cycle with descending order; inferred by column data by default
+        // enableSortingRemoval: false, // keep a sorted column sorted when toggling; default true
+        // enableMultiSort: false, // disable Shift-click multi-sorting; default true
+        // enableMultiRemove: false, // prevent a multi-sort toggle from removing a sorted column; default true
+        // isMultiSortEvent: () => true, // make every sort interaction a multi-sort; default requires Shift
+        // maxMultiSortColCount: 3, // limit multi-sorting to three columns; default Infinity
+        // manualSorting: true, // pass data that is already sorted, for example from a server
+        // autoResetPageIndex: false, // with pagination, keep the current page when sorting changes; default true
       },
       (state) => ({ sorting: state.sorting }),
     )
@@ -100,10 +132,10 @@ class LitTableExample extends LitElement {
         </button>
         <button
           @click=${() => {
-            this._data = makeData(500_000)
+            this._data = makeData(1_000_000)
           }}
         >
-          Stress Test (500k rows)
+          Stress Test (1M rows)
         </button>
       </div>
       <table>
@@ -116,26 +148,41 @@ class LitTableExample extends LitElement {
                 ${headerGroup.headers.map(
                   (header) => html`
                     <th colspan="${header.colSpan}">
-                      ${header.isPlaceholder
-                        ? null
-                        : html`<div
-                            title=${header.column.getCanSort()
-                              ? header.column.getNextSortingOrder() === 'asc'
-                                ? 'Sort ascending'
-                                : header.column.getNextSortingOrder() === 'desc'
-                                  ? 'Sort descending'
-                                  : 'Clear sort'
-                              : undefined}
-                            @click="${header.column.getToggleSortingHandler()}"
-                            style="cursor: ${header.column.getCanSort()
-                              ? 'pointer'
-                              : 'not-allowed'}"
-                          >
-                            ${FlexRender({ header })}
-                            ${{ asc: ' 🔼', desc: ' 🔽' }[
-                              header.column.getIsSorted() as string
-                            ] ?? null}
-                          </div>`}
+                      ${
+                        header.isPlaceholder
+                          ? null
+                          : html`<div
+                              class="${
+                                header.column.getCanSort()
+                                  ? 'sortable-header'
+                                  : ''
+                              }"
+                              title=${
+                                header.column.getCanSort()
+                                  ? header.column.getNextSortingOrder() ===
+                                    'asc'
+                                    ? 'Sort ascending'
+                                    : header.column.getNextSortingOrder() ===
+                                        'desc'
+                                      ? 'Sort descending'
+                                      : 'Clear sort'
+                                  : undefined
+                              }
+                              @click="${header.column.getToggleSortingHandler()}"
+                              style="cursor: ${
+                                header.column.getCanSort()
+                                  ? 'pointer'
+                                  : 'not-allowed'
+                              }"
+                            >
+                              ${FlexRender({ header })}
+                              ${
+                                { asc: ' 🔼', desc: ' 🔽' }[
+                                  header.column.getIsSorted() as string
+                                ] ?? null
+                              }
+                            </div>`
+                      }
                     </th>
                   `,
                 )}
@@ -158,7 +205,9 @@ class LitTableExample extends LitElement {
             )}
         </tbody>
       </table>
-      <pre>${JSON.stringify(table.state, null, 2)}</pre>
+      <div>${table.getRowModel().rows.length.toLocaleString()} Rows</div>
+      <pre data-testid="table-state">
+${JSON.stringify(table.state, null, 2)}</pre>
       <style>
         * {
           font-family: sans-serif;

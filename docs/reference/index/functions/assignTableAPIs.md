@@ -3,16 +3,14 @@ id: assignTableAPIs
 title: assignTableAPIs
 ---
 
-# Function: assignTableAPIs()
-
 ```ts
 function assignTableAPIs<TFeatures, TData, TDeps, TDepArgs>(
-   feature, 
-   table, 
+   feature,
+   table,
    apis): void;
 ```
 
-Defined in: [utils.ts:340](https://github.com/TanStack/table/blob/main/packages/table-core/src/utils.ts#L340)
+Defined in: [utils.ts:542](https://github.com/TanStack/table/blob/main/packages/table-core/src/utils.ts#L542)
 
 Assigns Table API methods directly to the table instance.
 Unlike row/cell/column/header, the table is a singleton so methods are assigned directly.
@@ -43,7 +41,7 @@ keyof `TFeatures` & `string`
 
 ### table
 
-[`Table_Internal`](../type-aliases/Table_Internal.md)\<`TFeatures`, `TData`\>
+[`Table_Internal`](../interfaces/Table_Internal.md)\<`TFeatures`, `TData`\>
 
 ### apis
 

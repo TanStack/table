@@ -1,18 +1,18 @@
-import { useMemo, useReducer, useState } from 'preact/hooks'
-import { render } from 'preact'
 import {
   columnSizingFeature,
   createColumnHelper,
   tableFeatures,
   useTable,
 } from '@tanstack/preact-table'
+import { render } from 'preact'
+import { useMemo, useState } from 'preact/hooks'
 import { makeData } from './makeData'
 import type { Person } from './makeData'
 import './index.css'
 
-const _features = tableFeatures({ columnSizingFeature })
+const features = tableFeatures({ columnSizingFeature })
 
-const columnHelper = createColumnHelper<typeof _features, Person>()
+const columnHelper = createColumnHelper<typeof features, Person>()
 
 // This is not the Column Resizing Example, this is a simplified version that just sets static column sizes
 function App() {
@@ -59,14 +59,16 @@ function App() {
     [],
   )
 
-  const rerender = useReducer(() => ({}), {})[1]
-
   const table = useTable(
     {
-      _features,
-      _rowModels: {},
+      features,
       columns,
       data,
+      // defaultColumn: { size: 150, minSize: 50, maxSize: 500 }, // set sizing defaults for every column
+      // initialState: { columnSizing: { firstName: 200 } }, // set column sizes on first render
+      // atoms: { columnSizing: columnSizingAtom }, // preferred: own sizing state with an external atom
+      // state: { columnSizing }, // classic controlled state; pair with onColumnSizingChange
+      // onColumnSizingChange: setColumnSizing,
       debugTable: true,
       debugHeaders: true,
       debugColumns: true,
@@ -90,7 +92,7 @@ function App() {
               <input
                 type="number"
                 value={column.getSize()}
-                onChange={(e) => {
+                onInput={(e) => {
                   // Don't actually do this to resize columns. This is just for demonstration purposes.
                   // See the Column Resizing Example for how to do this with dedicated resizing APIs efficiently.
                   table.setColumnSizing({
@@ -110,7 +112,7 @@ function App() {
       <div className="scroll-container">
         <table
           style={{
-            width: table.getCenterTotalSize(),
+            width: `${table.getCenterTotalSize()}px`,
           }}
         >
           <thead>
@@ -121,7 +123,7 @@ function App() {
                     key={header.id}
                     colSpan={header.colSpan}
                     style={{
-                      width: header.getSize(),
+                      width: `${header.getSize()}px`,
                     }}
                   >
                     {header.isPlaceholder ? null : (
@@ -140,7 +142,7 @@ function App() {
                   <td
                     key={cell.id}
                     style={{
-                      width: cell.column.getSize(),
+                      width: `${cell.column.getSize()}px`,
                     }}
                   >
                     <table.FlexRender cell={cell} />
@@ -157,7 +159,7 @@ function App() {
         <div
           className="divTable"
           style={{
-            width: table.getTotalSize(),
+            width: `${table.getTotalSize()}px`,
           }}
         >
           <div className="thead">
@@ -168,7 +170,7 @@ function App() {
                     key={header.id}
                     className="th"
                     style={{
-                      width: header.getSize(),
+                      width: `${header.getSize()}px`,
                     }}
                   >
                     {header.isPlaceholder ? null : (
@@ -188,7 +190,7 @@ function App() {
                     key={cell.id}
                     className="td"
                     style={{
-                      width: cell.column.getSize(),
+                      width: `${cell.column.getSize()}px`,
                     }}
                   >
                     <table.FlexRender cell={cell} />
@@ -205,7 +207,7 @@ function App() {
         <div
           className="divTable"
           style={{
-            width: table.getTotalSize(),
+            width: `${table.getTotalSize()}px`,
           }}
         >
           <div className="thead">
@@ -223,8 +225,8 @@ function App() {
                     className="th"
                     style={{
                       position: 'absolute',
-                      left: header.getStart(),
-                      width: header.getSize(),
+                      left: `${header.getStart()}px`,
+                      width: `${header.getSize()}px`,
                     }}
                   >
                     {header.isPlaceholder ? null : (
@@ -251,8 +253,8 @@ function App() {
                     className="td"
                     style={{
                       position: 'absolute',
-                      left: cell.column.getStart(),
-                      width: cell.column.getSize(),
+                      left: `${cell.column.getStart()}px`,
+                      width: `${cell.column.getSize()}px`,
                     }}
                   >
                     <table.FlexRender cell={cell} />
@@ -264,10 +266,9 @@ function App() {
         </div>
       </div>
       <div className="spacer-md" />
-      <button onClick={() => rerender(0)} className="demo-button">
-        Rerender
-      </button>
-      <pre>{JSON.stringify(table.state, null, 2)}</pre>
+      <pre data-testid="table-state">
+        {JSON.stringify(table.state, null, 2)}
+      </pre>
     </div>
   )
 }

@@ -1,60 +1,16 @@
 <script lang="ts">
   import {
     FlexRender,
-    columnFilteringFeature,
     createColumnHelper,
-    createFilteredRowModel,
-    createPaginatedRowModel,
-    createSortedRowModel,
     createTable,
-    filterFns,
-    globalFilteringFeature,
-    rowPaginationFeature,
-    rowSortingFeature,
-    sortFns,
-    tableFeatures,
   } from '@tanstack/svelte-table'
-  import { compareItems, rankItem } from '@tanstack/match-sorter-utils'
   import DebouncedInput from './DebouncedInput.svelte'
   import './index.css'
+  import { features } from './features'
   import { makeData, type Person } from './makeData'
-  import type { Column, FilterFn, SortFn } from '@tanstack/svelte-table'
+  import type { Column } from '@tanstack/svelte-table'
 
-  const _features = tableFeatures({
-    columnFilteringFeature,
-    globalFilteringFeature,
-    rowSortingFeature,
-    rowPaginationFeature,
-  })
-
-  const columnHelper = createColumnHelper<typeof _features, Person>()
-
-  const fuzzyFilter: FilterFn<typeof _features, Person> = (
-    row,
-    columnId,
-    value,
-    addMeta,
-  ) => {
-    const itemRank = rankItem(row.getValue(columnId), value)
-    addMeta?.({ itemRank })
-    return itemRank.passed
-  }
-
-  const fuzzySort: SortFn<typeof _features, Person> = (
-    rowA,
-    rowB,
-    columnId,
-  ) => {
-    let dir = 0
-    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-    if (rowA.columnFiltersMeta[columnId]) {
-      dir = compareItems(
-        rowA.columnFiltersMeta[columnId].itemRank!,
-        rowB.columnFiltersMeta[columnId].itemRank!,
-      )
-    }
-    return dir === 0 ? sortFns.alphanumeric(rowA, rowB, columnId) : dir
-  }
+  const columnHelper = createColumnHelper<typeof features, Person>()
 
   const columns = columnHelper.columns([
     columnHelper.accessor('id', {
@@ -75,42 +31,48 @@
       header: 'Full Name',
       cell: (info) => info.getValue(),
       filterFn: 'fuzzy',
-      sortFn: fuzzySort,
+      sortFn: 'fuzzy',
     }),
   ])
 
   let data = $state<Array<Person>>(makeData(1_000))
-  const refreshData = () => { data = makeData(1_000) }
-  const stressTest = () => { data = makeData(200_000) }
+  const refreshData = () => {
+    data = makeData(1_000)
+  }
+  const stressTest = () => {
+    data = makeData(1_000_000)
+  }
 
-  const table = createTable(
-    {
-      _features,
-      _rowModels: {
-        filteredRowModel: createFilteredRowModel({
-          ...filterFns,
-          fuzzy: fuzzyFilter,
-        }),
-        paginatedRowModel: createPaginatedRowModel(),
-        sortedRowModel: createSortedRowModel(sortFns),
-      },
-      columns,
-      get data() {
-        return data
-      },
-      globalFilterFn: 'fuzzy',
-      debugTable: true,
-      debugHeaders: true,
-      debugColumns: false,
+  const table = createTable({
+    features,
+    columns,
+    get data() {
+      return data
     },
-    (state) => state,
-  )
+    globalFilterFn: 'fuzzy',
+    // initialState: { columnFilters: [{ id: 'firstName', value: 'Jane' }], globalFilter: 'Jane' }, // set filters once
+    // atoms: { columnFilters: columnFiltersAtom, globalFilter: globalFilterAtom }, // preferred external ownership
+    // state: { columnFilters, globalFilter }, // classic controlled state; pair with the callbacks below
+    // onColumnFiltersChange: setColumnFilters,
+    // onGlobalFilterChange: setGlobalFilter,
+    // enableFilters: false, // disable all column and global filtering; default true
+    // enableColumnFilters: false, // disable per-column filters; default true
+    // filterFromLeafRows: true, // keep parents whose descendants match; default filters from parents down
+    // maxLeafRowFilterDepth: 1, // only filter through this nested-row depth; default 100
+    // manualFiltering: true, // pass data that is already filtered, for example from a server
+    // enableGlobalFilter: false, // disable the global filter input; default true
+    // getColumnCanGlobalFilter: column => column.id !== 'status', // opt a column out of global filtering
+    debugTable: true,
+    debugHeaders: true,
+    debugColumns: false,
+  })
+  const pagination = $derived(table.atoms.pagination.get())
+  const globalFilter = $derived(table.atoms.globalFilter.get())
 
   $effect(() => {
-    if (table.state.columnFilters[0]?.id === 'fullName') {
-      if (table.state.sorting[0]?.id !== 'fullName') {
-        table.setSorting([{ id: 'fullName', desc: false
-        }])
+    if (table.atoms.columnFilters.get()[0]?.id === 'fullName') {
+      if (table.atoms.sorting.get()[0]?.id !== 'fullName') {
+        table.setSorting([{ id: 'fullName', desc: false }])
       }
     }
   })
@@ -119,11 +81,11 @@
 <div class="demo-root">
   <div>
     <button onclick={() => refreshData()}>Regenerate Data</button>
-    <button onclick={() => stressTest()}>Stress Test (200k rows)</button>
+    <button onclick={() => stressTest()}>Stress Test (1M rows)</button>
   </div>
   <div>
     <DebouncedInput
-      value={(table.state.globalFilter ?? '') as string}
+      value={(globalFilter ?? '') as string}
       onchange={(value) => table.setGlobalFilter(String(value))}
       class="summary-panel"
       placeholder="Search all columns..."
@@ -132,16 +94,13 @@
   <div class="spacer-sm"></div>
   <table>
     <thead>
-      {#each table.getHeaderGroups() as headerGroup (headerGroup.id)
-      }
+      {#each table.getHeaderGroups() as headerGroup (headerGroup.id)}
         <tr>
           {#each headerGroup.headers as header (header.id)}
             <th colSpan={header.colSpan}>
               {#if !header.isPlaceholder}
                 <div
-                  class={header.column.getCanSort()
-                    ? 'sortable-header'
-                    : ''}
+                  class={header.column.getCanSort() ? 'sortable-header' : ''}
                   role="button"
                   tabindex="0"
                   onclick={header.column.getToggleSortingHandler()}
@@ -151,7 +110,7 @@
                     }
                   }}
                 >
-                  <FlexRender header={header} />
+                  <FlexRender {header} />
                   {#if header.column.getIsSorted() === 'asc'}
                     {' '}🔼
                   {:else if header.column.getIsSorted() === 'desc'}
@@ -180,7 +139,7 @@
         <tr>
           {#each row.getAllCells() as cell (cell.id)}
             <td>
-              <FlexRender cell={cell} />
+              <FlexRender {cell} />
             </td>
           {/each}
         </tr>
@@ -191,8 +150,7 @@
   <div class="controls">
     <button
       class="demo-button demo-button-sm"
-      onclick={() => table.setPageIndex(0)
-      }
+      onclick={() => table.setPageIndex(0)}
       disabled={!table.getCanPreviousPage()}
     >
       {'<<'}
@@ -213,15 +171,15 @@
     </button>
     <button
       class="demo-button demo-button-sm"
-      onclick={() => table.setPageIndex(table.getPageCount() - 1)}
-      disabled={!table.getCanNextPage()}
+      onclick={() => table.lastPage()}
+      disabled={!table.getCanLastPage()}
     >
       {'>>'}
     </button>
     <span class="inline-controls">
       <div>Page</div>
       <strong>
-        {(table.state.pagination.pageIndex + 1).toLocaleString()} of{' '}
+        {(pagination.pageIndex + 1).toLocaleString()} of{' '}
         {table.getPageCount().toLocaleString()}
       </strong>
     </span>
@@ -229,7 +187,7 @@
       | Go to page:
       <input
         type="number"
-        value={table.state.pagination.pageIndex + 1}
+        value={pagination.pageIndex + 1}
         oninput={(e) => {
           const page = e.currentTarget.value
             ? Number(e.currentTarget.value) - 1
@@ -240,7 +198,7 @@
       />
     </span>
     <select
-      value={table.state.pagination.pageSize}
+      value={pagination.pageSize}
       onchange={(e) => table.setPageSize(Number(e.currentTarget.value))}
     >
       {#each [10, 20, 30, 40, 50] as pageSize}
@@ -249,5 +207,9 @@
     </select>
   </div>
   <div>{table.getPrePaginatedRowModel().rows.length.toLocaleString()} Rows</div>
-  <pre>{JSON.stringify(table.state, null, 2)}</pre>
+  <pre data-testid="table-state">{JSON.stringify(
+      table.store.get(),
+      null,
+      2,
+    )}</pre>
 </div>

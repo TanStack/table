@@ -1,6 +1,9 @@
 import { faker } from '@faker-js/faker'
+import { compareItems, rankItem } from '@tanstack/match-sorter-utils'
 import {
-  aggregationFns,
+  aggregationFn_mean,
+  aggregationFn_median,
+  aggregationFn_sum,
   createExpandedRowModel,
   createFacetedMinMaxValues,
   createFacetedRowModel,
@@ -10,77 +13,55 @@ import {
   createPaginatedRowModel,
   createSortedRowModel,
   createTableHook,
-  filterFns,
-  sortFns,
+  filterFn_inNumberRange,
+  filterFn_includesString,
+  metaHelper,
+  sortFn_alphanumeric,
+  sortFn_text,
   stockFeatures,
+  tableFeatures,
 } from '@tanstack/solid-table'
 import { useTanStackTableDevtools } from '@tanstack/solid-table-devtools'
-import { compareItems, rankItem } from '@tanstack/match-sorter-utils'
 import {
   For,
   createEffect,
   createMemo,
   createSignal,
   onCleanup,
+  splitProps,
 } from 'solid-js'
 import { makeData } from './makeData'
-import type { JSX } from 'solid-js'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
-import type { Person } from './makeData'
 import type {
   Cell,
-  CellData,
   Column,
   FilterFn,
   Header,
   Row,
-  RowData,
   SortFn,
   TableFeatures,
 } from '@tanstack/solid-table'
+import type { JSX } from 'solid-js'
+import type { Person } from './makeData'
 
-declare module '@tanstack/solid-table' {
-  interface ColumnMeta<
-    TFeatures extends TableFeatures,
-    TData extends RowData,
-    TValue extends CellData = CellData,
-  > {
-    filterVariant?: 'text' | 'range' | 'select'
-  }
-  interface FilterFns {
-    fuzzy: FilterFn<typeof stockFeatures, Person>
-  }
-  interface FilterMeta {
-    itemRank?: RankingInfo
-  }
+interface FuzzyFilterMeta {
+  itemRank?: RankingInfo
 }
 
-const { createAppTable, createAppColumnHelper } = createTableHook({
-  _features: stockFeatures,
-  _rowModels: {
-    expandedRowModel: createExpandedRowModel(),
-    filteredRowModel: createFilteredRowModel({
-      ...filterFns,
-      fuzzy: (row, columnId, value, addMeta) => {
-        const itemRank = rankItem(row.getValue(columnId), value)
-        addMeta?.({ itemRank })
-        return itemRank.passed
-      },
-    }),
-    facetedRowModel: createFacetedRowModel(),
-    facetedMinMaxValues: createFacetedMinMaxValues(),
-    facetedUniqueValues: createFacetedUniqueValues(),
-    groupedRowModel: createGroupedRowModel(aggregationFns),
-    paginatedRowModel: createPaginatedRowModel(),
-    sortedRowModel: createSortedRowModel(sortFns),
-  },
-})
+type FuzzyFeatures = TableFeatures & { filterMeta: FuzzyFilterMeta }
 
-const fuzzySort: SortFn<typeof stockFeatures, Person> = (
-  rowA,
-  rowB,
+const fuzzyFilterFn: FilterFn<FuzzyFeatures, any> = (
+  row,
   columnId,
+  value,
+  addMeta,
 ) => {
+  const itemRank = rankItem(row.getValue(columnId), value)
+  addMeta?.({ itemRank })
+  return itemRank.passed
+}
+
+const fuzzySortFn: SortFn<FuzzyFeatures, any> = (rowA, rowB, columnId) => {
   let dir = 0
   if (rowA.columnFiltersMeta[columnId]) {
     dir = compareItems(
@@ -88,10 +69,47 @@ const fuzzySort: SortFn<typeof stockFeatures, Person> = (
       rowB.columnFiltersMeta[columnId].itemRank!,
     )
   }
-  return dir === 0 ? sortFns.alphanumeric(rowA, rowB, columnId) : dir
+  return dir === 0 ? sortFn_alphanumeric(rowA, rowB, columnId) : dir
 }
 
-const sortStatusFn: SortFn<typeof stockFeatures, Person> = (rowA, rowB) => {
+interface MyColumnMeta {
+  filterVariant?: 'text' | 'range' | 'select'
+}
+
+const features = tableFeatures({
+  ...stockFeatures,
+  columnMeta: metaHelper<MyColumnMeta>(),
+  filterMeta: metaHelper<FuzzyFilterMeta>(),
+  expandedRowModel: createExpandedRowModel(),
+  filteredRowModel: createFilteredRowModel(),
+  facetedRowModel: createFacetedRowModel(),
+  facetedMinMaxValues: createFacetedMinMaxValues(),
+  facetedUniqueValues: createFacetedUniqueValues(),
+  groupedRowModel: createGroupedRowModel(),
+  paginatedRowModel: createPaginatedRowModel(),
+  sortedRowModel: createSortedRowModel(),
+  filterFns: {
+    includesString: filterFn_includesString,
+    inNumberRange: filterFn_inNumberRange,
+    fuzzy: fuzzyFilterFn,
+  },
+  sortFns: {
+    alphanumeric: sortFn_alphanumeric,
+    text: sortFn_text,
+    fuzzy: fuzzySortFn,
+  },
+  aggregationFns: {
+    mean: aggregationFn_mean,
+    median: aggregationFn_median,
+    sum: aggregationFn_sum,
+  },
+})
+
+const { createAppTable, createAppColumnHelper } = createTableHook({
+  features,
+})
+
+const sortStatusFn: SortFn<typeof features, Person> = (rowA, rowB) => {
   const statusOrder = ['single', 'complicated', 'relationship']
   return (
     statusOrder.indexOf(rowA.original.status) -
@@ -100,13 +118,13 @@ const sortStatusFn: SortFn<typeof stockFeatures, Person> = (rowA, rowB) => {
 }
 
 const getCommonPinningStyles = (
-  column: Column<typeof stockFeatures, Person>,
+  column: Column<typeof features, Person>,
 ): JSX.CSSProperties => {
   const isPinned = column.getIsPinned()
   const isLastLeftPinnedColumn =
-    isPinned === 'left' && column.getIsLastColumn('left')
+    isPinned === 'start' && column.getIsLastColumn('start')
   const isFirstRightPinnedColumn =
-    isPinned === 'right' && column.getIsFirstColumn('right')
+    isPinned === 'end' && column.getIsFirstColumn('end')
 
   return {
     'box-shadow': isLastLeftPinnedColumn
@@ -114,8 +132,10 @@ const getCommonPinningStyles = (
       : isFirstRightPinnedColumn
         ? '4px 0 4px -4px gray inset'
         : undefined,
-    left: isPinned === 'left' ? `${column.getStart('left')}px` : undefined,
-    right: isPinned === 'right' ? `${column.getAfter('right')}px` : undefined,
+    'inset-inline-start':
+      isPinned === 'start' ? `${column.getStart('start')}px` : undefined,
+    'inset-inline-end':
+      isPinned === 'end' ? `${column.getAfter('end')}px` : undefined,
     opacity: isPinned ? 0.97 : 1,
     position: isPinned ? 'sticky' : 'relative',
     'z-index': isPinned ? 1 : 0,
@@ -145,6 +165,7 @@ function DebouncedInput(
   } & Omit<JSX.InputHTMLAttributes<HTMLInputElement>, 'onChange' | 'value'>,
 ) {
   const [value, setValue] = createSignal(props.value)
+  const [, rest] = splitProps(props, ['value', 'onChange', 'debounce'])
 
   createEffect(() => {
     setValue(props.value)
@@ -161,14 +182,14 @@ function DebouncedInput(
 
   return (
     <input
-      {...props}
+      {...rest}
       value={value()}
       onInput={(e) => setValue(e.currentTarget.value)}
     />
   )
 }
 
-function Filter(props: { column: Column<typeof stockFeatures, Person> }) {
+function Filter(props: { column: Column<typeof features, Person> }) {
   const filterVariant = () => props.column.columnDef.meta?.filterVariant
   const sortedUniqueValues = createMemo(() =>
     filterVariant() === 'range'
@@ -260,7 +281,7 @@ function Filter(props: { column: Column<typeof stockFeatures, Person> }) {
 type AppTable = ReturnType<typeof createAppTable<Person>>
 
 function TableHeader(props: {
-  header: Header<typeof stockFeatures, Person, unknown>
+  header: Header<typeof features, Person, unknown>
   table: AppTable
 }) {
   const column = () => props.header.column
@@ -279,10 +300,10 @@ function TableHeader(props: {
               <div class="header-controls">
                 {column().getCanPin() ? (
                   <span class="pin-actions">
-                    {column().getIsPinned() !== 'left' ? (
+                    {column().getIsPinned() !== 'start' ? (
                       <button
                         class="pin-button"
-                        onClick={() => column().pin('left')}
+                        onClick={() => column().pin('start')}
                       >
                         {'<'}
                       </button>
@@ -295,10 +316,10 @@ function TableHeader(props: {
                         x
                       </button>
                     ) : null}
-                    {column().getIsPinned() !== 'right' ? (
+                    {column().getIsPinned() !== 'end' ? (
                       <button
                         class="pin-button"
-                        onClick={() => column().pin('right')}
+                        onClick={() => column().pin('end')}
                       >
                         {'>'}
                       </button>
@@ -352,11 +373,11 @@ function TableHeader(props: {
 }
 
 function TableCell(props: {
-  cell: Cell<typeof stockFeatures, Person, unknown>
+  cell: Cell<typeof features, Person, unknown>
   table: AppTable
 }) {
   const className = () => {
-    const groupingActive = props.table.state().grouping.length > 0
+    const groupingActive = props.table.atoms.grouping.get().length > 0
     const hasAggregation = !!props.cell.column.columnDef.aggregationFn
     return !groupingActive
       ? undefined
@@ -396,7 +417,7 @@ function TableCell(props: {
 }
 
 function PinnedRow(props: {
-  row: Row<typeof stockFeatures, Person>
+  row: Row<typeof features, Person>
   table: AppTable
 }) {
   const bottomRows = () => props.table.getBottomRows()
@@ -449,7 +470,7 @@ const columns = columnHelper.columns([
           checked={row.getIsSelected()}
           disabled={!row.getCanSelect()}
           indeterminate={row.getIsSomeSelected()}
-          onChange={row.getToggleSelectedHandler()}
+          onClick={row.getToggleSelectedHandler()}
         />{' '}
         <button
           class="pin-button"
@@ -465,12 +486,15 @@ const columns = columnHelper.columns([
     size: 200,
     header: 'First Name',
     filterFn: 'fuzzy',
-    sortFn: fuzzySort,
+    sortFn: 'fuzzy',
     meta: { filterVariant: 'text' },
     getGroupingValue: (row) => `${row.firstName} ${row.lastName}`,
     cell: ({ row, getValue }) => (
       <div style={{ 'padding-left': `${row.depth * 1.5}rem` }}>
-        {row.getCanExpand() ? (
+        {/* On a grouped row the grouped-cell wrapper already renders the
+            expander, so don't render a second one here. This expander is only
+            for expanding nested sub-rows. */}
+        {row.getIsGrouped() ? null : row.getCanExpand() ? (
           <button
             onClick={row.getToggleExpandedHandler()}
             style={{ cursor: 'pointer', 'margin-right': '0.25rem' }}
@@ -528,35 +552,31 @@ const columns = columnHelper.columns([
 
 function App() {
   const [data, setData] = createSignal(makeData(1_000))
-  const [, setRenderTick] = createSignal({})
 
-  const table = createAppTable(
-    {
-      key: 'kitchen-sink', // needed for devtools
-      columns,
-      get data() {
-        return data()
-      },
-      getSubRows: (row) => row.subRows,
-      globalFilterFn: 'fuzzy',
-      columnResizeMode: 'onChange',
-      defaultColumn: { minSize: 200, maxSize: 800 },
-      initialState: {
-        columnOrder: columns.map((c) => c.id!),
-        columnPinning: { left: ['select'], right: [] },
-        pagination: { pageIndex: 0, pageSize: 20 },
-      },
-      keepPinnedRows: true,
-      debugTable: true,
+  const table = createAppTable({
+    key: 'kitchen-sink', // needed for devtools
+    columns,
+    get data() {
+      return data()
     },
-    (state) => state,
-  )
+    getSubRows: (row) => row.subRows,
+    globalFilterFn: 'fuzzy',
+    columnResizeMode: 'onChange',
+    defaultColumn: { minSize: 200, maxSize: 800 },
+    initialState: {
+      columnOrder: columns.map((c) => c.id!),
+      columnPinning: { start: ['select'], end: [] },
+      pagination: { pageIndex: 0, pageSize: 20 },
+    },
+    keepPinnedRows: true,
+    debugTable: true,
+  })
 
   useTanStackTableDevtools(table)
 
   const columnSizeVars = createMemo(() => {
-    void table.state().columnResizing
-    void table.state().columnSizing
+    void table.atoms.columnResizing.get()
+    void table.atoms.columnSizing.get()
     const colSizes: Record<string, number> = {}
     for (const header of table.getFlatHeaders()) {
       colSizes[`--header-${header.id}-size`] = header.getSize()
@@ -581,7 +601,7 @@ function App() {
       <div class="toolbar">
         <div class="toolbar-row">
           <DebouncedInput
-            value={(table.state().globalFilter ?? '') as string}
+            value={(table.atoms.globalFilter.get() ?? '') as string}
             onChange={(value) => table.setGlobalFilter(String(value))}
             class="global-filter-input"
             placeholder="Fuzzy search all columns..."
@@ -608,12 +628,6 @@ function App() {
           </button>
           <button onClick={shuffleColumns} class="demo-button demo-button-sm">
             Shuffle Columns
-          </button>
-          <button
-            onClick={() => setRenderTick({})}
-            class="demo-button demo-button-sm"
-          >
-            Force Rerender
           </button>
           <span class="nowrap">
             {table.getSelectedRowModel().flatRows.length.toLocaleString()} of{' '}
@@ -710,15 +724,15 @@ function App() {
         </button>
         <button
           class="demo-button demo-button-sm"
-          onClick={() => table.setPageIndex(table.getPageCount() - 1)}
-          disabled={!table.getCanNextPage()}
+          onClick={() => table.lastPage()}
+          disabled={!table.getCanLastPage()}
         >
           {'>>'}
         </button>
         <span class="inline-controls">
           <div>Page</div>
           <strong>
-            {(table.state().pagination.pageIndex + 1).toLocaleString()} of{' '}
+            {(table.atoms.pagination.get().pageIndex + 1).toLocaleString()} of{' '}
             {table.getPageCount().toLocaleString()}
           </strong>
         </span>
@@ -728,7 +742,7 @@ function App() {
             type="number"
             min="1"
             max={table.getPageCount()}
-            value={table.state().pagination.pageIndex + 1}
+            value={table.atoms.pagination.get().pageIndex + 1}
             onInput={(e) => {
               const page = e.currentTarget.value
                 ? Number(e.currentTarget.value) - 1
@@ -739,12 +753,13 @@ function App() {
           />
         </span>
         <select
-          value={table.state().pagination.pageSize}
+          value={table.atoms.pagination.get().pageSize}
           onChange={(e) => table.setPageSize(Number(e.currentTarget.value))}
         >
           <For each={[10, 20, 30, 50, 100]}>
             {(pageSize) => <option value={pageSize}>Show {pageSize}</option>}
           </For>
+          <option value={Infinity}>Show All</option>
         </select>
       </div>
       <div class="spacer-sm" />
@@ -756,7 +771,9 @@ function App() {
       <div class="spacer-md" />
       <details>
         <summary>Table state (live)</summary>
-        <pre class="state-dump">{JSON.stringify(table.state(), null, 2)}</pre>
+        <pre class="state-dump">
+          {JSON.stringify(table.store.get(), null, 2)}
+        </pre>
       </details>
     </div>
   )

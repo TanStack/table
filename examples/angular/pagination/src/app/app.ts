@@ -10,9 +10,17 @@ import { makeData } from './makeData'
 import type { ColumnDef } from '@tanstack/angular-table'
 import type { Person } from './makeData'
 
-const _features = tableFeatures({ rowPaginationFeature })
+const features = tableFeatures({
+  rowPaginationFeature,
+  paginatedRowModel: createPaginatedRowModel(),
+})
 
-const columns: Array<ColumnDef<typeof _features, Person>> = [
+const columns: Array<ColumnDef<typeof features, Person>> = [
+  {
+    id: 'rowNumber',
+    header: '#',
+    cell: ({ row }) => row.getDisplayIndex() + 1,
+  },
   {
     header: 'Name',
     footer: (props) => props.column.id,
@@ -72,24 +80,31 @@ const columns: Array<ColumnDef<typeof _features, Person>> = [
 })
 export class App {
   readonly data = signal<Array<Person>>(makeData(100_000))
+  readonly allPageSize = Infinity
+  readonly pageSizes = [10, 20, 30, 40, 50, Infinity]
 
-  readonly table = injectTable<typeof _features, Person>(() => ({
-    _features,
-    _rowModels: {
-      paginatedRowModel: createPaginatedRowModel<typeof _features, Person>(),
-    },
+  readonly table = injectTable<typeof features, Person>(() => ({
+    features,
     columns,
     data: this.data(),
+    // initialState: { pagination: { pageIndex: 1, pageSize: 20 } }, // set the initial page once
+    // atoms: { pagination: paginationAtom }, // preferred: own pagination state with an external atom
+    // state: { pagination }, // classic controlled state; pair with onPaginationChange
+    // onPaginationChange: setPagination,
+    // autoResetPageIndex: false, // keep the current page after page-altering changes; default true
+    // autoResetAll: false, // turn off every feature's automatic reset, including page index
+    // manualPagination: true, // pass data that is already paginated, for example from a server
+    // pageCount: 10, // total pages for manual pagination; use -1 when unknown
+    // rowCount: 1_000, // total rows for manual pagination; pageCount is calculated from this and pageSize
     debugTable: true,
   }))
 
   stringifiedState() {
-    return JSON.stringify(this.table.state, null, 2)
+    return JSON.stringify(this.table.store.get(), null, 2)
   }
 
   refreshData = () => this.data.set(makeData(100_000))
-  stressTest = () => this.data.set(makeData(200_000))
-  rerender = () => this.data.update((data) => [...data])
+  stressTest = () => this.data.set(makeData(1_000_000))
 
   onPageInputChange(event: Event): void {
     const page = (event.target as HTMLInputElement).value

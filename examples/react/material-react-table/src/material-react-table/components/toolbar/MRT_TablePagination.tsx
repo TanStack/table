@@ -9,17 +9,15 @@ import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
 import { useTheme } from '@mui/material/styles'
 import useMediaQuery from '@mui/material/useMediaQuery'
+import { useMRTContext } from '../../hooks/mrtTableHook'
 import { flipIconStyles, getCommonTooltipProps } from '../../utils/style.utils'
 import { parseFromValuesOrFunc } from '../../utils/utils'
-import type { MRT_RowData, MRT_TableInstance } from '../../types'
-import type { SelectProps } from '@mui/material/Select'
 import type { PaginationProps } from '@mui/material/Pagination'
+import type { SelectProps } from '@mui/material/Select'
 
 const defaultRowsPerPage = [5, 10, 15, 20, 25, 30, 50, 100]
 
-export interface MRT_TablePaginationProps<
-  TData extends MRT_RowData,
-> extends Partial<
+export interface MRT_TablePaginationProps extends Partial<
   PaginationProps & {
     SelectProps?: Partial<SelectProps>
     disabled?: boolean
@@ -28,14 +26,13 @@ export interface MRT_TablePaginationProps<
   }
 > {
   position?: 'bottom' | 'top'
-  table: MRT_TableInstance<TData>
 }
 
-export const MRT_TablePagination = <TData extends MRT_RowData>({
+export const MRT_TablePagination = ({
   position = 'bottom',
-  table,
   ...rest
-}: MRT_TablePaginationProps<TData>) => {
+}: MRT_TablePaginationProps) => {
+  const table = useMRTContext()
   const theme = useTheme()
   const isMobile = useMediaQuery('(max-width: 720px)')
 
@@ -79,6 +76,7 @@ export const MRT_TablePagination = <TData extends MRT_RowData>({
 
   const disableBack = pageIndex <= 0 || disabled
   const disableNext = lastRowIndex >= totalRowCount || disabled
+  const disableLast = !table.getCanLastPage() || disabled
 
   if (isMobile && SelectProps?.native !== false) {
     SelectProps.native = true
@@ -227,7 +225,7 @@ export const MRT_TablePagination = <TData extends MRT_RowData>({
                 <span>
                   <IconButton
                     aria-label={localization.goToLastPage}
-                    disabled={disableNext}
+                    disabled={disableLast}
                     onClick={() => table.lastPage()}
                     size="small"
                   >

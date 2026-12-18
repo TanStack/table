@@ -7,6 +7,44 @@ export interface TableState_ColumnSizing {
 
 export type ColumnSizingState = Record<string, number>
 
+export interface ColumnOffsets {
+  /**
+   * Offset from the start edge of the region to each column's start edge,
+   * keyed by column id.
+   */
+  starts: Record<string, number>
+  /**
+   * Offset from the end edge of the region to each column's end edge, keyed by
+   * column id.
+   */
+  afters: Record<string, number>
+}
+
+export interface ColumnOffsetsByPosition {
+  /**
+   * Offsets across all visible leaf columns, ignoring pinning regions.
+   */
+  all: ColumnOffsets
+  /**
+   * Offsets within the center (unpinned) region.
+   */
+  center: ColumnOffsets
+  /**
+   * Offsets within the logical start pinned region.
+   *
+   * In LTR languages/layouts, start usually corresponds to left. In RTL
+   * languages/layouts, start usually corresponds to right.
+   */
+  start: ColumnOffsets
+  /**
+   * Offsets within the logical end pinned region.
+   *
+   * In LTR languages/layouts, end usually corresponds to right. In RTL
+   * languages/layouts, end usually corresponds to left.
+   */
+  end: ColumnOffsets
+}
+
 export interface TableOptions_ColumnSizing {
   /**
    * Called with an updater when committed column sizing state changes. Pair
@@ -27,13 +65,20 @@ export interface Table_ColumnSizing {
    */
   getCenterTotalSize: () => number
   /**
-   * Sums the current sizes of visible left-pinned leaf columns.
+   * Returns memoized column offset maps (start and after offsets keyed by
+   * column id) for each pinning region plus the full visible leaf column list.
+   *
+   * Backs `column.getStart()` and `column.getAfter()` with O(1) lookups.
    */
-  getLeftTotalSize: () => number
+  getColumnOffsets: () => ColumnOffsetsByPosition
   /**
-   * Sums the current sizes of visible right-pinned leaf columns.
+   * Sums the current sizes of visible logical start-pinned leaf columns.
    */
-  getRightTotalSize: () => number
+  getStartTotalSize: () => number
+  /**
+   * Sums the current sizes of visible logical end-pinned leaf columns.
+   */
+  getEndTotalSize: () => number
   /**
    * Sums the current sizes of all visible leaf columns.
    */
@@ -68,8 +113,8 @@ export interface Column_ColumnSizing {
   /**
    * Measures the offset from this column's end edge to the end of its region.
    *
-   * Pass a pinned region to measure within that region. The value is the sum
-   * of visible leaf column sizes after this column.
+   * Pass a pinned region to measure within that logical region. The value is
+   * the sum of visible leaf column sizes after this column.
    */
   getAfter: (position?: ColumnPinningPosition | 'center') => number
   /**
@@ -80,8 +125,8 @@ export interface Column_ColumnSizing {
    * Measures the offset from the start of this column's region to its start
    * edge.
    *
-   * Pass a pinned region to measure within that region. The value is the sum
-   * of visible leaf column sizes before this column.
+   * Pass a pinned region to measure within that logical region. The value is
+   * the sum of visible leaf column sizes before this column.
    */
   getStart: (position?: ColumnPinningPosition | 'center') => number
   /**

@@ -1,6 +1,3 @@
-import { useState } from 'preact/hooks'
-import { Fragment, render } from 'preact'
-import './index.css'
 import {
   createColumnHelper,
   createExpandedRowModel,
@@ -8,6 +5,9 @@ import {
   tableFeatures,
   useTable,
 } from '@tanstack/preact-table'
+import { Fragment, render } from 'preact'
+import './index.css'
+import { useState } from 'preact/hooks'
 import { makeData } from './makeData'
 import type {
   ColumnDef,
@@ -15,14 +15,15 @@ import type {
   RowData,
   TableFeatures,
 } from '@tanstack/preact-table'
-import type { Person } from './makeData'
 import type { JSX } from 'preact'
+import type { Person } from './makeData'
 
-const _features = tableFeatures({
+const features = tableFeatures({
   rowExpandingFeature,
+  expandedRowModel: createExpandedRowModel(),
 })
 
-const columnHelper = createColumnHelper<typeof _features, Person>()
+const columnHelper = createColumnHelper<typeof features, Person>()
 
 const columns = columnHelper.columns([
   columnHelper.display({
@@ -90,14 +91,11 @@ function Table({
   data,
   getRowCanExpand,
   renderSubComponent,
-}: TableProps<typeof _features, Person>): JSX.Element {
+}: TableProps<typeof features, Person>): JSX.Element {
   const table = useTable(
     {
       debugTable: true,
-      _features,
-      _rowModels: {
-        expandedRowModel: createExpandedRowModel(),
-      },
+      features,
       columns,
       data,
       getRowCanExpand,
@@ -159,11 +157,7 @@ function Table({
   )
 }
 
-const renderSubComponent = ({
-  row,
-}: {
-  row: Row<typeof _features, Person>
-}) => {
+const renderSubComponent = ({ row }: { row: Row<typeof features, Person> }) => {
   return (
     <pre style={{ fontSize: '10px' }}>
       <code>{JSON.stringify(row.original, null, 2)}</code>
@@ -172,8 +166,8 @@ const renderSubComponent = ({
 }
 
 function App() {
-  const [data, setData] = useState(() => makeData(20))
-  const refreshData = () => setData(makeData(20))
+  const [data, setData] = useState(() => makeData(10))
+  const refreshData = () => setData(makeData(10))
   const stressTest = () => setData(makeData(1_000))
 
   return (

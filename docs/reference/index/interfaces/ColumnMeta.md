@@ -3,9 +3,7 @@ id: ColumnMeta
 title: ColumnMeta
 ---
 
-# Interface: ColumnMeta\<TFeatures, TData, TValue\>
-
-Defined in: [types/ColumnDef.ts:24](https://github.com/TanStack/table/blob/main/packages/table-core/src/types/ColumnDef.ts#L24)
+Defined in: [types/ColumnDef.ts:22](https://github.com/TanStack/table/blob/main/packages/table-core/src/types/ColumnDef.ts#L22)
 
 ## Type Parameters
 

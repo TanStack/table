@@ -1,5 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
+  columnResizingFeature,
+  columnSizingFeature,
+  constructTable,
+} from '../../../../src'
+import {
   column_getCanResize,
   column_getIsResizing,
   getDefaultColumnResizingState,
@@ -9,16 +14,39 @@ import {
   table_resetHeaderSizeInfo,
   table_setColumnResizing,
 } from '../../../../src/static-functions'
-import { generateTestTableWithData } from '../../../helpers/generateTestTable'
+import { generateTestColumnDefs } from '../../../fixtures/data/generateTestColumnDefs'
+import { generateTestData } from '../../../fixtures/data/generateTestData'
+import { testFeatures } from '../../../fixtures/features'
+import type { ColumnDef, Table, TableOptions } from '../../../../src'
+import type { Person } from '../../../fixtures/data/types'
 
-// Add type for the features we need
-type TestFeatures = {
-  columnResizingFeature: {}
-  columnSizingFeature: {}
+const features = testFeatures({
+  columnResizingFeature,
+  columnSizingFeature,
+})
+
+function makeTable(
+  rowCount: number,
+  options?: Partial<
+    Omit<TableOptions<typeof features, Person>, 'data' | 'columns' | 'features'>
+  >,
+): Table<typeof features, Person> {
+  const data = generateTestData(rowCount)
+  return constructTable({
+    features,
+    data,
+    columns: generateTestColumnDefs<typeof features>(data),
+    ...options,
+  })
 }
 
-// Helper function to create a properly structured test header
-function createTestResizeHeader(table: any, overrides = {}) {
+// Helper function to create a properly structured test header. The assertions
+// below encode this fake's geometry (getSize: () => 100), so it stays a
+// synthetic object rather than a real header.
+function createTestResizeHeader(
+  table: Table<typeof features, Person>,
+  overrides = {},
+) {
   const baseColumn = {
     ...table.getAllColumns()[0],
     id: 'firstName',
@@ -69,12 +97,8 @@ describe('getDefaultColumnResizingState', () => {
 
 describe('column_getCanResize', () => {
   it('should return true when column resizing is enabled', () => {
-    const table = generateTestTableWithData(1)
-    const column = {
-      ...table.getAllColumns()[0],
-      columnDef: {},
-      table,
-    }
+    const table = makeTable(1)
+    const column = table.getAllColumns()[0]!
 
     const result = column_getCanResize(column)
 
@@ -82,14 +106,10 @@ describe('column_getCanResize', () => {
   })
 
   it('should return false when column resizing is disabled globally', () => {
-    const table = generateTestTableWithData(1, {
+    const table = makeTable(1, {
       enableColumnResizing: false,
     })
-    const column = {
-      ...table.getAllColumns()[0],
-      columnDef: {},
-      table,
-    }
+    const column = table.getAllColumns()[0]!
 
     const result = column_getCanResize(column)
 
@@ -97,12 +117,15 @@ describe('column_getCanResize', () => {
   })
 
   it('should return false when column resizing is disabled for specific column', () => {
-    const table = generateTestTableWithData(1)
-    const column = {
-      ...table.getAllColumns()[0],
-      columnDef: { enableResizing: false },
-      table,
-    }
+    const columns: Array<ColumnDef<typeof features, Person, any>> = [
+      { accessorKey: 'firstName', id: 'firstName', enableResizing: false },
+    ]
+    const table = constructTable({
+      features,
+      data: generateTestData(1),
+      columns,
+    })
+    const column = table.getAllColumns()[0]!
 
     const result = column_getCanResize(column)
 
@@ -112,7 +135,7 @@ describe('column_getCanResize', () => {
 
 describe('column_getIsResizing', () => {
   it('should return true when column is being resized', () => {
-    const table = generateTestTableWithData(1, {
+    const table = makeTable(1, {
       initialState: {
         columnResizing: {
           isResizingColumn: 'firstName',
@@ -124,11 +147,7 @@ describe('column_getIsResizing', () => {
         },
       },
     })
-    const column = {
-      ...table.getAllColumns()[0],
-      id: 'firstName',
-      table,
-    }
+    const column = table.getColumn('firstName')!
 
     const result = column_getIsResizing(column)
 
@@ -136,11 +155,8 @@ describe('column_getIsResizing', () => {
   })
 
   it('should return false when column is not being resized', () => {
-    const table = generateTestTableWithData(1)
-    const column = {
-      ...table.getAllColumns()[0],
-      table,
-    }
+    const table = makeTable(1)
+    const column = table.getAllColumns()[0]!
 
     const result = column_getIsResizing(column)
 
@@ -151,7 +167,7 @@ describe('column_getIsResizing', () => {
 describe('table_setColumnResizing', () => {
   it('should call onColumnResizingChange with updater', () => {
     const onColumnResizingChange = vi.fn()
-    const table = generateTestTableWithData(1, {
+    const table = makeTable(1, {
       onColumnResizingChange,
     })
 
@@ -173,8 +189,14 @@ describe('table_setColumnResizing', () => {
 describe('table_resetHeaderSizeInfo', () => {
   it('should reset to default state when defaultState is true', () => {
     const onColumnResizingChange = vi.fn()
-    const table = generateTestTableWithData(1, {
+    const table = makeTable(1, {
       onColumnResizingChange,
+      state: {
+        columnResizing: {
+          ...getDefaultColumnResizingState(),
+          isResizingColumn: 'firstName',
+        },
+      },
     })
 
     table_resetHeaderSizeInfo(table, true)
@@ -196,9 +218,10 @@ describe('table_resetHeaderSizeInfo', () => {
       },
     }
     const onColumnResizingChange = vi.fn()
-    const table = generateTestTableWithData(1, {
+    const table = makeTable(1, {
       onColumnResizingChange,
       initialState,
+      state: { columnResizing: getDefaultColumnResizingState() },
     })
 
     table_resetHeaderSizeInfo(table, false)
@@ -233,7 +256,7 @@ describe('header_getResizeHandler', () => {
   })
 
   it('should return a function', () => {
-    const table = generateTestTableWithData<TestFeatures>(1, {
+    const table = makeTable(1, {
       initialState: {
         columnSizing: {},
       },
@@ -243,8 +266,29 @@ describe('header_getResizeHandler', () => {
     expect(typeof handler).toBe('function')
   })
 
+  it('should attach listeners to an explicit context document', () => {
+    const table = makeTable(1)
+    const header = createTestResizeHeader(table)
+    const contextDocument = document.implementation.createHTMLDocument()
+    const addEventListener = vi.spyOn(contextDocument, 'addEventListener')
+    const handler = header_getResizeHandler(header as any, contextDocument)
+
+    handler({ type: 'mousedown', clientX: 100 })
+
+    expect(addEventListener).toHaveBeenCalledWith(
+      'mousemove',
+      expect.any(Function),
+      expect.anything(),
+    )
+    expect(addEventListener).toHaveBeenCalledWith(
+      'mouseup',
+      expect.any(Function),
+      expect.anything(),
+    )
+  })
+
   it('should not resize when column resizing is disabled', () => {
-    const table = generateTestTableWithData<TestFeatures>(1, {
+    const table = makeTable(1, {
       enableColumnResizing: false,
     })
     const onColumnResizingChange = vi.fn()
@@ -258,7 +302,7 @@ describe('header_getResizeHandler', () => {
   })
 
   it('should ignore multi-touch events', () => {
-    const table = generateTestTableWithData<TestFeatures>(1)
+    const table = makeTable(1)
     const onColumnResizingChange = vi.fn()
     table.options.onColumnResizingChange = onColumnResizingChange
 
@@ -273,7 +317,7 @@ describe('header_getResizeHandler', () => {
   })
 
   it('should update immediately in onChange mode', () => {
-    const table = generateTestTableWithData<TestFeatures>(1, {
+    const table = makeTable(1, {
       columnResizeMode: 'onChange',
     })
     const onColumnSizingChange = vi.fn()
@@ -294,21 +338,21 @@ describe('header_getResizeHandler', () => {
   })
 
   it('should allow resizing a column from zero width', () => {
-    const table = generateTestTableWithData<TestFeatures>(1, {
+    const table = makeTable(1, {
       columnResizeMode: 'onChange',
     })
 
     let resizingState = getDefaultColumnResizingState()
-    table.options.onColumnResizingChange = (updater: any) => {
+    table.options.onColumnResizingChange = (updater) => {
       resizingState =
         typeof updater === 'function' ? updater(resizingState) : updater
       ;(table.store.state as any).columnResizing = resizingState
     }
 
-    const sizingUpdates: Record<string, number>[] = []
-    table.options.onColumnSizingChange = (updater: any) => {
+    const sizingUpdates: Array<Record<string, number>> = []
+    table.options.onColumnSizingChange = (updater) => {
       if (typeof updater === 'function') {
-        const result = updater(table.atoms.columnSizing?.get() ?? {})
+        const result = updater(table.atoms.columnSizing.get())
         sizingUpdates.push(result)
       } else {
         sizingUpdates.push(updater)
@@ -349,13 +393,13 @@ describe('header_getResizeHandler', () => {
   })
 
   it('should not produce NaN when startSize is zero', () => {
-    const table = generateTestTableWithData<TestFeatures>(1, {
+    const table = makeTable(1, {
       columnResizeMode: 'onChange',
     })
 
     let resizingState = getDefaultColumnResizingState()
-    const resizingUpdates: any[] = []
-    table.options.onColumnResizingChange = (updater: any) => {
+    const resizingUpdates: Array<typeof resizingState> = []
+    table.options.onColumnResizingChange = (updater) => {
       resizingState =
         typeof updater === 'function' ? updater(resizingState) : updater
       ;(table.store.state as any).columnResizing = resizingState
@@ -387,16 +431,160 @@ describe('header_getResizeHandler', () => {
 
     const lastResizing = resizingUpdates[resizingUpdates.length - 1]
     expect(lastResizing).toBeDefined()
-    expect(Number.isNaN(lastResizing.deltaPercentage)).toBe(false)
-    expect(Number.isFinite(lastResizing.deltaPercentage)).toBe(true)
+    expect(Number.isNaN(lastResizing!.deltaPercentage)).toBe(false)
+    expect(Number.isFinite(lastResizing!.deltaPercentage)).toBe(true)
 
     const upEvent = new MouseEvent('mouseup', { clientX: 150 })
     document.dispatchEvent(upEvent)
   })
 
+  it('should coalesce move events into one update per animation frame', () => {
+    const rafCallbacks: Array<FrameRequestCallback> = []
+    const rafSpy = vi
+      .spyOn(globalThis, 'requestAnimationFrame')
+      .mockImplementation((cb) => {
+        rafCallbacks.push(cb)
+        return rafCallbacks.length
+      })
+    const cafSpy = vi
+      .spyOn(globalThis, 'cancelAnimationFrame')
+      .mockImplementation(() => {})
+
+    const table = makeTable(1, {
+      columnResizeMode: 'onChange',
+    })
+    const onColumnSizingChange = vi.fn()
+    table.options.onColumnSizingChange = onColumnSizingChange
+
+    const header = createTestResizeHeader(table)
+    const handler = header_getResizeHandler(header as any, document)
+    handler({ type: 'mousedown', clientX: 100 })
+
+    document.dispatchEvent(new MouseEvent('mousemove', { clientX: 110 }))
+    document.dispatchEvent(new MouseEvent('mousemove', { clientX: 120 }))
+    document.dispatchEvent(new MouseEvent('mousemove', { clientX: 130 }))
+
+    // leading edge applies immediately; later moves wait for the frame
+    expect(onColumnSizingChange).toHaveBeenCalledTimes(1)
+
+    // frame boundary flushes the latest coalesced move
+    rafCallbacks.shift()!(0)
+    expect(onColumnSizingChange).toHaveBeenCalledTimes(2)
+
+    document.dispatchEvent(new MouseEvent('mouseup', { clientX: 130 }))
+
+    rafSpy.mockRestore()
+    cafSpy.mockRestore()
+  })
+
+  it('should cancel a pending coalesced move on mouse up and commit the end position', () => {
+    const rafCallbacks: Array<FrameRequestCallback> = []
+    const rafSpy = vi
+      .spyOn(globalThis, 'requestAnimationFrame')
+      .mockImplementation((cb) => {
+        rafCallbacks.push(cb)
+        return rafCallbacks.length
+      })
+    const canceledIds: Array<number> = []
+    const cafSpy = vi
+      .spyOn(globalThis, 'cancelAnimationFrame')
+      .mockImplementation((id) => {
+        canceledIds.push(id)
+      })
+
+    const table = makeTable(1, {
+      columnResizeMode: 'onChange',
+    })
+    const sizingUpdates: Array<Record<string, number>> = []
+    table.options.onColumnSizingChange = (updater) => {
+      sizingUpdates.push(
+        typeof updater === 'function'
+          ? updater(table.atoms.columnSizing.get())
+          : updater,
+      )
+    }
+
+    const header = createTestResizeHeader(table)
+    const handler = header_getResizeHandler(header as any, document)
+    handler({ type: 'mousedown', clientX: 100 })
+
+    document.dispatchEvent(new MouseEvent('mousemove', { clientX: 110 }))
+    document.dispatchEvent(new MouseEvent('mousemove', { clientX: 120 }))
+    expect(sizingUpdates).toHaveLength(1)
+
+    // mouseup before the frame fires: pending frame is canceled and the end
+    // position is committed synchronously
+    document.dispatchEvent(new MouseEvent('mouseup', { clientX: 150 }))
+    expect(canceledIds).toHaveLength(1)
+    expect(sizingUpdates).toHaveLength(2)
+    // default size 150 at startOffset 100, so mouseup at 150 grows the
+    // column by a third: 150 * (1 + 50/150) = 200
+    expect(sizingUpdates[1]!['firstName']).toBe(200)
+
+    rafSpy.mockRestore()
+    cafSpy.mockRestore()
+  })
+
+  it('should flush one store notification per move tick and per drag end (batched writes)', () => {
+    const table = makeTable(1, {
+      columnResizeMode: 'onChange',
+    })
+    const notifications: Array<string> = []
+    table.store.subscribe(() => notifications.push('flush'))
+
+    const header = createTestResizeHeader(table)
+    const handler = header_getResizeHandler(header as any, document)
+    handler({ type: 'mousedown', clientX: 100 })
+    const afterDown = notifications.length
+
+    // a move writes columnResizing AND columnSizing, batched into one flush
+    document.dispatchEvent(new MouseEvent('mousemove', { clientX: 150 }))
+    const afterMove = notifications.length
+
+    // drag end: 'end' commit (two writes) + resizing reset, one flush total
+    document.dispatchEvent(new MouseEvent('mouseup', { clientX: 160 }))
+    const afterUp = notifications.length
+
+    expect(afterDown).toBe(1)
+    expect(afterMove - afterDown).toBe(1)
+    expect(afterUp - afterMove).toBe(1)
+  })
+
+  it('should not commit sizing on move ticks in onEnd mode, only at drag end', () => {
+    const table = makeTable(1, {
+      columnResizeMode: 'onEnd',
+    })
+    const sizingUpdates: Array<Record<string, number>> = []
+    table.options.onColumnSizingChange = (updater) => {
+      sizingUpdates.push(
+        typeof updater === 'function'
+          ? updater(table.atoms.columnSizing.get())
+          : updater,
+      )
+    }
+
+    const header = createTestResizeHeader(table)
+    const handler = header_getResizeHandler(header as any, document)
+    handler({ type: 'mousedown', clientX: 100 })
+
+    // single move: the rAF throttle applies the first move of a frame
+    // immediately, later moves wait for the next frame
+    document.dispatchEvent(new MouseEvent('mousemove', { clientX: 140 }))
+    expect(sizingUpdates).toHaveLength(0)
+
+    // transient resize info still tracks the drag during moves
+    expect(table.atoms.columnResizing.get().deltaOffset).toBe(40)
+
+    document.dispatchEvent(new MouseEvent('mouseup', { clientX: 150 }))
+    expect(sizingUpdates).toHaveLength(1)
+    // default size 150 at startOffset 100: 150 * (1 + 50/150) = 200
+    expect(sizingUpdates[0]!['firstName']).toBe(200)
+    expect(table.atoms.columnResizing.get().isResizingColumn).toBe(false)
+  })
+
   it('should cleanup event listeners on mouse up', () => {
     const removeEventListenerSpy = vi.spyOn(document, 'removeEventListener')
-    const table = generateTestTableWithData<TestFeatures>(1)
+    const table = makeTable(1)
 
     const header = createTestResizeHeader(table)
     const handler = header_getResizeHandler(header as any, document)
@@ -424,7 +612,7 @@ describe('header_getResizeHandler', () => {
   })
 
   it('should not resize a column below its minSize', () => {
-    const table = generateTestTableWithData<TestFeatures>(1, {
+    const table = makeTable(1, {
       columnResizeMode: 'onChange',
     })
 
@@ -480,7 +668,7 @@ describe('header_getResizeHandler', () => {
   })
 
   it('should not resize a column above its maxSize', () => {
-    const table = generateTestTableWithData<TestFeatures>(1, {
+    const table = makeTable(1, {
       columnResizeMode: 'onChange',
     })
 
@@ -533,6 +721,56 @@ describe('header_getResizeHandler', () => {
 
     const upEvent = new MouseEvent('mouseup', { clientX: 600 })
     document.dispatchEvent(upEvent)
+  })
+
+  it('should cleanup event listeners and reset state on touchcancel', () => {
+    const removeEventListenerSpy = vi.spyOn(document, 'removeEventListener')
+    const table = makeTable(1, {
+      columnResizeMode: 'onChange',
+    })
+    const sizingUpdates: Array<Record<string, number>> = []
+    table.options.onColumnSizingChange = (updater) => {
+      sizingUpdates.push(
+        typeof updater === 'function'
+          ? updater(table.atoms.columnSizing.get())
+          : updater,
+      )
+    }
+
+    const header = createTestResizeHeader(table)
+    const handler = header_getResizeHandler(header as any, document)
+    handler({ type: 'touchstart', touches: [{ clientX: 100 }] })
+
+    document.dispatchEvent(
+      Object.assign(new Event('touchmove'), { touches: [{ clientX: 150 }] }),
+    )
+    expect(sizingUpdates).toHaveLength(1)
+
+    removeEventListenerSpy.mockClear()
+    document.dispatchEvent(new Event('touchcancel'))
+
+    expect(removeEventListenerSpy).toHaveBeenCalledWith(
+      'touchmove',
+      expect.any(Function),
+    )
+    expect(removeEventListenerSpy).toHaveBeenCalledWith(
+      'touchend',
+      expect.any(Function),
+    )
+    expect(removeEventListenerSpy).toHaveBeenCalledWith(
+      'touchcancel',
+      expect.any(Function),
+    )
+    expect(table.atoms.columnResizing.get().isResizingColumn).toBe(false)
+
+    // cancel commits at the last observed position, then moves are ignored
+    const updatesAfterCancel = sizingUpdates.length
+    document.dispatchEvent(
+      Object.assign(new Event('touchmove'), { touches: [{ clientX: 300 }] }),
+    )
+    expect(sizingUpdates).toHaveLength(updatesAfterCancel)
+
+    removeEventListenerSpy.mockRestore()
   })
 })
 

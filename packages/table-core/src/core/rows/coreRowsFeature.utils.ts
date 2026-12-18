@@ -1,10 +1,53 @@
-import { flattenBy } from '../../utils'
+import { flattenBy, hasOwn, makeObjectMap } from '../../utils'
 import { constructCell } from '../cells/constructCell'
-import type { Table_Internal } from '../../types/Table'
-import type { RowData } from '../../types/type-utils'
-import type { TableFeatures } from '../../types/TableFeatures'
-import type { Row } from '../../types/Row'
+import { expandRowModel } from '../featureStubs'
 import type { Cell } from '../../types/Cell'
+import type { Row } from '../../types/Row'
+import type { Table_Internal } from '../../types/Table'
+import type { TableFeatures } from '../../types/TableFeatures'
+import type { RowData } from '../../types/type-utils'
+
+/**
+ * Returns this row's zero-based position in the current pre-pagination row
+ * model. Rows outside that model return `-1`.
+ */
+export function row_getDisplayIndex<
+  TFeatures extends TableFeatures,
+  TData extends RowData,
+>(row: Row<TFeatures, TData>) {
+  const rows = row.table.getRowsInDisplayOrder()
+  const displayIndex = row._displayIndexCache
+
+  return rows[displayIndex] === row ? displayIndex : -1
+}
+
+/**
+ * Returns the rows in the current display order after assigning their
+ * zero-based display indexes.
+ *
+ * When expanded rows bypass pagination, expanded descendants are inserted into
+ * the returned order even though they are absent from the pre-pagination row
+ * model.
+ */
+export function table_getRowsInDisplayOrder<
+  TFeatures extends TableFeatures,
+  TData extends RowData,
+>(table: Table_Internal<TFeatures, TData>) {
+  const rowModel = table.getPrePaginatedRowModel()
+
+  // With `paginateExpandedRows: false`, expanded sub-rows are not in the
+  // pre-paginated rows; they display inline below their parents.
+  const rows =
+    table.options.paginateExpandedRows === false
+      ? expandRowModel(table, rowModel).rows
+      : rowModel.rows
+
+  for (let i = 0; i < rows.length; i++) {
+    rows[i]!._displayIndexCache = i
+  }
+
+  return rows
+}
 
 /**
  * Reads and caches this row's value for a column.
@@ -21,7 +64,7 @@ export function row_getValue<
   TFeatures extends TableFeatures,
   TData extends RowData,
 >(row: Row<TFeatures, TData>, columnId: string) {
-  if (row._valuesCache.hasOwnProperty(columnId)) {
+  if (hasOwn(row._valuesCache, columnId)) {
     return row._valuesCache[columnId]
   }
 
@@ -51,7 +94,7 @@ export function row_getUniqueValues<
   TFeatures extends TableFeatures,
   TData extends RowData,
 >(row: Row<TFeatures, TData>, columnId: string) {
-  if (row._uniqueValuesCache.hasOwnProperty(columnId)) {
+  if (hasOwn(row._uniqueValuesCache, columnId)) {
     return row._uniqueValuesCache[columnId]
   }
 
@@ -110,10 +153,28 @@ export function row_getLeafRows<
 }
 
 /**
+ * Returns the deepest structural row depth in the core row model.
+ * Root rows are depth `0`, their direct sub-rows are depth `1`, and so on.
+ */
+export function table_getMaxSubRowDepth<
+  TFeatures extends TableFeatures,
+  TData extends RowData,
+>(table: Table_Internal<TFeatures, TData>): number {
+  const rows = table.getCoreRowModel().flatRows
+  let maxDepth = 0
+
+  for (let i = 0; i < rows.length; i++) {
+    maxDepth = Math.max(maxDepth, rows[i]!.depth)
+  }
+
+  return maxDepth
+}
+
+/**
  * Looks up this row's direct parent, if it has one.
  *
- * Parent lookup searches the pre-pagination row model so parent relationships
- * are available even when the parent is not on the current page.
+ * Parent lookup prefers the core row model for structural parents, then falls
+ * back to the pre-pagination row model for generated parent rows.
  *
  * @example
  * ```ts
@@ -124,7 +185,14 @@ export function row_getParentRow<
   TFeatures extends TableFeatures,
   TData extends RowData,
 >(row: Row<TFeatures, TData>) {
-  return row.parentId ? row.table.getRow(row.parentId, true) : undefined
+  if (!row.parentId) {
+    return undefined
+  }
+
+  return (
+    row.table.getCoreRowModel().rowsById[row.parentId] ??
+    row.table.getRow(row.parentId, true)
+  )
 }
 
 /**
@@ -169,11 +237,23 @@ export function row_getAllCells<
   TData extends RowData,
 >(row: Row<TFeatures, TData>): Array<Cell<TFeatures, TData, unknown>> {
   const columns = row.table.getAllLeafColumns()
+  // WeakMap so cells keyed by replaced column instances can be collected;
+  // rows are memoized on data only and outlive column generations
+  let cache = row._cellsCache
+  if (!cache) {
+    cache = row._cellsCache = new WeakMap()
+  }
   const cells: Array<Cell<TFeatures, TData, unknown>> = new Array(
     columns.length,
   )
   for (let i = 0; i < columns.length; i++) {
-    cells[i] = constructCell(columns[i]!, row, row.table)
+    const column = columns[i]!
+    let cell = cache.get(column)
+    if (!cell) {
+      cell = constructCell(column, row, row.table)
+      cache.set(column, cell)
+    }
+    cells[i] = cell
   }
   return cells
 }
@@ -192,7 +272,7 @@ export function row_getAllCellsByColumnId<
   TFeatures extends TableFeatures,
   TData extends RowData,
 >(row: Row<TFeatures, TData>) {
-  const result: Record<string, Cell<TFeatures, TData, unknown>> = {}
+  const result = makeObjectMap<Cell<TFeatures, TData, unknown>>()
   const cells = row.getAllCells()
   for (let i = 0; i < cells.length; i++) {
     const cell = cells[i]!
@@ -223,7 +303,7 @@ export function table_getRowId<
 ) {
   return (
     table.options.getRowId?.(originalRow, index, parent) ??
-    `${parent ? [parent.id, index].join('.') : index}`
+    (parent ? `${parent.id}.${index}` : String(index))
   )
 }
 

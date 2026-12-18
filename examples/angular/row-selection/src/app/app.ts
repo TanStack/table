@@ -1,7 +1,9 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  Injector,
   computed,
+  inject,
   signal,
 } from '@angular/core'
 import {
@@ -10,15 +12,15 @@ import {
   flexRenderComponent,
 } from '@tanstack/angular-table'
 import { injectTanStackTableDevtools } from '@tanstack/angular-table-devtools'
-import { TableFilter } from './table-filter/table-filter'
 import { makeData } from './makeData'
 import {
   TableHeaderSelection,
   TableRowSelection,
 } from './selection-column/selection-column'
 import { createAppColumnHelper, injectTable } from './table'
-import type { Person } from './makeData'
+import { TableFilter } from './table-filter/table-filter'
 import type { RowSelectionState, Updater } from '@tanstack/angular-table'
+import type { Person } from './makeData'
 
 const columnHelper = createAppColumnHelper<Person>()
 
@@ -30,11 +32,7 @@ const columnHelper = createAppColumnHelper<Person>()
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class App {
-  constructor() {
-    injectTanStackTableDevtools(() => ({
-      table: this.table,
-    }))
-  }
+  private readonly injector = inject(Injector)
   private readonly rowSelection = signal<RowSelectionState>({})
   readonly globalFilter = signal<string>('')
   readonly data = signal(makeData(1_000))
@@ -96,7 +94,6 @@ export class App {
 
   readonly table = injectTable(() => ({
     key: 'row-selection', // needed for devtools
-    debugTable: true,
     data: this.data(),
     columns: this.columns,
     state: {
@@ -105,7 +102,7 @@ export class App {
     },
 
     enableRowSelection: this.enableRowSelection(), // enable row selection for all rows
-    // enableRowSelection: row => row.original.age > 18, // or enable row selection conditionally per row
+    // enableRowSelection: row => row.original.age > 18, // or enable selection conditionally
     onRowSelectionChange: (updaterOrValue) => {
       this.rowSelection.set(
         typeof updaterOrValue === 'function'
@@ -120,10 +117,28 @@ export class App {
           : updaterOrValue,
       )
     },
+    // initialState: { rowSelection: { '0': true } }, // select rows on first render
+    // atoms: { rowSelection: rowSelectionAtom }, // preferred: own selection state with an external atom
+    // enableMultiRowSelection: false, // allow only one selected row at a time; default true
+    // enableRowRangeSelection: false, // disable Shift-click range selection; default true
+    // enableSubRowSelection: false, // do not select a parent's subrows with it; default true
+    // isRowRangeSelectionEvent: event => Boolean(event.metaKey), // use Meta instead of Shift
+    debugTable: true,
   }))
 
+  ngOnInit() {
+    this.registerTableDevtools()
+  }
+
+  private registerTableDevtools() {
+    injectTanStackTableDevtools(() => ({
+      table: this.table,
+      injector: this.injector,
+    }))
+  }
+
   stringifiedState() {
-    return JSON.stringify(this.table.state, null, 2)
+    return JSON.stringify(this.table.store.get(), null, 2)
   }
 
   readonly rowSelectionLength = computed(
@@ -148,8 +163,7 @@ export class App {
   }
 
   refreshData = () => this.data.set(makeData(1_000))
-  stressTest = () => this.data.set(makeData(200_000))
-  rerender = () => this.data.update((data) => [...data])
+  stressTest = () => this.data.set(makeData(1_000_000))
 
   onGlobalFilter(event: Event): void {
     this.table.setGlobalFilter((event.target as HTMLInputElement).value)

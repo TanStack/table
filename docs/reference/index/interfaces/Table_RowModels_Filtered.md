@@ -3,9 +3,7 @@ id: Table_RowModels_Filtered
 title: Table_RowModels_Filtered
 ---
 
-# Interface: Table\_RowModels\_Filtered\<TFeatures, TData\>
-
-Defined in: [features/column-filtering/columnFilteringFeature.types.ts:198](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-filtering/columnFilteringFeature.types.ts#L198)
+Defined in: [features/column-filtering/columnFilteringFeature.types.ts:294](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-filtering/columnFilteringFeature.types.ts#L294)
 
 ## Type Parameters
 
@@ -19,13 +17,13 @@ Defined in: [features/column-filtering/columnFilteringFeature.types.ts:198](http
 
 ## Properties
 
-### getFilteredRowModel()
+### getFilteredRowModel
 
 ```ts
 getFilteredRowModel: () => RowModel<TFeatures, TData>;
 ```
 
-Defined in: [features/column-filtering/columnFilteringFeature.types.ts:205](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-filtering/columnFilteringFeature.types.ts#L205)
+Defined in: [features/column-filtering/columnFilteringFeature.types.ts:301](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-filtering/columnFilteringFeature.types.ts#L301)
 
 Resolves the row model after column and global filters have been applied.
 
@@ -35,13 +33,13 @@ Resolves the row model after column and global filters have been applied.
 
 ***
 
-### getPreFilteredRowModel()
+### getPreFilteredRowModel
 
 ```ts
 getPreFilteredRowModel: () => RowModel<TFeatures, TData>;
 ```
 
-Defined in: [features/column-filtering/columnFilteringFeature.types.ts:209](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-filtering/columnFilteringFeature.types.ts#L209)
+Defined in: [features/column-filtering/columnFilteringFeature.types.ts:305](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-filtering/columnFilteringFeature.types.ts#L305)
 
 Reads the row model immediately before filtering.
 

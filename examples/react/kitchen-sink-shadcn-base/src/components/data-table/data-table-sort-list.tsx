@@ -1,6 +1,5 @@
 'use client'
 
-import * as React from 'react'
 import {
   ArrowDownUp,
   Check,
@@ -8,15 +7,7 @@ import {
   GripVertical,
   Trash2,
 } from 'lucide-react'
-import type {
-  ColumnSort,
-  RowData,
-  SortDirection,
-  SortingState,
-  Table,
-  TableFeatures,
-} from '@tanstack/react-table'
-
+import * as React from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -46,25 +37,14 @@ import {
   SortableItemHandle,
   SortableOverlay,
 } from '@/components/ui/sortable'
+import { useTableContext } from '@/hooks/table'
 import { cn } from '@/lib/utils'
+import type { ColumnSort, SortDirection } from '@tanstack/react-table'
 
-interface DataTableSortListProps<
-  TFeatures extends TableFeatures,
-  TData extends RowData,
-> {
-  table: Table<Pick<TFeatures, 'rowSortingFeature'>, TData>
-  sorting: SortingState
-  onSortingChange: (sorting: SortingState) => void
-}
+export function DataTableSortList(): React.ReactNode {
+  const table = useTableContext()
+  const sorting = table.state.sorting
 
-export function DataTableSortList<
-  TFeatures extends TableFeatures,
-  TData extends RowData,
->({
-  table,
-  sorting,
-  onSortingChange,
-}: DataTableSortListProps<TFeatures, TData>) {
   const labelId = React.useId()
   const descriptionId = React.useId()
   const listId = React.useId()
@@ -118,7 +98,7 @@ export function DataTableSortList<
   return (
     <Sortable
       value={sorting}
-      onValueChange={onSortingChange}
+      onValueChange={(value) => table.setSorting(value)}
       getItemValue={(item) => item.id}
     >
       <Popover open={open} onOpenChange={setOpen}>

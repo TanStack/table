@@ -1,5 +1,3 @@
-import * as React from 'react'
-import ReactDOM from 'react-dom/client'
 import {
   Button,
   Center,
@@ -15,7 +13,6 @@ import {
   TextInput,
   UnstyledButton,
 } from '@mantine/core'
-import '@mantine/core/styles.css'
 import {
   IconArrowDown,
   IconArrowUp,
@@ -23,29 +20,45 @@ import {
   IconSelector,
 } from '@tabler/icons-react'
 import {
+  columnFilteringFeature,
   createColumnHelper,
   createFilteredRowModel,
   createPaginatedRowModel,
   createSortedRowModel,
-  filterFns,
+  filterFn_includesString,
   globalFilteringFeature,
   rowPaginationFeature,
   rowSortingFeature,
-  sortFns,
+  sortFn_alphanumeric,
+  sortFn_text,
   tableFeatures,
   useTable,
 } from '@tanstack/react-table'
+import '@mantine/core/styles.css'
+import * as React from 'react'
+import ReactDOM from 'react-dom/client'
 import { makeData } from './makeData'
 import type { Person } from './makeData'
 import './index.css'
 
-const _features = tableFeatures({
+const features = tableFeatures({
   rowSortingFeature,
   rowPaginationFeature,
+  columnFilteringFeature,
   globalFilteringFeature,
+  sortedRowModel: createSortedRowModel(),
+  paginatedRowModel: createPaginatedRowModel(),
+  filteredRowModel: createFilteredRowModel(),
+  sortFns: {
+    alphanumeric: sortFn_alphanumeric,
+    text: sortFn_text,
+  },
+  filterFns: {
+    includesString: filterFn_includesString,
+  },
 })
 
-const columnHelper = createColumnHelper<typeof _features, Person>()
+const columnHelper = createColumnHelper<typeof features, Person>()
 function getAriaSort(sortDirection: false | 'asc' | 'desc') {
   if (sortDirection === 'asc') return 'ascending'
   if (sortDirection === 'desc') return 'descending'
@@ -85,17 +98,12 @@ const columns = columnHelper.columns([
 function App() {
   const [data, setData] = React.useState(() => makeData(200))
   const refreshData = () => setData(makeData(200))
-  const stressTest = () => setData(makeData(10_000))
+  const stressTest = () => setData(makeData(1_000_000))
 
   const table = useTable(
     {
       debugTable: true,
-      _features,
-      _rowModels: {
-        sortedRowModel: createSortedRowModel(sortFns),
-        paginatedRowModel: createPaginatedRowModel(),
-        filteredRowModel: createFilteredRowModel(filterFns),
-      },
+      features,
       columns,
       data,
       globalFilterFn: 'includesString',
@@ -120,7 +128,7 @@ function App() {
               Regenerate Data
             </Button>
             <Button variant="outline" onClick={stressTest}>
-              Stress Test (10k rows)
+              Stress Test (1M rows)
             </Button>
           </Group>
         </Group>
@@ -208,7 +216,14 @@ function App() {
               <Select
                 aria-label="Rows per page"
                 value={String(table.state.pagination.pageSize)}
-                data={['10', '20', '30', '40', '50']}
+                data={[
+                  '10',
+                  '20',
+                  '30',
+                  '40',
+                  '50',
+                  { value: 'Infinity', label: 'All' },
+                ]}
                 w={90}
                 onChange={(value) => {
                   table.setPageSize(Number(value))

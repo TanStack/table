@@ -1,30 +1,29 @@
 import TableRow from '@mui/material/TableRow'
+import { useMRTContext } from '../../hooks/mrtTableHook'
 import { parseFromValuesOrFunc } from '../../utils/utils'
 import { MRT_TableFooterCell } from './MRT_TableFooterCell'
+import type { TableRowProps } from '@mui/material/TableRow'
 import type {
   MRT_ColumnVirtualizer,
   MRT_Header,
   MRT_HeaderGroup,
   MRT_RowData,
-  MRT_TableInstance,
   MRT_VirtualItem,
 } from '../../types'
-import type { TableRowProps } from '@mui/material/TableRow'
 
 export interface MRT_TableFooterRowProps<
   TData extends MRT_RowData,
 > extends TableRowProps {
   columnVirtualizer?: MRT_ColumnVirtualizer
   footerGroup: MRT_HeaderGroup<TData>
-  table: MRT_TableInstance<TData>
 }
 
 export const MRT_TableFooterRow = <TData extends MRT_RowData>({
   columnVirtualizer,
   footerGroup,
-  table,
   ...rest
 }: MRT_TableFooterRowProps<TData>) => {
+  const table = useMRTContext<TData>()
   const {
     options: {
       layoutMode,
@@ -83,7 +82,6 @@ export const MRT_TableFooterRow = <TData extends MRT_RowData>({
               footer={footer}
               key={footer.id}
               staticColumnIndex={staticColumnIndex}
-              table={table}
             />
           ) : null
         },

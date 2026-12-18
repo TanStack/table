@@ -1,4 +1,6 @@
+import { JsonPipe } from '@angular/common'
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core'
+import { ReactiveFormsModule } from '@angular/forms'
 import {
   FlexRender,
   columnVisibilityFeature,
@@ -8,20 +10,19 @@ import {
   rowExpandingFeature,
   tableFeatures,
 } from '@tanstack/angular-table'
-import { ReactiveFormsModule } from '@angular/forms'
-import { JsonPipe } from '@angular/common'
-import { makeData } from './makeData'
 import { ExpandableCell, ExpanderCell } from './expandable-cell'
+import { makeData } from './makeData'
 import { SubComponent } from './sub-component/sub-component'
-import type { Person } from './makeData'
 import type { ColumnDef, ExpandedState } from '@tanstack/angular-table'
+import type { Person } from './makeData'
 
-const _features = tableFeatures({
+export const features = tableFeatures({
   rowExpandingFeature,
   columnVisibilityFeature,
+  expandedRowModel: createExpandedRowModel(),
 })
 
-const columns: Array<ColumnDef<typeof _features, Person>> = [
+const columns: Array<ColumnDef<typeof features, Person>> = [
   {
     header: 'Name',
     footer: (props) => props.column.id,
@@ -103,10 +104,7 @@ export class App {
 
   readonly table = injectTable(() => ({
     debugTable: true,
-    _features,
-    _rowModels: {
-      expandedRowModel: createExpandedRowModel<typeof _features, Person>(),
-    },
+    features,
     data: this.data(),
     columns,
     state: {

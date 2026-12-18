@@ -3,13 +3,11 @@ id: AppHeaderContext
 title: AppHeaderContext
 ---
 
-# Type Alias: AppHeaderContext\<TFeatures, TData, TValue, THeaderComponents\>
-
 ```ts
 type AppHeaderContext<TFeatures, TData, TValue, THeaderComponents> = object;
 ```
 
-Defined in: [createTableHook.tsx:60](https://github.com/TanStack/table/blob/main/packages/solid-table/src/createTableHook.tsx#L60)
+Defined in: [createTableHook.tsx:59](https://github.com/TanStack/table/blob/main/packages/solid-table/src/createTableHook.tsx#L59)
 
 Enhanced HeaderContext with pre-bound header components.
 The `header` property includes the registered headerComponents.
@@ -40,7 +38,7 @@ The `header` property includes the registered headerComponents.
 column: Column<TFeatures, TData, TValue>;
 ```
 
-Defined in: [createTableHook.tsx:66](https://github.com/TanStack/table/blob/main/packages/solid-table/src/createTableHook.tsx#L66)
+Defined in: [createTableHook.tsx:65](https://github.com/TanStack/table/blob/main/packages/solid-table/src/createTableHook.tsx#L65)
 
 ***
 
@@ -50,11 +48,11 @@ Defined in: [createTableHook.tsx:66](https://github.com/TanStack/table/blob/main
 header: Header<TFeatures, TData, TValue> & THeaderComponents & object;
 ```
 
-Defined in: [createTableHook.tsx:67](https://github.com/TanStack/table/blob/main/packages/solid-table/src/createTableHook.tsx#L67)
+Defined in: [createTableHook.tsx:66](https://github.com/TanStack/table/blob/main/packages/solid-table/src/createTableHook.tsx#L66)
 
 #### Type Declaration
 
-##### FlexRender()
+##### FlexRender
 
 ```ts
 FlexRender: () => JSXElement;
@@ -72,4 +70,4 @@ FlexRender: () => JSXElement;
 table: Table<TFeatures, TData>;
 ```
 
-Defined in: [createTableHook.tsx:69](https://github.com/TanStack/table/blob/main/packages/solid-table/src/createTableHook.tsx#L69)
+Defined in: [createTableHook.tsx:68](https://github.com/TanStack/table/blob/main/packages/solid-table/src/createTableHook.tsx#L68)

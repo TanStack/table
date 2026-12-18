@@ -9,13 +9,19 @@ import { For, createSignal } from 'solid-js'
 import { makeData } from './makeData'
 import type { Person } from './makeData'
 
-const _features = tableFeatures({
+const features = tableFeatures({
   rowPaginationFeature,
+  paginatedRowModel: createPaginatedRowModel(),
 })
 
-const columnHelper = createColumnHelper<typeof _features, Person>()
+const columnHelper = createColumnHelper<typeof features, Person>()
 
 const columns = columnHelper.columns([
+  columnHelper.display({
+    id: 'rowNumber',
+    header: '#',
+    cell: ({ row }) => row.getDisplayIndex() + 1,
+  }),
   columnHelper.accessor('firstName', {
     cell: (info) => info.getValue(),
     footer: (props) => props.column.id,
@@ -47,13 +53,13 @@ const columns = columnHelper.columns([
 function App() {
   const [data, setData] = createSignal(makeData(1_000))
   const refreshData = () => setData(makeData(1_000))
-  const stressTest = () => setData(makeData(200_000))
+  const stressTest = () => setData(makeData(1_000_000))
 
   return (
     <>
       <div>
         <button onClick={() => refreshData()}>Regenerate Data</button>
-        <button onClick={() => stressTest()}>Stress Test (200k rows)</button>
+        <button onClick={() => stressTest()}>Stress Test (1M rows)</button>
       </div>
       <MyTable data={data()} columns={columns} />
     </>
@@ -65,14 +71,20 @@ function MyTable(props: {
   columns: ReturnType<typeof columnHelper.columns>
 }) {
   const table = createTable({
-    _features,
-    _rowModels: {
-      paginatedRowModel: createPaginatedRowModel(),
-    },
+    features,
     columns: props.columns,
     get data() {
       return props.data
     },
+    // initialState: { pagination: { pageIndex: 1, pageSize: 20 } }, // set the initial page once
+    // atoms: { pagination: paginationAtom }, // preferred: own pagination state with an external atom
+    // state: { pagination }, // classic controlled state; pair with onPaginationChange
+    // onPaginationChange: setPagination,
+    // autoResetPageIndex: false, // keep the current page after page-altering changes; default true
+    // autoResetAll: false, // turn off every feature's automatic reset, including page index
+    // manualPagination: true, // pass data that is already paginated, for example from a server
+    // pageCount: 10, // total pages for manual pagination; use -1 when unknown
+    // rowCount: 1_000, // total rows for manual pagination; pageCount is calculated from this and pageSize
     debugTable: true,
   })
 
@@ -139,14 +151,14 @@ function MyTable(props: {
         <button
           class="demo-button demo-button-sm"
           onClick={() => table.lastPage()}
-          disabled={!table.getCanNextPage()}
+          disabled={!table.getCanLastPage()}
         >
           {'>>'}
         </button>
         <span class="inline-controls">
           <div>Page</div>
           <strong>
-            {(table.state().pagination.pageIndex + 1).toLocaleString()} of{' '}
+            {(table.atoms.pagination.get().pageIndex + 1).toLocaleString()} of{' '}
             {table.getPageCount().toLocaleString()}
           </strong>
         </span>
@@ -156,7 +168,7 @@ function MyTable(props: {
             type="number"
             min="1"
             max={table.getPageCount()}
-            value={table.state().pagination.pageIndex + 1}
+            value={table.atoms.pagination.get().pageIndex + 1}
             onInput={(e) => {
               const page = e.currentTarget.value
                 ? Number(e.currentTarget.value) - 1
@@ -167,7 +179,7 @@ function MyTable(props: {
           />
         </span>
         <select
-          value={table.state().pagination.pageSize}
+          value={table.atoms.pagination.get().pageSize}
           onChange={(e) => {
             table.setPageSize(Number(e.currentTarget.value))
           }}
@@ -175,13 +187,16 @@ function MyTable(props: {
           <For each={[10, 20, 30, 40, 50]}>
             {(pageSize) => <option value={pageSize}>Show {pageSize}</option>}
           </For>
+          <option value={Infinity}>Show All</option>
         </select>
       </div>
       <div>
         Showing {table.getRowModel().rows.length.toLocaleString()} of{' '}
         {table.getRowCount().toLocaleString()} Rows
       </div>
-      <pre>{JSON.stringify(table.state(), null, 2)}</pre>
+      <pre data-testid="table-state">
+        {JSON.stringify(table.store.get(), null, 2)}
+      </pre>
     </div>
   )
 }

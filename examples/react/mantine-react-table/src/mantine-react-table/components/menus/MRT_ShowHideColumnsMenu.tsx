@@ -1,12 +1,9 @@
-import clsx from 'clsx'
-
-import { useMemo, useState } from 'react'
-
 import { Button, Flex, Menu } from '@mantine/core'
-
+import clsx from 'clsx'
+import { useMemo, useState } from 'react'
 import { getDefaultColumnOrderIds } from '../../utils/displayColumn.utils'
-import { MRT_ShowHideColumnsMenuItems } from './MRT_ShowHideColumnsMenuItems'
 import classes from './MRT_ShowHideColumnsMenu.module.css'
+import { MRT_ShowHideColumnsMenuItems } from './MRT_ShowHideColumnsMenuItems'
 import type { MRT_Column, MRT_RowData, MRT_TableInstance } from '../../types'
 
 interface Props<TData extends MRT_RowData> {
@@ -23,8 +20,8 @@ export const MRT_ShowHideColumnsMenu = <TData extends MRT_RowData>({
     getIsAllColumnsVisible,
     getIsSomeColumnsPinned,
     getIsSomeColumnsVisible,
-    getLeftLeafColumns,
-    getRightLeafColumns,
+    getStartLeafColumns,
+    getEndLeafColumns,
     state,
     options: {
       enableColumnOrdering,
@@ -48,11 +45,11 @@ export const MRT_ShowHideColumnsMenu = <TData extends MRT_RowData>({
       !columns.some((col) => col.columnDef.columnDefType === 'group')
     ) {
       return [
-        ...getLeftLeafColumns(),
+        ...getStartLeafColumns(),
         ...Array.from(new Set(columnOrder)).map((colId) =>
           getCenterLeafColumns().find((col) => col?.id === colId),
         ),
-        ...getRightLeafColumns(),
+        ...getEndLeafColumns(),
       ].filter(Boolean)
     }
     return columns
@@ -61,8 +58,8 @@ export const MRT_ShowHideColumnsMenu = <TData extends MRT_RowData>({
     columnPinning,
     getAllColumns(),
     getCenterLeafColumns(),
-    getLeftLeafColumns(),
-    getRightLeafColumns(),
+    getStartLeafColumns(),
+    getEndLeafColumns(),
   ]) as Array<MRT_Column<TData>>
 
   const [hoveredColumn, setHoveredColumn] = useState<MRT_Column<TData> | null>(
@@ -85,7 +82,13 @@ export const MRT_ShowHideColumnsMenu = <TData extends MRT_RowData>({
           <Button
             onClick={() =>
               table.setColumnOrder(
-                getDefaultColumnOrderIds(table.options as any, true),
+                getDefaultColumnOrderIds(
+                  {
+                    ...table.options,
+                    state,
+                  },
+                  true,
+                ),
               )
             }
             variant="subtle"

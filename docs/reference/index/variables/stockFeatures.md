@@ -3,13 +3,11 @@ id: stockFeatures
 title: stockFeatures
 ---
 
-# Variable: stockFeatures
-
 ```ts
 const stockFeatures: StockFeatures;
 ```
 
-Defined in: [features/stockFeatures.ts:38](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/stockFeatures.ts#L38)
+Defined in: [features/stockFeatures.ts:44](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/stockFeatures.ts#L44)
 
 The complete set of stock optional table features.
 

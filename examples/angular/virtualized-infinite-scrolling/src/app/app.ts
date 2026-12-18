@@ -14,20 +14,31 @@ import {
   functionalUpdate,
   injectTable,
   rowSortingFeature,
-  sortFns,
+  sortFn_alphanumeric,
+  sortFn_datetime,
+  sortFn_text,
   tableFeatures,
 } from '@tanstack/angular-table'
 import { injectVirtualizer } from '@tanstack/angular-virtual'
 import { fetchData } from './makeData'
 import type { ElementRef } from '@angular/core'
-import type { Person, PersonApiResponse } from './makeData'
 import type { SortingState, Updater } from '@tanstack/angular-table'
+import type { Person, PersonApiResponse } from './makeData'
 
 const fetchSize = 50
 
-const _features = tableFeatures({ columnSizingFeature, rowSortingFeature })
+const features = tableFeatures({
+  columnSizingFeature,
+  rowSortingFeature,
+  sortedRowModel: createSortedRowModel(),
+  sortFns: {
+    alphanumeric: sortFn_alphanumeric,
+    datetime: sortFn_datetime,
+    text: sortFn_text,
+  },
+})
 
-const columnHelper = createColumnHelper<typeof _features, Person>()
+const columnHelper = createColumnHelper<typeof features, Person>()
 
 const columns = columnHelper.columns([
   columnHelper.accessor('id', {
@@ -90,9 +101,8 @@ export class App {
   )
   readonly totalFetched = computed(() => this.flatData().length)
 
-  readonly table = injectTable<typeof _features, Person>(() => ({
-    _features,
-    _rowModels: { sortedRowModel: createSortedRowModel(sortFns) },
+  readonly table = injectTable<typeof features, Person>(() => ({
+    features,
     data: this.flatData(),
     columns,
     state: {

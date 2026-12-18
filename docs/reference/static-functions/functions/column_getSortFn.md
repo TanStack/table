@@ -3,13 +3,11 @@ id: column_getSortFn
 title: column_getSortFn
 ---
 
-# Function: column\_getSortFn()
-
 ```ts
 function column_getSortFn<TFeatures, TData, TValue>(column): SortFn<TFeatures, TData>;
 ```
 
-Defined in: [features/row-sorting/rowSortingFeature.utils.ts:160](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-sorting/rowSortingFeature.utils.ts#L160)
+Defined in: [features/row-sorting/rowSortingFeature.utils.ts:215](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-sorting/rowSortingFeature.utils.ts#L215)
 
 Resolves the sorting function configured for a column.
 
@@ -35,7 +33,7 @@ sorting function registry before falling back to `basic`.
 
 ### column
 
-[`Column_Internal`](../../index/type-aliases/Column_Internal.md)\<`TFeatures`, `TData`, `TValue`\>
+[`Column_Internal`](../../index/interfaces/Column_Internal.md)\<`TFeatures`, `TData`, `TValue`\>
 
 ## Returns
 

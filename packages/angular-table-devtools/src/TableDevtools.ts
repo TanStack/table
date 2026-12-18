@@ -1,19 +1,19 @@
-import { TableDevtoolsCore } from '@tanstack/table-devtools'
-import { createAngularPanel } from '@tanstack/devtools-utils/angular'
+import { computed, effect } from '@angular/core'
+import {
+  TableDevtoolsCore,
+  resolveDevtoolsPanelProps,
+  seedDevtoolsFontStyle,
+} from '@tanstack/table-devtools'
 import type { DevtoolsPanelProps } from '@tanstack/devtools-utils/angular'
+
+seedDevtoolsFontStyle()
 
 export interface TableDevtoolsAngularInit extends Partial<DevtoolsPanelProps> {}
 
-const [TableDevtoolsPanelBase, TableDevtoolsPanelNoOpBase] =
-  createAngularPanel(TableDevtoolsCore)
-
-function resolvePanelProps(
+export function resolvePanelProps(
   props?: TableDevtoolsAngularInit,
 ): DevtoolsPanelProps {
-  return {
-    theme: props?.theme ?? 'dark',
-    devtoolsOpen: props?.devtoolsOpen ?? false,
-  }
+  return resolveDevtoolsPanelProps(props)
 }
 
 type TableDevtoolsPanelComponent = () => (
@@ -23,12 +23,27 @@ type TableDevtoolsPanelComponent = () => (
 
 export const TableDevtoolsPanel: TableDevtoolsPanelComponent =
   () => (props, host) => {
-    const panel = TableDevtoolsPanelBase()
-    return panel(() => resolvePanelProps(props()), host)
+    seedDevtoolsFontStyle(host.ownerDocument)
+    const panel = host.ownerDocument.createElement('div')
+    panel.style.height = '100%'
+    host.appendChild(panel)
+
+    const panelProps = computed(() => resolvePanelProps(props()), {
+      equal: (previous, next) =>
+        previous.theme === next.theme &&
+        previous.devtoolsOpen === next.devtoolsOpen,
+    })
+    const panelEffect = effect((onCleanup) => {
+      const instance = new TableDevtoolsCore()
+      void instance.mount(panel, panelProps())
+      onCleanup(() => instance.unmount())
+    })
+
+    return () => {
+      panelEffect.destroy()
+      panel.remove()
+    }
   }
 
 export const TableDevtoolsPanelNoOp: TableDevtoolsPanelComponent =
-  () => (props, host) => {
-    const panel = TableDevtoolsPanelNoOpBase()
-    return () => panel
-  }
+  () => (_props, _host) => () => {}

@@ -3,20 +3,15 @@ id: column_getAutoAggregationFn
 title: column_getAutoAggregationFn
 ---
 
-# Function: column\_getAutoAggregationFn()
-
 ```ts
-function column_getAutoAggregationFn<TFeatures, TData, TValue>(column): 
-  | AggregationFn<TFeatures, TData>
+function column_getAutoAggregationFn<TFeatures, TData, TValue>(column):
+  | AggregationFnDef<TFeatures, TData, any, any>
   | undefined;
 ```
 
-Defined in: [features/column-grouping/columnGroupingFeature.utils.ts:150](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-grouping/columnGroupingFeature.utils.ts#L150)
+Defined in: [features/row-aggregation/rowAggregationFeature.utils.ts:183](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-aggregation/rowAggregationFeature.utils.ts#L183)
 
-Chooses a built-in aggregation function from the first core row value.
-
-Numeric columns default to `sum`, date-like values default to `extent`, and
-other value types leave aggregation unspecified.
+Resolves the `sum` or `extent` definition inferred from the first core row.
 
 ## Type Parameters
 
@@ -36,15 +31,9 @@ other value types leave aggregation unspecified.
 
 ### column
 
-[`Column_Internal`](../../index/type-aliases/Column_Internal.md)\<`TFeatures`, `TData`, `TValue`\>
+[`Column_Internal`](../../index/interfaces/Column_Internal.md)\<`TFeatures`, `TData`, `TValue`\>
 
 ## Returns
 
-  \| [`AggregationFn`](../../index/type-aliases/AggregationFn.md)\<`TFeatures`, `TData`\>
+  \| [`AggregationFnDef`](../../index/interfaces/AggregationFnDef.md)\<`TFeatures`, `TData`, `any`, `any`\>
   \| `undefined`
-
-## Example
-
-```ts
-const aggregationFn = column_getAutoAggregationFn(column)
-```

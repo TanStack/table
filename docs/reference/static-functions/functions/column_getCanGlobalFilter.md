@@ -3,8 +3,6 @@ id: column_getCanGlobalFilter
 title: column_getCanGlobalFilter
 ---
 
-# Function: column\_getCanGlobalFilter()
-
 ```ts
 function column_getCanGlobalFilter<TFeatures, TData, TValue>(column): boolean;
 ```
@@ -34,7 +32,7 @@ optional `getColumnCanGlobalFilter` checks.
 
 ### column
 
-[`Column_Internal`](../../index/type-aliases/Column_Internal.md)\<`TFeatures`, `TData`, `TValue`\>
+[`Column_Internal`](../../index/interfaces/Column_Internal.md)\<`TFeatures`, `TData`, `TValue`\>
 
 ## Returns
 

@@ -3,13 +3,11 @@ id: column_getCanHide
 title: column_getCanHide
 ---
 
-# Function: column\_getCanHide()
-
 ```ts
 function column_getCanHide<TFeatures, TData, TValue>(column): boolean;
 ```
 
-Defined in: [features/column-visibility/columnVisibilityFeature.utils.ts:89](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-visibility/columnVisibilityFeature.utils.ts#L89)
+Defined in: [features/column-visibility/columnVisibilityFeature.utils.ts:114](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-visibility/columnVisibilityFeature.utils.ts#L114)
 
 Checks whether this column is allowed to be hidden.
 
@@ -33,7 +31,7 @@ Both `columnDef.enableHiding` and table `enableHiding` default to `true`.
 
 ### column
 
-[`Column_Internal`](../../index/type-aliases/Column_Internal.md)\<`TFeatures`, `TData`, `TValue`\>
+[`Column_Internal`](../../index/interfaces/Column_Internal.md)\<`TFeatures`, `TData`, `TValue`\>
 
 ## Returns
 

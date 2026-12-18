@@ -1,5 +1,5 @@
-import { useCallback, useMemo } from 'react'
 import { useVirtualizer } from '@tanstack/react-virtual'
+import { useCallback, useMemo } from 'react'
 import { parseFromValuesOrFunc } from '../utils/utils'
 import { extraIndexRangeExtractor } from '../utils/virtualization.utils'
 import type { Range } from '@tanstack/react-virtual'
@@ -43,9 +43,9 @@ export const useMRT_ColumnVirtualizer = <
     () =>
       enableColumnPinning
         ? [
-            table.getLeftVisibleLeafColumns().map((c) => c.getPinnedIndex()),
+            table.getStartVisibleLeafColumns().map((c) => c.getPinnedIndex()),
             table
-              .getRightVisibleLeafColumns()
+              .getEndVisibleLeafColumns()
               .map(
                 (column) => visibleColumns.length - column.getPinnedIndex() - 1,
               )

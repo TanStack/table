@@ -3,9 +3,7 @@ id: IdIdentifier
 title: IdIdentifier
 ---
 
-# Interface: IdIdentifier\<TFeatures, TData, TValue\>
-
-Defined in: [types/ColumnDef.ts:68](https://github.com/TanStack/table/blob/main/packages/table-core/src/types/ColumnDef.ts#L68)
+Defined in: [types/ColumnDef.ts:84](https://github.com/TanStack/table/blob/main/packages/table-core/src/types/ColumnDef.ts#L84)
 
 ## Type Parameters
 
@@ -26,10 +24,10 @@ Defined in: [types/ColumnDef.ts:68](https://github.com/TanStack/table/blob/main/
 ### header?
 
 ```ts
-optional header: ColumnDefTemplate<HeaderContext<TFeatures, TData, TValue>>;
+optional header?: ColumnDefTemplate<HeaderContext<TFeatures, TData, TValue>>;
 ```
 
-Defined in: [types/ColumnDef.ts:80](https://github.com/TanStack/table/blob/main/packages/table-core/src/types/ColumnDef.ts#L80)
+Defined in: [types/ColumnDef.ts:96](https://github.com/TanStack/table/blob/main/packages/table-core/src/types/ColumnDef.ts#L96)
 
 Header text or template used to render this column's header.
 
@@ -41,6 +39,6 @@ Header text or template used to render this column's header.
 id: string;
 ```
 
-Defined in: [types/ColumnDef.ts:76](https://github.com/TanStack/table/blob/main/packages/table-core/src/types/ColumnDef.ts#L76)
+Defined in: [types/ColumnDef.ts:92](https://github.com/TanStack/table/blob/main/packages/table-core/src/types/ColumnDef.ts#L92)
 
 Explicit stable column id.

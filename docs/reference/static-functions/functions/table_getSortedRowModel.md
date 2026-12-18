@@ -3,8 +3,6 @@ id: table_getSortedRowModel
 title: table_getSortedRowModel
 ---
 
-# Function: table\_getSortedRowModel()
-
 ```ts
 function table_getSortedRowModel<TFeatures, TData>(table): RowModel<TFeatures, TData>;
 ```
@@ -31,7 +29,7 @@ expected to be supplied by the caller.
 
 ### table
 
-[`Table_Internal`](../../index/type-aliases/Table_Internal.md)\<`TFeatures`, `TData`\>
+[`Table_Internal`](../../index/interfaces/Table_Internal.md)\<`TFeatures`, `TData`\>
 
 ## Returns
 

@@ -1,9 +1,9 @@
 import { tableMemo } from '../../utils'
 import { row_getIsExpanded } from './rowExpandingFeature.utils'
-import type { TableFeatures } from '../../types/TableFeatures'
 import type { RowModel } from '../../core/row-models/coreRowModelsFeature.types'
-import type { Table, Table_Internal } from '../../types/Table'
 import type { Row } from '../../types/Row'
+import type { Table, Table_Internal } from '../../types/Table'
+import type { TableFeatures } from '../../types/TableFeatures'
 import type { RowData } from '../../types/type-utils'
 
 /**
@@ -16,7 +16,7 @@ export function createExpandedRowModel<
   TData extends RowData = any,
 >(): (table: Table<TFeatures, TData>) => () => RowModel<TFeatures, TData> {
   return (_table) => {
-    const table: Table_Internal<TFeatures, TData> = _table
+    const table = _table as unknown as Table_Internal<TFeatures, TData>
     return tableMemo({
       feature: 'rowExpandingFeature',
       table,
@@ -25,6 +25,7 @@ export function createExpandedRowModel<
         table.atoms.expanded?.get(),
         table.getPreExpandedRowModel(),
         table.options.paginateExpandedRows,
+        table.options.manualPagination,
       ],
       fn: () => _createExpandedRowModel(table),
     })
@@ -45,7 +46,7 @@ function _createExpandedRowModel<
     return rowModel
   }
 
-  if (!table.options.paginateExpandedRows) {
+  if (!table.options.paginateExpandedRows && !table.options.manualPagination) {
     // Only expand rows at this point if they are being paginated
     return rowModel
   }

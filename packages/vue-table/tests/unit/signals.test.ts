@@ -1,6 +1,6 @@
+import { createAtom } from '@tanstack/store'
 import { describe, expect, test } from 'vitest'
 import { nextTick } from 'vue'
-import { createAtom } from '@tanstack/vue-store'
 import { vueReactivity } from '../../src/reactivity'
 
 describe('vueReactivity', () => {
@@ -21,10 +21,18 @@ describe('vueReactivity', () => {
     expect(doubled.get()).toBe(4)
   })
 
-  test('readonly atoms update when they read external TanStack Store atoms', async () => {
+  test('readonly atoms update when wrapped external TanStack Store atoms update', async () => {
     const reactivity = vueReactivity()
     const external = createAtom(1)
-    const doubled = reactivity.createReadonlyAtom(() => external.get() * 2, {
+    const wrapped = reactivity.createWritableAtom(external.get(), {
+      debugName: 'wrapped',
+    })
+    reactivity.addSubscription(
+      external.subscribe((value) => {
+        wrapped.set(value)
+      }),
+    )
+    const doubled = reactivity.createReadonlyAtom(() => wrapped.get() * 2, {
       debugName: 'doubled',
     })
 

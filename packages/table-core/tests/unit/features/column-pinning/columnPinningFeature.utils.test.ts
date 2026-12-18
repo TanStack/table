@@ -1,5 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
-import { stockFeatures } from '../../../../src'
+import {
+  columnOrderingFeature,
+  columnPinningFeature,
+  columnSizingFeature,
+  columnVisibilityFeature,
+  constructTable,
+} from '../../../../src'
 import {
   column_getCanPin,
   column_getIsPinned,
@@ -7,105 +13,133 @@ import {
   column_pin,
   getDefaultColumnPinningState,
   row_getCenterVisibleCells,
-  row_getLeftVisibleCells,
-  row_getRightVisibleCells,
+  row_getStartVisibleCells,
+  row_getEndVisibleCells,
   table_getCenterFlatHeaders,
   table_getCenterFooterGroups,
   table_getCenterHeaderGroups,
   table_getCenterLeafColumns,
+  table_getCenterLeafHeaders,
+  table_getCenterVisibleLeafColumns,
   table_getIsSomeColumnsPinned,
-  table_getLeftFlatHeaders,
-  table_getLeftFooterGroups,
-  table_getLeftHeaderGroups,
-  table_getLeftLeafColumns,
+  table_getStartFlatHeaders,
+  table_getStartFooterGroups,
+  table_getStartHeaderGroups,
+  table_getStartLeafColumns,
+  table_getStartLeafHeaders,
+  table_getStartVisibleLeafColumns,
   table_getPinnedLeafColumns,
   table_getPinnedVisibleLeafColumns,
-  table_getRightFlatHeaders,
-  table_getRightFooterGroups,
-  table_getRightHeaderGroups,
-  table_getRightLeafColumns,
+  table_getEndFlatHeaders,
+  table_getEndFooterGroups,
+  table_getEndHeaderGroups,
+  table_getEndLeafColumns,
+  table_getEndLeafHeaders,
+  table_getEndVisibleLeafColumns,
   table_getVisibleLeafColumns,
   table_resetColumnPinning,
   table_setColumnPinning,
 } from '../../../../src/static-functions'
-import {
-  generateTestTableWithData,
-  generateTestTableWithDataAndState,
-} from '../../../helpers/generateTestTable'
+import { generateTestColumnDefs } from '../../../fixtures/data/generateTestColumnDefs'
+import { generateTestData } from '../../../fixtures/data/generateTestData'
+import { testFeatures } from '../../../fixtures/features'
 import { getUpdaterResult } from '../../../helpers/testUtils'
-import type { Header } from '../../../../src'
+import type { ColumnDef, Table, TableOptions } from '../../../../src'
+import type { Person } from '../../../fixtures/data/types'
+
+const features = testFeatures({
+  columnOrderingFeature,
+  columnPinningFeature,
+  columnSizingFeature,
+  columnVisibilityFeature,
+})
+
+function makeTable(
+  rowCount: number,
+  options?: Partial<
+    Omit<TableOptions<typeof features, Person>, 'data' | 'columns' | 'features'>
+  >,
+): Table<typeof features, Person> {
+  const data = generateTestData(rowCount)
+  return constructTable({
+    features,
+    data,
+    columns: generateTestColumnDefs<typeof features>(data),
+    ...options,
+  })
+}
 
 describe('getDefaultColumnPinningState', () => {
   it('should return default column pinning state', () => {
     const result = getDefaultColumnPinningState()
     expect(result).toEqual({
-      left: [],
-      right: [],
+      start: [],
+      end: [],
     })
   })
 })
 
 describe('column_pin', () => {
-  it('should pin column to the left', () => {
+  it('should pin column to the start', () => {
     const onColumnPinningChange = vi.fn()
-    const table = generateTestTableWithData(1, {
+    const table = makeTable(1, {
       onColumnPinningChange,
       initialState: {
         columnPinning: {
-          left: [],
-          right: [],
+          start: [],
+          end: [],
         },
       },
     })
     const column = table.getAllColumns()[0]!
 
-    column_pin(column, 'left')
+    column_pin(column, 'start')
 
     const result = getUpdaterResult(onColumnPinningChange, {
-      left: [],
-      right: [],
+      start: [],
+      end: [],
     })
 
     expect(result).toEqual({
-      left: [column.id],
-      right: [],
+      start: [column.id],
+      end: [],
     })
   })
 
-  it('should pin column to the right', () => {
+  it('should pin column to the end', () => {
     const onColumnPinningChange = vi.fn()
-    const table = generateTestTableWithData(1, {
+    const table = makeTable(1, {
       onColumnPinningChange,
       initialState: {
         columnPinning: {
-          left: [],
-          right: [],
+          start: [],
+          end: [],
         },
       },
     })
     const column = table.getAllColumns()[0]!
 
-    column_pin(column, 'right')
+    column_pin(column, 'end')
 
     const result = getUpdaterResult(onColumnPinningChange, {
-      left: [],
-      right: [],
+      start: [],
+      end: [],
     })
 
     expect(result).toEqual({
-      left: [],
-      right: [column.id],
+      start: [],
+      end: [column.id],
     })
   })
 
   it('should unpin column when false is passed', () => {
     const onColumnPinningChange = vi.fn()
-    const table = generateTestTableWithData(1, {
+    const table = makeTable(1, {
       onColumnPinningChange,
       initialState: {
         columnPinning: {
-          left: ['id'],
-          right: [],
+          start: ['id'],
+          end: [],
         },
       },
     })
@@ -114,21 +148,21 @@ describe('column_pin', () => {
     column_pin(column, false)
 
     const result = getUpdaterResult(onColumnPinningChange, {
-      left: ['id'],
-      right: [],
+      start: ['id'],
+      end: [],
     })
 
     expect(result).toEqual({
-      left: [],
-      right: [],
+      start: [],
+      end: [],
     })
   })
 })
 
 describe('column_getCanPin', () => {
   it('should return true when column pinning is enabled', () => {
-    const table = generateTestTableWithData(1)
-    const column = table.getAllColumns()[0]
+    const table = makeTable(1)
+    const column = table.getAllColumns()[0]!
 
     const result = column_getCanPin(column)
 
@@ -136,10 +170,10 @@ describe('column_getCanPin', () => {
   })
 
   it('should return false when column pinning is disabled globally', () => {
-    const table = generateTestTableWithData(1, {
+    const table = makeTable(1, {
       enableColumnPinning: false,
     })
-    const column = table.getAllColumns()[0]
+    const column = table.getAllColumns()[0]!
 
     const result = column_getCanPin(column)
 
@@ -147,18 +181,15 @@ describe('column_getCanPin', () => {
   })
 
   it('should return false when column pinning is disabled for specific column', () => {
-    const table = generateTestTableWithData(1)
-    const column = {
-      ...table.getAllColumns()[0],
-      columnDef: { enablePinning: false },
-      table: table,
-      getLeafColumns: () => [
-        {
-          ...table.getAllColumns()[0],
-          columnDef: { enablePinning: false },
-        },
-      ],
-    }
+    const columns: Array<ColumnDef<typeof features, Person, any>> = [
+      { accessorKey: 'firstName', id: 'firstName', enablePinning: false },
+    ]
+    const table = constructTable({
+      features,
+      data: generateTestData(1),
+      columns,
+    })
+    const column = table.getAllColumns()[0]!
 
     const result = column_getCanPin(column)
 
@@ -167,12 +198,12 @@ describe('column_getCanPin', () => {
 })
 
 describe('column_getIsPinned', () => {
-  it('should return left when column is pinned left', () => {
-    const table = generateTestTableWithData(1, {
+  it('should return start when column is pinned start', () => {
+    const table = makeTable(1, {
       initialState: {
         columnPinning: {
-          left: ['firstName'],
-          right: [],
+          start: ['firstName'],
+          end: [],
         },
       },
     })
@@ -180,15 +211,15 @@ describe('column_getIsPinned', () => {
 
     const result = column_getIsPinned(column)
 
-    expect(result).toBe('left')
+    expect(result).toBe('start')
   })
 
-  it('should return right when column is pinned right', () => {
-    const table = generateTestTableWithData(1, {
+  it('should return end when column is pinned end', () => {
+    const table = makeTable(1, {
       initialState: {
         columnPinning: {
-          left: [],
-          right: ['firstName'],
+          start: [],
+          end: ['firstName'],
         },
       },
     })
@@ -196,34 +227,77 @@ describe('column_getIsPinned', () => {
 
     const result = column_getIsPinned(column)
 
-    expect(result).toBe('right')
+    expect(result).toBe('end')
   })
 
   it('should return false when column is not pinned', () => {
-    const table = generateTestTableWithData(1)
+    const table = makeTable(1)
     const column = table.getColumn('firstName')!
 
     const result = column_getIsPinned(column)
 
     expect(result).toBe(false)
   })
+
+  it('should prefer start when column is pinned in both regions', () => {
+    const table = makeTable(1, {
+      initialState: {
+        columnPinning: {
+          start: ['firstName'],
+          end: ['firstName'],
+        },
+      },
+    })
+    const column = table.getColumn('firstName')!
+
+    expect(column_getIsPinned(column)).toBe('start')
+  })
+
+  it('should report the pinned region of a group column from its leaf columns', () => {
+    const columns: Array<ColumnDef<typeof features, Person, any>> = [
+      {
+        id: 'name',
+        header: 'Name',
+        columns: [
+          { accessorKey: 'firstName', id: 'firstName' },
+          { accessorKey: 'lastName', id: 'lastName' },
+        ],
+      },
+    ]
+    const table = constructTable({
+      features,
+      columns,
+      data: [],
+      initialState: {
+        columnPinning: {
+          start: [],
+          end: ['lastName'],
+        },
+      },
+    })
+    const groupColumn = table.getAllColumns()[0]!
+
+    expect(column_getIsPinned(groupColumn)).toBe('end')
+  })
 })
 
 describe('table_setColumnPinning', () => {
   it('should call onColumnPinningChange with updater', () => {
     const onColumnPinningChange = vi.fn()
-    const table = generateTestTableWithData(1, {
+    const table = makeTable(1, {
       onColumnPinningChange,
     })
 
     table_setColumnPinning(table, {
-      left: ['firstName'],
-      right: [],
+      start: ['firstName'],
+      end: [],
     })
 
-    expect(onColumnPinningChange).toHaveBeenCalledWith({
-      left: ['firstName'],
-      right: [],
+    expect(
+      getUpdaterResult(onColumnPinningChange, { start: [], end: [] }),
+    ).toEqual({
+      start: ['firstName'],
+      end: [],
     })
   })
 })
@@ -231,47 +305,50 @@ describe('table_setColumnPinning', () => {
 describe('table_resetColumnPinning', () => {
   it('should reset to default state when defaultState is true', () => {
     const onColumnPinningChange = vi.fn()
-    const table = generateTestTableWithData(1, {
+    const table = makeTable(1, {
       onColumnPinningChange,
+      state: { columnPinning: { start: ['firstName'], end: [] } },
     })
 
     table_resetColumnPinning(table, true)
 
-    expect(onColumnPinningChange).toHaveBeenCalledWith({
-      left: [],
-      right: [],
-    })
+    expect(
+      getUpdaterResult(onColumnPinningChange, {
+        start: ['firstName'],
+        end: [],
+      }),
+    ).toEqual({ start: [], end: [] })
   })
 
   it('should reset to initial state when defaultState is false', () => {
     const onColumnPinningChange = vi.fn()
     const initialState = {
       columnPinning: {
-        left: ['firstName'],
-        right: [],
+        start: ['firstName'],
+        end: [],
       },
     }
-    const table = generateTestTableWithData(1, {
+    const table = makeTable(1, {
       onColumnPinningChange,
       initialState,
+      state: { columnPinning: { start: [], end: [] } },
     })
 
     table_resetColumnPinning(table, false)
 
-    expect(onColumnPinningChange).toHaveBeenCalledWith({
-      left: ['firstName'],
-      right: [],
-    })
+    expect(
+      getUpdaterResult(onColumnPinningChange, { start: [], end: [] }),
+    ).toEqual({ start: ['firstName'], end: [] })
   })
 })
 
 describe('table_getIsSomeColumnsPinned', () => {
-  it('should return true when columns are pinned left', () => {
-    const table = generateTestTableWithData(1, {
+  it('should return true when columns are pinned start', () => {
+    const table = makeTable(1, {
       initialState: {
         columnPinning: {
-          left: ['firstName'],
-          right: [],
+          start: ['firstName'],
+          end: [],
         },
       },
     })
@@ -281,12 +358,12 @@ describe('table_getIsSomeColumnsPinned', () => {
     expect(result).toBe(true)
   })
 
-  it('should return true when columns are pinned right', () => {
-    const table = generateTestTableWithData(1, {
+  it('should return true when columns are pinned end', () => {
+    const table = makeTable(1, {
       initialState: {
         columnPinning: {
-          left: [],
-          right: ['firstName'],
+          start: [],
+          end: ['firstName'],
         },
       },
     })
@@ -297,7 +374,7 @@ describe('table_getIsSomeColumnsPinned', () => {
   })
 
   it('should return false when no columns are pinned', () => {
-    const table = generateTestTableWithData(1)
+    const table = makeTable(1)
 
     const result = table_getIsSomeColumnsPinned(table)
 
@@ -305,27 +382,27 @@ describe('table_getIsSomeColumnsPinned', () => {
   })
 
   it('should check specific position when position parameter is provided', () => {
-    const table = generateTestTableWithData(1, {
+    const table = makeTable(1, {
       initialState: {
         columnPinning: {
-          left: ['firstName'],
-          right: [],
+          start: ['firstName'],
+          end: [],
         },
       },
     })
 
-    expect(table_getIsSomeColumnsPinned(table, 'left')).toBe(true)
-    expect(table_getIsSomeColumnsPinned(table, 'right')).toBe(false)
+    expect(table_getIsSomeColumnsPinned(table, 'start')).toBe(true)
+    expect(table_getIsSomeColumnsPinned(table, 'end')).toBe(false)
   })
 })
 
 describe('column_getPinnedIndex', () => {
   it('should return index of pinned column', () => {
-    const table = generateTestTableWithData(2, {
+    const table = makeTable(2, {
       initialState: {
         columnPinning: {
-          left: ['firstName', 'lastName'],
-          right: [],
+          start: ['firstName', 'lastName'],
+          end: [],
         },
       },
     })
@@ -337,7 +414,7 @@ describe('column_getPinnedIndex', () => {
   })
 
   it('should return 0 when column is not pinned', () => {
-    const table = generateTestTableWithData(1)
+    const table = makeTable(1)
     const column = table.getColumn('firstName')!
 
     const result = column_getPinnedIndex(column)
@@ -348,11 +425,11 @@ describe('column_getPinnedIndex', () => {
 
 describe('row_getCenterVisibleCells', () => {
   it('should return only unpinned visible cells', () => {
-    const table = generateTestTableWithData(1, {
+    const table = makeTable(1, {
       initialState: {
         columnPinning: {
-          left: ['firstName'],
-          right: ['lastName'],
+          start: ['firstName'],
+          end: ['lastName'],
         },
       },
     })
@@ -364,93 +441,100 @@ describe('row_getCenterVisibleCells', () => {
     expect(centerCells.map((cell) => cell.column.id)).not.toContain('lastName')
     expect(centerCells.length).toBeGreaterThan(0)
   })
+
+  it('should return the shared visible cells array when nothing is pinned', () => {
+    const table = makeTable(1)
+    const row = table.getRowModel().rows[0]!
+
+    expect(row.getCenterVisibleCells()).toBe(row.getVisibleCells())
+  })
 })
 
-describe('row_getLeftVisibleCells', () => {
-  it('should return only left pinned cells', () => {
-    const table = generateTestTableWithData(1, {
+describe('row_getStartVisibleCells', () => {
+  it('should return only start pinned cells', () => {
+    const table = makeTable(1, {
       initialState: {
         columnPinning: {
-          left: ['firstName'],
-          right: ['lastName'],
+          start: ['firstName'],
+          end: ['lastName'],
         },
       },
     })
     const row = table.getRowModel().rows[0]!
 
-    const leftCells = row_getLeftVisibleCells(row)
+    const leftCells = row_getStartVisibleCells(row)
 
     expect(leftCells).toHaveLength(1)
     expect(leftCells[0]?.column.id).toBe('firstName')
   })
 
-  it('should return empty array when no columns are pinned left', () => {
-    const table = generateTestTableWithData(1)
+  it('should return empty array when no columns are pinned start', () => {
+    const table = makeTable(1)
     const row = table.getRowModel().rows[0]!
 
-    const leftCells = row_getLeftVisibleCells(row)
+    const leftCells = row_getStartVisibleCells(row)
 
     expect(leftCells).toHaveLength(0)
   })
 })
 
-describe('row_getRightVisibleCells', () => {
-  it('should return only right pinned cells', () => {
-    const table = generateTestTableWithData(1, {
+describe('row_getEndVisibleCells', () => {
+  it('should return only end pinned cells', () => {
+    const table = makeTable(1, {
       initialState: {
         columnPinning: {
-          left: ['firstName'],
-          right: ['lastName'],
+          start: ['firstName'],
+          end: ['lastName'],
         },
       },
     })
     const row = table.getRowModel().rows[0]!
 
-    const rightCells = row_getRightVisibleCells(row)
+    const rightCells = row_getEndVisibleCells(row)
 
     expect(rightCells).toHaveLength(1)
     expect(rightCells[0]?.column.id).toBe('lastName')
   })
 
-  it('should return empty array when no columns are pinned right', () => {
-    const table = generateTestTableWithData(1)
+  it('should return empty array when no columns are pinned end', () => {
+    const table = makeTable(1)
     const row = table.getRowModel().rows[0]!
 
-    const rightCells = row_getRightVisibleCells(row)
+    const rightCells = row_getEndVisibleCells(row)
 
     expect(rightCells).toHaveLength(0)
   })
 })
 
-describe('table_getLeftHeaderGroups', () => {
-  it('should return header groups for left pinned columns', () => {
-    const table = generateTestTableWithData(1, {
+describe('table_getStartHeaderGroups', () => {
+  it('should return header groups for start pinned columns', () => {
+    const table = makeTable(1, {
       initialState: {
         columnPinning: {
-          left: ['firstName'],
-          right: [],
+          start: ['firstName'],
+          end: [],
         },
       },
     })
 
-    const headerGroups = table_getLeftHeaderGroups(table)
+    const headerGroups = table_getStartHeaderGroups(table)
 
     expect(headerGroups[0]?.headers[0]?.column.id).toBe('firstName')
   })
 })
 
-describe('table_getRightHeaderGroups', () => {
-  it('should return header groups for right pinned columns', () => {
-    const table = generateTestTableWithData(1, {
+describe('table_getEndHeaderGroups', () => {
+  it('should return header groups for end pinned columns', () => {
+    const table = makeTable(1, {
       initialState: {
         columnPinning: {
-          left: [],
-          right: ['lastName'],
+          start: [],
+          end: ['lastName'],
         },
       },
     })
 
-    const headerGroups = table_getRightHeaderGroups(table)
+    const headerGroups = table_getEndHeaderGroups(table)
 
     expect(headerGroups[0]?.headers[0]?.column.id).toBe('lastName')
   })
@@ -458,56 +542,107 @@ describe('table_getRightHeaderGroups', () => {
 
 describe('table_getCenterHeaderGroups', () => {
   it('should return header groups for unpinned columns', () => {
-    const table = generateTestTableWithData(1, {
+    const table = makeTable(1, {
       initialState: {
         columnPinning: {
-          left: ['firstName'],
-          right: ['lastName'],
+          start: ['firstName'],
+          end: ['lastName'],
         },
       },
     })
 
     const headerGroups = table_getCenterHeaderGroups(table)
     const centerColumnIds = headerGroups[0]?.headers.map(
-      (header: Header<any, any>) => header.column.id,
+      (header) => header.column.id,
     )
 
     expect(centerColumnIds).not.toContain('firstName')
     expect(centerColumnIds).not.toContain('lastName')
     expect(headerGroups[0]?.headers.length).toBeGreaterThan(0)
   })
+
+  it('should include all visible columns when nothing is pinned', () => {
+    const table = makeTable(1)
+
+    const headerGroups = table_getCenterHeaderGroups(table)
+
+    expect(headerGroups[0]?.headers.map((header) => header.column.id)).toEqual(
+      table_getVisibleLeafColumns(table).map((col) => col.id),
+    )
+  })
 })
 
-describe('table_getLeftLeafColumns', () => {
-  it('should return left pinned leaf columns', () => {
-    const table = generateTestTableWithData(1, {
+describe('header group ids', () => {
+  it('should preserve depth and family prefixes for grouped columns', () => {
+    const data = generateTestData(1)
+    const groupedColumns: Array<ColumnDef<typeof features, Person, any>> = [
+      {
+        id: 'identity',
+        columns: [
+          { accessorKey: 'firstName', id: 'firstName' },
+          { accessorKey: 'age', id: 'age' },
+          { accessorKey: 'lastName', id: 'lastName' },
+        ],
+      },
+    ]
+    const table = constructTable<typeof features, Person>({
+      features,
+      data,
+      columns: groupedColumns,
       initialState: {
         columnPinning: {
-          left: ['firstName'],
-          right: [],
+          start: ['firstName'],
+          end: ['lastName'],
         },
       },
     })
 
-    const leafColumns = table_getLeftLeafColumns(table)
+    const start = table_getStartHeaderGroups(table)
+    const center = table_getCenterHeaderGroups(table)
+    const end = table_getEndHeaderGroups(table)
+
+    expect(start.map((group) => group.id)).toEqual(['start_0', 'start_1'])
+    expect(center.map((group) => group.id)).toEqual(['center_0', 'center_1'])
+    expect(end.map((group) => group.id)).toEqual(['end_0', 'end_1'])
+    expect(start[0]!.headers[0]!.id).toBe('start_1_identity_firstName')
+    expect(center[0]!.headers[0]!.id).toBe('center_1_identity_age')
+    expect(end[0]!.headers[0]!.id).toBe('end_1_identity_lastName')
+    expect(start[1]!.headers[0]!.id).toBe('firstName')
+    expect(center[1]!.headers[0]!.id).toBe('age')
+    expect(end[1]!.headers[0]!.id).toBe('lastName')
+  })
+})
+
+describe('table_getStartLeafColumns', () => {
+  it('should return start pinned leaf columns', () => {
+    const table = makeTable(1, {
+      initialState: {
+        columnPinning: {
+          start: ['firstName'],
+          end: [],
+        },
+      },
+    })
+
+    const leafColumns = table_getStartLeafColumns(table)
 
     expect(leafColumns).toHaveLength(1)
     expect(leafColumns[0]?.id).toBe('firstName')
   })
 })
 
-describe('table_getRightLeafColumns', () => {
-  it('should return right pinned leaf columns', () => {
-    const table = generateTestTableWithData(1, {
+describe('table_getEndLeafColumns', () => {
+  it('should return end pinned leaf columns', () => {
+    const table = makeTable(1, {
       initialState: {
         columnPinning: {
-          left: [],
-          right: ['lastName'],
+          start: [],
+          end: ['lastName'],
         },
       },
     })
 
-    const leafColumns = table_getRightLeafColumns(table)
+    const leafColumns = table_getEndLeafColumns(table)
 
     expect(leafColumns).toHaveLength(1)
     expect(leafColumns[0]?.id).toBe('lastName')
@@ -516,11 +651,11 @@ describe('table_getRightLeafColumns', () => {
 
 describe('table_getCenterLeafColumns', () => {
   it('should return unpinned leaf columns', () => {
-    const table = generateTestTableWithData(1, {
+    const table = makeTable(1, {
       initialState: {
         columnPinning: {
-          left: ['firstName'],
-          right: ['lastName'],
+          start: ['firstName'],
+          end: ['lastName'],
         },
       },
     })
@@ -532,47 +667,53 @@ describe('table_getCenterLeafColumns', () => {
     expect(centerColumnIds).not.toContain('lastName')
     expect(leafColumns.length).toBeGreaterThan(0)
   })
+
+  it('should return the shared leaf columns array when nothing is pinned', () => {
+    const table = makeTable(1)
+
+    expect(table_getCenterLeafColumns(table)).toBe(table.getAllLeafColumns())
+  })
 })
 
 describe('table_getPinnedLeafColumns', () => {
-  it('should return left pinned leaf columns when position is left', () => {
-    const table = generateTestTableWithData(1, {
+  it('should return start pinned leaf columns when position is start', () => {
+    const table = makeTable(1, {
       initialState: {
         columnPinning: {
-          left: ['firstName'],
-          right: [],
+          start: ['firstName'],
+          end: [],
         },
       },
     })
 
-    const leafColumns = table_getPinnedLeafColumns(table, 'left')
+    const leafColumns = table_getPinnedLeafColumns(table, 'start')
 
     expect(leafColumns).toHaveLength(1)
     expect(leafColumns[0]?.id).toBe('firstName')
   })
 
-  it('should return right pinned leaf columns when position is right', () => {
-    const table = generateTestTableWithData(1, {
+  it('should return end pinned leaf columns when position is end', () => {
+    const table = makeTable(1, {
       initialState: {
         columnPinning: {
-          left: [],
-          right: ['lastName'],
+          start: [],
+          end: ['lastName'],
         },
       },
     })
 
-    const leafColumns = table_getPinnedLeafColumns(table, 'right')
+    const leafColumns = table_getPinnedLeafColumns(table, 'end')
 
     expect(leafColumns).toHaveLength(1)
     expect(leafColumns[0]?.id).toBe('lastName')
   })
 
   it('should return center leaf columns when position is center', () => {
-    const table = generateTestTableWithData(1, {
+    const table = makeTable(1, {
       initialState: {
         columnPinning: {
-          left: ['firstName'],
-          right: ['lastName'],
+          start: ['firstName'],
+          end: ['lastName'],
         },
       },
     })
@@ -587,11 +728,11 @@ describe('table_getPinnedLeafColumns', () => {
 
 describe('table_getPinnedVisibleLeafColumns', () => {
   it('should return visible leaf columns for specified position', () => {
-    const table = generateTestTableWithData(1, {
+    const table = makeTable(1, {
       initialState: {
         columnPinning: {
-          left: ['firstName'],
-          right: ['lastName'],
+          start: ['firstName'],
+          end: ['lastName'],
         },
         columnVisibility: {
           age: false,
@@ -599,8 +740,8 @@ describe('table_getPinnedVisibleLeafColumns', () => {
       },
     })
 
-    const leftColumns = table_getPinnedVisibleLeafColumns(table, 'left')
-    const rightColumns = table_getPinnedVisibleLeafColumns(table, 'right')
+    const leftColumns = table_getPinnedVisibleLeafColumns(table, 'start')
+    const rightColumns = table_getPinnedVisibleLeafColumns(table, 'end')
     const centerColumns = table_getPinnedVisibleLeafColumns(table, 'center')
 
     expect(leftColumns[0]?.id).toBe('firstName')
@@ -609,7 +750,7 @@ describe('table_getPinnedVisibleLeafColumns', () => {
   })
 
   it('should return all visible leaf columns when no position specified', () => {
-    const table = generateTestTableWithData(1, {
+    const table = makeTable(1, {
       initialState: {
         columnVisibility: {
           age: false,
@@ -626,12 +767,11 @@ describe('table_getPinnedVisibleLeafColumns', () => {
 
 describe('column pinning table instance APIs', () => {
   it('should expose pinned leaf column APIs on the table instance', () => {
-    const table = generateTestTableWithData(1, {
-      _features: stockFeatures,
+    const table = makeTable(1, {
       initialState: {
         columnPinning: {
-          left: ['firstName'],
-          right: ['lastName'],
+          start: ['firstName'],
+          end: ['lastName'],
         },
         columnVisibility: {
           age: false,
@@ -639,38 +779,31 @@ describe('column pinning table instance APIs', () => {
       },
     })
 
+    expect(table.getPinnedLeafColumns('start').map((col) => col.id)).toEqual([
+      'firstName',
+    ])
     expect(
-      table.getPinnedLeafColumns('left').map((col: { id: string }) => col.id),
-    ).toEqual(['firstName'])
-    expect(
-      table
-        .getPinnedVisibleLeafColumns('center')
-        .map((col: { id: string }) => col.id),
+      table.getPinnedVisibleLeafColumns('center').map((col) => col.id),
     ).not.toContain('age')
   })
 
   it('should pass method arguments into memoized prototype API dependencies', () => {
-    const table = generateTestTableWithData(1, {
-      _features: stockFeatures,
+    const table = makeTable(1, {
       initialState: {
         columnPinning: {
-          left: ['firstName'],
-          right: [],
+          start: ['firstName'],
+          end: [],
         },
       },
     })
 
-    expect(table.getColumn('firstName')!.getStart('left')).toBe(0)
+    expect(table.getColumn('firstName')!.getStart('start')).toBe(0)
   })
 
   it('should update center visible columns when column order changes', () => {
-    const table = generateTestTableWithDataAndState(1, {
-      _features: stockFeatures,
-    })
+    const table = makeTable(1)
 
-    expect(
-      table.getCenterVisibleLeafColumns().map((col: { id: string }) => col.id),
-    ).toEqual([
+    expect(table.getCenterVisibleLeafColumns().map((col) => col.id)).toEqual([
       'id',
       'firstName',
       'lastName',
@@ -693,9 +826,7 @@ describe('column pinning table instance APIs', () => {
       'subRows',
     ])
 
-    expect(
-      table.getCenterVisibleLeafColumns().map((col: { id: string }) => col.id),
-    ).toEqual([
+    expect(table.getCenterVisibleLeafColumns().map((col) => col.id)).toEqual([
       'lastName',
       'firstName',
       'id',
@@ -710,49 +841,49 @@ describe('column pinning table instance APIs', () => {
 })
 
 describe('table_getFooterGroups', () => {
-  it('should return footer groups for left pinned columns', () => {
-    const table = generateTestTableWithData(1, {
+  it('should return footer groups for start pinned columns', () => {
+    const table = makeTable(1, {
       initialState: {
         columnPinning: {
-          left: ['firstName'],
-          right: [],
+          start: ['firstName'],
+          end: [],
         },
       },
     })
 
-    const footerGroups = table_getLeftFooterGroups(table)
+    const footerGroups = table_getStartFooterGroups(table)
 
     expect(footerGroups[0]?.headers[0]?.column.id).toBe('firstName')
   })
 
-  it('should return footer groups for right pinned columns', () => {
-    const table = generateTestTableWithData(1, {
+  it('should return footer groups for end pinned columns', () => {
+    const table = makeTable(1, {
       initialState: {
         columnPinning: {
-          left: [],
-          right: ['lastName'],
+          start: [],
+          end: ['lastName'],
         },
       },
     })
 
-    const footerGroups = table_getRightFooterGroups(table)
+    const footerGroups = table_getEndFooterGroups(table)
 
     expect(footerGroups[0]?.headers[0]?.column.id).toBe('lastName')
   })
 
   it('should return footer groups for center columns', () => {
-    const table = generateTestTableWithData(1, {
+    const table = makeTable(1, {
       initialState: {
         columnPinning: {
-          left: ['firstName'],
-          right: ['lastName'],
+          start: ['firstName'],
+          end: ['lastName'],
         },
       },
     })
 
     const footerGroups = table_getCenterFooterGroups(table)
     const centerColumnIds = footerGroups[0]?.headers.map(
-      (header: Header<any, any>) => header.column.id,
+      (header) => header.column.id,
     )
 
     expect(centerColumnIds).not.toContain('firstName')
@@ -762,44 +893,44 @@ describe('table_getFooterGroups', () => {
 })
 
 describe('table_getFlatHeaders', () => {
-  it('should return flat headers for left pinned columns', () => {
-    const table = generateTestTableWithData(1, {
+  it('should return flat headers for start pinned columns', () => {
+    const table = makeTable(1, {
       initialState: {
         columnPinning: {
-          left: ['firstName'],
-          right: [],
+          start: ['firstName'],
+          end: [],
         },
       },
     })
 
-    const flatHeaders = table_getLeftFlatHeaders(table)
+    const flatHeaders = table_getStartFlatHeaders(table)
 
     expect(flatHeaders).toHaveLength(1)
     expect(flatHeaders[0]?.column.id).toBe('firstName')
   })
 
-  it('should return flat headers for right pinned columns', () => {
-    const table = generateTestTableWithData(1, {
+  it('should return flat headers for end pinned columns', () => {
+    const table = makeTable(1, {
       initialState: {
         columnPinning: {
-          left: [],
-          right: ['lastName'],
+          start: [],
+          end: ['lastName'],
         },
       },
     })
 
-    const flatHeaders = table_getRightFlatHeaders(table)
+    const flatHeaders = table_getEndFlatHeaders(table)
 
     expect(flatHeaders).toHaveLength(1)
     expect(flatHeaders[0]?.column.id).toBe('lastName')
   })
 
   it('should return flat headers for center columns', () => {
-    const table = generateTestTableWithData(1, {
+    const table = makeTable(1, {
       initialState: {
         columnPinning: {
-          left: ['firstName'],
-          right: ['lastName'],
+          start: ['firstName'],
+          end: ['lastName'],
         },
       },
     })
@@ -810,5 +941,76 @@ describe('table_getFlatHeaders', () => {
     expect(centerColumnIds).not.toContain('firstName')
     expect(centerColumnIds).not.toContain('lastName')
     expect(flatHeaders.length).toBeGreaterThan(0)
+  })
+})
+
+describe('pinned leaf headers and visible leaf columns', () => {
+  function makePinnedTable() {
+    return makeTable(1, {
+      initialState: {
+        columnPinning: {
+          start: ['firstName'],
+          end: ['lastName'],
+        },
+        columnVisibility: {
+          age: false,
+        },
+      },
+    })
+  }
+
+  it('table_getStartLeafHeaders should return headers for start pinned columns', () => {
+    const table = makePinnedTable()
+
+    expect(
+      table_getStartLeafHeaders(table).map((header) => header.column.id),
+    ).toEqual(['firstName'])
+  })
+
+  it('table_getEndLeafHeaders should return headers for end pinned columns', () => {
+    const table = makePinnedTable()
+
+    expect(
+      table_getEndLeafHeaders(table).map((header) => header.column.id),
+    ).toEqual(['lastName'])
+  })
+
+  it('table_getCenterLeafHeaders should return headers for unpinned columns', () => {
+    const table = makePinnedTable()
+    const centerIds = table_getCenterLeafHeaders(table).map(
+      (header) => header.column.id,
+    )
+
+    expect(centerIds).not.toContain('firstName')
+    expect(centerIds).not.toContain('lastName')
+    expect(centerIds.length).toBeGreaterThan(0)
+  })
+
+  it('table_getStartVisibleLeafColumns should return visible start pinned columns', () => {
+    const table = makePinnedTable()
+
+    expect(
+      table_getStartVisibleLeafColumns(table).map((col) => col.id),
+    ).toEqual(['firstName'])
+  })
+
+  it('table_getEndVisibleLeafColumns should return visible end pinned columns', () => {
+    const table = makePinnedTable()
+
+    expect(table_getEndVisibleLeafColumns(table).map((col) => col.id)).toEqual([
+      'lastName',
+    ])
+  })
+
+  it('table_getCenterVisibleLeafColumns should exclude pinned and hidden columns', () => {
+    const table = makePinnedTable()
+    const centerIds = table_getCenterVisibleLeafColumns(table).map(
+      (col) => col.id,
+    )
+
+    expect(centerIds).not.toContain('firstName')
+    expect(centerIds).not.toContain('lastName')
+    expect(centerIds).not.toContain('age')
+    expect(centerIds.length).toBeGreaterThan(0)
   })
 })

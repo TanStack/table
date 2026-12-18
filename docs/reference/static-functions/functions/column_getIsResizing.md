@@ -3,13 +3,11 @@ id: column_getIsResizing
 title: column_getIsResizing
 ---
 
-# Function: column\_getIsResizing()
-
 ```ts
 function column_getIsResizing<TFeatures, TData, TValue>(column): boolean;
 ```
 
-Defined in: [features/column-resizing/columnResizingFeature.utils.ts:70](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-resizing/columnResizingFeature.utils.ts#L70)
+Defined in: [features/column-resizing/columnResizingFeature.utils.ts:69](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-resizing/columnResizingFeature.utils.ts#L69)
 
 Checks whether this column is the active column resize target.
 
@@ -33,7 +31,7 @@ The value is read from `state.columnResizing.isResizingColumn`.
 
 ### column
 
-[`Column_Internal`](../../index/type-aliases/Column_Internal.md)\<`TFeatures`, `TData`, `TValue`\>
+[`Column_Internal`](../../index/interfaces/Column_Internal.md)\<`TFeatures`, `TData`, `TValue`\>
 
 ## Returns
 

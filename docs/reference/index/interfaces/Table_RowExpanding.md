@@ -3,9 +3,7 @@ id: Table_RowExpanding
 title: Table_RowExpanding
 ---
 
-# Interface: Table\_RowExpanding\<TFeatures, TData\>
-
-Defined in: [features/row-expanding/rowExpandingFeature.types.ts:73](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-expanding/rowExpandingFeature.types.ts#L73)
+Defined in: [features/row-expanding/rowExpandingFeature.types.ts:72](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-expanding/rowExpandingFeature.types.ts#L72)
 
 ## Type Parameters
 
@@ -19,13 +17,43 @@ Defined in: [features/row-expanding/rowExpandingFeature.types.ts:73](https://git
 
 ## Properties
 
-### autoResetExpanded()
+### \_expandRows
+
+```ts
+_expandRows: (rowModel) => RowModel<TFeatures, TData>;
+```
+
+Defined in: [features/row-expanding/rowExpandingFeature.types.ts:82](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-expanding/rowExpandingFeature.types.ts#L82)
+
+**`Internal`**
+
+Lists expanded sub-rows inline below their parents. Row display order and
+the paginated row model expand rows through it.
+
+#### Parameters
+
+##### rowModel
+
+[`RowModel`](RowModel.md)\<`TFeatures`, `TData`\>
+
+#### Returns
+
+[`RowModel`](RowModel.md)\<`TFeatures`, `TData`\>
+
+***
+
+### autoResetExpanded
 
 ```ts
 autoResetExpanded: () => void;
 ```
 
-Defined in: [features/row-expanding/rowExpandingFeature.types.ts:77](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-expanding/rowExpandingFeature.types.ts#L77)
+Defined in: [features/row-expanding/rowExpandingFeature.types.ts:91](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-expanding/rowExpandingFeature.types.ts#L91)
+
+Resets expanded state after the table data or grouping changes.
+
+Honors `autoResetAll`, `autoResetExpanded`, and `manualExpanding`. Called
+by the row models; you rarely need to invoke it yourself.
 
 #### Returns
 
@@ -33,13 +61,13 @@ Defined in: [features/row-expanding/rowExpandingFeature.types.ts:77](https://git
 
 ***
 
-### getCanSomeRowsExpand()
+### getCanSomeRowsExpand
 
 ```ts
 getCanSomeRowsExpand: () => boolean;
 ```
 
-Defined in: [features/row-expanding/rowExpandingFeature.types.ts:81](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-expanding/rowExpandingFeature.types.ts#L81)
+Defined in: [features/row-expanding/rowExpandingFeature.types.ts:95](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-expanding/rowExpandingFeature.types.ts#L95)
 
 Checks whether at least one row can be expanded.
 
@@ -49,13 +77,13 @@ Checks whether at least one row can be expanded.
 
 ***
 
-### getExpandedDepth()
+### getExpandedDepth
 
 ```ts
 getExpandedDepth: () => number;
 ```
 
-Defined in: [features/row-expanding/rowExpandingFeature.types.ts:85](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-expanding/rowExpandingFeature.types.ts#L85)
+Defined in: [features/row-expanding/rowExpandingFeature.types.ts:99](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-expanding/rowExpandingFeature.types.ts#L99)
 
 Computes the deepest expanded row id depth.
 
@@ -65,13 +93,13 @@ Computes the deepest expanded row id depth.
 
 ***
 
-### getIsAllRowsExpanded()
+### getIsAllRowsExpanded
 
 ```ts
 getIsAllRowsExpanded: () => boolean;
 ```
 
-Defined in: [features/row-expanding/rowExpandingFeature.types.ts:89](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-expanding/rowExpandingFeature.types.ts#L89)
+Defined in: [features/row-expanding/rowExpandingFeature.types.ts:103](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-expanding/rowExpandingFeature.types.ts#L103)
 
 Checks whether all rows in the current row model are expanded.
 
@@ -81,13 +109,13 @@ Checks whether all rows in the current row model are expanded.
 
 ***
 
-### getIsSomeRowsExpanded()
+### getIsSomeRowsExpanded
 
 ```ts
 getIsSomeRowsExpanded: () => boolean;
 ```
 
-Defined in: [features/row-expanding/rowExpandingFeature.types.ts:93](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-expanding/rowExpandingFeature.types.ts#L93)
+Defined in: [features/row-expanding/rowExpandingFeature.types.ts:107](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-expanding/rowExpandingFeature.types.ts#L107)
 
 Checks whether any row is currently expanded.
 
@@ -97,41 +125,29 @@ Checks whether any row is currently expanded.
 
 ***
 
-### getToggleAllRowsExpandedHandler()
+### getToggleAllRowsExpandedHandler
 
 ```ts
 getToggleAllRowsExpandedHandler: () => (event) => void;
 ```
 
-Defined in: [features/row-expanding/rowExpandingFeature.types.ts:97](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-expanding/rowExpandingFeature.types.ts#L97)
+Defined in: [features/row-expanding/rowExpandingFeature.types.ts:111](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-expanding/rowExpandingFeature.types.ts#L111)
 
 Creates a handler that toggles all rows expanded.
 
 #### Returns
 
-```ts
-(event): void;
-```
-
-##### Parameters
-
-###### event
-
-`unknown`
-
-##### Returns
-
-`void`
+(`event`) => `void`
 
 ***
 
-### resetExpanded()
+### resetExpanded
 
 ```ts
 resetExpanded: (defaultState?) => void;
 ```
 
-Defined in: [features/row-expanding/rowExpandingFeature.types.ts:103](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-expanding/rowExpandingFeature.types.ts#L103)
+Defined in: [features/row-expanding/rowExpandingFeature.types.ts:117](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-expanding/rowExpandingFeature.types.ts#L117)
 
 Resets `expanded` to `initialState.expanded`.
 
@@ -149,13 +165,13 @@ Pass `true` to ignore initial state and reset to `{}`.
 
 ***
 
-### setExpanded()
+### setExpanded
 
 ```ts
 setExpanded: (updater) => void;
 ```
 
-Defined in: [features/row-expanding/rowExpandingFeature.types.ts:107](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-expanding/rowExpandingFeature.types.ts#L107)
+Defined in: [features/row-expanding/rowExpandingFeature.types.ts:121](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-expanding/rowExpandingFeature.types.ts#L121)
 
 Updates expanded state with `true`, a row-id map, or an updater function.
 
@@ -171,13 +187,13 @@ Updates expanded state with `true`, a row-id map, or an updater function.
 
 ***
 
-### toggleAllRowsExpanded()
+### toggleAllRowsExpanded
 
 ```ts
 toggleAllRowsExpanded: (expanded?) => void;
 ```
 
-Defined in: [features/row-expanding/rowExpandingFeature.types.ts:111](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-expanding/rowExpandingFeature.types.ts#L111)
+Defined in: [features/row-expanding/rowExpandingFeature.types.ts:125](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-expanding/rowExpandingFeature.types.ts#L125)
 
 Toggles the expanded state for all rows.
 

@@ -1,43 +1,59 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import {
+  columnGroupingFeature,
   constructTable,
-  coreFeatures,
-  createColumnHelper,
+  createGroupedRowModel,
   createPaginatedRowModel,
   rowPaginationFeature,
   rowPinningFeature,
 } from '../../../../src'
-import {
-  createRowPinningTable,
-  createTableWithMockOnPinningChange,
-} from '../../../helpers/rowPinningHelpers'
+import { generateTestColumnDefs } from '../../../fixtures/data/generateTestColumnDefs'
 import { generateTestData } from '../../../fixtures/data/generateTestData'
-import { storeReactivityBindings } from '../../../../src/store-reactivity-bindings'
-import type { ColumnDef, Row } from '../../../../src'
+import { testFeatures } from '../../../fixtures/features'
+import type { Table, TableOptions } from '../../../../src'
 import type { Person } from '../../../fixtures/data/types'
 
-// Define feature set with proper typing
-const _features = {
-  ...coreFeatures,
+const features = testFeatures({
   rowPinningFeature,
-  coreReativityFeature: storeReactivityBindings(),
+})
+
+const featuresWithPagination = testFeatures({
+  rowPaginationFeature,
+  rowPinningFeature,
+  paginatedRowModel: createPaginatedRowModel(),
+})
+
+const featuresWithGrouping = testFeatures({
+  columnGroupingFeature,
+  rowPinningFeature,
+  groupedRowModel: createGroupedRowModel(),
+})
+
+function makeTable(
+  options?: Partial<
+    Omit<TableOptions<typeof features, Person>, 'data' | 'columns' | 'features'>
+  >,
+  lengths: Array<number> | number = 10,
+): Table<typeof features, Person> {
+  const lengthsArray = Array.isArray(lengths) ? lengths : [lengths]
+  const data = generateTestData(...lengthsArray)
+  return constructTable({
+    features,
+    data,
+    columns: generateTestColumnDefs<typeof features>(data),
+    getSubRows: (row) => row.subRows,
+    enableRowPinning: true,
+    ...options,
+  })
 }
 
-type personKeys = keyof Person
-type PersonColumn = ColumnDef<typeof _features, Person, any>
-
-function generateColumnDefs(people: Array<Person>): Array<PersonColumn> {
-  const columnHelper = createColumnHelper<typeof _features, Person>()
-  const person = people[0]
-
-  if (!person) {
-    return []
-  }
-
-  return Object.keys(person).map((key) => {
-    const typedKey = key as personKeys
-    return columnHelper.accessor(typedKey, { id: typedKey })
-  })
+function makeTableWithMockOnPinningChange(rowCount = 10) {
+  const onRowPinningChangeMock = vi.fn()
+  const table = makeTable(
+    { onRowPinningChange: onRowPinningChangeMock },
+    rowCount,
+  )
+  return { table, onRowPinningChangeMock }
 }
 
 const ROW = {
@@ -45,11 +61,6 @@ const ROW = {
   1: '1',
   2: '2',
 } as const
-
-const SUB_ROW = {
-  0: '0.0',
-  1: '0.1',
-}
 
 const EMPTY_PINNING_STATE = {
   top: [],
@@ -60,7 +71,7 @@ describe('table methods', () => {
   describe('setRowPinning', () => {
     it('should call onRowPinningChange when invoked', () => {
       const { table, onRowPinningChangeMock } =
-        createTableWithMockOnPinningChange()
+        makeTableWithMockOnPinningChange()
 
       const newState = {
         top: [ROW[0]],
@@ -69,13 +80,15 @@ describe('table methods', () => {
 
       table.setRowPinning(newState)
 
-      expect(onRowPinningChangeMock).toHaveBeenCalledWith(newState)
+      expect(onRowPinningChangeMock).toHaveBeenCalledTimes(1)
+      const updater = onRowPinningChangeMock.mock.calls[0]![0]
+      expect(updater({ top: [], bottom: [] })).toEqual(newState)
     })
   })
 
   describe('resetRowPinning', () => {
     it('should reset to default state when defaultState is true', () => {
-      const table = createRowPinningTable()
+      const table = makeTable()
 
       table.setRowPinning({
         top: [ROW[0]],
@@ -92,7 +105,7 @@ describe('table methods', () => {
         top: [ROW[0]],
         bottom: [ROW[1]],
       }
-      const table = createRowPinningTable({
+      const table = makeTable({
         initialState: {
           rowPinning: initialState,
         },
@@ -111,14 +124,14 @@ describe('table methods', () => {
 
   describe('getIsSomeRowsPinned', () => {
     it('should return false when no rows are pinned', () => {
-      const table = createRowPinningTable()
+      const table = makeTable()
       expect(table.getIsSomeRowsPinned()).toBe(false)
       expect(table.getIsSomeRowsPinned('top')).toBe(false)
       expect(table.getIsSomeRowsPinned('bottom')).toBe(false)
     })
 
     it('should return true when rows are pinned', () => {
-      const table = createRowPinningTable({
+      const table = makeTable({
         initialState: {
           rowPinning: {
             top: [ROW[0]],
@@ -134,8 +147,33 @@ describe('table methods', () => {
   })
 
   describe('getTopRows/getBottomRows/getCenterRows', () => {
+    it('does not throw when a pinned grouped row disappears after ungrouping', () => {
+      const data = generateTestData(3)
+      const table = constructTable({
+        features: featuresWithGrouping,
+        data,
+        columns: generateTestColumnDefs<typeof featuresWithGrouping>(data),
+        initialState: {
+          grouping: ['status'],
+        },
+      })
+      const groupedRow = table.getRowModel().rows[0]!
+
+      groupedRow.pin('top')
+      expect(table.getTopRows()).toEqual([groupedRow])
+
+      table.setGrouping([])
+
+      expect(table.getTopRows()).toEqual([])
+      expect(table.atoms.rowPinning.get().top).toEqual([groupedRow.id])
+
+      table.setGrouping(['status'])
+
+      expect(table.getTopRows().map((row) => row.id)).toEqual([groupedRow.id])
+    })
+
     it('should return correct rows for each section', () => {
-      const table = createRowPinningTable({
+      const table = makeTable({
         initialState: {
           rowPinning: {
             top: [ROW[0]],
@@ -156,34 +194,21 @@ describe('table methods', () => {
 
       expect(centerRows).toHaveLength(8)
       expect(
-        centerRows.every(
-          (row: (typeof centerRows)[number]) =>
-            row.id !== ROW[0] && row.id !== ROW[2],
-        ),
+        centerRows.every((row) => row.id !== ROW[0] && row.id !== ROW[2]),
       ).toBe(true)
     })
 
     it('should handle keepPinnedRows - false', () => {
       const data = generateTestData(10)
-      const columns = generateColumnDefs(data)
+      const columns =
+        generateTestColumnDefs<typeof featuresWithPagination>(data)
 
-      const _featuresWithPagination = {
-        ...coreFeatures,
-        rowPinningFeature,
-        rowPaginationFeature,
-        coreReativityFeature: storeReactivityBindings(),
-      }
-
-      const table = constructTable<typeof _featuresWithPagination, Person>({
-        _features: _featuresWithPagination,
-        _rowModels: {
-          paginatedRowModel: createPaginatedRowModel(),
-        },
+      const table = constructTable({
+        features: featuresWithPagination,
         data,
         columns,
-        getSubRows: (originalRow: Person, _idx: number) => originalRow.subRows,
+        getSubRows: (row) => row.subRows,
         enableRowPinning: true,
-        renderFallbackValue: '',
         initialState: {
           // Make first 2 rows visible
           pagination: {
@@ -205,25 +230,14 @@ describe('table methods', () => {
 
   it('should handle keepPinnedRows - true', () => {
     const data = generateTestData(10)
-    const columns = generateColumnDefs(data)
+    const columns = generateTestColumnDefs<typeof featuresWithPagination>(data)
 
-    const _featuresWithPagination = {
-      ...coreFeatures,
-      rowPinningFeature,
-      rowPaginationFeature,
-      coreReativityFeature: storeReactivityBindings(),
-    }
-
-    const table = constructTable<typeof _featuresWithPagination, Person>({
-      _features: _featuresWithPagination,
-      _rowModels: {
-        paginatedRowModel: createPaginatedRowModel(),
-      },
+    const table = constructTable({
+      features: featuresWithPagination,
       data,
       columns,
-      getSubRows: (originalRow: Person, _idx: number) => originalRow.subRows,
+      getSubRows: (row) => row.subRows,
       enableRowPinning: true,
-      renderFallbackValue: '',
       initialState: {
         // Make first 2 rows visible
         pagination: {
@@ -246,14 +260,14 @@ describe('table methods', () => {
 describe('row methods', () => {
   describe('getCanPin', () => {
     it('should return true by default', () => {
-      const table = createRowPinningTable()
+      const table = makeTable()
       const row = table.getRow(ROW[0])
 
       expect(row.getCanPin()).toBe(true)
     })
 
     it('should return false when enableRowPinning is false', () => {
-      const table = createRowPinningTable({
+      const table = makeTable({
         enableRowPinning: false,
       })
       const row = table.getRow(ROW[0])
@@ -262,8 +276,8 @@ describe('row methods', () => {
     })
 
     it('should use enableRowPinning function when provided', () => {
-      const table = createRowPinningTable({
-        enableRowPinning: (row: Row<any, any>) => row.id === ROW[1],
+      const table = makeTable({
+        enableRowPinning: (row) => row.id === ROW[1],
       })
 
       expect(table.getRow(ROW[0]).getCanPin()).toBe(false)
@@ -273,14 +287,14 @@ describe('row methods', () => {
 
   describe('getIsPinned', () => {
     it('should return false when row is not pinned', () => {
-      const table = createRowPinningTable()
+      const table = makeTable()
       const row = table.getRow(ROW[0])
 
       expect(row.getIsPinned()).toBe(false)
     })
 
     it('should return correct position when row is pinned', () => {
-      const table = createRowPinningTable({
+      const table = makeTable({
         initialState: {
           rowPinning: {
             top: [ROW[0]],
@@ -296,14 +310,14 @@ describe('row methods', () => {
 
   describe('getPinnedIndex', () => {
     it('should return -1 when row is not pinned', () => {
-      const table = createRowPinningTable()
+      const table = makeTable()
       const row = table.getRow(ROW[0])
 
       expect(row.getPinnedIndex()).toBe(-1)
     })
 
     it('should return correct index for pinned rows', () => {
-      const table = createRowPinningTable({
+      const table = makeTable({
         initialState: {
           rowPinning: {
             top: [ROW[0], ROW[1]],
@@ -321,7 +335,7 @@ describe('row methods', () => {
   describe('pin', () => {
     it('should call onRowPinningChange when pinning row', () => {
       const { table, onRowPinningChangeMock } =
-        createTableWithMockOnPinningChange()
+        makeTableWithMockOnPinningChange()
       const row = table.getRow(ROW[0])
 
       row.pin('top')
@@ -333,7 +347,7 @@ describe('row methods', () => {
 
     it('should call onRowPinningChange when unpinning row', () => {
       const { table, onRowPinningChangeMock } =
-        createTableWithMockOnPinningChange()
+        makeTableWithMockOnPinningChange()
       // Set up initial state with a pinned row
       table.baseAtoms.rowPinning.set({
         top: [ROW[0]],
@@ -348,7 +362,7 @@ describe('row methods', () => {
 
     it('should call onRowPinningChange when including leaf rows', () => {
       const { table, onRowPinningChangeMock } =
-        createTableWithMockOnPinningChange(10)
+        makeTableWithMockOnPinningChange(10)
       const row = table.getRow(ROW[0])
 
       row.pin('top', true)
@@ -359,7 +373,7 @@ describe('row methods', () => {
 
     it('should call onRowPinningChange when including parent rows', () => {
       const { table, onRowPinningChangeMock } =
-        createTableWithMockOnPinningChange(10)
+        makeTableWithMockOnPinningChange(10)
       const row = table.getRow(ROW[0])
 
       row.pin('top', false, true)

@@ -1,10 +1,8 @@
-import { createColumnHelper as coreCreateColumnHelper } from '@tanstack/table-core'
 import { ContextConsumer, ContextProvider, createContext } from '@lit/context'
-import { FlexRender, flexRender } from './flexRender'
+import { createColumnHelper as coreCreateColumnHelper } from '@tanstack/table-core'
 import { TableController } from './TableController'
+import { FlexRender, flexRender } from './flexRender'
 import type { Context } from '@lit/context'
-import type { LitTable } from './TableController'
-import type { ReactiveControllerHost, TemplateResult } from 'lit'
 import type {
   AccessorFn,
   AccessorFnColumnDef,
@@ -28,8 +26,17 @@ import type {
   TableOptions,
   TableState,
 } from '@tanstack/table-core'
+import type { ReactiveControllerHost } from 'lit'
+import type { LitTable } from './TableController'
+import type { LitRenderable } from './flexRender'
 
 export type ComponentType<T extends Record<string, any>> = (props: T) => any
+
+export type BoundComponents<
+  TComponents extends Record<string, ComponentType<any>>,
+> = {
+  [TKey in keyof TComponents]: () => ReturnType<TComponents[TKey]>
+}
 
 // =============================================================================
 // Enhanced Context Types with Pre-bound Components
@@ -46,8 +53,8 @@ export type AppCellContext<
   TCellComponents extends Record<string, ComponentType<any>>,
 > = {
   cell: Cell<TFeatures, TData, TValue> &
-    TCellComponents & {
-      FlexRender: () => TemplateResult | string | null
+    BoundComponents<TCellComponents> & {
+      FlexRender: () => LitRenderable
     }
   column: Column<TFeatures, TData, TValue>
   getValue: CellContext<TFeatures, TData, TValue>['getValue']
@@ -68,8 +75,8 @@ export type AppHeaderContext<
 > = {
   column: Column<TFeatures, TData, TValue>
   header: Header<TFeatures, TData, TValue> &
-    THeaderComponents & {
-      FlexRender: () => TemplateResult | string | null
+    BoundComponents<THeaderComponents> & {
+      FlexRender: () => LitRenderable
     }
   table: Table<TFeatures, TData>
 }
@@ -153,7 +160,7 @@ export type AppGroupColumnDef<
   footer?: AppColumnDefTemplate<
     AppHeaderContext<TFeatures, TData, unknown, THeaderComponents>
   >
-  columns?: Array<ColumnDef<TFeatures, TData, unknown>>
+  columns?: ReadonlyArray<ColumnDef<TFeatures, TData, unknown>>
 }
 
 // =============================================================================
@@ -176,11 +183,11 @@ export type AppColumnHelper<
    */
   accessor: <
     TAccessor extends AccessorFn<TData> | DeepKeys<TData>,
-    TValue extends TAccessor extends AccessorFn<TData, infer TReturn>
+    TValue extends (TAccessor extends AccessorFn<TData, infer TReturn>
       ? TReturn
       : TAccessor extends DeepKeys<TData>
         ? DeepValue<TData, TAccessor>
-        : never,
+        : never),
   >(
     accessor: TAccessor,
     column: TAccessor extends AccessorFn<TData>
@@ -299,11 +306,11 @@ export type AppLitTable<
       cell: Cell<TFeatures, TData, TValue>,
       renderFn: (
         cell: Cell<TFeatures, TData, TValue> &
-          TCellComponents & {
-            FlexRender: () => TemplateResult | string | null
+          BoundComponents<TCellComponents> & {
+            FlexRender: () => LitRenderable
           },
-      ) => TemplateResult | string,
-    ) => TemplateResult | string
+      ) => LitRenderable,
+    ) => LitRenderable
     /**
      * Wraps a header and provides header context with pre-bound headerComponents.
      * @example
@@ -315,11 +322,11 @@ export type AppLitTable<
       header: Header<TFeatures, TData, TValue>,
       renderFn: (
         header: Header<TFeatures, TData, TValue> &
-          THeaderComponents & {
-            FlexRender: () => TemplateResult | string | null
+          BoundComponents<THeaderComponents> & {
+            FlexRender: () => LitRenderable
           },
-      ) => TemplateResult | string,
-    ) => TemplateResult | string
+      ) => LitRenderable,
+    ) => LitRenderable
     /**
      * Wraps a footer and provides header context with pre-bound headerComponents.
      * @example
@@ -331,11 +338,11 @@ export type AppLitTable<
       header: Header<TFeatures, TData, TValue>,
       renderFn: (
         header: Header<TFeatures, TData, TValue> &
-          THeaderComponents & {
-            FlexRender: () => TemplateResult | string | null
+          BoundComponents<THeaderComponents> & {
+            FlexRender: () => LitRenderable
           },
-      ) => TemplateResult | string,
-    ) => TemplateResult | string
+      ) => LitRenderable,
+    ) => LitRenderable
     /**
      * Convenience FlexRender function attached to the table instance.
      * Renders cell, header, or footer content from column definitions.
@@ -348,6 +355,76 @@ export type AppLitTable<
      */
     FlexRender: typeof FlexRender
   }
+
+export interface CreateTableHookResult<
+  TFeatures extends TableFeatures,
+  TTableComponents extends Record<string, ComponentType<any>>,
+  TCellComponents extends Record<string, ComponentType<any>>,
+  THeaderComponents extends Record<string, ComponentType<any>>,
+> {
+  /** The features object that was passed to `createTableHook`. */
+  appFeatures: TFeatures
+  /**
+   * A column helper pre-bound to `TFeatures` and the registered components, so
+   * the cell/header/footer render props expose the bound components.
+   */
+  createAppColumnHelper: <TData extends RowData>() => AppColumnHelper<
+    TFeatures,
+    TData,
+    TCellComponents,
+    THeaderComponents
+  >
+  /**
+   * Creates a controller-like object whose `table()` method returns a table with
+   * the `App*` wrapper functions, a bound `FlexRender`, and the registered
+   * `tableComponents` attached. `TData` is inferred from the `data` option.
+   */
+  useAppTable: <TData extends RowData, TSelected = TableState<TFeatures>>(
+    host: ReactiveControllerHost & HTMLElement,
+    tableOptions: Omit<TableOptions<TFeatures, TData>, 'features'>,
+    selector?: (state: TableState<TFeatures>) => TSelected,
+  ) => {
+    table: () => AppLitTable<
+      TFeatures,
+      TData,
+      TSelected,
+      TTableComponents,
+      TCellComponents,
+      THeaderComponents
+    >
+  }
+  /**
+   * Reads the table provided by the nearest ancestor that called `useAppTable`,
+   * via a `@lit/context` `ContextConsumer`. This is the BARE `LitTable` written
+   * to the provider, not the extended `AppLitTable`.
+   */
+  useTableContext: <TData extends RowData = RowData>(
+    host: ReactiveControllerHost & HTMLElement,
+  ) => ContextConsumer<
+    Context<symbol, LitTable<TFeatures, TData, any>>,
+    ReactiveControllerHost & HTMLElement
+  >
+  /**
+   * Reads the cell instance from a `@lit/context` `ContextConsumer`. lit never
+   * provides an extended cell through context, so this is a BARE `Cell`.
+   */
+  useCellContext: <TValue extends CellData = CellData>(
+    host: ReactiveControllerHost & HTMLElement,
+  ) => ContextConsumer<
+    Context<symbol, Cell<TFeatures, any, TValue>>,
+    ReactiveControllerHost & HTMLElement
+  >
+  /**
+   * Reads the header instance from a `@lit/context` `ContextConsumer`. lit never
+   * provides an extended header through context, so this is a BARE `Header`.
+   */
+  useHeaderContext: <TValue extends CellData = CellData>(
+    host: ReactiveControllerHost & HTMLElement,
+  ) => ContextConsumer<
+    Context<symbol, Header<TFeatures, any, TValue>>,
+    ReactiveControllerHost & HTMLElement
+  >
+}
 
 /**
  * Creates a custom table hook with pre-bound components for composition.
@@ -369,16 +446,16 @@ export type AppLitTable<
  *   useCellContext,
  *   useHeaderContext,
  * } = createTableHook({
- *   _features: tableFeatures({
+ *   features: tableFeatures({
  *     rowPaginationFeature,
  *     rowSortingFeature,
  *     columnFilteringFeature,
- *   }),
- *   _rowModels: {
  *     paginatedRowModel: createPaginatedRowModel(),
- *     sortedRowModel: createSortedRowModel(sortFns),
- *     filteredRowModel: createFilteredRowModel(filterFns),
- *   },
+ *     sortedRowModel: createSortedRowModel(),
+ *     filteredRowModel: createFilteredRowModel(),
+ *     sortFns,
+ *     filterFns,
+ *   }),
  *   tableComponents: { PaginationControls, RowCount },
  *   cellComponents: { TextCell, NumberCell },
  *   headerComponents: { SortIndicator, ColumnFilter },
@@ -439,7 +516,12 @@ export function createTableHook<
   TTableComponents,
   TCellComponents,
   THeaderComponents
->) {
+>): CreateTableHookResult<
+  TFeatures,
+  TTableComponents,
+  TCellComponents,
+  THeaderComponents
+> {
   // Create context keys for @lit/context
   const tableContext = createContext<LitTable<TFeatures, any, any>>(
     Symbol('tanstack-table'),
@@ -617,10 +699,7 @@ export function createTableHook<
     TSelected = TableState<TFeatures>,
   >(
     host: ReactiveControllerHost & HTMLElement,
-    tableOptions: Omit<
-      TableOptions<TFeatures, TData>,
-      '_features' | '_rowModels'
-    >,
+    tableOptions: Omit<TableOptions<TFeatures, TData>, 'features'>,
     selector?: (state: TableState<TFeatures>) => TSelected,
   ): {
     table: () => AppLitTable<
@@ -660,13 +739,12 @@ export function createTableHook<
           cell: Cell<TFeatures, TData, TValue>,
           renderFn: (
             cell: Cell<TFeatures, TData, TValue> &
-              TCellComponents & {
-                FlexRender: () => TemplateResult | string | null
+              BoundComponents<TCellComponents> & {
+                FlexRender: () => LitRenderable
               },
-          ) => TemplateResult | string,
-        ): TemplateResult | string {
-          const cellFlexRender = () =>
-            flexRender(cell.column.columnDef.cell, cell.getContext())
+          ) => LitRenderable,
+        ): LitRenderable {
+          const cellFlexRender = () => FlexRender({ cell })
 
           // Bind each cell component so it receives the cell as its first argument.
           // This allows column defs to call `cell.TextCell()` which internally
@@ -680,8 +758,8 @@ export function createTableHook<
             FlexRender: cellFlexRender,
             ...boundCellComponents,
           }) as Cell<TFeatures, TData, TValue> &
-            TCellComponents & {
-              FlexRender: () => TemplateResult | string | null
+            BoundComponents<TCellComponents> & {
+              FlexRender: () => LitRenderable
             }
 
           return renderFn(extendedCell)
@@ -692,11 +770,11 @@ export function createTableHook<
           header: Header<TFeatures, TData, TValue>,
           renderFn: (
             header: Header<TFeatures, TData, TValue> &
-              THeaderComponents & {
-                FlexRender: () => TemplateResult | string | null
+              BoundComponents<THeaderComponents> & {
+                FlexRender: () => LitRenderable
               },
-          ) => TemplateResult | string,
-        ): TemplateResult | string {
+          ) => LitRenderable,
+        ): LitRenderable {
           const headerFlexRender = () =>
             flexRender(header.column.columnDef.header, header.getContext())
 
@@ -710,8 +788,8 @@ export function createTableHook<
             FlexRender: headerFlexRender,
             ...boundHeaderComponents,
           }) as Header<TFeatures, TData, TValue> &
-            THeaderComponents & {
-              FlexRender: () => TemplateResult | string | null
+            BoundComponents<THeaderComponents> & {
+              FlexRender: () => LitRenderable
             }
 
           return renderFn(extendedHeader)
@@ -722,11 +800,11 @@ export function createTableHook<
           header: Header<TFeatures, TData, TValue>,
           renderFn: (
             header: Header<TFeatures, TData, TValue> &
-              THeaderComponents & {
-                FlexRender: () => TemplateResult | string | null
+              BoundComponents<THeaderComponents> & {
+                FlexRender: () => LitRenderable
               },
-          ) => TemplateResult | string,
-        ): TemplateResult | string {
+          ) => LitRenderable,
+        ): LitRenderable {
           const footerFlexRender = () =>
             flexRender(header.column.columnDef.footer, header.getContext())
 
@@ -740,8 +818,8 @@ export function createTableHook<
             FlexRender: footerFlexRender,
             ...boundFooterComponents,
           }) as Header<TFeatures, TData, TValue> &
-            THeaderComponents & {
-              FlexRender: () => TemplateResult | string | null
+            BoundComponents<THeaderComponents> & {
+              FlexRender: () => LitRenderable
             }
 
           return renderFn(extendedHeader)
@@ -767,7 +845,7 @@ export function createTableHook<
   }
 
   return {
-    appFeatures: defaultTableOptions._features as TFeatures,
+    appFeatures: defaultTableOptions.features,
     createAppColumnHelper,
     useAppTable,
     useTableContext,

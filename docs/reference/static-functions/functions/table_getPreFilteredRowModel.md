@@ -3,8 +3,6 @@ id: table_getPreFilteredRowModel
 title: table_getPreFilteredRowModel
 ---
 
-# Function: table\_getPreFilteredRowModel()
-
 ```ts
 function table_getPreFilteredRowModel<TFeatures, TData>(table): RowModel<TFeatures, TData>;
 ```
@@ -30,7 +28,7 @@ Filtering is the first derived row-model stage, so this currently aliases
 
 ### table
 
-[`Table_Internal`](../../index/type-aliases/Table_Internal.md)\<`TFeatures`, `TData`\>
+[`Table_Internal`](../../index/interfaces/Table_Internal.md)\<`TFeatures`, `TData`\>
 
 ## Returns
 

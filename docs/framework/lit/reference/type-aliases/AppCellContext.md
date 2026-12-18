@@ -3,13 +3,11 @@ id: AppCellContext
 title: AppCellContext
 ---
 
-# Type Alias: AppCellContext\<TFeatures, TData, TValue, TCellComponents\>
-
 ```ts
 type AppCellContext<TFeatures, TData, TValue, TCellComponents> = object;
 ```
 
-Defined in: [createTableHook.ts:42](https://github.com/TanStack/table/blob/main/packages/lit-table/src/createTableHook.ts#L42)
+Defined in: [packages/lit-table/src/createTableHook.ts:49](https://github.com/TanStack/table/blob/main/packages/lit-table/src/createTableHook.ts#L49)
 
 Enhanced CellContext with pre-bound cell components.
 The `cell` property includes the registered cellComponents.
@@ -37,22 +35,22 @@ The `cell` property includes the registered cellComponents.
 ### cell
 
 ```ts
-cell: Cell<TFeatures, TData, TValue> & TCellComponents & object;
+cell: Cell<TFeatures, TData, TValue> & BoundComponents<TCellComponents> & object;
 ```
 
-Defined in: [createTableHook.ts:48](https://github.com/TanStack/table/blob/main/packages/lit-table/src/createTableHook.ts#L48)
+Defined in: [packages/lit-table/src/createTableHook.ts:55](https://github.com/TanStack/table/blob/main/packages/lit-table/src/createTableHook.ts#L55)
 
 #### Type Declaration
 
-##### FlexRender()
+##### FlexRender
 
 ```ts
-FlexRender: () => TemplateResult | string | null;
+FlexRender: () => LitRenderable;
 ```
 
 ###### Returns
 
-`TemplateResult` \| `string` \| `null`
+[`LitRenderable`](LitRenderable.md)
 
 ***
 
@@ -62,7 +60,7 @@ FlexRender: () => TemplateResult | string | null;
 column: Column<TFeatures, TData, TValue>;
 ```
 
-Defined in: [createTableHook.ts:52](https://github.com/TanStack/table/blob/main/packages/lit-table/src/createTableHook.ts#L52)
+Defined in: [packages/lit-table/src/createTableHook.ts:59](https://github.com/TanStack/table/blob/main/packages/lit-table/src/createTableHook.ts#L59)
 
 ***
 
@@ -72,7 +70,7 @@ Defined in: [createTableHook.ts:52](https://github.com/TanStack/table/blob/main/
 getValue: CellContext<TFeatures, TData, TValue>["getValue"];
 ```
 
-Defined in: [createTableHook.ts:53](https://github.com/TanStack/table/blob/main/packages/lit-table/src/createTableHook.ts#L53)
+Defined in: [packages/lit-table/src/createTableHook.ts:60](https://github.com/TanStack/table/blob/main/packages/lit-table/src/createTableHook.ts#L60)
 
 ***
 
@@ -82,7 +80,7 @@ Defined in: [createTableHook.ts:53](https://github.com/TanStack/table/blob/main/
 renderValue: CellContext<TFeatures, TData, TValue>["renderValue"];
 ```
 
-Defined in: [createTableHook.ts:54](https://github.com/TanStack/table/blob/main/packages/lit-table/src/createTableHook.ts#L54)
+Defined in: [packages/lit-table/src/createTableHook.ts:61](https://github.com/TanStack/table/blob/main/packages/lit-table/src/createTableHook.ts#L61)
 
 ***
 
@@ -92,7 +90,7 @@ Defined in: [createTableHook.ts:54](https://github.com/TanStack/table/blob/main/
 row: Row<TFeatures, TData>;
 ```
 
-Defined in: [createTableHook.ts:55](https://github.com/TanStack/table/blob/main/packages/lit-table/src/createTableHook.ts#L55)
+Defined in: [packages/lit-table/src/createTableHook.ts:62](https://github.com/TanStack/table/blob/main/packages/lit-table/src/createTableHook.ts#L62)
 
 ***
 
@@ -102,4 +100,4 @@ Defined in: [createTableHook.ts:55](https://github.com/TanStack/table/blob/main/
 table: Table<TFeatures, TData>;
 ```
 
-Defined in: [createTableHook.ts:56](https://github.com/TanStack/table/blob/main/packages/lit-table/src/createTableHook.ts#L56)
+Defined in: [packages/lit-table/src/createTableHook.ts:63](https://github.com/TanStack/table/blob/main/packages/lit-table/src/createTableHook.ts#L63)

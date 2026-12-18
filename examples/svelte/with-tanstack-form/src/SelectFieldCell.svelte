@@ -1,7 +1,8 @@
 <script lang="ts">
-  import type { AnyFormApi } from '@tanstack/form-core'
-
-  const { form, rowIndex }: {
+  const {
+    form,
+    rowIndex,
+  }: {
     form: any
     rowIndex: number
   } = $props()

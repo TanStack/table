@@ -7,7 +7,9 @@ import {
   createFilteredRowModel,
   createPaginatedRowModel,
   createTableHook,
-  filterFns,
+  filterFn_inDateRange,
+  filterFn_inNumberRange,
+  filterFn_includesString,
   globalFilteringFeature,
   rowPaginationFeature,
 } from '@tanstack/vue-table'
@@ -19,21 +21,25 @@ export type Person = {
   visits: number
   status: string
   progress: number
+  birthDate: Date
 }
 
 export const { appFeatures, createAppColumnHelper, useAppTable } =
   createTableHook({
-    _features: {
+    features: {
       columnFilteringFeature,
       globalFilteringFeature,
       columnFacetingFeature,
       rowPaginationFeature,
-    },
-    _rowModels: {
-      filteredRowModel: createFilteredRowModel(filterFns),
+      filteredRowModel: createFilteredRowModel(),
       paginatedRowModel: createPaginatedRowModel(),
       facetedRowModel: createFacetedRowModel(),
       facetedMinMaxValues: createFacetedMinMaxValues(),
       facetedUniqueValues: createFacetedUniqueValues(),
+      filterFns: {
+        includesString: filterFn_includesString,
+        inNumberRange: filterFn_inNumberRange,
+        inDateRange: filterFn_inDateRange,
+      },
     },
   })

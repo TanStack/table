@@ -3,13 +3,11 @@ id: filterFn_includesStringSensitive
 title: filterFn_includesStringSensitive
 ---
 
-# Variable: filterFn\_includesStringSensitive
-
 ```ts
-const filterFn_includesStringSensitive: FilterFn<any, any>;
+const filterFn_includesStringSensitive: CreatedFilterFn<any, any>;
 ```
 
-Defined in: [fns/filterFns.ts:52](https://github.com/TanStack/table/blob/main/packages/table-core/src/fns/filterFns.ts#L52)
+Defined in: [features/column-filtering/filterFns.ts:101](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-filtering/filterFns.ts#L101)
 
 Keeps rows whose stringified column value includes the filter text.
 

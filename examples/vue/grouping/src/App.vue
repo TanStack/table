@@ -1,9 +1,17 @@
 <script setup lang="ts">
 import {
   FlexRender,
+  columnFilteringFeature,
+  columnGroupingFeature,
   createColumnHelper,
+  createExpandedRowModel,
+  createFilteredRowModel,
+  createGroupedRowModel,
   createPaginatedRowModel,
+  createSortedRowModel,
+  rowExpandingFeature,
   rowPaginationFeature,
+  rowSortingFeature,
   tableFeatures,
   useTable,
 } from '@tanstack/vue-table'
@@ -11,97 +19,89 @@ import { ref } from 'vue'
 import { makeData } from './makeData'
 import type { Person } from './makeData'
 
-const _features = tableFeatures({
+const features = tableFeatures({
+  columnFilteringFeature,
+  columnGroupingFeature,
+  rowExpandingFeature,
   rowPaginationFeature,
+  rowSortingFeature,
+  filteredRowModel: createFilteredRowModel(),
+  groupedRowModel: createGroupedRowModel(),
+  expandedRowModel: createExpandedRowModel(),
+  paginatedRowModel: createPaginatedRowModel(),
+  sortedRowModel: createSortedRowModel(),
 })
 
-const columnHelper = createColumnHelper<typeof _features, Person>()
+const columnHelper = createColumnHelper<typeof features, Person>()
 
-const INITIAL_PAGE_INDEX = 0
-
-const goToPageNumber = ref(INITIAL_PAGE_INDEX + 1)
 const pageSizes = [10, 20, 30, 40, 50]
-const data = ref(makeData(1_000))
+const data = ref(makeData(10_000))
 
 const columns = ref(
   columnHelper.columns([
-    columnHelper.group({
-      header: 'Name',
-      footer: (props) => props.column.id,
-      columns: columnHelper.columns([
-        columnHelper.accessor('firstName', {
-          cell: (info) => info.getValue(),
-          footer: (props) => props.column.id,
-        }),
-        columnHelper.accessor((row) => row.lastName, {
-          id: 'lastName',
-          cell: (info) => info.getValue(),
-          header: () => 'Last Name',
-          footer: (props) => props.column.id,
-        }),
-      ]),
+    columnHelper.accessor('firstName', {
+      header: 'First Name',
+      cell: (info) => info.getValue(),
+      /**
+       * override the value used for row grouping
+       * (otherwise, defaults to the value derived from accessorKey / accessorFn)
+       */
+      getGroupingValue: (row) => `${row.firstName} ${row.lastName}`,
     }),
-    columnHelper.group({
-      header: 'Info',
-      footer: (props) => props.column.id,
-      columns: columnHelper.columns([
-        columnHelper.accessor('age', {
-          header: () => 'Age',
-          footer: (props) => props.column.id,
-        }),
-        columnHelper.group({
-          header: 'More Info',
-          columns: columnHelper.columns([
-            columnHelper.accessor('visits', {
-              header: () => 'Visits',
-              footer: (props) => props.column.id,
-            }),
-            columnHelper.accessor('status', {
-              header: 'Status',
-              footer: (props) => props.column.id,
-            }),
-            columnHelper.accessor('progress', {
-              header: 'Profile Progress',
-              footer: (props) => props.column.id,
-            }),
-          ]),
-        }),
-      ]),
+    columnHelper.accessor((row) => row.lastName, {
+      id: 'lastName',
+      header: () => 'Last Name',
+      cell: (info) => info.getValue(),
+    }),
+    columnHelper.accessor('age', {
+      header: () => 'Age',
+    }),
+    columnHelper.accessor('visits', {
+      header: () => 'Visits',
+    }),
+    columnHelper.accessor('status', {
+      header: 'Status',
+    }),
+    columnHelper.accessor('progress', {
+      header: 'Profile Progress',
+      cell: ({ getValue }) => Math.round(getValue<number>() * 100) / 100 + '%',
     }),
   ]),
 )
 
-const table = useTable(
-  {
-    _features,
-    _rowModels: {
-      paginatedRowModel: createPaginatedRowModel(),
-    },
-    data,
-    get columns() {
-      return columns.value
-    },
-    debugTable: true,
+const table = useTable({
+  features,
+  data,
+  get columns() {
+    return columns.value
   },
-  (state) => ({ pagination: state.pagination }),
-)
+  // initialState: { grouping: ['status'] }, // group by a column on first render
+  // atoms: { grouping: groupingAtom }, // preferred: own grouping state with an external atom
+  // state: { grouping }, // classic controlled state; pair with onGroupingChange
+  // onGroupingChange: setGrouping,
+  // enableGrouping: false, // disable grouping for every column; default true
+  // groupedColumnMode: 'remove', // remove grouped columns instead of moving them to the start; default 'reorder'
+  // manualGrouping: true, // pass rows that are already grouped, for example from a server
+  debugTable: true,
+})
 
 const refreshData = () => {
-  data.value = makeData(1_000)
+  data.value = makeData(10_000)
 }
 
 const stressTest = () => {
-  data.value = makeData(200_000)
+  data.value = makeData(1_000_000)
 }
 
-function handleGoToPage(e: any) {
-  const page = e.target.value ? Number(e.target.value) - 1 : 0
-  goToPageNumber.value = page + 1
+function handlePageSizeChange(e: Event) {
+  const target = e.target as HTMLSelectElement
+  table.setPageSize(Number(target.value))
+}
+
+function handleGoToPage(e: Event) {
+  const target = e.target as HTMLInputElement
+  const page = target.value ? Number(target.value) - 1 : 0
   table.setPageIndex(page)
-}
-
-function handlePageSizeChange(e: any) {
-  table.setPageSize(Number(e.target.value))
 }
 </script>
 
@@ -110,7 +110,7 @@ function handlePageSizeChange(e: any) {
     <div class="button-row">
       <button @click="refreshData" class="demo-button">Regenerate Data</button>
       <button @click="stressTest" class="demo-button">
-        Stress Test (200k rows)
+        Stress Test (1M rows)
       </button>
     </div>
     <div class="spacer-md" />
@@ -125,66 +125,89 @@ function handlePageSizeChange(e: any) {
             :key="header.id"
             :colSpan="header.colSpan"
           >
-            <FlexRender v-if="!header.isPlaceholder" :header="header" />
+            <div v-if="!header.isPlaceholder">
+              <button
+                v-if="header.column.getCanGroup()"
+                @click="header.column.getToggleGroupingHandler()()"
+                style="cursor: pointer"
+              >
+                {{
+                  header.column.getIsGrouped()
+                    ? `🛑(${header.column.getGroupedIndex()}) `
+                    : `👊 `
+                }}
+              </button>
+              <FlexRender :header="header" />
+            </div>
           </th>
         </tr>
       </thead>
       <tbody>
         <tr v-for="row in table.getRowModel().rows" :key="row.id">
-          <td v-for="cell in row.getAllCells()" :key="cell.id">
-            <FlexRender :cell="cell" />
+          <td
+            v-for="cell in row.getAllCells()"
+            :key="cell.id"
+            :style="{
+              background: cell.getIsGrouped()
+                ? '#0aff0082'
+                : cell.getIsPlaceholder()
+                  ? '#ff000042'
+                  : 'white',
+            }"
+          >
+            <button
+              v-if="cell.getIsGrouped()"
+              @click="row.getToggleExpandedHandler()()"
+              :style="{ cursor: row.getCanExpand() ? 'pointer' : 'normal' }"
+            >
+              {{ row.getIsExpanded() ? '👇' : '👉' }}
+              <FlexRender :cell="cell" />
+              ({{ row.subRows.length.toLocaleString() }})
+            </button>
+            <template
+              v-else-if="cell.getIsPlaceholder() || row.getIsGrouped()"
+            />
+            <FlexRender v-else :cell="cell" />
           </td>
         </tr>
       </tbody>
-      <tfoot>
-        <tr
-          v-for="footerGroup in table.getFooterGroups()"
-          :key="footerGroup.id"
-        >
-          <th
-            v-for="header in footerGroup.headers"
-            :key="header.id"
-            :colSpan="header.colSpan"
-          >
-            <FlexRender v-if="!header.isPlaceholder" :footer="header" />
-          </th>
-        </tr>
-      </tfoot>
     </table>
+    <div class="spacer-sm" />
     <div>
       <div class="controls">
         <button
           class="demo-button demo-button-sm"
-          @click="() => table.setPageIndex(0)"
+          @click="() => table.firstPage()"
           :disabled="!table.getCanPreviousPage()"
         >
-          «
+          <<
         </button>
         <button
           class="demo-button demo-button-sm"
           @click="() => table.previousPage()"
           :disabled="!table.getCanPreviousPage()"
         >
-          ‹
+          <
         </button>
         <button
           class="demo-button demo-button-sm"
           @click="() => table.nextPage()"
           :disabled="!table.getCanNextPage()"
         >
-          ›
+          >
         </button>
         <button
           class="demo-button demo-button-sm"
-          @click="() => table.setPageIndex(table.getPageCount() - 1)"
-          :disabled="!table.getCanNextPage()"
+          @click="() => table.lastPage()"
+          :disabled="!table.getCanLastPage()"
         >
-          »
+          >>
         </button>
         <span class="inline-controls">
           <div>Page</div>
           <strong>
-            {{ (table.state.pagination.pageIndex + 1).toLocaleString() }} of
+            {{ (table.atoms.pagination.get().pageIndex + 1).toLocaleString() }}
+            of
             {{ table.getPageCount().toLocaleString() }}
           </strong>
         </span>
@@ -192,13 +215,15 @@ function handlePageSizeChange(e: any) {
           | Go to page:
           <input
             type="number"
-            :value="goToPageNumber"
+            min="1"
+            :max="table.getPageCount()"
+            :value="table.atoms.pagination.get().pageIndex + 1"
             @change="handleGoToPage"
             class="page-size-input"
           />
         </span>
         <select
-          :value="table.state.pagination.pageSize"
+          :value="table.atoms.pagination.get().pageSize"
           @change="handlePageSizeChange"
         >
           <option
@@ -211,7 +236,9 @@ function handlePageSizeChange(e: any) {
         </select>
       </div>
       <div>{{ table.getRowModel().rows.length.toLocaleString() }} Rows</div>
-      <pre>{{ JSON.stringify(table.state.pagination, null, 2) }}</pre>
+      <pre data-testid="table-state">{{
+        JSON.stringify(table.store.get(), null, 2)
+      }}</pre>
     </div>
     <div class="spacer-sm" />
   </div>

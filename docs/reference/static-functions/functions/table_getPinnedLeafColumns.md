@@ -3,17 +3,17 @@ id: table_getPinnedLeafColumns
 title: table_getPinnedLeafColumns
 ---
 
-# Function: table\_getPinnedLeafColumns()
-
 ```ts
-function table_getPinnedLeafColumns<TFeatures, TData>(table, position): any[];
+function table_getPinnedLeafColumns<TFeatures, TData>(table, position):
+  | Column<TFeatures, TData, unknown>[]
+  | Column_Internal<TFeatures, TData, unknown>[];
 ```
 
-Defined in: [features/column-pinning/columnPinningFeature.utils.ts:767](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-pinning/columnPinningFeature.utils.ts#L767)
+Defined in: [features/column-pinning/columnPinningFeature.utils.ts:759](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-pinning/columnPinningFeature.utils.ts#L759)
 
 Resolves leaf columns for a requested pinning region.
 
-Pass `'left'`, `'center'`, or `'right'` for a partition, or pass `false` to
+Pass `'start'`, `'center'`, or `'end'` for a partition, or pass `false` to
 read all leaf columns without partitioning.
 
 ## Type Parameters
@@ -30,15 +30,17 @@ read all leaf columns without partitioning.
 
 ### table
 
-[`Table_Internal`](../../index/type-aliases/Table_Internal.md)\<`TFeatures`, `TData`\>
+[`Table_Internal`](../../index/interfaces/Table_Internal.md)\<`TFeatures`, `TData`\>
 
 ### position
 
-[`ColumnPinningPosition`](../../index/type-aliases/ColumnPinningPosition.md) | `"center"`
+  \| [`ColumnPinningPosition`](../../index/type-aliases/ColumnPinningPosition.md)
+  \| `"center"`
 
 ## Returns
 
-`any`[]
+  \| [`Column`](../../index/type-aliases/Column.md)\<`TFeatures`, `TData`, `unknown`\>[]
+  \| [`Column_Internal`](../../index/interfaces/Column_Internal.md)\<`TFeatures`, `TData`, `unknown`\>[]
 
 ## Example
 

@@ -3,16 +3,14 @@ id: ColumnDef
 title: ColumnDef
 ---
 
-# Type Alias: ColumnDef\<TFeatures, TData, TValue\>
-
 ```ts
-type ColumnDef<TFeatures, TData, TValue> = 
+type ColumnDef<TFeatures, TData, TValue> =
   | DisplayColumnDef<TFeatures, TData, TValue>
   | GroupColumnDef<TFeatures, TData, TValue>
 | AccessorColumnDef<TFeatures, TData, TValue>;
 ```
 
-Defined in: [types/ColumnDef.ts:240](https://github.com/TanStack/table/blob/main/packages/table-core/src/types/ColumnDef.ts#L240)
+Defined in: [types/ColumnDef.ts:248](https://github.com/TanStack/table/blob/main/packages/table-core/src/types/ColumnDef.ts#L248)
 
 ## Type Parameters
 

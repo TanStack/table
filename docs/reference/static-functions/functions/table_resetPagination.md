@@ -3,13 +3,11 @@ id: table_resetPagination
 title: table_resetPagination
 ---
 
-# Function: table\_resetPagination()
-
 ```ts
 function table_resetPagination<TFeatures, TData>(table, defaultState?): void;
 ```
 
-Defined in: [features/row-pagination/rowPaginationFeature.utils.ts:91](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-pagination/rowPaginationFeature.utils.ts#L91)
+Defined in: [features/row-pagination/rowPaginationFeature.utils.ts:92](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-pagination/rowPaginationFeature.utils.ts#L92)
 
 Resets `pagination` to the configured initial state or feature default.
 
@@ -31,7 +29,7 @@ exists. Passing `true` ignores initial state and resets to
 
 ### table
 
-[`Table_Internal`](../../index/type-aliases/Table_Internal.md)\<`TFeatures`, `TData`\>
+[`Table_Internal`](../../index/interfaces/Table_Internal.md)\<`TFeatures`, `TData`\>
 
 ### defaultState?
 

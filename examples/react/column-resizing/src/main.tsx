@@ -1,5 +1,3 @@
-import React from 'react'
-import ReactDOM from 'react-dom/client'
 import {
   columnResizingFeature,
   columnSizingFeature,
@@ -7,6 +5,8 @@ import {
   tableFeatures,
   useTable,
 } from '@tanstack/react-table'
+import React from 'react'
+import ReactDOM from 'react-dom/client'
 import { makeData } from './makeData'
 import type {
   ColumnResizeDirection,
@@ -15,9 +15,9 @@ import type {
 import type { Person } from './makeData'
 import './index.css'
 
-const _features = tableFeatures({ columnResizingFeature, columnSizingFeature })
+const features = tableFeatures({ columnResizingFeature, columnSizingFeature })
 
-const columnHelper = createColumnHelper<typeof _features, Person>()
+const columnHelper = createColumnHelper<typeof features, Person>()
 
 const columns = columnHelper.columns([
   columnHelper.group({
@@ -25,6 +25,8 @@ const columns = columnHelper.columns([
     footer: (props) => props.column.id,
     columns: columnHelper.columns([
       columnHelper.accessor('firstName', {
+        // enableResizing: false, // prevent this column from being resized
+        // size: 180, minSize: 80, maxSize: 400, // override sizing defaults for this column
         cell: (info) => info.getValue(),
         footer: (props) => props.column.id,
       }),
@@ -76,16 +78,18 @@ function App() {
   const [columnResizeDirection, setColumnResizeDirection] =
     React.useState<ColumnResizeDirection>('ltr')
 
-  const rerender = React.useReducer(() => ({}), {})[1]
-
   const table = useTable(
     {
-      _features,
-      _rowModels: {},
+      features,
       columns,
       data,
       columnResizeMode,
       columnResizeDirection,
+      // initialState: { columnSizing: { firstName: 200 } }, // set column sizes on first render
+      // atoms: { columnResizing: columnResizingAtom }, // preferred: own transient resize state with an external atom
+      // state: { columnResizing }, // classic controlled state; pair with onColumnResizingChange
+      // onColumnResizingChange: setColumnResizing,
+      // enableColumnResizing: false, // disable resizing for every column; default true
       debugTable: true,
       debugHeaders: true,
       debugColumns: true,
@@ -333,10 +337,9 @@ function App() {
         </div>
       </div>
       <div className="spacer-md" />
-      <button onClick={() => rerender()} className="demo-button">
-        Rerender
-      </button>
-      <pre>{JSON.stringify(table.state, null, 2)}</pre>
+      <pre data-testid="table-state">
+        {JSON.stringify(table.state, null, 2)}
+      </pre>
     </div>
   )
 }

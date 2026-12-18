@@ -4,7 +4,9 @@ import {
   createColumnHelper,
   createSortedRowModel,
   rowSortingFeature,
-  sortFns,
+  sortFn_alphanumeric,
+  sortFn_datetime,
+  sortFn_text,
   tableFeatures,
 } from '@tanstack/table-core'
 import { FlexRender } from '@tanstack/table-core/flex-render'
@@ -15,22 +17,37 @@ import type { Person } from './makeData'
 
 let data = makeData(1_000)
 
-const _features = tableFeatures({
+const features = tableFeatures({
   rowSortingFeature,
-  coreReativityFeature: storeReactivityBindings(),
+  coreReactivityFeature: storeReactivityBindings(),
+  sortedRowModel: createSortedRowModel(),
+  sortFns: {
+    alphanumeric: sortFn_alphanumeric,
+    datetime: sortFn_datetime,
+    text: sortFn_text,
+  },
 })
 
 // Custom sorting logic for one of our enum columns
-const sortStatusFn: SortFn<any, any> = (rowA, rowB, _columnId) => {
+const sortStatusFn: SortFn<typeof features, Person> = (
+  rowA,
+  rowB,
+  _columnId,
+) => {
   const statusA = rowA.original.status
   const statusB = rowB.original.status
   const statusOrder = ['single', 'complicated', 'relationship']
   return statusOrder.indexOf(statusA) - statusOrder.indexOf(statusB)
 }
 
-const columnHelper = createColumnHelper<typeof _features, Person>()
+const columnHelper = createColumnHelper<typeof features, Person>()
 
 const columns = columnHelper.columns([
+  columnHelper.display({
+    id: 'rowNumber',
+    header: '#',
+    cell: ({ row }) => row.getDisplayIndex() + 1,
+  }),
   columnHelper.accessor('firstName', {
     cell: (info) => info.getValue(),
     // This column will sort in ascending order by default since it is a string column
@@ -41,6 +58,10 @@ const columns = columnHelper.columns([
     header: () => '<span>Last Name</span>',
     sortUndefined: 'last', // Force undefined values to the end
     sortDescFirst: false, // First sort order will be ascending (nullable values can mess up auto detection of sort order)
+  }),
+  columnHelper.accessor('email', {
+    header: 'Email',
+    sortFn: 'alphanumeric',
   }),
   columnHelper.accessor('age', {
     header: () => 'Age',
@@ -77,13 +98,15 @@ const renderTable = () => {
   regenerateBtn.addEventListener('click', () => {
     data = makeData(1_000)
     table.setOptions((prev) => ({ ...prev, data }))
+    renderTable()
   })
 
   const stressTestBtn = document.createElement('button')
-  stressTestBtn.textContent = 'Stress Test (500k rows)'
+  stressTestBtn.textContent = 'Stress Test (1M rows)'
   stressTestBtn.addEventListener('click', () => {
-    data = makeData(500_000)
+    data = makeData(1_000_000)
     table.setOptions((prev) => ({ ...prev, data }))
+    renderTable()
   })
 
   buttonsDiv.appendChild(regenerateBtn)
@@ -161,12 +184,22 @@ const renderTable = () => {
 }
 
 const table = constructTable({
-  _features,
-  _rowModels: {
-    sortedRowModel: createSortedRowModel(sortFns),
-  },
+  features,
   data,
   columns,
+  // initialState: { sorting: [{ id: 'firstName', desc: false }] }, // set the initial sort once
+  // atoms: { sorting: sortingAtom }, // preferred: own sorting state with an external atom
+  // state: { sorting }, // classic controlled state; pair with onSortingChange
+  // onSortingChange: setSorting,
+  // enableSorting: false, // disable sorting for every column; default true
+  // sortDescFirst: true, // start every sort cycle with descending order; inferred by column data by default
+  // enableSortingRemoval: false, // keep a sorted column sorted when toggling; default true
+  // enableMultiSort: false, // disable Shift-click multi-sorting; default true
+  // enableMultiRemove: false, // prevent a multi-sort toggle from removing a sorted column; default true
+  // isMultiSortEvent: () => true, // make every sort interaction a multi-sort; default requires Shift
+  // maxMultiSortColCount: 3, // limit multi-sorting to three columns; default Infinity
+  // manualSorting: true, // pass data that is already sorted, for example from a server
+  // autoResetPageIndex: false, // with pagination, keep the current page when sorting changes; default true
   debugTable: true,
 })
 

@@ -3,13 +3,11 @@ id: table_getAllFlatColumnsById
 title: table_getAllFlatColumnsById
 ---
 
-# Function: table\_getAllFlatColumnsById()
-
 ```ts
 function table_getAllFlatColumnsById<TFeatures, TData>(table): Record<string, Column<TFeatures, TData, unknown>>;
 ```
 
-Defined in: [core/columns/coreColumnsFeature.utils.ts:182](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/columns/coreColumnsFeature.utils.ts#L182)
+Defined in: [core/columns/coreColumnsFeature.utils.ts:191](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/columns/coreColumnsFeature.utils.ts#L191)
 
 Builds an id lookup for every flat column in the table.
 
@@ -30,7 +28,7 @@ replace earlier entries.
 
 ### table
 
-[`Table_Internal`](../../index/type-aliases/Table_Internal.md)\<`TFeatures`, `TData`\>
+[`Table_Internal`](../../index/interfaces/Table_Internal.md)\<`TFeatures`, `TData`\>
 
 ## Returns
 

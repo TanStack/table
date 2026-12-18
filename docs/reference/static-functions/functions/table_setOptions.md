@@ -3,13 +3,14 @@ id: table_setOptions
 title: table_setOptions
 ---
 
-# Function: table\_setOptions()
-
 ```ts
-function table_setOptions<TFeatures, TData>(table, updater): void;
+function table_setOptions<TFeatures, TData>(
+   table,
+   updater,
+   options?): void;
 ```
 
-Defined in: [core/table/coreTablesFeature.utils.ts:106](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/table/coreTablesFeature.utils.ts#L106)
+Defined in: [core/table/coreTablesFeature.utils.ts:201](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/table/coreTablesFeature.utils.ts#L201)
 
 Updates the table options object.
 
@@ -30,11 +31,17 @@ immediately assigned to the table instance.
 
 ### table
 
-[`Table_Internal`](../../index/type-aliases/Table_Internal.md)\<`TFeatures`, `TData`\>
+[`Table_Internal`](../../index/interfaces/Table_Internal.md)\<`TFeatures`, `TData`\>
 
 ### updater
 
 [`Updater`](../../index/type-aliases/Updater.md)\<[`TableOptions`](../../index/type-aliases/TableOptions.md)\<`TFeatures`, `TData`\>\>
+
+### options?
+
+#### syncExternalState?
+
+`boolean`
 
 ## Returns
 
@@ -44,4 +51,5 @@ immediately assigned to the table instance.
 
 ```ts
 table_setOptions(table, (old) => old)
+table_setOptions(table, (old) => old, { syncExternalState: false })
 ```

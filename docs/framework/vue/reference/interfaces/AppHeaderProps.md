@@ -3,9 +3,7 @@ id: AppHeaderProps
 title: AppHeaderProps
 ---
 
-# Interface: AppHeaderProps\<TFeatures, TData, TValue, TSelected\>
-
-Defined in: [packages/vue-table/src/createTableHook.ts:212](https://github.com/TanStack/table/blob/main/packages/vue-table/src/createTableHook.ts#L212)
+Defined in: [createTableHook.ts:203](https://github.com/TanStack/table/blob/main/packages/vue-table/src/createTableHook.ts#L203)
 
 ## Type Parameters
 
@@ -21,10 +19,6 @@ Defined in: [packages/vue-table/src/createTableHook.ts:212](https://github.com/T
 
 `TValue` *extends* `CellData` = `CellData`
 
-### TSelected
-
-`TSelected` = `unknown`
-
 ## Properties
 
 ### header
@@ -33,24 +27,4 @@ Defined in: [packages/vue-table/src/createTableHook.ts:212](https://github.com/T
 header: Header<TFeatures, TData, TValue>;
 ```
 
-Defined in: [packages/vue-table/src/createTableHook.ts:218](https://github.com/TanStack/table/blob/main/packages/vue-table/src/createTableHook.ts#L218)
-
-***
-
-### selector()?
-
-```ts
-optional selector: (state) => TSelected;
-```
-
-Defined in: [packages/vue-table/src/createTableHook.ts:219](https://github.com/TanStack/table/blob/main/packages/vue-table/src/createTableHook.ts#L219)
-
-#### Parameters
-
-##### state
-
-`TableState`\<`TFeatures`\>
-
-#### Returns
-
-`TSelected`
+Defined in: [createTableHook.ts:208](https://github.com/TanStack/table/blob/main/packages/vue-table/src/createTableHook.ts#L208)

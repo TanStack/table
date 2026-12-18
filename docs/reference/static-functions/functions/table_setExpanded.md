@@ -3,13 +3,11 @@ id: table_setExpanded
 title: table_setExpanded
 ---
 
-# Function: table\_setExpanded()
-
 ```ts
 function table_setExpanded<TFeatures, TData>(table, updater): void;
 ```
 
-Defined in: [features/row-expanding/rowExpandingFeature.utils.ts:62](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-expanding/rowExpandingFeature.utils.ts#L62)
+Defined in: [features/row-expanding/rowExpandingFeature.utils.ts:66](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-expanding/rowExpandingFeature.utils.ts#L66)
 
 Routes an expanded-state updater through the table's expanded change handler.
 
@@ -30,7 +28,7 @@ expanded state, matching the instance `table.setExpanded` behavior.
 
 ### table
 
-[`Table_Internal`](../../index/type-aliases/Table_Internal.md)\<`TFeatures`, `TData`\>
+[`Table_Internal`](../../index/interfaces/Table_Internal.md)\<`TFeatures`, `TData`\>
 
 ### updater
 

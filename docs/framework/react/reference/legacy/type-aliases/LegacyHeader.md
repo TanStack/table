@@ -3,13 +3,11 @@ id: LegacyHeader
 title: LegacyHeader
 ---
 
-# ~~Type Alias: LegacyHeader\<TData, TValue\>~~
-
 ```ts
-type LegacyHeader<TData, TValue> = Header<StockFeatures, TData, TValue>;
+type LegacyHeader<TData, TValue> = Header<LegacyFeatures, TData, TValue>;
 ```
 
-Defined in: [useLegacyTable.ts:314](https://github.com/TanStack/table/blob/main/packages/react-table/src/useLegacyTable.ts#L314)
+Defined in: [src/useLegacyTable.ts:329](https://github.com/TanStack/table/blob/main/packages/react-table/src/useLegacyTable.ts#L329)
 
 ## Type Parameters
 

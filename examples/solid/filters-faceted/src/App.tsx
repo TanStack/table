@@ -1,3 +1,4 @@
+import { createDebouncer } from '@tanstack/solid-pacer/debouncer'
 import {
   FlexRender,
   columnFacetingFeature,
@@ -8,26 +9,35 @@ import {
   createFilteredRowModel,
   createPaginatedRowModel,
   createTable,
-  filterFns,
+  filterFn_inNumberRange,
+  filterFn_includesString,
   globalFilteringFeature,
   rowPaginationFeature,
   tableFeatures,
 } from '@tanstack/solid-table'
-import { createDebouncer } from '@tanstack/solid-pacer/debouncer'
 import { For, createSignal } from 'solid-js'
-import { makeData } from './makeData'
 import ColumnFilter from './ColumnFilter'
-import type { Person } from './makeData'
+import { makeData } from './makeData'
 import type { ColumnDef } from '@tanstack/solid-table'
+import type { Person } from './makeData'
 
-export const _features = tableFeatures({
+export const features = tableFeatures({
   columnFilteringFeature,
   globalFilteringFeature,
   columnFacetingFeature,
   rowPaginationFeature,
+  facetedRowModel: createFacetedRowModel(),
+  facetedMinMaxValues: createFacetedMinMaxValues(),
+  facetedUniqueValues: createFacetedUniqueValues(),
+  filteredRowModel: createFilteredRowModel(),
+  paginatedRowModel: createPaginatedRowModel(),
+  filterFns: {
+    includesString: filterFn_includesString,
+    inNumberRange: filterFn_inNumberRange,
+  },
 })
 
-const columns: Array<ColumnDef<typeof _features, Person>> = [
+const columns: Array<ColumnDef<typeof features, Person>> = [
   {
     header: 'Name',
     footer: (props) => props.column.id,
@@ -82,22 +92,25 @@ const columns: Array<ColumnDef<typeof _features, Person>> = [
 function App() {
   const [data, setData] = createSignal(makeData(1_000))
   const refreshData = () => setData(makeData(1_000))
-  const stressTest = () => setData(makeData(200_000))
+  const stressTest = () => setData(makeData(1_000_000))
 
   const table = createTable({
-    _features,
-    _rowModels: {
-      facetedRowModel: createFacetedRowModel(),
-      facetedMinMaxValues: createFacetedMinMaxValues(),
-      facetedUniqueValues: createFacetedUniqueValues(),
-      filteredRowModel: createFilteredRowModel(filterFns),
-      paginatedRowModel: createPaginatedRowModel(),
-    },
+    features,
     get data() {
       return data()
     },
     columns,
     globalFilterFn: 'includesString',
+    // Column faceting has no table-level options; configure its row-model factories in `features`.
+    // initialState: { columnFilters: [{ id: 'firstName', value: 'Jane' }] }, // set filters once
+    // atoms: { columnFilters: columnFiltersAtom }, // preferred: own column filters with an external atom
+    // state: { columnFilters }, // classic controlled state; pair with onColumnFiltersChange
+    // onColumnFiltersChange: setColumnFilters,
+    // enableFilters: false, // disable all column and global filtering; default true
+    // enableColumnFilters: false, // disable per-column filters; default true
+    // filterFromLeafRows: true, // keep parents whose descendants match; default filters from parents down
+    // maxLeafRowFilterDepth: 1, // only filter through this nested-row depth; default 100
+    // manualFiltering: true, // pass data that is already filtered, for example from a server
     debugTable: true,
     debugHeaders: true,
     debugColumns: false,
@@ -112,11 +125,11 @@ function App() {
     <div class="demo-root">
       <div>
         <button onClick={() => refreshData()}>Regenerate Data</button>
-        <button onClick={() => stressTest()}>Stress Test (200k rows)</button>
+        <button onClick={() => stressTest()}>Stress Test (1M rows)</button>
       </div>
       <input
         class="summary-panel"
-        value={table.state().globalFilter ?? ''}
+        value={table.atoms.globalFilter.get() ?? ''}
         onInput={(e) =>
           globalFilterDebouncer.maybeExecute(e.currentTarget.value)
         }
@@ -193,14 +206,14 @@ function App() {
         <button
           class="demo-button demo-button-sm"
           onClick={() => table.lastPage()}
-          disabled={!table.getCanNextPage()}
+          disabled={!table.getCanLastPage()}
         >
           {'>>'}
         </button>
         <span class="inline-controls">
           <div>Page</div>
           <strong>
-            {(table.state().pagination.pageIndex + 1).toLocaleString()} of{' '}
+            {(table.atoms.pagination.get().pageIndex + 1).toLocaleString()} of{' '}
             {table.getPageCount().toLocaleString()}
           </strong>
         </span>
@@ -210,7 +223,7 @@ function App() {
             type="number"
             min="1"
             max={table.getPageCount()}
-            value={table.state().pagination.pageIndex + 1}
+            value={table.atoms.pagination.get().pageIndex + 1}
             onInput={(e) => {
               const page = e.currentTarget.value
                 ? Number(e.currentTarget.value) - 1
@@ -221,7 +234,7 @@ function App() {
           />
         </span>
         <select
-          value={table.state().pagination.pageSize}
+          value={table.atoms.pagination.get().pageSize}
           onChange={(e) => {
             table.setPageSize(Number(e.currentTarget.value))
           }}
@@ -235,7 +248,9 @@ function App() {
         Showing {table.getRowModel().rows.length.toLocaleString()} of{' '}
         {table.getPrePaginatedRowModel().rows.length.toLocaleString()} Rows
       </div>
-      <pre>{JSON.stringify(table.state(), null, 2)}</pre>
+      <pre data-testid="table-state">
+        {JSON.stringify(table.store.get(), null, 2)}
+      </pre>
     </div>
   )
 }

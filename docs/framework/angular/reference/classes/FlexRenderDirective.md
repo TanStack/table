@@ -3,8 +3,6 @@ id: FlexRenderDirective
 title: FlexRenderDirective
 ---
 
-# Class: FlexRenderDirective\<TFeatures, TRowData, TValue, TProps\>
-
 Defined in: [packages/angular-table/src/flexRender.ts:84](https://github.com/TanStack/table/blob/main/packages/angular-table/src/flexRender.ts#L84)
 
 Use this utility directive to render headers, cells, or footers with custom markup.
@@ -52,8 +50,8 @@ class App {
 }
 ```
 
-Can be imported through FlexRenderDirective or [FlexRender](../variables/FlexRender.md) import,
-which the latter is preferred.
+Can be imported through FlexRenderDirective or [FlexRender](../variables/FlexRender.md),
+with the latter preferred.
 
 ## Type Parameters
 
@@ -71,7 +69,7 @@ which the latter is preferred.
 
 ### TProps
 
-`TProps` *extends* 
+`TProps` *extends*
   \| `NonNullable`\<`unknown`\>
   \| `CellContext`\<`TFeatures`, `TRowData`, `TValue`\>
   \| `HeaderContext`\<`TFeatures`, `TRowData`, `TValue`\>

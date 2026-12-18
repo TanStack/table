@@ -3,8 +3,6 @@ id: table_getIsSomeRowsPinned
 title: table_getIsSomeRowsPinned
 ---
 
-# Function: table\_getIsSomeRowsPinned()
-
 ```ts
 function table_getIsSomeRowsPinned<TFeatures, TData>(table, position?): boolean;
 ```
@@ -30,7 +28,7 @@ one region.
 
 ### table
 
-[`Table_Internal`](../../index/type-aliases/Table_Internal.md)\<`TFeatures`, `TData`\>
+[`Table_Internal`](../../index/interfaces/Table_Internal.md)\<`TFeatures`, `TData`\>
 
 ### position?
 

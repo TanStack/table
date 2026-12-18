@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core'
+import { faker } from '@faker-js/faker'
 import {
   FlexRender,
   columnOrderingFeature,
@@ -7,20 +8,19 @@ import {
   injectTable,
   tableFeatures,
 } from '@tanstack/angular-table'
-import { faker } from '@faker-js/faker'
 import { makeData } from './makeData'
-import type { Person } from './makeData'
 import type {
   ColumnOrderState,
   ColumnVisibilityState,
 } from '@tanstack/angular-table'
+import type { Person } from './makeData'
 
-const _features = tableFeatures({
+const features = tableFeatures({
   columnVisibilityFeature,
   columnOrderingFeature,
 })
 
-const columnHelper = createColumnHelper<typeof _features, Person>()
+const columnHelper = createColumnHelper<typeof features, Person>()
 
 const defaultColumns = columnHelper.columns([
   columnHelper.group({
@@ -79,7 +79,7 @@ export class App {
   readonly columnOrder = signal<ColumnOrderState>([])
 
   readonly table = injectTable(() => ({
-    _features,
+    features,
     data: this.data(),
     columns: defaultColumns,
     state: {
@@ -96,13 +96,15 @@ export class App {
         ? this.columnOrder.update(updaterOrValue)
         : this.columnOrder.set(updaterOrValue)
     },
+    // initialState: { columnOrder: ['lastName', 'firstName'] }, // set column order on first render
+    // atoms: { columnOrder: columnOrderAtom }, // preferred: own ordering state with an external atom
     debugTable: true,
     debugHeaders: true,
     debugColumns: true,
   }))
 
   stringifiedState() {
-    return JSON.stringify(this.table.state, null, 2)
+    return JSON.stringify(this.table.store.get(), null, 2)
   }
 
   randomizeColumns() {

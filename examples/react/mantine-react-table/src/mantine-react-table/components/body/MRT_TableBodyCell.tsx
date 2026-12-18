@@ -1,15 +1,14 @@
-import clsx from 'clsx'
-
-import { memo, useEffect, useRef, useState } from 'react'
-
 import { Skeleton, TableTd, useDirection } from '@mantine/core'
-
+import clsx from 'clsx'
+import { memo, useEffect, useRef, useState } from 'react'
 import { parseCSSVarId } from '../../utils/style.utils'
 import { parseFromValuesOrFunc } from '../../utils/utils'
 import { MRT_CopyButton } from '../buttons/MRT_CopyButton'
 import { MRT_EditCellTextInput } from '../inputs/MRT_EditCellTextInput'
-import { MRT_TableBodyCellValue } from './MRT_TableBodyCellValue'
 import classes from './MRT_TableBodyCell.module.css'
+import { MRT_TableBodyCellValue } from './MRT_TableBodyCellValue'
+import type { TableTdProps } from '@mantine/core'
+import type { CSSProperties, DragEvent, MouseEvent, RefObject } from 'react'
 import type {
   MRT_Cell,
   MRT_CellValue,
@@ -17,8 +16,6 @@ import type {
   MRT_TableInstance,
   MRT_VirtualItem,
 } from '../../types'
-import type { CSSProperties, DragEvent, MouseEvent, RefObject } from 'react'
-import type { TableTdProps } from '@mantine/core'
 
 interface Props<
   TData extends MRT_RowData,
@@ -243,15 +240,15 @@ export const MRT_TableBodyCell = <TData extends MRT_RowData>({
     <TableTd
       data-column-pinned={isColumnPinned || undefined}
       data-dragging-column={isDraggingColumn || undefined}
-      data-first-right-pinned={
-        (isColumnPinned === 'right' &&
-          column.getIsFirstColumn(isColumnPinned)) ||
+      data-first-end-pinned={
+        (isColumnPinned === 'end' && column.getIsFirstColumn(isColumnPinned)) ||
         undefined
       }
       data-hovered-column-target={isHoveredColumn || undefined}
       data-index={renderedColumnIndex}
-      data-last-left-pinned={
-        (isColumnPinned === 'left' && column.getIsLastColumn(isColumnPinned)) ||
+      data-last-start-pinned={
+        (isColumnPinned === 'start' &&
+          column.getIsLastColumn(isColumnPinned)) ||
         undefined
       }
       data-last-row={renderedRowIndex === numRows - 1 || undefined}
@@ -265,12 +262,12 @@ export const MRT_TableBodyCell = <TData extends MRT_RowData>({
       __vars={{
         '--mrt-cell-align':
           tableCellProps.align ?? (direction.dir === 'rtl' ? 'right' : 'left'),
-        '--mrt-table-cell-left':
-          isColumnPinned === 'left'
+        '--mrt-table-cell-start':
+          isColumnPinned === 'start'
             ? `${column.getStart(isColumnPinned)}`
             : undefined,
-        '--mrt-table-cell-right':
-          isColumnPinned === 'right'
+        '--mrt-table-cell-end':
+          isColumnPinned === 'end'
             ? `${column.getAfter(isColumnPinned)}`
             : undefined,
         ...tableCellProps.__vars,

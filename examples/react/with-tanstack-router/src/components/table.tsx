@@ -1,11 +1,13 @@
 import {
   columnFilteringFeature,
+  metaHelper,
   rowPaginationFeature,
   rowSelectionFeature,
   rowSortingFeature,
   tableFeatures,
   useTable,
 } from '@tanstack/react-table'
+import { useTanStackTableDevtools } from '@tanstack/react-table-devtools'
 import { useEffect } from 'react'
 import { DebouncedInput } from './debouncedInput'
 import type {
@@ -17,11 +19,18 @@ import type {
 } from '@tanstack/react-table'
 import type { Filters } from '../api/types'
 
-export const _features = tableFeatures({
+// allows us to define custom properties for our columns
+interface MyColumnMeta {
+  filterKey?: string
+  filterVariant?: 'text' | 'number'
+}
+
+export const features = tableFeatures({
   columnFilteringFeature,
   rowPaginationFeature,
   rowSelectionFeature,
   rowSortingFeature,
+  columnMeta: metaHelper<MyColumnMeta>(),
 })
 
 export const DEFAULT_PAGE_INDEX = 0
@@ -29,7 +38,7 @@ export const DEFAULT_PAGE_SIZE = 10
 
 type Props<TData extends Record<string, string | number>> = {
   data: Array<TData>
-  columns: Array<ColumnDef<typeof _features, TData>>
+  columns: Array<ColumnDef<typeof features, TData>>
   pagination: PaginationState
   paginationOptions: Pick<
     TableOptions_RowPagination,
@@ -53,9 +62,9 @@ export default function Table<T extends Record<string, string | number>>({
 }: Props<T>) {
   const table = useTable(
     {
+      key: 'with-tanstack-router-users',
       debugTable: true,
-      _features,
-      _rowModels: {}, // no client-side row models since we're doing server-side sorting, filtering, and pagination
+      features,
       columns,
       data,
       manualFiltering: true,
@@ -66,6 +75,8 @@ export default function Table<T extends Record<string, string | number>>({
     },
     (state) => state, // default selector
   )
+
+  useTanStackTableDevtools(table)
 
   // Sync controlled state with per-slice base atoms
   useEffect(() => {
@@ -101,6 +112,7 @@ export default function Table<T extends Record<string, string | number>>({
                         {header.column.getCanFilter() &&
                         fieldMeta?.filterKey !== undefined ? (
                           <DebouncedInput
+                            devtoolsKey={`with-tanstack-router-${fieldMeta.filterKey}`}
                             className="filter-select"
                             onChange={(value) => {
                               onFilterChange({
@@ -164,8 +176,8 @@ export default function Table<T extends Record<string, string | number>>({
         </button>
         <button
           className="demo-button demo-button-sm disabled-button"
-          onClick={() => table.setPageIndex(table.getPageCount() - 1)}
-          disabled={!table.getCanNextPage()}
+          onClick={() => table.lastPage()}
+          disabled={!table.getCanLastPage()}
         >
           {'>>'}
         </button>

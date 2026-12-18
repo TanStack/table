@@ -1,5 +1,4 @@
 import {
-  aggregationFns,
   columnFilteringFeature,
   columnGroupingFeature,
   createExpandedRowModel,
@@ -7,26 +6,26 @@ import {
   createGroupedRowModel,
   createPaginatedRowModel,
   createTableHook,
-  filterFns,
   rowExpandingFeature,
   rowPaginationFeature,
+  tableFeatures,
 } from '@tanstack/angular-table'
 import type { Person } from './makeData'
 
+const features = tableFeatures({
+  columnGroupingFeature,
+  rowPaginationFeature,
+  columnFilteringFeature,
+  rowExpandingFeature,
+  groupedRowModel: createGroupedRowModel(),
+  expandedRowModel: createExpandedRowModel(),
+  paginatedRowModel: createPaginatedRowModel(),
+  filteredRowModel: createFilteredRowModel(),
+})
+
 export const { createAppColumnHelper, injectAppTable: injectTable } =
   createTableHook({
-    _features: {
-      columnGroupingFeature,
-      rowPaginationFeature,
-      columnFilteringFeature,
-      rowExpandingFeature,
-    },
-    _rowModels: {
-      groupedRowModel: createGroupedRowModel(aggregationFns),
-      expandedRowModel: createExpandedRowModel(),
-      paginatedRowModel: createPaginatedRowModel(),
-      filteredRowModel: createFilteredRowModel(filterFns),
-    },
+    features,
   })
 const columnHelper = createAppColumnHelper<Person>()
 
@@ -51,17 +50,12 @@ export const columns = columnHelper.columns([
     columns: columnHelper.columns([
       columnHelper.accessor('age', {
         header: () => 'Age',
-        aggregatedCell: ({ getValue }) =>
-          Math.round(getValue<number>() * 100) / 100,
-        aggregationFn: 'median',
       }),
       columnHelper.group({
         header: 'More Info',
         columns: columnHelper.columns([
           columnHelper.accessor('visits', {
             header: () => `Visits`,
-            aggregationFn: 'sum',
-            aggregatedCell: ({ getValue }) => getValue().toLocaleString(),
           }),
           columnHelper.accessor('status', {
             header: 'Status',
@@ -69,9 +63,6 @@ export const columns = columnHelper.columns([
           columnHelper.accessor('progress', {
             header: 'Profile Progress',
             cell: ({ getValue }) =>
-              Math.round(getValue<number>() * 100) / 100 + '%',
-            aggregationFn: 'mean',
-            aggregatedCell: ({ getValue }) =>
               Math.round(getValue<number>() * 100) / 100 + '%',
           }),
         ]),

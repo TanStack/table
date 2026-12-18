@@ -3,13 +3,11 @@ id: column_getIsGrouped
 title: column_getIsGrouped
 ---
 
-# Function: column\_getIsGrouped()
-
 ```ts
 function column_getIsGrouped<TFeatures, TData, TValue>(column): boolean;
 ```
 
-Defined in: [features/column-grouping/columnGroupingFeature.utils.ts:90](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-grouping/columnGroupingFeature.utils.ts#L90)
+Defined in: [features/column-grouping/columnGroupingFeature.utils.ts:88](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-grouping/columnGroupingFeature.utils.ts#L88)
 
 Checks whether this column id is present in `state.grouping`.
 
@@ -34,7 +32,7 @@ been calculated yet.
 
 ### column
 
-[`Column_Internal`](../../index/type-aliases/Column_Internal.md)\<`TFeatures`, `TData`, `TValue`\>
+[`Column_Internal`](../../index/interfaces/Column_Internal.md)\<`TFeatures`, `TData`, `TValue`\>
 
 ## Returns
 

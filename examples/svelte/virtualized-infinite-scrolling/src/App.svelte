@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { createInfiniteQuery, keepPreviousData } from '@tanstack/svelte-query'
   import {
     FlexRender,
     columnSizingFeature,
@@ -6,26 +7,26 @@
     createSortedRowModel,
     createTable,
     rowSortingFeature,
-    sortFns,
     tableFeatures,
   } from '@tanstack/svelte-table'
-  import {
-    createInfiniteQuery,
-    keepPreviousData,
-  } from '@tanstack/svelte-query'
   import { createVirtualizer } from '@tanstack/svelte-virtual'
-  import { get } from 'svelte/store'
   import { onMount } from 'svelte'
+  import { get } from 'svelte/store'
   import { fetchData } from './makeData'
-  import type { Person, PersonApiResponse } from './makeData'
   import type { SortingState } from '@tanstack/svelte-table'
+  import type { Person, PersonApiResponse } from './makeData'
   import './index.css'
 
   const fetchSize = 50
 
-  const _features = tableFeatures({ columnSizingFeature, rowSortingFeature })
+  const features = tableFeatures({
+    columnSizingFeature,
+    rowSortingFeature,
+    sortedRowModel: createSortedRowModel(),
+    // no sortFns registered: this example uses `manualSorting` (server-side sorting)
+  })
 
-  const columnHelper = createColumnHelper<typeof _features, Person>()
+  const columnHelper = createColumnHelper<typeof features, Person>()
 
   const columns = columnHelper.columns([
     columnHelper.accessor('id', {
@@ -91,7 +92,7 @@
   const totalFetched = $derived(flatData.length)
 
   const fetchMoreOnBottomReached = (
-    containerRefElement?: HTMLDivElement | null,
+    containerRefElement: HTMLDivElement | null | undefined,
   ) => {
     if (containerRefElement) {
       const { scrollHeight, scrollTop, clientHeight } = containerRefElement
@@ -111,8 +112,7 @@
   })
 
   const table = createTable({
-    _features,
-    _rowModels: { sortedRowModel: createSortedRowModel(sortFns) },
+    features,
     get data() {
       return flatData
     },
@@ -132,22 +132,21 @@
   const rows = $derived(table.getRowModel().rows)
 
   // Important: The virtualizer and the scroll container ref must be in the same component scope.
-  const rowVirtualizer = createVirtualizer<
-    HTMLDivElement,
-    HTMLTableRowElement
-  >({
-    get count() {
-      return rows.length
+  const rowVirtualizer = createVirtualizer<HTMLDivElement, HTMLTableRowElement>(
+    {
+      get count() {
+        return rows.length
+      },
+      estimateSize: () => 33,
+      getScrollElement: () => tableContainerRef ?? null,
+      measureElement:
+        typeof window !== 'undefined' &&
+        navigator.userAgent.indexOf('Firefox') === -1
+          ? (element) => element.getBoundingClientRect().height
+          : undefined,
+      overscan: 5,
     },
-    estimateSize: () => 33,
-    getScrollElement: () => tableContainerRef ?? null,
-    measureElement:
-      typeof window !== 'undefined' &&
-      navigator.userAgent.indexOf('Firefox') === -1
-        ? (element) => element.getBoundingClientRect().height
-        : undefined,
-    overscan: 5,
-  })
+  )
 
   // When the container ref becomes available, update the virtualizer
   // so it picks up the scroll element and sets up scroll observers.
@@ -175,28 +174,26 @@
   {#if import.meta.env.DEV}
     <p>
       <strong>Notice:</strong> You are currently running Svelte in development mode.
-      Virtualized rendering performance will be slightly degraded until this
-      application is built for production.
+      Virtualized rendering performance will be slightly degraded until this application
+      is built for production.
     </p>
   {/if}
   ({totalFetched.toLocaleString()} of {totalDBRowCount.toLocaleString()} rows fetched)
   <div
     class="container"
-    onscroll={(e) => fetchMoreOnBottomReached(e.currentTarget as HTMLDivElement)}
+    onscroll={(e) =>
+      fetchMoreOnBottomReached(e.currentTarget as HTMLDivElement)}
     bind:this={tableContainerRef}
     style="overflow: auto; position: relative; height: 600px;"
   >
     <table style="display: grid;">
       <thead style="display: grid; position: sticky; top: 0px; z-index: 1;">
-        {#each table.getHeaderGroups() as headerGroup (headerGroup.id)
-        }
+        {#each table.getHeaderGroups() as headerGroup (headerGroup.id)}
           <tr style="display: flex; width: 100%;">
             {#each headerGroup.headers as header (header.id)}
               <th style="display: flex; width: {header.getSize()}px;">
                 <div
-                  class={header.column.getCanSort()
-                    ? 'sortable-header'
-                    : ''}
+                  class={header.column.getCanSort() ? 'sortable-header' : ''}
                   role="button"
                   tabindex="0"
                   onclick={header.column.getToggleSortingHandler()}
@@ -206,7 +203,7 @@
                     }
                   }}
                 >
-                  <FlexRender header={header} />
+                  <FlexRender {header} />
                   {#if header.column.getIsSorted() === 'asc'}
                     {' '}🔼
                   {:else if header.column.getIsSorted() === 'desc'}
@@ -230,7 +227,7 @@
           >
             {#each row.getAllCells() as cell (cell.id)}
               <td style="display: flex; width: {cell.column.getSize()}px;">
-                <FlexRender cell={cell} />
+                <FlexRender {cell} />
               </td>
             {/each}
           </tr>
@@ -238,8 +235,7 @@
       </tbody>
     </table>
   </div>
-  {#if query.isFetching
-  }
+  {#if query.isFetching}
     <div>Fetching More...</div>
   {/if}
 </div>

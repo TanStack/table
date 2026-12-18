@@ -11,20 +11,23 @@ import { ref } from 'vue'
 import { makeData } from './makeData'
 import type { Person } from './makeData'
 
-const _features = tableFeatures({
+const features = tableFeatures({
   rowPaginationFeature,
+  paginatedRowModel: createPaginatedRowModel(),
 })
 
-const columnHelper = createColumnHelper<typeof _features, Person>()
+const columnHelper = createColumnHelper<typeof features, Person>()
 
-const INITIAL_PAGE_INDEX = 0
-
-const goToPageNumber = ref(INITIAL_PAGE_INDEX + 1)
-const pageSizes = [10, 20, 30, 40, 50]
+const pageSizes = [10, 20, 30, 40, 50, Infinity]
 const data = ref(makeData(1_000))
 
 const columns = ref(
   columnHelper.columns([
+    columnHelper.display({
+      id: 'rowNumber',
+      header: '#',
+      cell: ({ row }) => row.getDisplayIndex() + 1,
+    }),
     columnHelper.group({
       header: 'Name',
       footer: (props) => props.column.id,
@@ -71,32 +74,34 @@ const columns = ref(
   ]),
 )
 
-const table = useTable(
-  {
-    _features,
-    _rowModels: {
-      paginatedRowModel: createPaginatedRowModel(),
-    },
-    data,
-    get columns() {
-      return columns.value
-    },
-    debugTable: true,
+const table = useTable({
+  features,
+  data,
+  get columns() {
+    return columns.value
   },
-  (state) => ({ pagination: state.pagination }),
-)
+  // initialState: { pagination: { pageIndex: 1, pageSize: 20 } }, // set the initial page once
+  // atoms: { pagination: paginationAtom }, // preferred: own pagination state with an external atom
+  // state: { pagination }, // classic controlled state; pair with onPaginationChange
+  // onPaginationChange: setPagination,
+  // autoResetPageIndex: false, // keep the current page after page-altering changes; default true
+  // autoResetAll: false, // turn off every feature's automatic reset, including page index
+  // manualPagination: true, // pass data that is already paginated, for example from a server
+  // pageCount: 10, // total pages for manual pagination; use -1 when unknown
+  // rowCount: 1_000, // total rows for manual pagination; pageCount is calculated from this and pageSize
+  debugTable: true,
+})
 
 const refreshData = () => {
   data.value = makeData(1_000)
 }
 
 const stressTest = () => {
-  data.value = makeData(200_000)
+  data.value = makeData(1_000_000)
 }
 
 function handleGoToPage(e: any) {
   const page = e.target.value ? Number(e.target.value) - 1 : 0
-  goToPageNumber.value = page + 1
   table.setPageIndex(page)
 }
 
@@ -110,7 +115,7 @@ function handlePageSizeChange(e: any) {
     <div class="button-row">
       <button @click="refreshData" class="demo-button">Regenerate Data</button>
       <button @click="stressTest" class="demo-button">
-        Stress Test (200k rows)
+        Stress Test (1M rows)
       </button>
     </div>
     <div class="spacer-md" />
@@ -155,36 +160,37 @@ function handlePageSizeChange(e: any) {
       <div class="controls">
         <button
           class="demo-button demo-button-sm"
-          @click="() => table.setPageIndex(0)"
+          @click="() => table.firstPage()"
           :disabled="!table.getCanPreviousPage()"
         >
-          «
+          <<
         </button>
         <button
           class="demo-button demo-button-sm"
           @click="() => table.previousPage()"
           :disabled="!table.getCanPreviousPage()"
         >
-          ‹
+          <
         </button>
         <button
           class="demo-button demo-button-sm"
           @click="() => table.nextPage()"
           :disabled="!table.getCanNextPage()"
         >
-          ›
+          >
         </button>
         <button
           class="demo-button demo-button-sm"
-          @click="() => table.setPageIndex(table.getPageCount() - 1)"
-          :disabled="!table.getCanNextPage()"
+          @click="() => table.lastPage()"
+          :disabled="!table.getCanLastPage()"
         >
-          »
+          >>
         </button>
         <span class="inline-controls">
           <div>Page</div>
           <strong>
-            {{ (table.state.pagination.pageIndex + 1).toLocaleString() }} of
+            {{ (table.atoms.pagination.get().pageIndex + 1).toLocaleString() }}
+            of
             {{ table.getPageCount().toLocaleString() }}
           </strong>
         </span>
@@ -192,13 +198,15 @@ function handlePageSizeChange(e: any) {
           | Go to page:
           <input
             type="number"
-            :value="goToPageNumber"
-            @change="handleGoToPage"
+            min="1"
+            :max="table.getPageCount()"
+            :value="table.atoms.pagination.get().pageIndex + 1"
+            @input="handleGoToPage"
             class="page-size-input"
           />
         </span>
         <select
-          :value="table.state.pagination.pageSize"
+          :value="table.atoms.pagination.get().pageSize"
           @change="handlePageSizeChange"
         >
           <option
@@ -206,12 +214,17 @@ function handlePageSizeChange(e: any) {
             :value="pageSize"
             v-for="pageSize in pageSizes"
           >
-            Show {{ pageSize }}
+            Show {{ pageSize === Infinity ? 'All' : pageSize }}
           </option>
         </select>
       </div>
-      <div>{{ table.getRowModel().rows.length.toLocaleString() }} Rows</div>
-      <pre>{{ JSON.stringify(table.state.pagination, null, 2) }}</pre>
+      <div>
+        Showing {{ table.getRowModel().rows.length.toLocaleString() }} of
+        {{ table.getRowCount().toLocaleString() }} Rows
+      </div>
+      <pre data-testid="table-state">{{
+        JSON.stringify(table.store.get(), null, 2)
+      }}</pre>
     </div>
     <div class="spacer-sm" />
   </div>

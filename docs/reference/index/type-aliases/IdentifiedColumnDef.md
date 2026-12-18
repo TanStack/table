@@ -3,26 +3,24 @@ id: IdentifiedColumnDef
 title: IdentifiedColumnDef
 ---
 
-# Type Alias: IdentifiedColumnDef\<TFeatures, TData, TValue\>
-
 ```ts
 type IdentifiedColumnDef<TFeatures, TData, TValue> = ColumnDefBase<TFeatures, TData, TValue> & object;
 ```
 
-Defined in: [types/ColumnDef.ts:171](https://github.com/TanStack/table/blob/main/packages/table-core/src/types/ColumnDef.ts#L171)
+Defined in: [types/ColumnDef.ts:179](https://github.com/TanStack/table/blob/main/packages/table-core/src/types/ColumnDef.ts#L179)
 
 ## Type Declaration
 
 ### header?
 
 ```ts
-optional header: StringOrTemplateHeader<TFeatures, TData, TValue>;
+optional header?: StringOrTemplateHeader<TFeatures, TData, TValue>;
 ```
 
 ### id?
 
 ```ts
-optional id: string;
+optional id?: string;
 ```
 
 ## Type Parameters

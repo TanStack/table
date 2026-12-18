@@ -1,6 +1,3 @@
-import { customElement, state } from 'lit/decorators.js'
-import { LitElement, html } from 'lit'
-import { repeat } from 'lit/directives/repeat.js'
 import {
   FlexRender,
   TableController,
@@ -9,16 +6,25 @@ import {
   rowPaginationFeature,
   tableFeatures,
 } from '@tanstack/lit-table'
+import { LitElement, html } from 'lit'
+import { customElement, state } from 'lit/decorators.js'
+import { repeat } from 'lit/directives/repeat.js'
 import { makeData } from './makeData'
 import type { Person } from './makeData'
 
-const _features = tableFeatures({
+const features = tableFeatures({
   rowPaginationFeature,
+  paginatedRowModel: createPaginatedRowModel(),
 })
 
-const columnHelper = createColumnHelper<typeof _features, Person>()
+const columnHelper = createColumnHelper<typeof features, Person>()
 
 const columns = columnHelper.columns([
+  columnHelper.display({
+    id: 'rowNumber',
+    header: '#',
+    cell: ({ row }) => row.getDisplayIndex() + 1,
+  }),
   columnHelper.accessor('firstName', {
     cell: (info) => info.getValue(),
     footer: (props) => props.column.id,
@@ -52,17 +58,23 @@ class LitTableExample extends LitElement {
   @state()
   private _data: Array<Person> = makeData(1_000)
 
-  private tableController = new TableController<typeof _features, Person>(this)
+  private tableController = new TableController<typeof features, Person>(this)
 
   protected render() {
     const table = this.tableController.table(
       {
-        _features,
-        _rowModels: {
-          paginatedRowModel: createPaginatedRowModel(),
-        },
+        features,
         columns,
         data: this._data,
+        // initialState: { pagination: { pageIndex: 1, pageSize: 20 } }, // set the initial page once
+        // atoms: { pagination: paginationAtom }, // preferred: own pagination state with an external atom
+        // state: { pagination }, // classic controlled state; pair with onPaginationChange
+        // onPaginationChange: setPagination,
+        // autoResetPageIndex: false, // keep the current page after page-altering changes; default true
+        // autoResetAll: false, // turn off every feature's automatic reset, including page index
+        // manualPagination: true, // pass data that is already paginated, for example from a server
+        // pageCount: 10, // total pages for manual pagination; use -1 when unknown
+        // rowCount: 1_000, // total rows for manual pagination; pageCount is calculated from this and pageSize
         debugTable: true,
       },
       (state) => ({ pagination: state.pagination }),
@@ -80,10 +92,10 @@ class LitTableExample extends LitElement {
           </button>
           <button
             @click=${() => {
-              this._data = makeData(200_000)
+              this._data = makeData(1_000_000)
             }}
           >
-            Stress Test (200k rows)
+            Stress Test (1M rows)
           </button>
         </div>
         <div class="spacer-sm"></div>
@@ -97,9 +109,11 @@ class LitTableExample extends LitElement {
                   ${headerGroup.headers.map(
                     (header) => html`
                       <th colspan="${header.colSpan}">
-                        ${header.isPlaceholder
-                          ? null
-                          : html`<div>${FlexRender({ header })}</div>`}
+                        ${
+                          header.isPlaceholder
+                            ? null
+                            : html`<div>${FlexRender({ header })}</div>`
+                        }
                       </th>
                     `,
                   )}
@@ -145,7 +159,7 @@ class LitTableExample extends LitElement {
           <button
             class="demo-button demo-button-sm"
             @click="${() => table.lastPage()}"
-            ?disabled="${!table.getCanNextPage()}"
+            ?disabled="${!table.getCanLastPage()}"
           >
             &gt;&gt;
           </button>
@@ -179,9 +193,11 @@ class LitTableExample extends LitElement {
               table.setPageSize(Number(target.value))
             }}"
           >
-            ${[10, 20, 30, 40, 50].map(
+            ${[10, 20, 30, 40, 50, Infinity].map(
               (pageSize) =>
-                html`<option value="${pageSize}">Show ${pageSize}</option>`,
+                html`<option value="${pageSize}">
+                  Show ${pageSize === Infinity ? 'All' : pageSize}
+                </option>`,
             )}
           </select>
         </div>
@@ -189,7 +205,8 @@ class LitTableExample extends LitElement {
           Showing ${table.getRowModel().rows.length.toLocaleString()} of
           ${table.getRowCount().toLocaleString()} Rows
         </div>
-        <pre>${JSON.stringify(table.state, null, 2)}</pre>
+        <pre data-testid="table-state">
+${JSON.stringify(table.state, null, 2)}</pre>
       </div>
       <style>
         * {

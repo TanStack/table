@@ -15,8 +15,8 @@ import { makeData } from './makeData'
 import type { ColumnDef, ColumnPinningState } from '@tanstack/angular-table'
 import type { Person } from './makeData'
 
-const _features = tableFeatures({ columnPinningFeature })
-const columns: Array<ColumnDef<typeof _features, Person>> = [
+const features = tableFeatures({ columnPinningFeature })
+const columns: Array<ColumnDef<typeof features, Person>> = [
   {
     accessorKey: 'firstName',
     header: 'First Name',
@@ -42,12 +42,11 @@ const columns: Array<ColumnDef<typeof _features, Person>> = [
 export class App {
   readonly data = signal(makeData(20))
   readonly columnPinning = signal<ColumnPinningState>({
-    left: ['firstName'],
-    right: ['progress'],
+    start: ['firstName'],
+    end: ['progress'],
   })
-  readonly table = injectTable<typeof _features, Person>(() => ({
-    _features,
-    _rowModels: {},
+  readonly table = injectTable<typeof features, Person>(() => ({
+    features,
     columns,
     data: this.data(),
     state: {
@@ -58,21 +57,26 @@ export class App {
         ? this.columnPinning.update(updaterOrValue)
         : this.columnPinning.set(updaterOrValue)
     },
+    // initialState: { columnPinning: { start: ['firstName'], end: [] } }, // `start`/`end` follow layout direction
+    // atoms: { columnPinning: columnPinningAtom }, // preferred: own pinning state with an external atom
+    // enableColumnPinning: false, // disable pinning for every column; default true
     debugTable: true,
   }))
 
-  readonly leftHeaderGroups = computed(() => this.table.getLeftHeaderGroups())
+  readonly startHeaderGroups = computed(() => this.table.getStartHeaderGroups())
   readonly centerHeaderGroups = computed(() =>
     this.table.getCenterHeaderGroups(),
   )
-  readonly rightHeaderGroups = computed(() => this.table.getRightHeaderGroups())
+  readonly endHeaderGroups = computed(() => this.table.getEndHeaderGroups())
   readonly visibleRows = computed(() =>
     this.table.getRowModel().rows.slice(0, 20),
   )
   readonly stringifiedState = computed(() =>
-    JSON.stringify(this.table.state, null, 2),
+    JSON.stringify(this.table.store.get(), null, 2),
   )
 
   refreshData = () => this.data.set(makeData(20))
   stressTest = () => this.data.set(makeData(1_000))
+  pinningLabel = (position: false | 'start' | 'end') =>
+    position === 'start' ? 'left' : position === 'end' ? 'right' : 'center'
 }

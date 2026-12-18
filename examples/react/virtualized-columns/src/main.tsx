@@ -1,16 +1,18 @@
-import React from 'react'
-import ReactDOM from 'react-dom/client'
-import './index.css'
 import {
+  columnResizingFeature,
   columnSizingFeature,
   columnVisibilityFeature,
   createColumnHelper,
   createSortedRowModel,
   rowSortingFeature,
-  sortFns,
+  sortFn_alphanumeric,
+  sortFn_text,
   useTable,
 } from '@tanstack/react-table'
 import { useVirtualizer } from '@tanstack/react-virtual'
+import './index.css'
+import React from 'react'
+import ReactDOM from 'react-dom/client'
 import { makeColumns, makeData } from './makeData'
 import type {
   Cell,
@@ -23,9 +25,15 @@ import type { VirtualItem, Virtualizer } from '@tanstack/react-virtual'
 import type { Person } from './makeData'
 
 const features = {
+  columnResizingFeature,
   columnSizingFeature,
   columnVisibilityFeature,
   rowSortingFeature,
+  sortedRowModel: createSortedRowModel(),
+  sortFns: {
+    alphanumeric: sortFn_alphanumeric,
+    text: sortFn_text,
+  },
 }
 
 const columnHelper = createColumnHelper<typeof features, Person>()
@@ -72,10 +80,10 @@ function App() {
 
   const table = useTable(
     {
-      _features: features,
-      _rowModels: { sortedRowModel: createSortedRowModel(sortFns) },
+      features,
       columns,
       data,
+      columnResizeMode: 'onChange',
       debugTable: true,
     },
     (state) => state, // default selector
@@ -125,6 +133,13 @@ function TableContainer({ table }: TableContainerProps) {
     overscan: 3, // how many columns to render on each side off screen each way (adjust this for performance)
   })
 
+  // re-measure virtual column widths when a column is resized so the
+  // virtualizer's scroll math stays in sync with the rendered widths
+  const columnSizing = table.state.columnSizing
+  React.useEffect(() => {
+    columnVirtualizer.measure()
+  }, [columnVirtualizer, columnSizing])
+
   const virtualColumns = columnVirtualizer.getVirtualItems()
 
   // different virtualization strategy for columns - instead of absolute and translateY, we add empty columns to the left and right
@@ -148,7 +163,7 @@ function TableContainer({ table }: TableContainerProps) {
         height: '800px', // should be a fixed height
       }}
     >
-      {/* Even though we're still using sematic table tags, we must use CSS grid and flexbox for dynamic row heights */}
+      {/* Even though we're still using semantic table tags, we must use CSS grid and flexbox for dynamic row heights */}
       <table style={{ display: 'grid' }}>
         <TableHead
           columnVirtualizer={columnVirtualizer}
@@ -206,7 +221,7 @@ function TableHead({
 
 interface TableHeadRowProps {
   columnVirtualizer: Virtualizer<HTMLDivElement, HTMLTableCellElement>
-  headerGroup: HeaderGroup<any, Person>
+  headerGroup: HeaderGroup<typeof features, Person>
   virtualPaddingLeft: number | undefined
   virtualPaddingRight: number | undefined
   table: ReactTable<typeof features, Person>
@@ -245,26 +260,45 @@ interface TableHeadCellProps {
 
 function TableHeadCell({ header, table }: TableHeadCellProps) {
   return (
-    <th
-      key={header.id}
-      style={{
-        display: 'flex',
-        width: header.getSize(),
-      }}
+    <table.Subscribe
+      selector={(state) => [
+        state.columnSizing[header.column.id],
+        state.columnResizing.isResizingColumn === header.column.id,
+        state.sorting.find((sort) => sort.id === header.column.id)?.desc,
+      ]}
     >
-      <div
-        {...{
-          className: header.column.getCanSort() ? 'sortable-header' : '',
-          onClick: header.column.getToggleSortingHandler(),
-        }}
-      >
-        <table.FlexRender header={header} />
-        {{
-          asc: ' 🔼',
-          desc: ' 🔽',
-        }[header.column.getIsSorted() as string] ?? null}
-      </div>
-    </th>
+      {() => (
+        <th
+          key={header.id}
+          style={{
+            display: 'flex',
+            position: 'relative', // needed for absolute positioning of the resizer
+            width: header.getSize(),
+          }}
+        >
+          <div
+            {...{
+              className: header.column.getCanSort() ? 'sortable-header' : '',
+              onClick: header.column.getToggleSortingHandler(),
+            }}
+          >
+            <table.FlexRender header={header} />
+            {{
+              asc: ' 🔼',
+              desc: ' 🔽',
+            }[header.column.getIsSorted() as string] ?? null}
+          </div>
+          <div
+            onDoubleClick={() => header.column.resetSize()}
+            onMouseDown={header.getResizeHandler()}
+            onTouchStart={header.getResizeHandler()}
+            className={`resizer ${
+              header.column.getIsResizing() ? 'isResizing' : ''
+            }`}
+          />
+        </th>
+      )}
+    </table.Subscribe>
   )
 }
 
@@ -331,7 +365,7 @@ function TableBody({
 
 interface TableBodyRowProps {
   columnVirtualizer: Virtualizer<HTMLDivElement, HTMLTableCellElement>
-  row: Row<any, Person>
+  row: Row<typeof features, Person>
   rowVirtualizer: Virtualizer<HTMLDivElement, HTMLTableRowElement>
   virtualPaddingLeft: number | undefined
   virtualPaddingRight: number | undefined
@@ -379,21 +413,28 @@ function TableBodyRow({
 }
 
 interface TableBodyCellProps {
-  cell: Cell<any, Person, unknown>
+  cell: Cell<typeof features, Person, unknown>
   table: ReactTable<typeof features, Person>
 }
 
 function TableBodyCell({ cell, table }: TableBodyCellProps) {
   return (
-    <td
-      key={cell.id}
-      style={{
-        display: 'flex',
-        width: cell.column.getSize(),
-      }}
+    <table.Subscribe
+      source={table.atoms.columnSizing}
+      selector={(columnSizing) => columnSizing[cell.column.id]}
     >
-      <table.FlexRender cell={cell} />
-    </td>
+      {() => (
+        <td
+          key={cell.id}
+          style={{
+            display: 'flex',
+            width: cell.column.getSize(),
+          }}
+        >
+          <table.FlexRender cell={cell} />
+        </td>
+      )}
+    </table.Subscribe>
   )
 }
 

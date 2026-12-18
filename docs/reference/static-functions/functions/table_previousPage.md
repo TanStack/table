@@ -3,13 +3,11 @@ id: table_previousPage
 title: table_previousPage
 ---
 
-# Function: table\_previousPage()
-
 ```ts
 function table_previousPage<TFeatures, TData>(table): void;
 ```
 
-Defined in: [features/row-pagination/rowPaginationFeature.utils.ts:298](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-pagination/rowPaginationFeature.utils.ts#L298)
+Defined in: [features/row-pagination/rowPaginationFeature.utils.ts:322](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-pagination/rowPaginationFeature.utils.ts#L322)
 
 Moves the table to the previous page.
 
@@ -30,7 +28,7 @@ updater semantics remain consistent.
 
 ### table
 
-[`Table_Internal`](../../index/type-aliases/Table_Internal.md)\<`TFeatures`, `TData`\>
+[`Table_Internal`](../../index/interfaces/Table_Internal.md)\<`TFeatures`, `TData`\>
 
 ## Returns
 

@@ -1,25 +1,35 @@
-import React, { useEffect } from 'react'
-import ReactDOM from 'react-dom/client'
-
-import './index.css'
-
 import {
   columnSizingFeature,
   createColumnHelper,
   createSortedRowModel,
+  rowSelectionFeature,
   rowSortingFeature,
-  sortFns,
+  sortFn_alphanumeric,
+  sortFn_datetime,
+  sortFn_text,
   useTable,
 } from '@tanstack/react-table'
 import { useVirtualizer } from '@tanstack/react-virtual'
+import './index.css'
+
+import React, { useEffect } from 'react'
+import ReactDOM from 'react-dom/client'
 import { makeData } from './makeData'
 import type { ReactTable, Row } from '@tanstack/react-table'
 import type { VirtualItem, Virtualizer } from '@tanstack/react-virtual'
+import type { HTMLProps } from 'react'
 import type { Person } from './makeData'
 
 const features = {
   columnSizingFeature,
+  rowSelectionFeature,
   rowSortingFeature,
+  sortedRowModel: createSortedRowModel(),
+  sortFns: {
+    alphanumeric: sortFn_alphanumeric,
+    datetime: sortFn_datetime,
+    text: sortFn_text,
+  },
 }
 
 const columnHelper = createColumnHelper<typeof features, Person>()
@@ -29,6 +39,27 @@ function App() {
   const columns = React.useMemo(
     () =>
       columnHelper.columns([
+        columnHelper.display({
+          id: 'select',
+          header: ({ table }) => (
+            <IndeterminateCheckbox
+              checked={table.getIsAllRowsSelected()}
+              indeterminate={table.getIsSomeRowsSelected()}
+              onChange={table.getToggleAllRowsSelectedHandler()}
+            />
+          ),
+          cell: ({ row }) => (
+            <IndeterminateCheckbox
+              checked={row.getIsSelected()}
+              disabled={!row.getCanSelect()}
+              indeterminate={row.getIsSomeSelected()}
+              onChange={row.getToggleSelectedHandler({
+                // selectChildren: false
+              })}
+            />
+          ),
+          size: 40,
+        }),
         columnHelper.accessor('id', {
           header: 'ID',
           size: 60,
@@ -80,10 +111,10 @@ function App() {
 
   const table = useTable(
     {
-      _features: features,
-      _rowModels: { sortedRowModel: createSortedRowModel(sortFns) },
+      features,
       columns,
       data,
+      getRowId: (row) => String(row.id),
       debugTable: true,
     },
     (state) => state, // default selector
@@ -101,6 +132,8 @@ function App() {
           </p>
         ) : null}
         ({data.length.toLocaleString()} rows)
+        <p>Hold Shift while selecting rows to select or deselect a range.</p>
+        <p>{table.getSelectedRowIds().length.toLocaleString()} rows selected</p>
         <div>
           <button onClick={refreshData}>Regenerate Data</button>
           <button onClick={stressTest}>Stress Test (1M rows)</button>
@@ -114,7 +147,7 @@ function App() {
             height: '800px', // should be a fixed height
           }}
         >
-          {/* Even though we're still using sematic table tags, we must use CSS grid and flexbox for dynamic row heights */}
+          {/* Even though we're still using semantic table tags, we must use CSS grid and flexbox for dynamic row heights */}
           <table style={{ display: 'grid' }}>
             <thead
               style={{
@@ -165,7 +198,6 @@ function App() {
           </table>
         </div>
       </div>
-      <pre>{JSON.stringify(table.state, null, 2)}</pre>
     </>
   )
 }
@@ -259,6 +291,29 @@ function TableBodyRow({
         )
       })}
     </tr>
+  )
+}
+
+function IndeterminateCheckbox({
+  indeterminate,
+  className = '',
+  ...rest
+}: { indeterminate?: boolean } & HTMLProps<HTMLInputElement>) {
+  const ref = React.useRef<HTMLInputElement>(null!)
+
+  React.useEffect(() => {
+    if (typeof indeterminate === 'boolean') {
+      ref.current.indeterminate = !rest.checked && indeterminate
+    }
+  }, [indeterminate, rest.checked])
+
+  return (
+    <input
+      type="checkbox"
+      ref={ref}
+      className={className + ' sortable-header'}
+      {...rest}
+    />
   )
 }
 

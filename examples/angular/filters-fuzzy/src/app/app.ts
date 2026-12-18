@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core'
-import { compareItems, rankItem } from '@tanstack/match-sorter-utils'
 import {
   FlexRender,
   columnFilteringFeature,
@@ -7,38 +6,29 @@ import {
   createFilteredRowModel,
   createPaginatedRowModel,
   createSortedRowModel,
-  filterFns,
   globalFilteringFeature,
   injectTable,
+  metaHelper,
   rowPaginationFeature,
   rowSortingFeature,
-  sortFns,
+  sortFn_alphanumeric,
+  sortFn_text,
   tableFeatures,
 } from '@tanstack/angular-table'
+import { compareItems, rankItem } from '@tanstack/match-sorter-utils'
 import { DebouncedInput } from './debounced-input/debounced-input'
 import { makeData } from './makeData'
-import type { FilterFn, SortFn } from '@tanstack/angular-table'
+import type { FilterFn, SortFn, TableFeatures } from '@tanstack/angular-table'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
 import type { Person } from './makeData'
 
-const _features = tableFeatures({
-  columnFilteringFeature,
-  globalFilteringFeature,
-  rowSortingFeature,
-  rowPaginationFeature,
-})
-const columnHelper = createColumnHelper<typeof _features, Person>()
-
-declare module '@tanstack/angular-table' {
-  interface FilterFns {
-    fuzzy: FilterFn<typeof _features, Person>
-  }
-  interface FilterMeta {
-    itemRank?: RankingInfo
-  }
+interface FuzzyFilterMeta {
+  itemRank?: RankingInfo
 }
 
-const fuzzyFilter: FilterFn<typeof _features, Person> = (
+type FuzzyFeatures = TableFeatures & { filterMeta: FuzzyFilterMeta }
+
+const fuzzyFilter: FilterFn<FuzzyFeatures, any> = (
   row,
   columnId,
   value,
@@ -49,7 +39,7 @@ const fuzzyFilter: FilterFn<typeof _features, Person> = (
   return itemRank.passed
 }
 
-const fuzzySort: SortFn<typeof _features, Person> = (rowA, rowB, columnId) => {
+const fuzzySort: SortFn<FuzzyFeatures, any> = (rowA, rowB, columnId) => {
   let dir = 0
   if (rowA.columnFiltersMeta[columnId]) {
     dir = compareItems(
@@ -57,22 +47,40 @@ const fuzzySort: SortFn<typeof _features, Person> = (rowA, rowB, columnId) => {
       rowB.columnFiltersMeta[columnId].itemRank!,
     )
   }
-  return dir === 0 ? sortFns.alphanumeric(rowA, rowB, columnId) : dir
+  return dir === 0 ? sortFn_alphanumeric(rowA, rowB, columnId) : dir
 }
+
+const features = tableFeatures({
+  columnFilteringFeature,
+  globalFilteringFeature,
+  rowSortingFeature,
+  rowPaginationFeature,
+  filteredRowModel: createFilteredRowModel(),
+  paginatedRowModel: createPaginatedRowModel(),
+  sortedRowModel: createSortedRowModel(),
+  filterFns: { fuzzy: fuzzyFilter },
+  sortFns: {
+    alphanumeric: sortFn_alphanumeric,
+    fuzzy: fuzzySort,
+    text: sortFn_text,
+  },
+  filterMeta: metaHelper<FuzzyFilterMeta>(),
+})
+const columnHelper = createColumnHelper<typeof features, Person>()
 
 const columns = columnHelper.columns([
   columnHelper.accessor('id', { header: 'ID' }),
   columnHelper.accessor('firstName', {
     cell: (info) => info.getValue(),
     filterFn: 'fuzzy',
-    sortFn: fuzzySort,
+    sortFn: 'fuzzy',
   }),
   columnHelper.accessor((row) => row.lastName, {
     id: 'lastName',
     cell: (info) => info.getValue(),
     header: () => 'Last Name',
     filterFn: 'fuzzy',
-    sortFn: fuzzySort,
+    sortFn: 'fuzzy',
   }),
   columnHelper.accessor('age', { header: () => 'Age' }),
   columnHelper.accessor('visits', { header: () => 'Visits' }),
@@ -88,27 +96,31 @@ const columns = columnHelper.columns([
 })
 export class App {
   readonly data = signal(makeData(1_000))
-  readonly table = injectTable<typeof _features, Person>(() => ({
-    _features,
-    _rowModels: {
-      filteredRowModel: createFilteredRowModel({
-        ...filterFns,
-        fuzzy: fuzzyFilter,
-      }),
-      paginatedRowModel: createPaginatedRowModel(),
-      sortedRowModel: createSortedRowModel(sortFns),
-    },
+  readonly table = injectTable<typeof features, Person>(() => ({
+    features,
     columns,
     data: this.data(),
     globalFilterFn: 'fuzzy',
+    // initialState: { columnFilters: [{ id: 'firstName', value: 'Jane' }], globalFilter: 'Jane' }, // set filters once
+    // atoms: { columnFilters: columnFiltersAtom, globalFilter: globalFilterAtom }, // preferred external ownership
+    // state: { columnFilters, globalFilter }, // classic controlled state; pair with the callbacks below
+    // onColumnFiltersChange: setColumnFilters,
+    // onGlobalFilterChange: setGlobalFilter,
+    // enableFilters: false, // disable all column and global filtering; default true
+    // enableColumnFilters: false, // disable per-column filters; default true
+    // filterFromLeafRows: true, // keep parents whose descendants match; default filters from parents down
+    // maxLeafRowFilterDepth: 1, // only filter through this nested-row depth; default 100
+    // manualFiltering: true, // pass data that is already filtered, for example from a server
+    // enableGlobalFilter: false, // disable the global filter input; default true
+    // getColumnCanGlobalFilter: column => column.id !== 'status', // opt a column out of global filtering
     debugTable: true,
   }))
 
   stringifiedState() {
-    return JSON.stringify(this.table.state, null, 2)
+    return JSON.stringify(this.table.store.get(), null, 2)
   }
   refreshData = () => this.data.set(makeData(1_000))
-  stressTest = () => this.data.set(makeData(50_000))
+  stressTest = () => this.data.set(makeData(1_000_000))
   onGlobalFilter(event: Event) {
     this.table.setGlobalFilter((event.target as HTMLInputElement).value)
   }

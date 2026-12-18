@@ -6,7 +6,6 @@ import {
   createExpandedRowModel,
   createFilteredRowModel,
   createPaginatedRowModel,
-  filterFns,
   injectTable,
   isFunction,
   rowExpandingFeature,
@@ -23,14 +22,17 @@ import type {
 } from '@tanstack/angular-table'
 import type { Person } from './makeData'
 
-const _features = tableFeatures({
+const features = tableFeatures({
   rowPinningFeature,
   rowExpandingFeature,
   columnFilteringFeature,
   columnSizingFeature,
   rowPaginationFeature,
+  filteredRowModel: createFilteredRowModel(),
+  expandedRowModel: createExpandedRowModel(),
+  paginatedRowModel: createPaginatedRowModel(),
 })
-const columns: Array<ColumnDef<typeof _features, Person>> = [
+const columns: Array<ColumnDef<typeof features, Person>> = [
   {
     id: 'pin',
     header: 'Pin',
@@ -67,17 +69,14 @@ export class App {
   readonly includeLeafRows = signal(true)
   readonly includeParentRows = signal(false)
 
-  readonly table = injectTable<typeof _features, Person>(() => ({
-    debugTable: true,
-    _features,
-    _rowModels: {
-      filteredRowModel: createFilteredRowModel(filterFns),
-      expandedRowModel: createExpandedRowModel(),
-      paginatedRowModel: createPaginatedRowModel(),
-    },
+  readonly table = injectTable<typeof features, Person>(() => ({
+    features,
     columns,
     data: this.data(),
-    initialState: { pagination: { pageSize: 20, pageIndex: 0 } },
+    initialState: {
+      pagination: { pageSize: 20, pageIndex: 0 },
+      // rowPinning: { top: ['0'], bottom: ['1'] }, // pin rows on first render
+    },
     state: { expanded: this.expanded(), rowPinning: this.rowPinning() },
     onExpandedChange: (updater: Updater<ExpandedState>) =>
       isFunction(updater)
@@ -89,11 +88,14 @@ export class App {
         : this.rowPinning.set(updater),
     getSubRows: (row) => row.subRows,
     keepPinnedRows: this.keepPinnedRows(),
+    // atoms: { rowPinning: rowPinningAtom }, // preferred: own pinning state with an external atom
+    // enableRowPinning: row => row.original.age > 18, // allow pinning only for matching rows; default true
+    debugTable: true,
     debugAll: true,
   }))
 
   stringifiedState() {
-    return JSON.stringify(this.table.state, null, 2)
+    return JSON.stringify(this.table.store.get(), null, 2)
   }
   refreshData = () => this.data.set(makeData(1_000, 2, 2))
   stressTest = () => this.data.set(makeData(200_000, 2, 2))

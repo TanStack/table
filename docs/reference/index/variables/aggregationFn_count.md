@@ -3,14 +3,10 @@ id: aggregationFn_count
 title: aggregationFn_count
 ---
 
-# Variable: aggregationFn\_count
-
 ```ts
-const aggregationFn_count: AggregationFn<any, any>;
+const aggregationFn_count: AggregationFnDef<any, any, unknown, number>;
 ```
 
-Defined in: [fns/aggregationFns.ts:234](https://github.com/TanStack/table/blob/main/packages/table-core/src/fns/aggregationFns.ts#L234)
+Defined in: [features/row-aggregation/aggregationFns.ts:338](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-aggregation/aggregationFns.ts#L338)
 
-Counts the number of leaf rows in the group.
-
-The column id is ignored because the result is based only on group size.
+Counts rows, independently of the column's values.

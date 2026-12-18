@@ -1,6 +1,3 @@
-import { customElement, state } from 'lit/decorators.js'
-import { LitElement, html } from 'lit'
-import { repeat } from 'lit/directives/repeat.js'
 import {
   ColumnDef,
   FlexRender,
@@ -9,14 +6,17 @@ import {
   columnSizingFeature,
   tableFeatures,
 } from '@tanstack/lit-table'
+import { LitElement, html } from 'lit'
+import { customElement, state } from 'lit/decorators.js'
+import { repeat } from 'lit/directives/repeat.js'
 import { Person, makeData } from './makeData'
 
-const _features = tableFeatures({
+const features = tableFeatures({
   columnSizingFeature,
   columnResizingFeature,
 })
 
-const columns: Array<ColumnDef<typeof _features, Person>> = [
+const columns: Array<ColumnDef<typeof features, Person>> = [
   {
     accessorKey: 'firstName',
     cell: (info) => info.getValue(),
@@ -58,17 +58,21 @@ class LitTableExample extends LitElement {
   @state()
   private _data: Array<Person> = makeData(1_000)
 
-  private tableController = new TableController<typeof _features, Person>(this)
+  private tableController = new TableController<typeof features, Person>(this)
 
   protected render() {
     const table = this.tableController.table(
       {
-        _features,
-        _rowModels: {},
+        features,
         data: this._data,
         columns,
         columnResizeMode: 'onChange',
         columnResizeDirection: 'ltr',
+        // defaultColumn: { size: 150, minSize: 50, maxSize: 500 }, // set sizing defaults for every column
+        // initialState: { columnSizing: { firstName: 200 } }, // set column sizes on first render
+        // atoms: { columnSizing: columnSizingAtom }, // preferred: own sizing state with an external atom
+        // state: { columnSizing }, // classic controlled state; pair with onColumnSizingChange
+        // onColumnSizingChange: setColumnSizing,
         debugTable: true,
         debugHeaders: true,
         debugColumns: true,
@@ -90,10 +94,10 @@ class LitTableExample extends LitElement {
         </button>
         <button
           @click=${() => {
-            this._data = makeData(500_000)
+            this._data = makeData(1_000_000)
           }}
         >
-          Stress Test (500k rows)
+          Stress Test (1M rows)
         </button>
       </div>
       <table style="width: ${table.getCenterTotalSize()}px">
@@ -110,17 +114,22 @@ class LitTableExample extends LitElement {
                       style="width: ${header.getSize()}px"
                     >
                       ${FlexRender({ header })}
-                      ${header.isPlaceholder
-                        ? null
-                        : html`<div
-                            class="resizer ${table.options
-                              .columnResizeDirection} ${header.column.getIsResizing()
-                              ? 'is-resizing'
-                              : ''}"
-                            @dblclick="${() => header.column.resetSize()}"
-                            @mousedown="${header.getResizeHandler()}"
-                            @touchstart="${header.getResizeHandler()}"
-                          />`}
+                      ${
+                        header.isPlaceholder
+                          ? null
+                          : html`<div
+                              class="resizer ${
+                                table.options.columnResizeDirection
+                              } ${
+                                header.column.getIsResizing()
+                                  ? 'is-resizing'
+                                  : ''
+                              }"
+                              @dblclick="${() => header.column.resetSize()}"
+                              @mousedown="${header.getResizeHandler()}"
+                              @touchstart="${header.getResizeHandler()}"
+                            />`
+                      }
                     </th>
                   `,
                 )}
@@ -143,7 +152,8 @@ class LitTableExample extends LitElement {
             )}
         </tbody>
       </table>
-      <pre>${JSON.stringify(table.state, null, 2)}</pre>
+      <pre data-testid="table-state">
+${JSON.stringify(table.state, null, 2)}</pre>
       <style>
         * {
           font-family: sans-serif;

@@ -3,13 +3,11 @@ id: column_getIsFirstColumn
 title: column_getIsFirstColumn
 ---
 
-# Function: column\_getIsFirstColumn()
-
 ```ts
 function column_getIsFirstColumn<TFeatures, TData, TValue>(column, position?): boolean;
 ```
 
-Defined in: [features/column-ordering/columnOrderingFeature.utils.ts:59](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-ordering/columnOrderingFeature.utils.ts#L59)
+Defined in: [features/column-ordering/columnOrderingFeature.utils.ts:115](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-ordering/columnOrderingFeature.utils.ts#L115)
 
 Checks whether this column is the first visible column in a pinning region.
 
@@ -33,11 +31,12 @@ The same `position` semantics as `column_getIndex` apply.
 
 ### column
 
-[`Column_Internal`](../../index/type-aliases/Column_Internal.md)\<`TFeatures`, `TData`, `TValue`\>
+[`Column_Internal`](../../index/interfaces/Column_Internal.md)\<`TFeatures`, `TData`, `TValue`\>
 
 ### position?
 
-[`ColumnPinningPosition`](../../index/type-aliases/ColumnPinningPosition.md) | `"center"`
+  \| [`ColumnPinningPosition`](../../index/type-aliases/ColumnPinningPosition.md)
+  \| `"center"`
 
 ## Returns
 
@@ -46,5 +45,5 @@ The same `position` semantics as `column_getIndex` apply.
 ## Example
 
 ```ts
-const isFirst = column_getIsFirstColumn(column, 'left')
+const isFirst = column_getIsFirstColumn(column, 'start')
 ```

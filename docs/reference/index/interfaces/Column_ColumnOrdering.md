@@ -3,30 +3,29 @@ id: Column_ColumnOrdering
 title: Column_ColumnOrdering
 ---
 
-# Interface: Column\_ColumnOrdering
-
-Defined in: [features/column-ordering/columnOrderingFeature.types.ts:20](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-ordering/columnOrderingFeature.types.ts#L20)
+Defined in: [features/column-ordering/columnOrderingFeature.types.ts:40](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-ordering/columnOrderingFeature.types.ts#L40)
 
 ## Properties
 
-### getIndex()
+### getIndex
 
 ```ts
 getIndex: (position?) => number;
 ```
 
-Defined in: [features/column-ordering/columnOrderingFeature.types.ts:27](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-ordering/columnOrderingFeature.types.ts#L27)
+Defined in: [features/column-ordering/columnOrderingFeature.types.ts:47](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-ordering/columnOrderingFeature.types.ts#L47)
 
 Finds this column's zero-based index among visible columns.
 
-Pass `'left'`, `'center'`, or `'right'` to measure within that pinned
+Pass `'start'`, `'center'`, or `'end'` to measure within that pinned
 region instead of the full visible leaf order.
 
 #### Parameters
 
 ##### position?
 
-[`ColumnPinningPosition`](../type-aliases/ColumnPinningPosition.md) | `"center"`
+  \| [`ColumnPinningPosition`](../type-aliases/ColumnPinningPosition.md)
+  \| `"center"`
 
 #### Returns
 
@@ -34,13 +33,13 @@ region instead of the full visible leaf order.
 
 ***
 
-### getIsFirstColumn()
+### getIsFirstColumn
 
 ```ts
 getIsFirstColumn: (position?) => boolean;
 ```
 
-Defined in: [features/column-ordering/columnOrderingFeature.types.ts:33](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-ordering/columnOrderingFeature.types.ts#L33)
+Defined in: [features/column-ordering/columnOrderingFeature.types.ts:53](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-ordering/columnOrderingFeature.types.ts#L53)
 
 Checks whether this column is the first visible column.
 
@@ -50,7 +49,8 @@ Pass a pinned region to check the first column within that region.
 
 ##### position?
 
-[`ColumnPinningPosition`](../type-aliases/ColumnPinningPosition.md) | `"center"`
+  \| [`ColumnPinningPosition`](../type-aliases/ColumnPinningPosition.md)
+  \| `"center"`
 
 #### Returns
 
@@ -58,13 +58,13 @@ Pass a pinned region to check the first column within that region.
 
 ***
 
-### getIsLastColumn()
+### getIsLastColumn
 
 ```ts
 getIsLastColumn: (position?) => boolean;
 ```
 
-Defined in: [features/column-ordering/columnOrderingFeature.types.ts:39](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-ordering/columnOrderingFeature.types.ts#L39)
+Defined in: [features/column-ordering/columnOrderingFeature.types.ts:59](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-ordering/columnOrderingFeature.types.ts#L59)
 
 Checks whether this column is the last visible column.
 
@@ -74,7 +74,8 @@ Pass a pinned region to check the last column within that region.
 
 ##### position?
 
-[`ColumnPinningPosition`](../type-aliases/ColumnPinningPosition.md) | `"center"`
+  \| [`ColumnPinningPosition`](../type-aliases/ColumnPinningPosition.md)
+  \| `"center"`
 
 #### Returns
 

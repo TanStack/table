@@ -3,13 +3,11 @@ id: row_getToggleExpandedHandler
 title: row_getToggleExpandedHandler
 ---
 
-# Function: row\_getToggleExpandedHandler()
-
 ```ts
 function row_getToggleExpandedHandler<TFeatures, TData>(row): () => void;
 ```
 
-Defined in: [features/row-expanding/rowExpandingFeature.utils.ts:364](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-expanding/rowExpandingFeature.utils.ts#L364)
+Defined in: [features/row-expanding/rowExpandingFeature.utils.ts:428](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-expanding/rowExpandingFeature.utils.ts#L428)
 
 Creates a row control handler that toggles this row's expanded state.
 
@@ -33,13 +31,7 @@ The handler is a no-op when the row cannot expand.
 
 ## Returns
 
-```ts
-(): void;
-```
-
-### Returns
-
-`void`
+() => `void`
 
 ## Example
 

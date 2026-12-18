@@ -10,13 +10,13 @@ import { makeData } from './makeData'
 import type { ColumnDef } from '@tanstack/angular-table'
 import type { Person } from './makeData'
 
-const _features = tableFeatures({ columnSizingFeature })
+const features = tableFeatures({ columnSizingFeature })
 
-const columnHelper = createColumnHelper<typeof _features, Person>()
+const columnHelper = createColumnHelper<typeof features, Person>()
 
 // This is not the Column Resizing Example, this is a simplified version that just sets static column sizes
-const columns: Array<ColumnDef<typeof _features, Person>> =
-  columnHelper.columns([
+const columns: Array<ColumnDef<typeof features, Person>> = columnHelper.columns(
+  [
     columnHelper.accessor('firstName', {
       cell: (info) => info.getValue(),
       footer: (props) => props.column.id,
@@ -49,7 +49,8 @@ const columns: Array<ColumnDef<typeof _features, Person>> =
       footer: (props) => props.column.id,
       size: 200,
     }),
-  ])
+  ],
+)
 
 @Component({
   selector: 'app-root',
@@ -59,23 +60,25 @@ const columns: Array<ColumnDef<typeof _features, Person>> =
 })
 export class App {
   readonly data = signal<Array<Person>>(makeData(20))
-  readonly rerenders = signal(0)
 
-  readonly table = injectTable<typeof _features, Person>(() => ({
-    _features,
-    _rowModels: {},
+  readonly table = injectTable<typeof features, Person>(() => ({
+    features,
     columns,
     data: this.data(),
+    // defaultColumn: { size: 150, minSize: 50, maxSize: 500 }, // set sizing defaults for every column
+    // initialState: { columnSizing: { firstName: 200 } }, // set column sizes on first render
+    // atoms: { columnSizing: columnSizingAtom }, // preferred: own sizing state with an external atom
+    // state: { columnSizing }, // classic controlled state; pair with onColumnSizingChange
+    // onColumnSizingChange: setColumnSizing,
     debugTable: true,
   }))
 
   stringifiedState() {
-    return JSON.stringify(this.table.state, null, 2)
+    return JSON.stringify(this.table.store.get(), null, 2)
   }
 
   refreshData = () => this.data.set(makeData(20))
   stressTest = () => this.data.set(makeData(1_000))
-  rerender = () => this.rerenders.update((value) => value + 1)
 
   setColumnSize(columnId: string, event: Event) {
     // Don't actually do this to resize columns. This is just for demonstration purposes.

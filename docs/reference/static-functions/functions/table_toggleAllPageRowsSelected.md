@@ -3,13 +3,14 @@ id: table_toggleAllPageRowsSelected
 title: table_toggleAllPageRowsSelected
 ---
 
-# Function: table\_toggleAllPageRowsSelected()
-
 ```ts
-function table_toggleAllPageRowsSelected<TFeatures, TData>(table, value?): void;
+function table_toggleAllPageRowsSelected<TFeatures, TData>(
+   table,
+   value?,
+   opts?): void;
 ```
 
-Defined in: [features/row-selection/rowSelectionFeature.utils.ts:124](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.utils.ts#L124)
+Defined in: [features/row-selection/rowSelectionFeature.utils.ts:164](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.utils.ts#L164)
 
 Selects or deselects every selectable row on the current page.
 
@@ -30,9 +31,15 @@ Child rows are included when sub-row selection allows it.
 
 ### table
 
-[`Table_Internal`](../../index/type-aliases/Table_Internal.md)\<`TFeatures`, `TData`\>
+[`Table_Internal`](../../index/interfaces/Table_Internal.md)\<`TFeatures`, `TData`\>
 
 ### value?
+
+`boolean`
+
+### opts?
+
+#### deselectAll?
 
 `boolean`
 

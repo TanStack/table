@@ -1,11 +1,3 @@
-import React from 'react'
-import ReactDOM from 'react-dom/client'
-import {
-  FlexRender,
-  columnOrderingFeature,
-  columnSizingFeature,
-  createTableHook,
-} from '@tanstack/react-table'
 import {
   DndContext,
   KeyboardSensor,
@@ -23,16 +15,23 @@ import {
   useSortable,
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
+import {
+  FlexRender,
+  columnOrderingFeature,
+  columnSizingFeature,
+  createTableHook,
+} from '@tanstack/react-table'
+import React from 'react'
+import ReactDOM from 'react-dom/client'
 import { makeData } from './makeData'
 import type { DragEndEvent } from '@dnd-kit/core'
+import type { Cell, Header } from '@tanstack/react-table'
 import type { CSSProperties } from 'react'
 import type { Person } from './makeData'
-import type { Cell, Header } from '@tanstack/react-table'
 import './index.css'
 
 const { appFeatures, useAppTable, createAppColumnHelper } = createTableHook({
-  _features: { columnOrderingFeature, columnSizingFeature },
-  _rowModels: {},
+  features: { columnOrderingFeature, columnSizingFeature },
   debugTable: true,
   debugHeaders: true,
   debugColumns: true,
@@ -139,12 +138,15 @@ function App() {
 
   const table = useAppTable(
     {
-      debugTable: true,
       columns,
       data,
       initialState: {
         columnOrder: columns.map((c) => c.id!),
-      },
+      }, // establish the initial DnD column order once
+      // atoms: { columnOrder: columnOrderAtom }, // preferred: own ordering state with an external atom
+      // state: { columnOrder }, // classic controlled state; pair with onColumnOrderChange
+      // onColumnOrderChange: setColumnOrder,
+      debugTable: true,
     },
     (state) => state, // default selector
   )
@@ -223,7 +225,9 @@ function App() {
             ))}
           </tbody>
         </table>
-        <pre>{JSON.stringify(table.state, null, 2)}</pre>
+        <pre data-testid="table-state">
+          {JSON.stringify(table.state, null, 2)}
+        </pre>
       </div>
     </DndContext>
   )

@@ -1,24 +1,35 @@
 <script setup lang="ts">
 import './index.css'
-import { computed, h, ref } from 'vue'
 import {
   FlexRender,
   columnSizingFeature,
   createSortedRowModel,
+  rowSelectionFeature,
   rowSortingFeature,
-  sortFns,
+  sortFn_alphanumeric,
+  sortFn_datetime,
+  sortFn_text,
   tableFeatures,
   useTable,
 } from '@tanstack/vue-table'
 import { useVirtualizer } from '@tanstack/vue-virtual'
+import { computed, h, ref } from 'vue'
+import IndeterminateCheckbox from './IndeterminateCheckbox.vue'
 import { makeData } from './makeData'
-import type { ColumnDef } from '@tanstack/vue-table'
+import type { ColumnDef, Row } from '@tanstack/vue-table'
 import type { ComponentPublicInstance } from 'vue'
 import type { Person } from './makeData'
 
-const _features = tableFeatures({
+const features = tableFeatures({
   columnSizingFeature,
+  rowSelectionFeature,
   rowSortingFeature,
+  sortedRowModel: createSortedRowModel(),
+  sortFns: {
+    alphanumeric: sortFn_alphanumeric,
+    datetime: sortFn_datetime,
+    text: sortFn_text,
+  },
 })
 
 const search = ref('')
@@ -30,7 +41,7 @@ function refreshData() {
 }
 
 function stressTest() {
-  data.value = makeData(500_000)
+  data.value = makeData(1_000_000)
 }
 
 const filteredData = computed<Array<Person>>(() => {
@@ -61,7 +72,13 @@ function handleDebounceSearch(ev: Event) {
   }, 300)
 }
 
-const columns = computed<Array<ColumnDef<typeof _features, Person>>>(() => [
+const columns = computed<Array<ColumnDef<typeof features, Person>>>(() => [
+  {
+    id: 'select',
+    header: '',
+    cell: '',
+    size: 40,
+  },
   {
     accessorKey: 'id',
     header: 'ID',
@@ -100,16 +117,20 @@ const columns = computed<Array<ColumnDef<typeof _features, Person>>>(() => [
 ])
 
 const table = useTable({
-  _features,
-  _rowModels: {
-    sortedRowModel: createSortedRowModel(sortFns),
-  },
+  features,
   get data() {
     return filteredData.value
   },
   columns: columns.value,
+  getRowId: (row: Person) => String(row.id),
   debugTable: false,
 })
+
+function toggleSelected(row: Row<typeof features, Person>, event: Event) {
+  row.getToggleSelectedHandler({
+    // selectChildren: false
+  })(event)
+}
 
 const rows = computed(() => table.getRowModel().rows)
 
@@ -142,15 +163,17 @@ function measureElement(el: Element | ComponentPublicInstance | null) {
 <template>
   <div>
     <p class="centered-text">
-      For tables, the basis for the offset of the translate css function is from
+      For tables, the basis for the offset of the translate CSS function is from
       the row's initial position itself. Because of this, we need to calculate
-      the translateY pixel count different and base it off the the index.
+      the translateY pixel count differently and base it off the index.
     </p>
     <h1 class="virtualized-title">Virtualized Rows</h1>
+    <p>Hold Shift while selecting rows to select or deselect a range.</p>
+    <p>{{ table.getSelectedRowIds().length.toLocaleString() }} rows selected</p>
     <div class="centered-button-row" style="margin-bottom: 8px">
       <button @click="refreshData" class="demo-button">Regenerate Data</button>
       <button @click="stressTest" class="demo-button">
-        Stress Test (500k rows)
+        Stress Test (1M rows)
       </button>
     </div>
     <div style="margin: 0 auto; width: min-content">
@@ -173,7 +196,7 @@ function measureElement(el: Element | ComponentPublicInstance | null) {
     }"
   >
     <div :style="{ height: `${totalSize}px` }">
-      <!-- Even though we're still using sematic table tags, we must use CSS grid and flexbox for dynamic row heights -->
+      <!-- Even though we're still using semantic table tags, we must use CSS grid and flexbox for dynamic row heights -->
       <table :style="{ display: 'grid' }">
         <thead
           :style="{
@@ -194,8 +217,14 @@ function measureElement(el: Element | ComponentPublicInstance | null) {
               :colspan="header.colSpan"
               :style="{ width: `${header.getSize()}px` }"
             >
+              <IndeterminateCheckbox
+                v-if="header.column.id === 'select'"
+                :checked="table.getIsAllRowsSelected()"
+                :indeterminate="table.getIsSomeRowsSelected()"
+                :onChange="table.getToggleAllRowsSelectedHandler()"
+              />
               <div
-                v-if="!header.isPlaceholder"
+                v-else-if="!header.isPlaceholder"
                 :class="{
                   'sortable-header': header.column.getCanSort(),
                 }"
@@ -237,7 +266,14 @@ function measureElement(el: Element | ComponentPublicInstance | null) {
                 width: `${cell.column.getSize()}px`,
               }"
             >
-              <FlexRender :cell="cell" />
+              <IndeterminateCheckbox
+                v-if="cell.column.id === 'select'"
+                :checked="rows[vRow.index].getIsSelected()"
+                :disabled="!rows[vRow.index].getCanSelect()"
+                :indeterminate="rows[vRow.index].getIsSomeSelected()"
+                :onClick="(event) => toggleSelected(rows[vRow.index], event)"
+              />
+              <FlexRender v-else :cell="cell" />
             </td>
           </tr>
         </tbody>

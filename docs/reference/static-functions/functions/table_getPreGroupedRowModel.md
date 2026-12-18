@@ -3,8 +3,6 @@ id: table_getPreGroupedRowModel
 title: table_getPreGroupedRowModel
 ---
 
-# Function: table\_getPreGroupedRowModel()
-
 ```ts
 function table_getPreGroupedRowModel<TFeatures, TData>(table): RowModel<TFeatures, TData>;
 ```
@@ -29,7 +27,7 @@ Grouping runs after filtering, so this aliases `table.getFilteredRowModel()`.
 
 ### table
 
-[`Table_Internal`](../../index/type-aliases/Table_Internal.md)\<`TFeatures`, `TData`\>
+[`Table_Internal`](../../index/interfaces/Table_Internal.md)\<`TFeatures`, `TData`\>
 
 ## Returns
 

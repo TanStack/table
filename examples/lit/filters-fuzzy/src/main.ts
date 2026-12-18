@@ -1,6 +1,3 @@
-import { customElement, property, state } from 'lit/decorators.js'
-import { LitElement, html } from 'lit'
-import { repeat } from 'lit/directives/repeat.js'
 import {
   FlexRender,
   TableController,
@@ -9,29 +6,38 @@ import {
   createFilteredRowModel,
   createPaginatedRowModel,
   createSortedRowModel,
-  filterFns,
+  filterFn_equalsString,
+  filterFn_includesString,
+  filterFn_includesStringSensitive,
   globalFilteringFeature,
+  metaHelper,
   rowPaginationFeature,
   rowSortingFeature,
-  sortFns,
+  sortFn_alphanumeric,
+  sortFn_text,
   tableFeatures,
 } from '@tanstack/lit-table'
 import { compareItems, rankItem } from '@tanstack/match-sorter-utils'
+import { LitElement, html } from 'lit'
+import { customElement, property, state } from 'lit/decorators.js'
+import { repeat } from 'lit/directives/repeat.js'
 import { makeData } from './makeData'
-import type { Column, FilterFn, SortFn } from '@tanstack/lit-table'
+import type {
+  Column,
+  FilterFn,
+  SortFn,
+  TableFeatures,
+} from '@tanstack/lit-table'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
 import type { Person } from './makeData'
 
-const _features = tableFeatures({
-  columnFilteringFeature,
-  globalFilteringFeature,
-  rowSortingFeature,
-  rowPaginationFeature,
-})
+interface FuzzyFilterMeta {
+  itemRank?: RankingInfo
+}
 
-const columnHelper = createColumnHelper<typeof _features, Person>()
+type FuzzyFeatures = TableFeatures & { filterMeta: FuzzyFilterMeta }
 
-const fuzzyFilter: FilterFn<typeof _features, Person> = (
+const fuzzyFilter: FilterFn<FuzzyFeatures, any> = (
   row,
   columnId,
   value,
@@ -42,7 +48,7 @@ const fuzzyFilter: FilterFn<typeof _features, Person> = (
   return itemRank.passed
 }
 
-const fuzzySort: SortFn<typeof _features, Person> = (rowA, rowB, columnId) => {
+const fuzzySort: SortFn<FuzzyFeatures, any> = (rowA, rowB, columnId) => {
   let dir = 0
   if (rowA.columnFiltersMeta[columnId]) {
     dir = compareItems(
@@ -50,17 +56,32 @@ const fuzzySort: SortFn<typeof _features, Person> = (rowA, rowB, columnId) => {
       rowB.columnFiltersMeta[columnId].itemRank!,
     )
   }
-  return dir === 0 ? sortFns.alphanumeric(rowA, rowB, columnId) : dir
+  return dir === 0 ? sortFn_alphanumeric(rowA, rowB, columnId) : dir
 }
 
-declare module '@tanstack/lit-table' {
-  interface FilterFns {
-    fuzzy: FilterFn<typeof _features, Person>
-  }
-  interface FilterMeta {
-    itemRank?: RankingInfo
-  }
-}
+const features = tableFeatures({
+  columnFilteringFeature,
+  globalFilteringFeature,
+  rowSortingFeature,
+  rowPaginationFeature,
+  filteredRowModel: createFilteredRowModel(),
+  paginatedRowModel: createPaginatedRowModel(),
+  sortedRowModel: createSortedRowModel(),
+  filterFns: {
+    equalsString: filterFn_equalsString,
+    includesString: filterFn_includesString,
+    includesStringSensitive: filterFn_includesStringSensitive,
+    fuzzy: fuzzyFilter,
+  },
+  sortFns: {
+    alphanumeric: sortFn_alphanumeric,
+    text: sortFn_text,
+    fuzzy: fuzzySort,
+  },
+  filterMeta: metaHelper<FuzzyFilterMeta>(),
+})
+
+const columnHelper = createColumnHelper<typeof features, Person>()
 
 const columns = columnHelper.columns([
   columnHelper.accessor('id', {
@@ -81,7 +102,7 @@ const columns = columnHelper.columns([
     header: 'Full Name',
     cell: (info) => info.getValue(),
     filterFn: 'fuzzy',
-    sortFn: fuzzySort,
+    sortFn: 'fuzzy',
   }),
 ])
 
@@ -129,7 +150,7 @@ class DebouncedInput extends LitElement {
 @customElement('column-filter')
 class ColumnFilterEl extends LitElement {
   @property({ attribute: false })
-  column!: Column<typeof _features, Person>
+  column!: Column<typeof features, Person>
 
   render() {
     const columnFilterValue = this.column.getFilterValue()
@@ -151,23 +172,27 @@ class LitTableExample extends LitElement {
   @state()
   private _data: Array<Person> = makeData(5_000)
 
-  private tableController = new TableController<typeof _features, Person>(this)
+  private tableController = new TableController<typeof features, Person>(this)
 
   protected render() {
     const table = this.tableController.table(
       {
-        _features,
-        _rowModels: {
-          filteredRowModel: createFilteredRowModel({
-            ...filterFns,
-            fuzzy: fuzzyFilter,
-          }),
-          paginatedRowModel: createPaginatedRowModel(),
-          sortedRowModel: createSortedRowModel(sortFns),
-        },
+        features,
         columns,
         data: this._data,
         globalFilterFn: 'fuzzy',
+        // initialState: { columnFilters: [{ id: 'firstName', value: 'Jane' }], globalFilter: 'Jane' }, // set filters once
+        // atoms: { columnFilters: columnFiltersAtom, globalFilter: globalFilterAtom }, // preferred external ownership
+        // state: { columnFilters, globalFilter }, // classic controlled state; pair with the callbacks below
+        // onColumnFiltersChange: setColumnFilters,
+        // onGlobalFilterChange: setGlobalFilter,
+        // enableFilters: false, // disable all column and global filtering; default true
+        // enableColumnFilters: false, // disable per-column filters; default true
+        // filterFromLeafRows: true, // keep parents whose descendants match; default filters from parents down
+        // maxLeafRowFilterDepth: 1, // only filter through this nested-row depth; default 100
+        // manualFiltering: true, // pass data that is already filtered, for example from a server
+        // enableGlobalFilter: false, // disable the global filter input; default true
+        // getColumnCanGlobalFilter: column => column.id !== 'status', // opt a column out of global filtering
         debugTable: true,
         debugHeaders: true,
         debugColumns: false,
@@ -199,10 +224,10 @@ class LitTableExample extends LitElement {
           </button>
           <button
             @click=${() => {
-              this._data = makeData(200_000)
+              this._data = makeData(1_000_000)
             }}
           >
-            Stress Test (200k rows)
+            Stress Test (1M rows)
           </button>
         </div>
         <div>
@@ -224,28 +249,36 @@ class LitTableExample extends LitElement {
                   ${headerGroup.headers.map(
                     (header) => html`
                       <th colspan=${header.colSpan}>
-                        ${header.isPlaceholder
-                          ? null
-                          : html`
-                              <div
-                                @click=${header.column.getToggleSortingHandler()}
-                                style="cursor: ${header.column.getCanSort()
-                                  ? 'pointer'
-                                  : 'default'}"
-                              >
-                                ${FlexRender({ header })}
-                                ${{ asc: ' 🔼', desc: ' 🔽' }[
-                                  header.column.getIsSorted() as string
-                                ] ?? null}
-                              </div>
-                              ${header.column.getCanFilter()
-                                ? html`<div>
-                                    <column-filter
-                                      .column=${header.column}
-                                    ></column-filter>
-                                  </div>`
-                                : null}
-                            `}
+                        ${
+                          header.isPlaceholder
+                            ? null
+                            : html`
+                                <div
+                                  @click=${header.column.getToggleSortingHandler()}
+                                  style="cursor: ${
+                                    header.column.getCanSort()
+                                      ? 'pointer'
+                                      : 'default'
+                                  }"
+                                >
+                                  ${FlexRender({ header })}
+                                  ${
+                                    { asc: ' 🔼', desc: ' 🔽' }[
+                                      header.column.getIsSorted() as string
+                                    ] ?? null
+                                  }
+                                </div>
+                                ${
+                                  header.column.getCanFilter()
+                                    ? html`<div>
+                                        <column-filter
+                                          .column=${header.column}
+                                        ></column-filter>
+                                      </div>`
+                                    : null
+                                }
+                              `
+                        }
                       </th>
                     `,
                   )}
@@ -286,8 +319,8 @@ class LitTableExample extends LitElement {
             &gt;
           </button>
           <button
-            @click=${() => table.setPageIndex(table.getPageCount() - 1)}
-            ?disabled=${!table.getCanNextPage()}
+            @click=${() => table.lastPage()}
+            ?disabled=${!table.getCanLastPage()}
           >
             &gt;&gt;
           </button>
@@ -326,7 +359,8 @@ class LitTableExample extends LitElement {
         <div>
           ${table.getPrePaginatedRowModel().rows.length.toLocaleString()} Rows
         </div>
-        <pre>${JSON.stringify(table.state, null, 2)}</pre>
+        <pre data-testid="table-state">
+${JSON.stringify(table.state, null, 2)}</pre>
       </div>
       <style>
         * {

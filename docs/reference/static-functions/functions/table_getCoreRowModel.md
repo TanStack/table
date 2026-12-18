@@ -3,8 +3,6 @@ id: table_getCoreRowModel
 title: table_getCoreRowModel
 ---
 
-# Function: table\_getCoreRowModel()
-
 ```ts
 function table_getCoreRowModel<TFeatures, TData>(table): RowModel<TFeatures, TData>;
 ```
@@ -13,7 +11,7 @@ Defined in: [core/row-models/coreRowModelsFeature.utils.ts:18](https://github.co
 
 Resolves the table's unmodified core row model.
 
-The factory is created once per table, either from `options._rowModels.coreRowModel`
+The factory is created once per table, either from the `coreRowModel` slot on the `features` option
 or the built-in `createCoreRowModel()`, then reused for later calls.
 
 ## Type Parameters
@@ -30,7 +28,7 @@ or the built-in `createCoreRowModel()`, then reused for later calls.
 
 ### table
 
-[`Table_Internal`](../../index/type-aliases/Table_Internal.md)\<`TFeatures`, `TData`\>
+[`Table_Internal`](../../index/interfaces/Table_Internal.md)\<`TFeatures`, `TData`\>
 
 ## Returns
 

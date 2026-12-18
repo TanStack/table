@@ -1,5 +1,3 @@
-import { useMemo, useReducer, useState } from 'preact/hooks'
-import { render } from 'preact'
 import {
   columnFilteringFeature,
   columnSizingFeature,
@@ -7,15 +5,17 @@ import {
   createExpandedRowModel,
   createFilteredRowModel,
   createPaginatedRowModel,
-  filterFns,
+  filterFn_inNumberRange,
+  filterFn_includesString,
   rowExpandingFeature,
   rowPaginationFeature,
   rowPinningFeature,
   tableFeatures,
   useTable,
 } from '@tanstack/preact-table'
+import { render } from 'preact'
+import { useMemo, useState } from 'preact/hooks'
 import { makeData } from './makeData'
-import type { Person } from './makeData'
 import type {
   Column,
   ExpandedState,
@@ -23,20 +23,26 @@ import type {
   Row,
   RowPinningState,
 } from '@tanstack/preact-table'
+import type { Person } from './makeData'
 import './index.css'
 
-const _features = tableFeatures({
+const features = tableFeatures({
   rowPinningFeature,
   rowExpandingFeature,
   columnFilteringFeature,
   columnSizingFeature,
   rowPaginationFeature,
+  filteredRowModel: createFilteredRowModel(),
+  expandedRowModel: createExpandedRowModel(),
+  paginatedRowModel: createPaginatedRowModel(),
+  filterFns: {
+    includesString: filterFn_includesString,
+    inNumberRange: filterFn_inNumberRange,
+  },
 })
 
-const columnHelper = createColumnHelper<typeof _features, Person>()
+const columnHelper = createColumnHelper<typeof features, Person>()
 function App() {
-  const rerender = useReducer(() => ({}), {})[1]
-
   // table states
   const [rowPinning, setRowPinning] = useState<RowPinningState>({
     top: [],
@@ -150,16 +156,13 @@ function App() {
 
   const table = useTable(
     {
-      debugTable: true,
-      _features,
-      _rowModels: {
-        filteredRowModel: createFilteredRowModel(filterFns),
-        expandedRowModel: createExpandedRowModel(),
-        paginatedRowModel: createPaginatedRowModel(),
-      },
+      features,
       columns,
       data,
-      initialState: { pagination: { pageSize: 20, pageIndex: 0 } },
+      initialState: {
+        pagination: { pageSize: 20, pageIndex: 0 },
+        // rowPinning: { top: ['0'], bottom: ['1'] }, // pin rows on first render
+      },
       state: {
         expanded,
         rowPinning,
@@ -168,6 +171,9 @@ function App() {
       onRowPinningChange: setRowPinning,
       getSubRows: (row) => row.subRows,
       keepPinnedRows,
+      // atoms: { rowPinning: rowPinningAtom }, // preferred: own pinning state with an external atom
+      // enableRowPinning: row => row.original.age > 18, // allow pinning only for matching rows; default true
+      debugTable: true,
       debugAll: true,
     },
     (state) => state, // default selector
@@ -256,8 +262,8 @@ function App() {
         </button>
         <button
           className="demo-button demo-button-sm"
-          onClick={() => table.setPageIndex(table.getPageCount() - 1)}
-          disabled={!table.getCanNextPage()}
+          onClick={() => table.lastPage()}
+          disabled={!table.getCanLastPage()}
         >
           {'>>'}
         </button>
@@ -274,8 +280,8 @@ function App() {
             type="number"
             min="1"
             max={table.getPageCount()}
-            defaultValue={table.state.pagination.pageIndex + 1}
-            onChange={(e) => {
+            value={table.state.pagination.pageIndex + 1}
+            onInput={(e) => {
               const page = (e.target as HTMLInputElement).value
                 ? Number((e.target as HTMLInputElement).value) - 1
                 : 0
@@ -342,15 +348,10 @@ function App() {
           </label>
         </div>
       </div>
-      <div>
-        <button
-          className="demo-button demo-button-spaced"
-          onClick={() => rerender(0)}
-        >
-          Force Rerender
-        </button>
-      </div>
-      <pre>{JSON.stringify(table.state, null, 2)}</pre>
+      <div></div>
+      <pre data-testid="table-state">
+        {JSON.stringify(table.state, null, 2)}
+      </pre>
     </div>
   )
 }
@@ -359,8 +360,8 @@ function PinnedRow({
   row,
   table,
 }: {
-  row: Row<typeof _features, Person>
-  table: PreactTable<typeof _features, Person>
+  row: Row<typeof features, Person>
+  table: PreactTable<typeof features, Person>
 }) {
   return (
     <tr
@@ -394,8 +395,8 @@ function Filter({
   column,
   table,
 }: {
-  column: Column<typeof _features, Person>
-  table: PreactTable<typeof _features, Person>
+  column: Column<typeof features, Person>
+  table: PreactTable<typeof features, Person>
 }) {
   const firstValue = table
     .getPreFilteredRowModel()

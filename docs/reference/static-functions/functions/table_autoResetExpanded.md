@@ -3,8 +3,6 @@ id: table_autoResetExpanded
 title: table_autoResetExpanded
 ---
 
-# Function: table\_autoResetExpanded()
-
 ```ts
 function table_autoResetExpanded<TFeatures, TData>(table): void;
 ```
@@ -31,7 +29,7 @@ the reset options explicitly opt back in.
 
 ### table
 
-[`Table_Internal`](../../index/type-aliases/Table_Internal.md)\<`TFeatures`, `TData`\>
+[`Table_Internal`](../../index/interfaces/Table_Internal.md)\<`TFeatures`, `TData`\>
 
 ## Returns
 

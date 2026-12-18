@@ -1,4 +1,10 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core'
+import {
+  ChangeDetectionStrategy,
+  Component,
+  Injector,
+  inject,
+  signal,
+} from '@angular/core'
 import { FlexRender, createTableHook } from '@tanstack/angular-table'
 import { injectTanStackTableDevtools } from '@tanstack/angular-table-devtools'
 
@@ -53,8 +59,7 @@ const defaultData: Array<Person> = [
 // 3. New in V9! Tell the table which features and row models we want to use.
 // In this case, this will be a basic table with no additional features
 const { injectAppTable, createAppColumnHelper } = createTableHook({
-  _features: {},
-  _rowModels: {},
+  features: {},
   debugTable: true,
 })
 
@@ -100,14 +105,10 @@ const columns = columnHelper.columns([
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class App {
-  constructor() {
-    injectTanStackTableDevtools(() => ({
-      table: this.table,
-    }))
-  }
+  private readonly injector = inject(Injector)
+
   // 6. Store data with a stable reference
   readonly data = signal<Array<Person>>([...defaultData])
-  readonly renderCount = signal(0)
 
   // 7. Create the table instance with the required columns and data.
   // Features and row models are already defined in the createTableHook call above
@@ -118,7 +119,14 @@ export class App {
     data: this.data(),
   }))
 
-  rerender() {
-    this.renderCount.update((count) => count + 1)
+  ngOnInit() {
+    this.registerTableDevtools()
+  }
+
+  private registerTableDevtools() {
+    injectTanStackTableDevtools(() => ({
+      table: this.table,
+      injector: this.injector,
+    }))
   }
 }

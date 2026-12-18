@@ -8,44 +8,35 @@ import {
   outputBinding,
   signal,
 } from '@angular/core'
+import { TestBed } from '@angular/core/testing'
+import { By } from '@angular/platform-browser'
 import {
   ColumnDef,
   createCoreRowModel,
   stockFeatures,
 } from '@tanstack/table-core'
-import { TestBed } from '@angular/core/testing'
 import { describe, expect, test, vi } from 'vitest'
-import { By } from '@angular/platform-browser'
 import {
   FlexRender,
   flexRenderComponent,
   injectFlexRenderContext,
   injectTable,
 } from '../../src'
-import type { FlexRenderContent } from '../../src'
+import type { TemplateRef } from '@angular/core'
 import type {
   CellContext,
   ExpandedState,
   TableOptions,
 } from '@tanstack/table-core'
-import type { TemplateRef } from '@angular/core'
+import type { FlexRenderContent } from '../../src'
 
 const defaultData: Array<TestData> = [
   { id: '1', title: 'My title' },
 ] as Array<TestData>
 
-const defaultColumns: Array<ColumnDef<typeof stockFeatures, TestData>> = [
-  {
-    id: 'title',
-    accessorKey: 'title',
-    header: 'Title',
-    cell: (props) => props.renderValue(),
-  },
-]
-
 describe('FlexRenderDirective', () => {
   test.each([null, undefined])('Render %s as empty', (value) => {
-    const { fixture, dom } = createTestTable(defaultData, [
+    const { dom } = createTestTable(defaultData, [
       { id: 'first_cell', header: 'header', cell: () => value },
     ])
     const row = dom.getBodyRow(0)!
@@ -60,7 +51,7 @@ describe('FlexRenderDirective', () => {
     ['Number column via function', () => 0],
     ['Number column', 0],
   ])('Render primitive (%s)', (columnName, columnValue) => {
-    const { fixture, dom } = createTestTable(defaultData, [
+    const { dom } = createTestTable(defaultData, [
       { id: 'first_cell', header: columnName, cell: columnValue as any },
     ])
     const row = dom.getBodyRow(0)!
@@ -202,16 +193,21 @@ describe('FlexRenderDirective', () => {
     })
     class EmptyCell {}
 
-    const { dom, fixture } = createTestTable(defaultData, [
-      {
-        id: 'cell',
-        header: 'Header',
-        cell: (context) => {
-          contextCaptor(context)
-          return flexRenderComponent(EmptyCell)
+    const { fixture } = createTestTable(
+      defaultData,
+      [
+        {
+          id: 'cell',
+          header: 'Header',
+          cell: (context) => {
+            contextCaptor(context)
+            return flexRenderComponent(EmptyCell)
+          },
         },
-      },
-    ])
+      ],
+      // The flat test rows have no subRows, so opt them into expandability
+      () => ({ getRowCanExpand: () => true }),
+    )
 
     const latestCall = () =>
       contextCaptor.mock.lastCall![0] as CellContext<
@@ -307,11 +303,13 @@ describe('FlexRenderDirective', () => {
         return {
           columns: columns,
           data: defaultData,
-          _features: stockFeatures,
-          _rowModels: {
+          features: {
+            ...stockFeatures,
             coreRowModel: createCoreRowModel(),
           },
           state: { expanded: this.expandState() },
+          // The flat test rows have no subRows, so opt them into expandability
+          getRowCanExpand: () => true,
           onExpandedChange: (updaterOrValue) => {
             typeof updaterOrValue === 'function'
               ? this.expandState.update(updaterOrValue)
@@ -408,11 +406,13 @@ describe('FlexRenderDirective', () => {
         return {
           columns: columns,
           data: defaultData,
-          _features: stockFeatures,
-          _rowModels: {
+          features: {
+            ...stockFeatures,
             coreRowModel: createCoreRowModel(),
           },
           state: { expanded: this.expandState() },
+          // The flat test rows have no subRows, so opt them into expandability
+          getRowCanExpand: () => true,
           onExpandedChange: (updaterOrValue) => {
             typeof updaterOrValue === 'function'
               ? this.expandState.update(updaterOrValue)
@@ -513,7 +513,7 @@ export function createTestTable(
         </tbody>
       </table>
 
-      <button (click)="(0)">Trigger CD</button>
+      <button (click)="0">Trigger CD</button>
 
       <button (click)="count.set(count() + 1)">Trigger CD 2</button>
 
@@ -534,10 +534,10 @@ export function createTestTable(
     readonly table = injectTable(() => {
       return {
         ...(optionsFn?.() ?? {}),
-        _features: stockFeatures,
+        features: stockFeatures,
         columns: this.columns(),
         data: this.data(),
-      } as TableOptions<typeof stockFeatures, TestData>
+      }
     })
   }
 

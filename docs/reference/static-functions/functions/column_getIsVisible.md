@@ -3,13 +3,11 @@ id: column_getIsVisible
 title: column_getIsVisible
 ---
 
-# Function: column\_getIsVisible()
-
 ```ts
 function column_getIsVisible<TFeatures, TData, TValue>(column): boolean;
 ```
 
-Defined in: [features/column-visibility/columnVisibilityFeature.utils.ts:64](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-visibility/columnVisibilityFeature.utils.ts#L64)
+Defined in: [features/column-visibility/columnVisibilityFeature.utils.ts:82](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-visibility/columnVisibilityFeature.utils.ts#L82)
 
 Checks whether this column is visible.
 
@@ -35,7 +33,7 @@ is visible.
 
 ### column
 
-[`Column_Internal`](../../index/type-aliases/Column_Internal.md)\<`TFeatures`, `TData`, `TValue`\>
+[`Column_Internal`](../../index/interfaces/Column_Internal.md)\<`TFeatures`, `TData`, `TValue`\>
 
 ## Returns
 

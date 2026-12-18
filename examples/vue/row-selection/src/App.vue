@@ -1,5 +1,4 @@
 <script setup lang="tsx">
-import { useTanStackTableDevtools } from '@tanstack/vue-table-devtools'
 import {
   FlexRender,
   useTable,
@@ -7,15 +6,16 @@ import {
   tableFeatures,
   rowSelectionFeature,
 } from '@tanstack/vue-table'
+import { useTanStackTableDevtools } from '@tanstack/vue-table-devtools'
 import { ref } from 'vue'
 import IndeterminateCheckbox from './IndeterminateCheckbox.vue'
 import { makeData, Person } from './makeData'
 
-const _features = tableFeatures({
+const features = tableFeatures({
   rowSelectionFeature,
 })
 
-const columnHelper = createColumnHelper<typeof _features, Person>()
+const columnHelper = createColumnHelper<typeof features, Person>()
 
 const columns = columnHelper.columns([
   columnHelper.display({
@@ -31,17 +31,21 @@ const columns = columnHelper.columns([
     },
     cell: ({ row }) => {
       return (
-        // @ts-ignore
-        <div className="column-toggle-row">
-          <IndeterminateCheckbox
-            checked={row.getIsSelected()}
-            disabled={!row.getCanSelect()}
-            indeterminate={row.getIsSomeSelected()}
-            onChange={row.getToggleSelectedHandler()}
-          ></IndeterminateCheckbox>
-          {/* @ts-ignore */}
-        </div>
-      ) as any
+        (
+          // @ts-ignore
+          <div className="column-toggle-row">
+            <IndeterminateCheckbox
+              checked={row.getIsSelected()}
+              disabled={!row.getCanSelect()}
+              indeterminate={row.getIsSomeSelected()}
+              onClick={row.getToggleSelectedHandler({
+                // selectChildren: false
+              })}
+            ></IndeterminateCheckbox>
+            {/* @ts-ignore */}
+          </div>
+        ) as any
+      )
     },
   }),
   columnHelper.group({
@@ -104,22 +108,26 @@ const toggleRowSelection = () => {
   enableRowSelection.value = !enableRowSelection.value
 }
 
-const table = useTable(
-  {
-    key: 'row-selection', // needed for devtools
-    _features,
-    _rowModels: {},
-    data,
-    columns,
-    debugTable: true,
-    // enable row selection for all rows
-    get enableRowSelection() {
-      return enableRowSelection.value
-    },
-    // enableRowSelection: row => row.original.age > 18, // or enable row selection conditionally per row
+const table = useTable({
+  key: 'row-selection', // needed for devtools
+  features,
+  data,
+  columns,
+  // enable row selection for all rows
+  get enableRowSelection() {
+    return enableRowSelection.value
   },
-  (state) => ({ rowSelection: state.rowSelection }),
-)
+  // enableRowSelection: row => row.original.age > 18, // or enable selection conditionally
+  // initialState: { rowSelection: { '0': true } }, // select rows on first render
+  // atoms: { rowSelection: rowSelectionAtom }, // preferred: own selection state with an external atom
+  // state: { rowSelection }, // classic controlled state; pair with onRowSelectionChange
+  // onRowSelectionChange: setRowSelection,
+  // enableMultiRowSelection: false, // allow only one selected row at a time; default true
+  // enableRowRangeSelection: false, // disable Shift-click range selection; default true
+  // enableSubRowSelection: false, // do not select a parent's subrows with it; default true
+  // isRowRangeSelectionEvent: event => Boolean(event.metaKey), // use Meta instead of Shift
+  debugTable: true,
+})
 
 useTanStackTableDevtools(table)
 </script>
@@ -165,16 +173,24 @@ useTanStackTableDevtools(table)
             />
           </td>
           <td :colSpan="20">
-            Page Rows {{ table.getRowModel().rows.length.toLocaleString() }}
+            Page Rows ({{ table.getRowModel().rows.length.toLocaleString() }})
           </td>
         </tr>
       </tfoot>
     </table>
+    <div>
+      {{ Object.keys(table.atoms.rowSelection.get()).length.toLocaleString() }}
+      of {{ table.getRowModel().rows.length.toLocaleString() }} Total Rows
+      Selected
+    </div>
     <div class="spacer-md" />
     <button @click="toggleRowSelection" class="demo-button">
       {{ enableRowSelection ? 'Disable' : 'Enable' }} Row Selection
     </button>
   </div>
+  <pre data-testid="table-state">{{
+    JSON.stringify(table.store.get(), null, 2)
+  }}</pre>
 </template>
 
 <style>

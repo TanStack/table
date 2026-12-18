@@ -9,11 +9,15 @@ Install your table adapter as a dependency using your preferred package manager:
 <!-- ::start:tabs variant="package-managers" -->
 
 react: @tanstack/react-table
+preact: @tanstack/preact-table
+octane: @tanstack/octane-table
 vue: @tanstack/vue-table
 solid: @tanstack/solid-table
 svelte: @tanstack/svelte-table
 angular: @tanstack/angular-table
+ember: @tanstack/ember-table
 lit: @tanstack/lit-table
+alpine: @tanstack/alpine-table
 
 <!-- ::end:tabs -->
 
@@ -21,30 +25,43 @@ lit: @tanstack/lit-table
 
 # React
 
-The `@tanstack/react-table` package works with React 16.8, React 17, React 18, and React 19.
+The `@tanstack/react-table` package works with React 18 or newer.
+
+# Preact
+
+The `@tanstack/preact-table` package works with Preact 10 or newer.
+
+# Octane
+
+The `@tanstack/octane-table` package works with Octane 0.1.21. It publishes authored TypeScript and TSRX, so your application must use Octane's compiler integration (for example, the Octane Vite plugin) to compile the package for its current target and mode.
 
 # Vue
 
-The `@tanstack/vue-table` package works with Vue 3.
+The `@tanstack/vue-table` package works with Vue 3.2 or newer.
 
 # Solid
 
-The `@tanstack/solid-table` package works with Solid-JS 1.
+The `@tanstack/solid-table` package works with Solid 1.3 or newer.
 
 # Svelte
 
-The `@tanstack/svelte-table` package works with Svelte 3 and Svelte 4.
-
-> [!NOTE]
-> There is not a built-in Svelte 5 adapter yet, but you can still use TanStack Table with Svelte 5 by installing the `@tanstack/table-core` package and using a custom adapter from the community. See this [PR](https://github.com/TanStack/table/pull/5403) for inspiration.
+The `@tanstack/svelte-table` package works with Svelte 5 (it is built on runes). For Svelte 3/4 support, use TanStack Table v8.
 
 # Angular
 
-The `@tanstack/angular-table` package works with Angular 17. The Angular adapter uses a new Angular Signal implementation.
+The `@tanstack/angular-table` package works with Angular 19 or newer. The Angular adapter is built on Angular Signals.
+
+# Ember
+
+The `@tanstack/ember-table` package is a v2 addon that works with Ember 5.8 or newer (Embroider or ember-auto-import v2). It is built on Glimmer's tracking system and supports `.gts`/`.gjs` template tag components and Glint.
 
 # Lit
 
-The `@tanstack/lit-table` package works with Lit 3.
+The `@tanstack/lit-table` package works with Lit 3 (3.1.3 or newer) and also requires `@lit/context` as a peer dependency.
+
+# Alpine
+
+The `@tanstack/alpine-table` package works with Alpine 3.
 
 <!-- ::end:framework -->
 

@@ -3,8 +3,6 @@ id: table_getExpandedRowModel
 title: table_getExpandedRowModel
 ---
 
-# Function: table\_getExpandedRowModel()
-
 ```ts
 function table_getExpandedRowModel<TFeatures, TData>(table): RowModel<TFeatures, TData>;
 ```
@@ -30,7 +28,7 @@ registered, this returns the pre-expanded row model unchanged.
 
 ### table
 
-[`Table_Internal`](../../index/type-aliases/Table_Internal.md)\<`TFeatures`, `TData`\>
+[`Table_Internal`](../../index/interfaces/Table_Internal.md)\<`TFeatures`, `TData`\>
 
 ## Returns
 

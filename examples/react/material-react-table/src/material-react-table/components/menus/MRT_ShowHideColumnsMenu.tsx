@@ -1,33 +1,32 @@
-import { useMemo, useState } from 'react'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Divider from '@mui/material/Divider'
 import Menu from '@mui/material/Menu'
+import { useMemo, useState } from 'react'
+import { useMRTContext } from '../../hooks/mrtTableHook'
 import { getDefaultColumnOrderIds } from '../../utils/displayColumn.utils'
 import { MRT_ShowHideColumnsMenuItems } from './MRT_ShowHideColumnsMenuItems'
+import type { MenuProps } from '@mui/material/Menu'
 import type {
   MRT_Column,
   MRT_ColumnVisibilityState,
   MRT_RowData,
-  MRT_TableInstance,
 } from '../../types'
-import type { MenuProps } from '@mui/material/Menu'
 
-export interface MRT_ShowHideColumnsMenuProps<
-  TData extends MRT_RowData,
-> extends Partial<MenuProps> {
+export interface MRT_ShowHideColumnsMenuProps extends Partial<MenuProps> {
   anchorEl: HTMLElement | null
   isSubMenu?: boolean
   setAnchorEl: (anchorEl: HTMLElement | null) => void
-  table: MRT_TableInstance<TData>
 }
 
-export const MRT_ShowHideColumnsMenu = <TData extends MRT_RowData>({
+export const MRT_ShowHideColumnsMenu = <
+  TData extends MRT_RowData = MRT_RowData,
+>({
   anchorEl,
   setAnchorEl,
-  table,
   ...rest
-}: MRT_ShowHideColumnsMenuProps<TData>) => {
+}: MRT_ShowHideColumnsMenuProps) => {
+  const table = useMRTContext<TData>()
   const {
     getAllColumns,
     getAllLeafColumns,
@@ -35,8 +34,8 @@ export const MRT_ShowHideColumnsMenu = <TData extends MRT_RowData>({
     getIsAllColumnsVisible,
     getIsSomeColumnsPinned,
     getIsSomeColumnsVisible,
-    getLeftLeafColumns,
-    getRightLeafColumns,
+    getStartLeafColumns,
+    getEndLeafColumns,
     state,
     initialState,
     options: {
@@ -67,11 +66,11 @@ export const MRT_ShowHideColumnsMenu = <TData extends MRT_RowData>({
       !columns.some((col) => col.columnDef.columnDefType === 'group')
     ) {
       return [
-        ...getLeftLeafColumns(),
+        ...getStartLeafColumns(),
         ...Array.from(new Set(columnOrder)).map((colId) =>
           getCenterLeafColumns().find((col) => col?.id === colId),
         ),
-        ...getRightLeafColumns(),
+        ...getEndLeafColumns(),
       ].filter(Boolean)
     }
     return columns
@@ -80,8 +79,8 @@ export const MRT_ShowHideColumnsMenu = <TData extends MRT_RowData>({
     columnPinning,
     getAllColumns(),
     getCenterLeafColumns(),
-    getLeftLeafColumns(),
-    getRightLeafColumns(),
+    getStartLeafColumns(),
+    getEndLeafColumns(),
   ]) as Array<MRT_Column<TData>>
 
   const isNestedColumns = allColumns.some(
@@ -138,7 +137,13 @@ export const MRT_ShowHideColumnsMenu = <TData extends MRT_RowData>({
           <Button
             onClick={() =>
               table.setColumnOrder(
-                getDefaultColumnOrderIds(table.options, true),
+                getDefaultColumnOrderIds(
+                  {
+                    ...table.options,
+                    state,
+                  },
+                  true,
+                ),
               )
             }
             disabled={!hasColumnOrderChanged}
@@ -172,7 +177,6 @@ export const MRT_ShowHideColumnsMenu = <TData extends MRT_RowData>({
           isNestedColumns={isNestedColumns}
           key={`${index}-${column.id}`}
           setHoveredColumn={setHoveredColumn}
-          table={table}
         />
       ))}
     </Menu>

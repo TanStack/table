@@ -3,13 +3,11 @@ id: sortFn_basic
 title: sortFn_basic
 ---
 
-# Variable: sortFn\_basic
-
 ```ts
-const sortFn_basic: SortFn<any, any>;
+const sortFn_basic: CreatedSortFn<any, any>;
 ```
 
-Defined in: [fns/sortFns.ts:121](https://github.com/TanStack/table/blob/main/packages/table-core/src/fns/sortFns.ts#L121)
+Defined in: [features/row-sorting/sortFns.ts:137](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-sorting/sortFns.ts#L137)
 
 Sorts rows with the built-in basic strategy.
 

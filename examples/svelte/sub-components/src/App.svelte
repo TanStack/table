@@ -12,9 +12,12 @@
   import type { Person } from './makeData'
   import './index.css'
 
-  const _features = tableFeatures({ rowExpandingFeature })
+  const features = tableFeatures({
+    rowExpandingFeature,
+    expandedRowModel: createExpandedRowModel(),
+  })
 
-  const columnHelper = createColumnHelper<typeof _features, Person>()
+  const columnHelper = createColumnHelper<typeof features, Person>()
 
   const columns = columnHelper.columns([
     columnHelper.display({
@@ -56,41 +59,36 @@
     }),
   ])
 
-  let data = $state(makeData(20))
-  const refreshData = () => { data = makeData(20) }
-  const stressTest = () => { data = makeData(1_000) }
+  let data = $state(makeData(10))
+  const refreshData = () => {
+    data = makeData(10)
+  }
+  const stressTest = () => {
+    data = makeData(1_000)
+  }
 
-  const table = createTable(
-    {
-      debugTable: true,
-      _features,
-      _rowModels: {
-        expandedRowModel: createExpandedRowModel(),
-      },
-      columns,
-      get data() {
-        return data
-      },
-      getRowCanExpand: () => true,
+  const table = createTable({
+    debugTable: true,
+    features,
+    columns,
+    get data() {
+      return data
     },
-    (state) => state,
-  )
+    getRowCanExpand: () => true,
+  })
 </script>
 
-{#snippet ExpanderButton(row: Row<typeof _features, Person>)}
+{#snippet ExpanderButton(row: Row<typeof features, Person>)}
   {#if row.getCanExpand()}
-    <button
-      onclick={row.getToggleExpandedHandler()}
-      style="cursor: pointer"
-    >
-      {row.getIsExpanded() ? 'v' : '>'}
+    <button onclick={row.getToggleExpandedHandler()} style="cursor: pointer">
+      {row.getIsExpanded() ? '👇' : '👉'}
     </button>
   {:else}
     *
   {/if}
 {/snippet}
 
-{#snippet SubComponent(row: Row<typeof _features, Person>)}
+{#snippet SubComponent(row: Row<typeof features, Person>)}
   <pre style="font-size: 10px">
     <code>{JSON.stringify(row.original, null, 2)}</code>
   </pre>
@@ -104,14 +102,13 @@
   <div class="spacer-sm"></div>
   <table>
     <thead>
-      {#each table.getHeaderGroups() as headerGroup (headerGroup.id)
-      }
+      {#each table.getHeaderGroups() as headerGroup (headerGroup.id)}
         <tr>
           {#each headerGroup.headers as header (header.id)}
             <th colSpan={header.colSpan}>
               {#if !header.isPlaceholder}
                 <div>
-                  <FlexRender header={header} />
+                  <FlexRender {header} />
                 </div>
               {/if}
             </th>
@@ -128,10 +125,10 @@
                 {@render ExpanderButton(row)}
               {:else if cell.column.id === 'firstName'}
                 <div style="padding-left: {row.depth * 2}rem">
-                  <FlexRender cell={cell} />
+                  <FlexRender {cell} />
                 </div>
               {:else}
-                <FlexRender cell={cell} />
+                <FlexRender {cell} />
               {/if}
             </td>
           {/each}
@@ -147,6 +144,5 @@
     </tbody>
   </table>
   <div class="spacer-sm"></div>
-  <div>{table.getRowModel().rows.length.toLocaleString()
-  } Rows</div>
+  <div>{table.getRowModel().rows.length.toLocaleString()} Rows</div>
 </div>

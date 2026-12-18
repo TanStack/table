@@ -1,31 +1,31 @@
-import { useState } from 'react'
 import Box from '@mui/material/Box'
 import Grow from '@mui/material/Grow'
 import IconButton from '@mui/material/IconButton'
 import Popover from '@mui/material/Popover'
 import Tooltip from '@mui/material/Tooltip'
+import { useState } from 'react'
+import { useMRTContext } from '../../hooks/mrtTableHook'
 import {
   getColumnFilterInfo,
   useDropdownOptions,
 } from '../../utils/column.utils'
 import { getValueAndLabel, parseFromValuesOrFunc } from '../../utils/utils'
 import { MRT_TableHeadCellFilterContainer } from './MRT_TableHeadCellFilterContainer'
-import type { MRT_Header, MRT_RowData, MRT_TableInstance } from '../../types'
 import type { IconButtonProps } from '@mui/material/IconButton'
 import type { MouseEvent } from 'react'
+import type { MRT_Header, MRT_RowData } from '../../types'
 
 export interface MRT_TableHeadCellFilterLabelProps<
   TData extends MRT_RowData,
 > extends IconButtonProps {
   header: MRT_Header<TData>
-  table: MRT_TableInstance<TData>
 }
 
 export const MRT_TableHeadCellFilterLabel = <TData extends MRT_RowData = {}>({
   header,
-  table,
   ...rest
 }: MRT_TableHeadCellFilterLabelProps<TData>) => {
+  const table = useMRTContext<TData>()
   const {
     options: {
       columnFilterDisplayMode,
@@ -168,7 +168,7 @@ export const MRT_TableHeadCellFilterLabel = <TData extends MRT_RowData = {}>({
           }}
         >
           <Box sx={{ p: '1rem' }}>
-            <MRT_TableHeadCellFilterContainer header={header} table={table} />
+            <MRT_TableHeadCellFilterContainer header={header} />
           </Box>
         </Popover>
       )}

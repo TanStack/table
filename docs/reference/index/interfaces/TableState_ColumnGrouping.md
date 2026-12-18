@@ -3,9 +3,7 @@ id: TableState_ColumnGrouping
 title: TableState_ColumnGrouping
 ---
 
-# Interface: TableState\_ColumnGrouping
-
-Defined in: [features/column-grouping/columnGroupingFeature.types.ts:17](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-grouping/columnGroupingFeature.types.ts#L17)
+Defined in: [features/column-grouping/columnGroupingFeature.types.ts:9](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-grouping/columnGroupingFeature.types.ts#L9)
 
 ## Properties
 
@@ -15,4 +13,4 @@ Defined in: [features/column-grouping/columnGroupingFeature.types.ts:17](https:/
 grouping: GroupingState;
 ```
 
-Defined in: [features/column-grouping/columnGroupingFeature.types.ts:18](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-grouping/columnGroupingFeature.types.ts#L18)
+Defined in: [features/column-grouping/columnGroupingFeature.types.ts:10](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-grouping/columnGroupingFeature.types.ts#L10)

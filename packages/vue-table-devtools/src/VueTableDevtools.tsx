@@ -1,5 +1,8 @@
 import { createVuePanel } from '@tanstack/devtools-utils/vue'
-import { TableDevtoolsCore } from '@tanstack/table-devtools'
+import {
+  TableDevtoolsCore,
+  resolveDevtoolsPanelProps,
+} from '@tanstack/table-devtools'
 import { defineComponent, h } from 'vue'
 import type { DevtoolsPanelProps } from '@tanstack/devtools-utils/vue'
 import type { DefineComponent } from 'vue'
@@ -12,10 +15,7 @@ class TableDevtoolsVueCore {
   constructor(_props: DevtoolsPanelProps) {}
 
   mount(el: HTMLElement, props?: DevtoolsPanelProps) {
-    void this.core.mount(el, {
-      theme: props?.theme ?? 'dark',
-      devtoolsOpen: props?.devtoolsOpen ?? false,
-    })
+    void this.core.mount(el, resolveDevtoolsPanelProps(props))
   }
 
   unmount() {
@@ -36,16 +36,14 @@ function createPanelWrapper(
     name,
     props: ['theme', 'devtoolsOpen'],
     setup(props: TableDevtoolsVueInit) {
-      const devtoolsProps = {
-        theme: props.theme ?? 'dark',
-        devtoolsOpen: props.devtoolsOpen ?? false,
-      }
-
-      return () =>
-        h(Component, {
-          props,
-          devtoolsProps,
+      return () => {
+        const panelProps = resolveDevtoolsPanelProps(props)
+        return h(Component, {
+          key: `${panelProps.theme}:${panelProps.devtoolsOpen}`,
+          props: panelProps,
+          devtoolsProps: panelProps,
         })
+      }
     },
   }) as DefineComponent<TableDevtoolsVueInit, {}, unknown>
 }

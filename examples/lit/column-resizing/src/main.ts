@@ -1,7 +1,3 @@
-import { customElement, state } from 'lit/decorators.js'
-import { LitElement, html } from 'lit'
-import { repeat } from 'lit/directives/repeat.js'
-import { styleMap } from 'lit/directives/style-map.js'
 import {
   FlexRender,
   TableController,
@@ -9,6 +5,10 @@ import {
   columnSizingFeature,
   tableFeatures,
 } from '@tanstack/lit-table'
+import { LitElement, html } from 'lit'
+import { customElement, state } from 'lit/decorators.js'
+import { repeat } from 'lit/directives/repeat.js'
+import { styleMap } from 'lit/directives/style-map.js'
 import { makeData } from './makeData'
 import type {
   ColumnDef,
@@ -17,12 +17,12 @@ import type {
 } from '@tanstack/lit-table'
 import type { Person } from './makeData'
 
-const _features = tableFeatures({
+const features = tableFeatures({
   columnResizingFeature,
   columnSizingFeature,
 })
 
-const columns: Array<ColumnDef<typeof _features, Person>> = [
+const columns: Array<ColumnDef<typeof features, Person>> = [
   {
     header: 'Name',
     footer: (props) => props.column.id,
@@ -76,7 +76,7 @@ const columns: Array<ColumnDef<typeof _features, Person>> = [
 
 @customElement('lit-table-example')
 class LitTableExample extends LitElement {
-  private tableController = new TableController<typeof _features, Person>(this)
+  private tableController = new TableController<typeof features, Person>(this)
 
   @state()
   private _data: Array<Person> = makeData(10)
@@ -90,12 +90,16 @@ class LitTableExample extends LitElement {
   protected render() {
     const table = this.tableController.table(
       {
-        _features,
-        _rowModels: {},
+        features,
         columns,
         data: this._data,
         columnResizeMode: this.columnResizeMode,
         columnResizeDirection: this.columnResizeDirection,
+        // initialState: { columnSizing: { firstName: 200 } }, // set column sizes on first render
+        // atoms: { columnResizing: columnResizingAtom }, // preferred: own transient resize state with an external atom
+        // state: { columnResizing }, // classic controlled state; pair with onColumnResizingChange
+        // onColumnResizingChange: setColumnResizing,
+        // enableColumnResizing: false, // disable resizing for every column; default true
         debugTable: true,
         debugHeaders: true,
         debugColumns: true,
@@ -182,17 +186,20 @@ class LitTableExample extends LitElement {
                               width: `${header.getSize()}px`,
                             })}"
                           >
-                            ${header.isPlaceholder
-                              ? null
-                              : FlexRender({ header })}
+                            ${
+                              header.isPlaceholder
+                                ? null
+                                : FlexRender({ header })
+                            }
                             <div
                               @dblclick="${() => header.column.resetSize()}"
                               @mousedown="${header.getResizeHandler()}"
                               @touchstart="${header.getResizeHandler()}"
-                              class="resizer ${this
-                                .columnResizeDirection} ${header.column.getIsResizing()
-                                ? 'isResizing'
-                                : ''}"
+                              class="resizer ${this.columnResizeDirection} ${
+                                header.column.getIsResizing()
+                                  ? 'isResizing'
+                                  : ''
+                              }"
                               style="${styleMap({
                                 transform: resizerTransform(header),
                               })}"
@@ -252,17 +259,20 @@ class LitTableExample extends LitElement {
                               width: `${header.getSize()}px`,
                             })}"
                           >
-                            ${header.isPlaceholder
-                              ? null
-                              : FlexRender({ header })}
+                            ${
+                              header.isPlaceholder
+                                ? null
+                                : FlexRender({ header })
+                            }
                             <div
                               @dblclick="${() => header.column.resetSize()}"
                               @mousedown="${header.getResizeHandler()}"
                               @touchstart="${header.getResizeHandler()}"
-                              class="resizer ${this
-                                .columnResizeDirection} ${header.column.getIsResizing()
-                                ? 'isResizing'
-                                : ''}"
+                              class="resizer ${this.columnResizeDirection} ${
+                                header.column.getIsResizing()
+                                  ? 'isResizing'
+                                  : ''
+                              }"
                               style="${styleMap({
                                 transform: resizerTransform(header),
                               })}"
@@ -328,17 +338,20 @@ class LitTableExample extends LitElement {
                               width: `${header.getSize()}px`,
                             })}"
                           >
-                            ${header.isPlaceholder
-                              ? null
-                              : FlexRender({ header })}
+                            ${
+                              header.isPlaceholder
+                                ? null
+                                : FlexRender({ header })
+                            }
                             <div
                               @dblclick="${() => header.column.resetSize()}"
                               @mousedown="${header.getResizeHandler()}"
                               @touchstart="${header.getResizeHandler()}"
-                              class="resizer ${this
-                                .columnResizeDirection} ${header.column.getIsResizing()
-                                ? 'isResizing'
-                                : ''}"
+                              class="resizer ${this.columnResizeDirection} ${
+                                header.column.getIsResizing()
+                                  ? 'isResizing'
+                                  : ''
+                              }"
                               style="${styleMap({
                                 transform: resizerTransform(header),
                               })}"
@@ -383,7 +396,8 @@ class LitTableExample extends LitElement {
           </div>
         </div>
         <div class="spacer-md"></div>
-        <pre>${JSON.stringify(table.state, null, 2)}</pre>
+        <pre data-testid="table-state">
+${JSON.stringify(table.state, null, 2)}</pre>
       </div>
       <style>
         * {

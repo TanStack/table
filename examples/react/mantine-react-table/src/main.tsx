@@ -1,8 +1,3 @@
-import * as React from 'react'
-import ReactDOM from 'react-dom/client'
-
-import '@mantine/core/styles.css'
-
 import {
   Badge,
   Box,
@@ -13,13 +8,15 @@ import {
   Text,
   Title,
 } from '@mantine/core'
-
+import * as React from 'react'
+import '@mantine/core/styles.css'
+import ReactDOM from 'react-dom/client'
+import { makeData } from './makeData'
 import {
   MantineReactTable,
   createMRTColumnHelper,
   useMantineReactTable,
 } from './mantine-react-table'
-import { makeData } from './makeData'
 import type { Person } from './makeData'
 import './index.css'
 
@@ -71,17 +68,21 @@ const columns = columnHelper.columns([
         currency: 'USD',
         maximumFractionDigits: 0,
       }),
-    aggregationFn: 'mean',
-    AggregatedCell: ({ cell }) => (
-      <Box component="span" fs="italic">
-        Avg:{' '}
-        {cell.getValue<number>().toLocaleString('en-US', {
+    aggregationFn: ['mean', 'min'],
+    AggregatedCell: ({ cell }) => {
+      const value = cell.getValue<{ mean: number; min: number }>()
+      const format = (amount: number) =>
+        amount.toLocaleString('en-US', {
           style: 'currency',
           currency: 'USD',
           maximumFractionDigits: 0,
-        })}
-      </Box>
-    ),
+        })
+      return (
+        <Box component="span" fs="italic">
+          Avg: {format(value.mean)} · Min: {format(value.min)}
+        </Box>
+      )
+    },
   }),
   columnHelper.accessor('status', {
     header: 'Status',

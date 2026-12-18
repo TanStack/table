@@ -3,13 +3,11 @@ id: FlexRender
 title: FlexRender
 ---
 
-# Variable: FlexRender
-
 ```ts
 const FlexRender: DefineComponent<{
-  cell?: any;
-  footer?: any;
-  header?: any;
+  cell?: FlexRenderCell;
+  footer?: FlexRenderHeader;
+  header?: FlexRenderHeader;
   props?: any;
   render?: any;
 }, () => any, {
@@ -17,16 +15,16 @@ const FlexRender: DefineComponent<{
 }, {
 }, ComponentOptionsMixin, ComponentOptionsMixin, {
 }, string, PublicProps, ToResolvedProps<{
-  cell?: any;
-  footer?: any;
-  header?: any;
+  cell?: FlexRenderCell;
+  footer?: FlexRenderHeader;
+  header?: FlexRenderHeader;
   props?: any;
   render?: any;
 }, {
 }>, {
-  cell: any;
-  footer: any;
-  header: any;
+  cell: FlexRenderCell;
+  footer: FlexRenderHeader;
+  header: FlexRenderHeader;
   props: any;
   render: any;
 }, {
@@ -36,7 +34,7 @@ const FlexRender: DefineComponent<{
 }, any>;
 ```
 
-Defined in: [packages/vue-table/src/FlexRender.ts:52](https://github.com/TanStack/table/blob/main/packages/vue-table/src/FlexRender.ts#L52)
+Defined in: [FlexRender.ts:75](https://github.com/TanStack/table/blob/main/packages/vue-table/src/FlexRender.ts#L75)
 
 Simplified component for rendering headers, cells, or footers.
 

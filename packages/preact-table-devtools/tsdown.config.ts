@@ -1,5 +1,5 @@
-import { defineConfig } from 'tsdown'
 import preact from '@preact/preset-vite'
+import { defineConfig } from 'tsdown'
 
 export default defineConfig({
   plugins: [preact({ prefreshEnabled: false })],
@@ -7,7 +7,7 @@ export default defineConfig({
   format: ['esm'],
   unbundle: true,
   dts: true,
-  sourcemap: true,
+  sourcemap: false,
   clean: true,
   minify: false,
   fixedExtension: false,

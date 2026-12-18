@@ -1,6 +1,7 @@
+import { createTheme } from '@tanstack/devtools-ui'
 import * as goober from 'goober'
-import { createEffect, createSignal } from 'solid-js'
-import { useTheme } from '@tanstack/devtools-ui'
+import { createMemo } from 'solid-js'
+import { resolveDevtoolsTheme } from '../panelProps'
 import { tokens } from './tokens'
 
 const stylesFactory = (theme: 'light' | 'dark') => {
@@ -238,6 +239,9 @@ const stylesFactory = (theme: 'light' | 'dark') => {
       color: ${t(colors.gray[700], colors.gray[200])};
     `,
     rowModelFnItem: css`
+      display: flex;
+      align-items: baseline;
+      gap: ${size[2]};
       padding: ${size[1]} 0 ${size[1]} ${size[4]};
       font-size: ${font.size.sm};
       font-family: ${font.family.mono};
@@ -397,12 +401,22 @@ const stylesFactory = (theme: 'light' | 'dark') => {
 }
 
 export function useStyles() {
-  const { theme } = useTheme()
-  const [styles, setStyles] = createSignal(stylesFactory(theme()))
+  const { theme } = createTheme()
+  const styles = createMemo(() => getStyles(resolveDevtoolsTheme(theme())))
+  return styles
+}
 
-  createEffect(() => {
-    setStyles(stylesFactory(theme()))
-  })
+export type TableDevtoolsStyles = ReturnType<typeof stylesFactory>
 
+const stylesByTheme = new Map<'light' | 'dark', TableDevtoolsStyles>()
+
+function getStyles(theme: 'light' | 'dark'): TableDevtoolsStyles {
+  const cached = stylesByTheme.get(theme)
+  if (cached) {
+    return cached
+  }
+
+  const styles = stylesFactory(theme)
+  stylesByTheme.set(theme, styles)
   return styles
 }

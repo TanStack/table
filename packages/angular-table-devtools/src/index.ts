@@ -1,20 +1,24 @@
 import { isDevMode } from '@angular/core'
-import * as plugin from './plugin'
+import { seedDevtoolsFontStyle } from '@tanstack/table-devtools'
 import * as Devtools from './TableDevtools'
 import * as inject from './injectTanStackTableDevtools'
+import * as plugin from './plugin'
 
-export const TableDevtoolsPanel = isDevMode()
-  ? Devtools.TableDevtoolsPanel
-  : Devtools.TableDevtoolsPanelNoOp
+if (typeof document !== 'undefined' && isDevMode()) {
+  seedDevtoolsFontStyle()
+}
 
-export const tableDevtoolsPlugin = isDevMode()
-  ? plugin.tableDevtoolsPlugin
-  : plugin.tableDevtoolsNoOpPlugin
+export const TableDevtoolsPanel: typeof Devtools.TableDevtoolsPanel =
+  isDevMode() ? Devtools.TableDevtoolsPanel : Devtools.TableDevtoolsPanelNoOp
+
+export const tableDevtoolsPlugin: typeof plugin.tableDevtoolsPlugin =
+  isDevMode() ? plugin.tableDevtoolsPlugin : plugin.tableDevtoolsNoOpPlugin
 
 export type { TableDevtoolsAngularInit } from './TableDevtools'
 
 export type { InjectTanStackTableDevtoolsOptions } from './injectTanStackTableDevtools'
 
-export const injectTanStackTableDevtools = isDevMode()
-  ? inject.injectTanStackTableDevtools
-  : inject.injectTanStackTableDevtoolsNoOp
+export const injectTanStackTableDevtools: typeof inject.injectTanStackTableDevtools =
+  isDevMode()
+    ? inject.injectTanStackTableDevtools
+    : inject.injectTanStackTableDevtoolsNoOp

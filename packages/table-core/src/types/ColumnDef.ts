@@ -1,7 +1,7 @@
-import type { CellData, RowData, UnionToIntersection } from './type-utils'
-import type { ExtractFeatureTypes, TableFeatures } from './TableFeatures'
 import type { CellContext } from '../core/cells/coreCellsFeature.types'
 import type { HeaderContext } from '../core/headers/coreHeadersFeature.types'
+import type { ColumnDef_CellSelection } from '../features/cell-selection/cellSelectionFeature.types'
+import type { ColumnDef_CellSpanning } from '../features/cell-spanning/cellSpanningFeature.types'
 import type { ColumnDef_ColumnFiltering } from '../features/column-filtering/columnFilteringFeature.types'
 import type { ColumnDef_ColumnGrouping } from '../features/column-grouping/columnGroupingFeature.types'
 import type { ColumnDef_ColumnPinning } from '../features/column-pinning/columnPinningFeature.types'
@@ -9,23 +9,40 @@ import type { ColumnDef_ColumnResizing } from '../features/column-resizing/colum
 import type { ColumnDef_ColumnSizing } from '../features/column-sizing/columnSizingFeature.types'
 import type { ColumnDef_ColumnVisibility } from '../features/column-visibility/columnVisibilityFeature.types'
 import type { ColumnDef_GlobalFiltering } from '../features/global-filtering/globalFilteringFeature.types'
+import type { ColumnDef_RowAggregation } from '../features/row-aggregation/rowAggregationFeature.types'
 import type { ColumnDef_RowSorting } from '../features/row-sorting/rowSortingFeature.types'
+import type {
+  ExtractFeatureMapTypes,
+  IsAny,
+  TableFeatures,
+} from './TableFeatures'
+import type { CellData, RowData, UnionToIntersection } from './type-utils'
+
+// @ts-expect-error Phantom type params: unused in this empty base declaration, but required with these exact names so user `declare module` augmentations merge correctly.
+export interface ColumnMeta<
+  in out TFeatures extends TableFeatures,
+  in out TData extends RowData,
+  TValue extends CellData = CellData,
+> {}
 
 /**
- * Use this interface as a target for declaration merging to add your own plugin properties.
- * Note: This will affect the types of all tables in your project.
+ * Resolves the type of `columnDef.meta` for a feature set.
+ *
+ * When the features object declares a `columnMeta` type-only slot
+ * (`tableFeatures({ ..., columnMeta: {} as MyColumnMeta })`), that type wins.
+ * Otherwise this falls back to the global declaration-merged `ColumnMeta`
+ * interface.
  */
-export interface ColumnDef_Plugins<
+export type ExtractColumnMeta<
   TFeatures extends TableFeatures,
   TData extends RowData,
   TValue extends CellData = CellData,
-> {}
-
-export interface ColumnMeta<
-  TFeatures extends TableFeatures,
-  TData extends RowData,
-  TValue extends CellData = CellData,
-> {}
+> =
+  IsAny<TFeatures> extends true
+    ? ColumnMeta<TFeatures, TData, TValue>
+    : TFeatures extends { columnMeta: infer TMeta extends object }
+      ? TMeta
+      : ColumnMeta<TFeatures, TData, TValue>
 
 /**
  * Reads a cell value from an original row object.
@@ -66,8 +83,8 @@ export interface StringHeaderIdentifier {
 }
 
 export interface IdIdentifier<
-  TFeatures extends TableFeatures,
-  TData extends RowData,
+  in out TFeatures extends TableFeatures,
+  in out TData extends RowData,
   TValue extends CellData = CellData,
 > {
   /**
@@ -95,7 +112,7 @@ interface ColumnDefBase_Core<
    *
    * When omitted, the normal accessor value is wrapped in a single-item array.
    */
-  getUniqueValues?: AccessorFn<TData, Array<unknown>>
+  getUniqueValues?: AccessorFn<TData, ReadonlyArray<unknown>>
   /**
    * Footer template rendered with header context.
    */
@@ -106,8 +123,29 @@ interface ColumnDefBase_Core<
   cell?: ColumnDefTemplate<CellContext<TFeatures, TData, TValue>>
   /**
    * User-defined metadata available on the resolved column definition.
+   *
+   * Declare its type per-table via the `columnMeta` type-only slot on the
+   * `features` option, or globally via declaration merging on `ColumnMeta`.
    */
-  meta?: ColumnMeta<TFeatures, TData, TValue>
+  meta?: ExtractColumnMeta<TFeatures, TData, TValue>
+}
+
+export interface ColumnDef_FeatureMap<
+  in out TFeatures extends TableFeatures,
+  in out TData extends RowData,
+  TValue extends CellData,
+> {
+  cellSelectionFeature: ColumnDef_CellSelection
+  cellSpanningFeature: ColumnDef_CellSpanning<TFeatures, TData, TValue>
+  columnFilteringFeature: ColumnDef_ColumnFiltering<TFeatures, TData>
+  columnGroupingFeature: ColumnDef_ColumnGrouping<TFeatures, TData>
+  columnPinningFeature: ColumnDef_ColumnPinning
+  columnResizingFeature: ColumnDef_ColumnResizing
+  columnSizingFeature: ColumnDef_ColumnSizing
+  columnVisibilityFeature: ColumnDef_ColumnVisibility
+  globalFilteringFeature: ColumnDef_GlobalFiltering
+  rowAggregationFeature: ColumnDef_RowAggregation<TFeatures, TData, TValue>
+  rowSortingFeature: ColumnDef_RowSorting<TFeatures, TData>
 }
 
 export type ColumnDefBase<
@@ -115,42 +153,10 @@ export type ColumnDefBase<
   TData extends RowData,
   TValue extends CellData = CellData,
 > = ColumnDefBase_Core<TFeatures, TData, TValue> &
-  UnionToIntersection<
-    | ('columnVisibilityFeature' extends keyof TFeatures
-        ? ColumnDef_ColumnVisibility
-        : never)
-    | ('columnPinningFeature' extends keyof TFeatures
-        ? ColumnDef_ColumnPinning
-        : never)
-    | ('columnFilteringFeature' extends keyof TFeatures
-        ? ColumnDef_ColumnFiltering<TFeatures, TData>
-        : never)
-    | ('globalFilteringFeature' extends keyof TFeatures
-        ? ColumnDef_GlobalFiltering
-        : never)
-    | ('rowSortingFeature' extends keyof TFeatures
-        ? ColumnDef_RowSorting<TFeatures, TData>
-        : never)
-    | ('columnGroupingFeature' extends keyof TFeatures
-        ? ColumnDef_ColumnGrouping<TFeatures, TData, TValue>
-        : never)
-    | ('columnSizingFeature' extends keyof TFeatures
-        ? ColumnDef_ColumnSizing
-        : never)
-    | ('columnResizingFeature' extends keyof TFeatures
-        ? ColumnDef_ColumnResizing
-        : never)
-  > &
-  ExtractFeatureTypes<'ColumnDef', TFeatures> &
-  ColumnDef_Plugins<TFeatures, TData, TValue>
-
-// export type ColumnDefBase<
-//   TFeatures extends TableFeatures,
-//   TData extends RowData,
-//   TValue extends CellData = CellData,
-// > = ColumnDefBase_Core<TFeatures, TData, TValue> &
-//   ExtractFeatureTypes<'ColumnDef', TFeatures> &
-//   ColumnDef_Plugins<TFeatures, TData, TValue>
+  ExtractFeatureMapTypes<
+    TFeatures,
+    ColumnDef_FeatureMap<TFeatures, TData, TValue>
+  >
 
 export type ColumnDefBase_All<
   TFeatures extends TableFeatures,
@@ -158,12 +164,15 @@ export type ColumnDefBase_All<
   TValue extends CellData = CellData,
 > = ColumnDefBase_Core<TFeatures, TData, TValue> &
   Partial<
-    ColumnDef_ColumnVisibility &
+    ColumnDef_RowAggregation<TFeatures, TData, TValue> &
+      ColumnDef_CellSelection &
+      ColumnDef_CellSpanning<TFeatures, TData, TValue> &
+      ColumnDef_ColumnVisibility &
       ColumnDef_ColumnPinning &
       ColumnDef_ColumnFiltering<TFeatures, TData> &
       ColumnDef_GlobalFiltering &
       ColumnDef_RowSorting<TFeatures, TData> &
-      ColumnDef_ColumnGrouping<TFeatures, TData, TValue> &
+      ColumnDef_ColumnGrouping<TFeatures, TData> &
       ColumnDef_ColumnSizing &
       ColumnDef_ColumnResizing
   >
@@ -251,5 +260,5 @@ export type ColumnDefResolved<
   TData extends RowData,
   TValue extends CellData = CellData,
 > = Partial<UnionToIntersection<ColumnDef<TFeatures, TData, TValue>>> & {
-  accessorKey?: string
+  accessorKey?: (string & {}) | keyof TData
 }

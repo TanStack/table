@@ -1,9 +1,4 @@
 <script lang="ts">
-  import type {
-    ColumnDef,
-    ColumnVisibilityState,
-    Updater,
-  } from '@tanstack/svelte-table'
   import {
     columnVisibilityFeature,
     FlexRender,
@@ -12,13 +7,22 @@
     tableFeatures,
   } from '@tanstack/svelte-table'
   import { makeData, type Person } from './makeData'
+  import type {
+    ColumnDef,
+    ColumnVisibilityState,
+    Updater,
+  } from '@tanstack/svelte-table'
   import './index.css'
 
   let data = $state(makeData(1_000))
-  const refreshData = () => { data = makeData(1_000) }
-  const stressTest = () => { data = makeData(500_000) }
+  const refreshData = () => {
+    data = makeData(1_000)
+  }
+  const stressTest = () => {
+    data = makeData(1_000_000)
+  }
 
-  const columns: ColumnDef<typeof _features, Person>[] = [
+  const columns: ColumnDef<typeof features, Person>[] = [
     {
       header: 'Name',
       footer: (props) => props.column.id,
@@ -70,7 +74,7 @@
     },
   ]
 
-  const _features = tableFeatures({ columnVisibilityFeature })
+  const features = tableFeatures({ columnVisibilityFeature })
 
   let columnVisibility = $state<ColumnVisibilityState>({})
 
@@ -81,8 +85,7 @@
   }
 
   const table = createTable({
-    _features,
-    _rowModels: {},
+    features,
     get data() {
       return data
     },
@@ -93,6 +96,9 @@
       },
     },
     onColumnVisibilityChange: setColumnVisibility,
+    // initialState: { columnVisibility: { visits: false } }, // hide columns on first render
+    // atoms: { columnVisibility: columnVisibilityAtom }, // preferred: own visibility state with an external atom
+    // enableHiding: false, // prevent every column from being hidden; default true
     debugTable: true,
   })
 </script>
@@ -100,7 +106,7 @@
 <div class="demo-root">
   <div>
     <button onclick={() => refreshData()}>Regenerate Data</button>
-    <button onclick={() => stressTest()}>Stress Test (500k rows)</button>
+    <button onclick={() => stressTest()}>Stress Test (1M rows)</button>
   </div>
   <div class="column-toggle-panel">
     <div class="column-toggle-panel-header">
@@ -131,13 +137,12 @@
   <div class="spacer-md"></div>
   <table>
     <thead>
-      {#each table.getHeaderGroups() as headerGroup (headerGroup.id)
-      }
+      {#each table.getHeaderGroups() as headerGroup (headerGroup.id)}
         <tr>
           {#each headerGroup.headers as header (header.id)}
             <th colSpan={header.colSpan}>
               {#if !header.isPlaceholder}
-                <FlexRender header={header} />
+                <FlexRender {header} />
               {/if}
             </th>
           {/each}
@@ -149,7 +154,7 @@
         <tr>
           {#each row.getVisibleCells() as cell (cell.id)}
             <td>
-              <FlexRender cell={cell} />
+              <FlexRender {cell} />
             </td>
           {/each}
         </tr>
@@ -170,6 +175,9 @@
     </tfoot>
   </table>
   <div class="spacer-md"></div>
-  <pre>{JSON.stringify(table.state, null, 2)
-  }</pre>
+  <pre data-testid="table-state">{JSON.stringify(
+      table.store.get(),
+      null,
+      2,
+    )}</pre>
 </div>

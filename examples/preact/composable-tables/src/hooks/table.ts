@@ -11,20 +11,15 @@ import {
   createPaginatedRowModel,
   createSortedRowModel,
   createTableHook,
-  filterFns,
+  filterFn_inNumberRange,
+  filterFn_includesString,
   rowPaginationFeature,
+  rowSelectionFeature,
   rowSortingFeature,
-  sortFns,
+  sortFn_alphanumeric,
+  sortFn_text,
   tableFeatures,
 } from '@tanstack/preact-table'
-
-// Import table-level components
-import {
-  PaginationControls,
-  RowCount,
-  TableToolbar,
-} from '../components/table-components'
-
 // Import cell-level components
 import {
   CategoryCell,
@@ -32,10 +27,10 @@ import {
   PriceCell,
   ProgressCell,
   RowActionsCell,
+  SelectCell,
   StatusCell,
   TextCell,
 } from '../components/cell-components'
-
 // Import header/footer-level components (both use useHeaderContext)
 import {
   ColumnFilter,
@@ -43,6 +38,12 @@ import {
   FooterSum,
   SortIndicator,
 } from '../components/header-components'
+// Import table-level components
+import {
+  PaginationControls,
+  RowCount,
+  TableToolbar,
+} from '../components/table-components'
 
 /**
  * Create the custom table hook with all pre-bound components.
@@ -61,18 +62,23 @@ export const {
   useHeaderContext,
 } = createTableHook({
   // Features are set once here and shared across all tables
-  _features: tableFeatures({
+  features: tableFeatures({
     columnFilteringFeature,
     rowPaginationFeature,
+    rowSelectionFeature,
     rowSortingFeature,
-  }),
-
-  // Row models are set once here
-  _rowModels: {
-    sortedRowModel: createSortedRowModel(sortFns),
-    filteredRowModel: createFilteredRowModel(filterFns),
+    sortedRowModel: createSortedRowModel(),
+    filteredRowModel: createFilteredRowModel(),
     paginatedRowModel: createPaginatedRowModel(),
-  },
+    sortFns: {
+      alphanumeric: sortFn_alphanumeric,
+      text: sortFn_text,
+    },
+    filterFns: {
+      includesString: filterFn_includesString,
+      inNumberRange: filterFn_inNumberRange,
+    },
+  }),
 
   // set any default table options here too
   getRowId: (row) => row.id,
@@ -86,6 +92,7 @@ export const {
 
   // Register cell-level components (accessible via cell.ComponentName in AppCell)
   cellComponents: {
+    SelectCell,
     TextCell,
     NumberCell,
     StatusCell,

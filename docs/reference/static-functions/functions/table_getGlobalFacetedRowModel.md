@@ -3,13 +3,11 @@ id: table_getGlobalFacetedRowModel
 title: table_getGlobalFacetedRowModel
 ---
 
-# Function: table\_getGlobalFacetedRowModel()
-
 ```ts
 function table_getGlobalFacetedRowModel<TFeatures, TData>(table): RowModel<TFeatures, TData>;
 ```
 
-Defined in: [features/column-faceting/columnFacetingFeature.utils.ts:116](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-faceting/columnFacetingFeature.utils.ts#L116)
+Defined in: [features/column-faceting/columnFacetingFeature.utils.ts:151](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-faceting/columnFacetingFeature.utils.ts#L151)
 
 Computes the row model used to derive global facet values.
 
@@ -31,7 +29,7 @@ returned.
 
 ### table
 
-[`Table_Internal`](../../index/type-aliases/Table_Internal.md)\<`TFeatures`, `TData`\>
+[`Table_Internal`](../../index/interfaces/Table_Internal.md)\<`TFeatures`, `TData`\>
 
 ## Returns
 

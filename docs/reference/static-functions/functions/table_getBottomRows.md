@@ -3,13 +3,11 @@ id: table_getBottomRows
 title: table_getBottomRows
 ---
 
-# Function: table\_getBottomRows()
-
 ```ts
 function table_getBottomRows<TFeatures, TData>(table): Row<TFeatures, TData>[];
 ```
 
-Defined in: [features/row-pinning/rowPinningFeature.utils.ts:170](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-pinning/rowPinningFeature.utils.ts#L170)
+Defined in: [features/row-pinning/rowPinningFeature.utils.ts:171](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-pinning/rowPinningFeature.utils.ts#L171)
 
 Resolves the visible rows pinned to the bottom region.
 
@@ -30,7 +28,7 @@ The result follows `state.rowPinning.bottom` order and marks each row with
 
 ### table
 
-[`Table_Internal`](../../index/type-aliases/Table_Internal.md)\<`TFeatures`, `TData`\>
+[`Table_Internal`](../../index/interfaces/Table_Internal.md)\<`TFeatures`, `TData`\>
 
 ## Returns
 

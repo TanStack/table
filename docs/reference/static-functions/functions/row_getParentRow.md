@@ -3,20 +3,18 @@ id: row_getParentRow
 title: row_getParentRow
 ---
 
-# Function: row\_getParentRow()
-
 ```ts
-function row_getParentRow<TFeatures, TData>(row): 
+function row_getParentRow<TFeatures, TData>(row):
   | Row<TFeatures, TData>
   | undefined;
 ```
 
-Defined in: [core/rows/coreRowsFeature.utils.ts:123](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/rows/coreRowsFeature.utils.ts#L123)
+Defined in: [core/rows/coreRowsFeature.utils.ts:184](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/rows/coreRowsFeature.utils.ts#L184)
 
 Looks up this row's direct parent, if it has one.
 
-Parent lookup searches the pre-pagination row model so parent relationships
-are available even when the parent is not on the current page.
+Parent lookup prefers the core row model for structural parents, then falls
+back to the pre-pagination row model for generated parent rows.
 
 ## Type Parameters
 

@@ -1,5 +1,11 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core'
 import { NgComponentOutlet } from '@angular/common'
+import {
+  ChangeDetectionStrategy,
+  Component,
+  Injector,
+  inject,
+  signal,
+} from '@angular/core'
 import {
   FlexRender,
   TanStackTable,
@@ -27,14 +33,16 @@ export const personColumnHelper = createAppColumnHelper<Person>()
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UsersTable {
-  constructor() {
-    injectTanStackTableDevtools(() => ({
-      table: this.table,
-    }))
-  }
+  private readonly injector = inject(Injector)
+
   readonly data = signal(makeData(1_000))
 
   readonly columns = personColumnHelper.columns([
+    personColumnHelper.display({
+      id: 'select',
+      header: ({ header }) => flexRenderComponent(header.SelectHeader),
+      cell: ({ cell }) => flexRenderComponent(cell.SelectCell),
+    }),
     personColumnHelper.accessor('firstName', {
       header: 'First Name',
       footer: ({ header }) => flexRenderComponent(header.FooterColumnId),
@@ -77,13 +85,25 @@ export class UsersTable {
     columns: this.columns,
     data: this.data(),
     debugTable: true,
+    enableRowSelection: true,
     // more table options
   }))
+
+  ngOnInit() {
+    this.registerTableDevtools()
+  }
+
+  private registerTableDevtools() {
+    injectTanStackTableDevtools(() => ({
+      table: this.table,
+      injector: this.injector,
+    }))
+  }
 
   onRefresh = () => {
     this.data.set([...makeData(1_000)])
   }
 
   refreshData = () => this.data.set(makeData(1_000))
-  stressTest = () => this.data.set(makeData(200_000))
+  stressTest = () => this.data.set(makeData(1_000_000))
 }

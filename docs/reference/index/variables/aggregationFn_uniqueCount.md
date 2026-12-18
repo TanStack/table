@@ -3,14 +3,10 @@ id: aggregationFn_uniqueCount
 title: aggregationFn_uniqueCount
 ---
 
-# Variable: aggregationFn\_uniqueCount
-
 ```ts
-const aggregationFn_uniqueCount: AggregationFn<any, any>;
+const aggregationFn_uniqueCount: AggregationFnDef<any, any, unknown, number>;
 ```
 
-Defined in: [fns/aggregationFns.ts:215](https://github.com/TanStack/table/blob/main/packages/table-core/src/fns/aggregationFns.ts#L215)
+Defined in: [features/row-aggregation/aggregationFns.ts:321](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-aggregation/aggregationFns.ts#L321)
 
-Counts unique leaf-row values for a grouped column.
-
-Values are compared with JavaScript `Set` semantics.
+Counts distinct row values using JavaScript `Set` semantics.

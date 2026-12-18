@@ -1,18 +1,18 @@
-import React from 'react'
-import ReactDOM from 'react-dom/client'
 import {
   columnVisibilityFeature,
   createColumnHelper,
   tableFeatures,
   useTable,
 } from '@tanstack/react-table'
+import React from 'react'
+import ReactDOM from 'react-dom/client'
 import { makeData } from './makeData'
 import type { Person } from './makeData'
 import './index.css'
 
-const _features = tableFeatures({ columnVisibilityFeature })
+const features = tableFeatures({ columnVisibilityFeature })
 
-const columnHelper = createColumnHelper<typeof _features, Person>()
+const columnHelper = createColumnHelper<typeof features, Person>()
 
 const columns = columnHelper.columns([
   columnHelper.group({
@@ -20,6 +20,7 @@ const columns = columnHelper.columns([
     footer: (props) => props.column.id,
     columns: columnHelper.columns([
       columnHelper.accessor('firstName', {
+        // enableHiding: false, // keep this column visible
         cell: (info) => info.getValue(),
         footer: (props) => props.column.id,
       }),
@@ -64,14 +65,17 @@ function App() {
   const [data, setData] = React.useState(() => makeData(20))
   const refreshData = () => setData(makeData(20))
   const stressTest = () => setData(makeData(1_000))
-  const rerender = React.useReducer(() => ({}), {})[1]
 
   const table = useTable(
     {
-      _features,
-      _rowModels: {},
+      features,
       columns,
       data,
+      // initialState: { columnVisibility: { visits: false } }, // hide columns on first render
+      // atoms: { columnVisibility: columnVisibilityAtom }, // preferred: own visibility state with an external atom
+      // state: { columnVisibility }, // classic controlled state; pair with onColumnVisibilityChange
+      // onColumnVisibilityChange: setColumnVisibility,
+      // enableHiding: false, // prevent every column from being hidden; default true
       debugTable: true,
       debugHeaders: true,
       debugColumns: true,
@@ -157,11 +161,10 @@ function App() {
         </tfoot>
       </table>
       <div className="spacer-md" />
-      <button onClick={() => rerender()} className="demo-button">
-        Rerender
-      </button>
       <div className="spacer-md" />
-      <pre>{JSON.stringify(table.state, null, 2)}</pre>
+      <pre data-testid="table-state">
+        {JSON.stringify(table.state, null, 2)}
+      </pre>
     </div>
   )
 }

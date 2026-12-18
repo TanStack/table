@@ -3,13 +3,7 @@ id: CachedRowModel_Core
 title: CachedRowModel_Core
 ---
 
-# Interface: CachedRowModel\_Core\<TFeatures, TData\>
-
-Defined in: [core/row-models/coreRowModelsFeature.types.ts:38](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/row-models/coreRowModelsFeature.types.ts#L38)
-
-## Extends
-
-- [`CachedRowModel_Plugins`](CachedRowModel_Plugins.md)
+Defined in: [core/row-models/coreRowModelsFeature.types.ts:20](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/row-models/coreRowModelsFeature.types.ts#L20)
 
 ## Type Parameters
 
@@ -23,13 +17,13 @@ Defined in: [core/row-models/coreRowModelsFeature.types.ts:38](https://github.co
 
 ## Properties
 
-### coreRowModel()
+### coreRowModel
 
 ```ts
 coreRowModel: () => RowModel<TFeatures, TData>;
 ```
 
-Defined in: [core/row-models/coreRowModelsFeature.types.ts:42](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/row-models/coreRowModelsFeature.types.ts#L42)
+Defined in: [core/row-models/coreRowModelsFeature.types.ts:24](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/row-models/coreRowModelsFeature.types.ts#L24)
 
 #### Returns
 

@@ -1,27 +1,5 @@
-import type { RankingInfo } from '@tanstack/match-sorter-utils'
-import type {
-  CellData,
-  FilterFn,
-  RowData,
-  TableFeatures,
-  stockFeatures,
-} from '@tanstack/svelte-table'
-import type { Person } from './makeData'
-
-declare module '@tanstack/svelte-table' {
-  interface ColumnMeta<
-    TFeatures extends TableFeatures,
-    TData extends RowData,
-    TValue extends CellData = CellData,
-  > {
-    filterVariant?: 'text' | 'range' | 'select'
-  }
-
-  interface FilterFns {
-    fuzzy: FilterFn<typeof stockFeatures, Person>
-  }
-
-  interface FilterMeta {
-    itemRank?: RankingInfo
-  }
-}
+// Table type augmentations have been moved to the features object in App.svelte.
+// Custom fns (fuzzy filter/sort) are registered in the filterFns/sortFns slots
+// alongside the individually imported built-in fns the example uses,
+// and filterMeta is part of stockFeatures.
+export {}

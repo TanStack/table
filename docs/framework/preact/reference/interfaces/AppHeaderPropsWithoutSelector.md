@@ -3,9 +3,7 @@ id: AppHeaderPropsWithoutSelector
 title: AppHeaderPropsWithoutSelector
 ---
 
-# Interface: AppHeaderPropsWithoutSelector\<TFeatures, TData, TValue, THeaderComponents\>
-
-Defined in: [createTableHook.tsx:332](https://github.com/TanStack/table/blob/main/packages/preact-table/src/createTableHook.tsx#L332)
+Defined in: [createTableHook.tsx:431](https://github.com/TanStack/table/blob/main/packages/preact-table/src/createTableHook.tsx#L431)
 
 Props for AppHeader/AppFooter component - without selector
 
@@ -29,21 +27,19 @@ Props for AppHeader/AppFooter component - without selector
 
 ## Properties
 
-### children()
+### children
 
 ```ts
 children: (header) => ComponentChildren;
 ```
 
-Defined in: [createTableHook.tsx:339](https://github.com/TanStack/table/blob/main/packages/preact-table/src/createTableHook.tsx#L339)
+Defined in: [createTableHook.tsx:438](https://github.com/TanStack/table/blob/main/packages/preact-table/src/createTableHook.tsx#L438)
 
 #### Parameters
 
 ##### header
 
-`Header_Core`\<`TFeatures`, `TData`, `TValue`\> & `UnionToIntersection`\<
-  \| `"columnSizingFeature"` *extends* keyof `TFeatures` ? `Header_ColumnSizing` : `never`
-  \| `"columnResizingFeature"` *extends* keyof `TFeatures` ? `Header_ColumnResizing` : `never`\> & `UnionToIntersection`\<\{ \[K in string \| number \| symbol\]: K extends "coreReativityFeature" ? never : TFeatures\[K\] extends TableFeature\<FeatureConstructorOptions\> ? "Header" extends keyof FeatureConstructorOptions ? FeatureConstructorOptions\[keyof (...) & "Header"\] : never : any \}\[keyof `TFeatures`\]\> & `Header_Plugins`\<`TFeatures`, `TData`, `TValue`\> & `THeaderComponents` & `object`
+`Header_Core`\<`TFeatures`, `TData`, `TValue`\> & `ExtractFeatureMapTypes`\<`TFeatures`, `Header_FeatureMap`\> & `THeaderComponents` & `object`
 
 #### Returns
 
@@ -57,14 +53,14 @@ Defined in: [createTableHook.tsx:339](https://github.com/TanStack/table/blob/mai
 header: Header<TFeatures, TData, TValue>;
 ```
 
-Defined in: [createTableHook.tsx:338](https://github.com/TanStack/table/blob/main/packages/preact-table/src/createTableHook.tsx#L338)
+Defined in: [createTableHook.tsx:437](https://github.com/TanStack/table/blob/main/packages/preact-table/src/createTableHook.tsx#L437)
 
 ***
 
 ### selector?
 
 ```ts
-optional selector: undefined;
+optional selector?: undefined;
 ```
 
-Defined in: [createTableHook.tsx:343](https://github.com/TanStack/table/blob/main/packages/preact-table/src/createTableHook.tsx#L343)
+Defined in: [createTableHook.tsx:442](https://github.com/TanStack/table/blob/main/packages/preact-table/src/createTableHook.tsx#L442)

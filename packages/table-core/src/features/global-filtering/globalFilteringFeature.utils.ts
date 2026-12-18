@@ -1,10 +1,10 @@
-import { filterFn_includesString } from '../../fns/filterFns'
 import { cloneState, isFunction } from '../../utils'
+import { filterFn_includesString } from '../column-filtering/filterFns'
 import type { Column_Internal } from '../../types/Column'
-import type { FilterFn } from '../column-filtering/columnFilteringFeature.types'
-import type { CellData, RowData } from '../../types/type-utils'
-import type { TableFeatures } from '../../types/TableFeatures'
 import type { Table_Internal } from '../../types/Table'
+import type { TableFeatures } from '../../types/TableFeatures'
+import type { CellData, RowData } from '../../types/type-utils'
+import type { FilterFn } from '../column-filtering/columnFilteringFeature.types'
 
 /**
  * Checks whether this accessor column participates in global filtering.
@@ -26,7 +26,7 @@ export function column_getCanGlobalFilter<
     (column.columnDef.enableGlobalFilter ?? true) &&
     (column.table.options.enableGlobalFilter ?? true) &&
     (column.table.options.enableFilters ?? true) &&
-    (column.table.options.getColumnCanGlobalFilter?.(column) ?? true) &&
+    (column.table.options.getColumnCanGlobalFilter?.(column as any) ?? true) &&
     !!column.accessorFn
   )
 }
@@ -63,16 +63,26 @@ export function table_getGlobalFilterFn<
   TData extends RowData,
 >(
   table: Table_Internal<TFeatures, TData>,
-): FilterFn<TFeatures, TData> | FilterFn<TFeatures, TData> | undefined {
+): FilterFn<TFeatures, TData> | undefined {
   const { globalFilterFn: globalFilterFn } = table.options
   const filterFns: Record<string, FilterFn<TFeatures, TData>> | undefined =
     table._rowModelFns.filterFns
 
-  return isFunction(globalFilterFn)
+  const filterFn = isFunction(globalFilterFn)
     ? globalFilterFn
     : globalFilterFn === 'auto'
       ? table_getGlobalAutoFilterFn()
       : filterFns?.[globalFilterFn as string]
+
+  if (
+    process.env.NODE_ENV === 'development' &&
+    !filterFn &&
+    globalFilterFn != null
+  ) {
+    console.warn(`globalFilterFn '${String(globalFilterFn)}' is not registered`)
+  }
+
+  return filterFn
 }
 
 /**
@@ -90,6 +100,8 @@ export function table_setGlobalFilter<
   TFeatures extends TableFeatures,
   TData extends RowData,
 >(table: Table_Internal<TFeatures, TData>, updater: any) {
+  // Unguarded: the global filter is a scalar, so the state owner's own
+  // identity bailout (Object.is) already suppresses no-op writes by value.
   table.options.onGlobalFilterChange?.(updater)
 }
 

@@ -3,13 +3,11 @@ id: row_getIsExpanded
 title: row_getIsExpanded
 ---
 
-# Function: row\_getIsExpanded()
-
 ```ts
 function row_getIsExpanded<TFeatures, TData>(row): boolean;
 ```
 
-Defined in: [features/row-expanding/rowExpandingFeature.utils.ts:296](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-expanding/rowExpandingFeature.utils.ts#L296)
+Defined in: [features/row-expanding/rowExpandingFeature.utils.ts:348](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-expanding/rowExpandingFeature.utils.ts#L348)
 
 Checks whether this row is expanded.
 

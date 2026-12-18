@@ -4,7 +4,8 @@ import {
   createColumnHelper,
   createSortedRowModel,
   rowSortingFeature,
-  sortFns,
+  sortFn_alphanumeric,
+  sortFn_text,
   tableFeatures,
   useTable,
 } from '@tanstack/vue-table'
@@ -12,13 +13,23 @@ import { h, ref } from 'vue'
 import { makeData } from './makeData'
 import type { Person } from './makeData'
 
-const _features = tableFeatures({
+const features = tableFeatures({
   rowSortingFeature,
+  sortedRowModel: createSortedRowModel(),
+  sortFns: {
+    alphanumeric: sortFn_alphanumeric,
+    text: sortFn_text,
+  },
 })
 
-const columnHelper = createColumnHelper<typeof _features, Person>()
+const columnHelper = createColumnHelper<typeof features, Person>()
 
 const columns = columnHelper.columns([
+  columnHelper.display({
+    id: 'rowNumber',
+    header: '#',
+    cell: ({ row }) => row.getDisplayIndex() + 1,
+  }),
   columnHelper.accessor('firstName', {
     cell: (info) => info.getValue(),
     footer: (props) => props.column.id,
@@ -27,6 +38,11 @@ const columns = columnHelper.columns([
     id: 'lastName',
     cell: (info) => info.getValue(),
     header: () => h('span', 'Last Name'),
+    footer: (props) => props.column.id,
+  }),
+  columnHelper.accessor('email', {
+    header: 'Email',
+    sortFn: 'alphanumeric',
     footer: (props) => props.column.id,
   }),
   columnHelper.accessor('age', {
@@ -54,21 +70,28 @@ const refreshData = () => {
 }
 
 const stressTest = () => {
-  data.value = makeData(500_000)
+  data.value = makeData(1_000_000)
 }
 
-const table = useTable(
-  {
-    _features,
-    _rowModels: {
-      sortedRowModel: createSortedRowModel(sortFns),
-    },
-    data,
-    columns,
-    debugTable: true,
-  },
-  (state) => ({ sorting: state.sorting }),
-)
+const table = useTable({
+  features,
+  data,
+  columns,
+  // initialState: { sorting: [{ id: 'firstName', desc: false }] }, // set the initial sort once
+  // atoms: { sorting: sortingAtom }, // preferred: own sorting state with an external atom
+  // state: { sorting }, // classic controlled state; pair with onSortingChange
+  // onSortingChange: setSorting,
+  // enableSorting: false, // disable sorting for every column; default true
+  // sortDescFirst: true, // start every sort cycle with descending order; inferred by column data by default
+  // enableSortingRemoval: false, // keep a sorted column sorted when toggling; default true
+  // enableMultiSort: false, // disable Shift-click multi-sorting; default true
+  // enableMultiRemove: false, // prevent a multi-sort toggle from removing a sorted column; default true
+  // isMultiSortEvent: () => true, // make every sort interaction a multi-sort; default requires Shift
+  // maxMultiSortColCount: 3, // limit multi-sorting to three columns; default Infinity
+  // manualSorting: true, // pass data that is already sorted, for example from a server
+  // autoResetPageIndex: false, // with pagination, keep the current page when sorting changes; default true
+  debugTable: true,
+})
 </script>
 
 <template>
@@ -76,7 +99,7 @@ const table = useTable(
     <div class="button-row">
       <button @click="refreshData" class="demo-button">Regenerate Data</button>
       <button @click="stressTest" class="demo-button">
-        Stress Test (500k rows)
+        Stress Test (1M rows)
       </button>
     </div>
     <div class="spacer-md" />
@@ -134,7 +157,9 @@ const table = useTable(
 
     <div>{{ table.getRowModel().rows.length.toLocaleString() }} Rows</div>
 
-    <pre>{{ JSON.stringify(table.state.sorting, null, 2) }}</pre>
+    <pre data-testid="table-state">{{
+      JSON.stringify(table.store.get(), null, 2)
+    }}</pre>
   </div>
 </template>
 

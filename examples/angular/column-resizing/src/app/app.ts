@@ -15,9 +15,9 @@ import type {
 } from '@tanstack/angular-table'
 import type { Person } from './makeData'
 
-const _features = tableFeatures({ columnResizingFeature, columnSizingFeature })
+const features = tableFeatures({ columnResizingFeature, columnSizingFeature })
 
-const columns: Array<ColumnDef<typeof _features, Person>> = [
+const columns: Array<ColumnDef<typeof features, Person>> = [
   {
     header: 'Name',
     footer: (props) => props.column.id,
@@ -79,22 +79,25 @@ export class App {
   readonly data = signal(makeData(10))
   readonly columnResizeMode = signal<ColumnResizeMode>('onChange')
   readonly columnResizeDirection = signal<ColumnResizeDirection>('ltr')
-  readonly rerenders = signal(0)
 
-  readonly table = injectTable<typeof _features, Person>(() => ({
-    _features,
-    _rowModels: {},
+  readonly table = injectTable<typeof features, Person>(() => ({
+    features,
     columns,
     data: this.data(),
     columnResizeMode: this.columnResizeMode(),
     columnResizeDirection: this.columnResizeDirection(),
+    // initialState: { columnSizing: { firstName: 200 } }, // set column sizes on first render
+    // atoms: { columnResizing: columnResizingAtom }, // preferred: own transient resize state with an external atom
+    // state: { columnResizing }, // classic controlled state; pair with onColumnResizingChange
+    // onColumnResizingChange: setColumnResizing,
+    // enableColumnResizing: false, // disable resizing for every column; default true
     debugTable: true,
     debugHeaders: true,
     debugColumns: true,
   }))
 
   stringifiedState() {
-    return JSON.stringify(this.table.state, null, 2)
+    return JSON.stringify(this.table.store.get(), null, 2)
   }
 
   setResizeMode(event: Event) {
@@ -109,9 +112,8 @@ export class App {
   }
   refreshData = () => this.data.set(makeData(10))
   stressTest = () => this.data.set(makeData(100))
-  rerender = () => this.rerenders.update((value) => value + 1)
 
-  getResizeTransform(header: Header<typeof _features, Person, unknown>) {
+  getResizeTransform(header: Header<typeof features, Person, unknown>) {
     if (this.columnResizeMode() !== 'onEnd' || !header.column.getIsResizing()) {
       return ''
     }

@@ -1,20 +1,16 @@
 <script lang="ts">
-  import { z } from 'zod'
-  import type { AnyFormApi } from '@tanstack/form-core'
-
-  const { form, rowIndex, fieldName }: {
+  const {
+    form,
+    rowIndex,
+    fieldName,
+  }: {
     form: any
     rowIndex: number
     fieldName: string
   } = $props()
 </script>
 
-<form.AppField
-  name={`data[${rowIndex}].${fieldName}`}
-  validators={{
-    onChange: z.string().min(1, 'Required'),
-  }}
->
+<form.AppField name={`data[${rowIndex}].${fieldName}`}>
   {#snippet children(field: any)}
     <field.TextField />
   {/snippet}

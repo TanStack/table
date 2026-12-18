@@ -1,27 +1,35 @@
-import React from 'react'
-import ReactDOM from 'react-dom/client'
 import {
   FlexRender,
   columnSizingFeature,
   createColumnHelper,
   createSortedRowModel,
   rowSortingFeature,
-  sortFns,
+  sortFn_alphanumeric,
+  sortFn_datetime,
+  sortFn_text,
   useTable,
 } from '@tanstack/react-table'
 import { useVirtualizer } from '@tanstack/react-virtual'
+import React from 'react'
+import ReactDOM from 'react-dom/client'
 import { makeData } from './makeData'
 import type { ReactTable, Row } from '@tanstack/react-table'
 import type { Virtualizer } from '@tanstack/react-virtual'
 import type { Person } from './makeData'
 import './index.css'
 
-const _features = {
+const features = {
   columnSizingFeature,
   rowSortingFeature,
+  sortedRowModel: createSortedRowModel(),
+  sortFns: {
+    alphanumeric: sortFn_alphanumeric,
+    datetime: sortFn_datetime,
+    text: sortFn_text,
+  },
 }
 
-const columnHelper = createColumnHelper<typeof _features, Person>()
+const columnHelper = createColumnHelper<typeof features, Person>()
 // This is a dynamic row height example, which is more complicated, but allows for a more realistic table.
 // See https://tanstack.com/virtual/v3/docs/examples/react/table for a simpler fixed row height example.
 function App() {
@@ -66,12 +74,11 @@ function App() {
 
   const [data, setData] = React.useState(() => makeData(50_000))
   const refreshData = () => setData(makeData(50_000))
-  const stressTest = () => setData(makeData(500_000))
+  const stressTest = () => setData(makeData(1_000_000))
 
   const table = useTable(
     {
-      _features,
-      _rowModels: { sortedRowModel: createSortedRowModel(sortFns) },
+      features,
       columns,
       data,
       debugTable: true,
@@ -94,7 +101,7 @@ function App() {
       ) : null}
       <div>
         <button onClick={refreshData}>Regenerate Data</button>
-        <button onClick={stressTest}>Stress Test (500k rows)</button>
+        <button onClick={stressTest}>Stress Test (1M rows)</button>
       </div>
       ({data.length.toLocaleString()} rows)
       <div
@@ -106,7 +113,7 @@ function App() {
           height: '800px', // should be a fixed height
         }}
       >
-        {/* Even though we're still using sematic table tags, we must use CSS grid and flexbox for dynamic row heights */}
+        {/* Even though we're still using semantic table tags, we must use CSS grid and flexbox for dynamic row heights */}
         <table style={{ display: 'grid' }}>
           <thead
             style={{
@@ -171,7 +178,7 @@ function App() {
 }
 
 interface TableBodyWrapperProps {
-  table: ReactTable<typeof _features, Person>
+  table: ReactTable<typeof features, Person>
   tableContainerRef: React.RefObject<HTMLDivElement | null>
 }
 
@@ -206,30 +213,40 @@ function TableBodyWrapper({ table, tableContainerRef }: TableBodyWrapperProps) {
     rowVirtualizer.measure()
   }, [table.state])
 
+  const virtualRowIndexes = rowVirtualizer.getVirtualIndexes()
+  const totalSize = rowVirtualizer.getTotalSize()
+
   return (
     <TableBody
+      rows={rows}
       rowRefsMap={rowRefsMap}
       rowVirtualizer={rowVirtualizer}
-      table={table}
+      totalSize={totalSize}
+      virtualRowIndexes={virtualRowIndexes}
     />
   )
 }
 
 interface TableBodyProps {
-  table: ReactTable<typeof _features, Person>
+  rows: Array<Row<typeof features, Person>>
   rowVirtualizer: Virtualizer<HTMLDivElement, HTMLTableRowElement>
   rowRefsMap: React.MutableRefObject<Map<number, HTMLTableRowElement>>
+  totalSize: number
+  virtualRowIndexes: Array<number>
 }
 
-function TableBody({ rowVirtualizer, table, rowRefsMap }: TableBodyProps) {
-  const { rows } = table.getRowModel()
-  const virtualRowIndexes = rowVirtualizer.getVirtualIndexes()
-
+function TableBody({
+  rows,
+  rowVirtualizer,
+  rowRefsMap,
+  totalSize,
+  virtualRowIndexes,
+}: TableBodyProps) {
   return (
     <tbody
       style={{
         display: 'grid',
-        height: `${rowVirtualizer.getTotalSize()}px`, // tells scrollbar how big the table is
+        height: `${totalSize}px`, // tells scrollbar how big the table is
         position: 'relative', // needed for absolute positioning of rows
       }}
     >
@@ -250,7 +267,7 @@ function TableBody({ rowVirtualizer, table, rowRefsMap }: TableBodyProps) {
 }
 
 interface TableBodyRowProps {
-  row: Row<typeof _features, Person>
+  row: Row<typeof features, Person>
   rowRefsMap: React.MutableRefObject<Map<number, HTMLTableRowElement>>
   rowVirtualizer: Virtualizer<HTMLDivElement, HTMLTableRowElement>
   virtualRowIndex: number

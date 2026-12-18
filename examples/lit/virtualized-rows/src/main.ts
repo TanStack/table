@@ -1,27 +1,60 @@
-import { customElement, state } from 'lit/decorators.js'
-import { LitElement, html } from 'lit'
-import { repeat } from 'lit/directives/repeat.js'
 import {
   FlexRender,
   TableController,
   columnSizingFeature,
   createSortedRowModel,
+  rowSelectionFeature,
   rowSortingFeature,
-  sortFns,
+  sortFn_alphanumeric,
+  sortFn_datetime,
+  sortFn_text,
   tableFeatures,
 } from '@tanstack/lit-table'
-import { styleMap } from 'lit/directives/style-map.js'
-import { Ref, createRef, ref } from 'lit/directives/ref.js'
 import { VirtualizerController } from '@tanstack/lit-virtual'
+import { LitElement, html } from 'lit'
+import { customElement, state } from 'lit/decorators.js'
+import { Ref, createRef, ref } from 'lit/directives/ref.js'
+import { repeat } from 'lit/directives/repeat.js'
+import { styleMap } from 'lit/directives/style-map.js'
 import { Person, makeData } from './makeData.ts'
 import type { ColumnDef } from '@tanstack/lit-table'
 
-const _features = tableFeatures({
+const features = tableFeatures({
   columnSizingFeature,
+  rowSelectionFeature,
   rowSortingFeature,
+  sortedRowModel: createSortedRowModel(),
+  sortFns: {
+    alphanumeric: sortFn_alphanumeric,
+    datetime: sortFn_datetime,
+    text: sortFn_text,
+  },
 })
 
-const columns: Array<ColumnDef<typeof _features, Person>> = [
+const columns: Array<ColumnDef<typeof features, Person>> = [
+  {
+    id: 'select',
+    header: ({ table }) => html`
+      <input
+        type="checkbox"
+        .checked=${table.getIsAllRowsSelected()}
+        .indeterminate=${table.getIsSomeRowsSelected()}
+        @change=${table.getToggleAllRowsSelectedHandler()}
+      />
+    `,
+    cell: ({ row }) => html`
+      <input
+        type="checkbox"
+        .checked=${row.getIsSelected()}
+        ?disabled=${!row.getCanSelect()}
+        .indeterminate=${row.getIsSomeSelected()}
+        @click=${row.getToggleSelectedHandler({
+          // selectChildren: false
+        })}
+      />
+    `,
+    size: 40,
+  },
   {
     accessorKey: 'id',
     header: 'ID',
@@ -68,7 +101,7 @@ class LitTableExample extends LitElement {
   @state()
   private _data: Array<Person> = makeData(50_000)
 
-  private tableController = new TableController<typeof _features, Person>(this)
+  private tableController = new TableController<typeof features, Person>(this)
 
   private tableContainerRef: Ref = createRef()
 
@@ -87,14 +120,12 @@ class LitTableExample extends LitElement {
   protected render() {
     const table = this.tableController.table(
       {
-        _features,
-        _rowModels: {
-          sortedRowModel: createSortedRowModel(sortFns),
-        },
+        features,
         columns,
         data: this._data,
+        getRowId: (row) => String(row.id),
       },
-      () => ({}), // selector - empty since we don't need any state
+      (state) => state.rowSelection,
     )
     const { rows } = table.getRowModel()
 
@@ -115,13 +146,17 @@ class LitTableExample extends LitElement {
           </button>
           <button
             @click=${() => {
-              this._data = makeData(500_000)
+              this._data = makeData(1_000_000)
             }}
           >
-            Stress Test (500k rows)
+            Stress Test (1M rows)
           </button>
         </div>
         (${this._data.length.toLocaleString()} rows)
+        <p>Hold Shift while selecting rows to select or deselect a range.</p>
+        <p>
+          ${table.getSelectedRowIds().length.toLocaleString()} rows selected
+        </p>
         <div
           class="container"
           ${ref(this.tableContainerRef)}
@@ -157,9 +192,11 @@ class LitTableExample extends LitElement {
                           @click="${header.column.getToggleSortingHandler()}"
                         >
                           ${FlexRender({ header })}
-                          ${{ asc: ' 🔼', desc: ' 🔽' }[
-                            header.column.getIsSorted() as string
-                          ] ?? null}
+                          ${
+                            { asc: ' 🔼', desc: ' 🔽' }[
+                              header.column.getIsSorted() as string
+                            ] ?? null
+                          }
                         </th>
                       `,
                     )}

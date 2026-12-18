@@ -1,4 +1,3 @@
-import { useEffect, useRef, useState } from 'react'
 import Autocomplete from '@mui/material/Autocomplete'
 import Box from '@mui/material/Box'
 import Checkbox from '@mui/material/Checkbox'
@@ -12,36 +11,32 @@ import { DatePicker } from '@mui/x-date-pickers/DatePicker'
 import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker'
 import { TimePicker } from '@mui/x-date-pickers/TimePicker'
 import { useDebouncedCallback } from '@tanstack/react-pacer/debouncer'
+import { useEffect, useRef, useState } from 'react'
+import { useMRTContext } from '../../hooks/mrtTableHook'
 import {
   getColumnFilterInfo,
   useDropdownOptions,
 } from '../../utils/column.utils'
 import { getValueAndLabel, parseFromValuesOrFunc } from '../../utils/utils'
 import { MRT_FilterOptionMenu } from '../menus/MRT_FilterOptionMenu'
-import type {
-  DropdownOption,
-  MRT_Header,
-  MRT_RowData,
-  MRT_TableInstance,
-} from '../../types'
+import type { AutocompleteInputChangeReason } from '@mui/material/Autocomplete'
 import type { TextFieldProps } from '@mui/material/TextField'
 import type { ChangeEvent, MouseEvent, SyntheticEvent } from 'react'
-import type { AutocompleteInputChangeReason } from '@mui/material/Autocomplete'
+import type { DropdownOption, MRT_Header, MRT_RowData } from '../../types'
 
 export interface MRT_FilterTextFieldProps<
   TData extends MRT_RowData,
 > extends TextFieldProps<'standard'> {
   header: MRT_Header<TData>
   rangeFilterIndex?: number
-  table: MRT_TableInstance<TData>
 }
 
 export const MRT_FilterTextField = <TData extends MRT_RowData>({
   header,
   rangeFilterIndex,
-  table,
   ...rest
 }: MRT_FilterTextFieldProps<TData>) => {
+  const table = useMRTContext<TData>()
   const {
     options: {
       enableColumnFilterModes,
@@ -103,11 +98,11 @@ export const MRT_FilterTextField = <TData extends MRT_RowData>({
 
   const dropdownOptions = useDropdownOptions({ header, table })
 
-  const filterChipLabel = ['empty', 'notEmpty'].includes(currentFilterOption)
+  const filterChipLabel = ['empty', 'notEmpty'].includes(currentFilterOption!)
     ? localization[
         `filter${
-          currentFilterOption?.charAt?.(0)?.toUpperCase() +
-          currentFilterOption?.slice(1)
+          currentFilterOption!.charAt(0)?.toUpperCase() +
+          currentFilterOption!.slice(1)
         }` as keyof typeof localization
       ]
     : ''
@@ -312,8 +307,8 @@ export const MRT_FilterTextField = <TData extends MRT_RowData>({
           '{filterType}',
           localization[
             `filter${
-              currentFilterOption?.charAt(0)?.toUpperCase() +
-              currentFilterOption?.slice(1)
+              currentFilterOption!.charAt(0)?.toUpperCase() +
+              currentFilterOption!.slice(1)
             }` as keyof typeof localization
           ],
         )}
@@ -568,7 +563,6 @@ export const MRT_FilterTextField = <TData extends MRT_RowData>({
         header={header}
         setAnchorEl={setAnchorEl}
         setFilterValue={setFilterValue}
-        table={table}
       />
     </>
   )

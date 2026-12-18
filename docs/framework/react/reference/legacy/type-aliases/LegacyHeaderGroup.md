@@ -3,13 +3,11 @@ id: LegacyHeaderGroup
 title: LegacyHeaderGroup
 ---
 
-# ~~Type Alias: LegacyHeaderGroup\<TData\>~~
-
 ```ts
-type LegacyHeaderGroup<TData> = HeaderGroup<StockFeatures, TData>;
+type LegacyHeaderGroup<TData> = HeaderGroup<LegacyFeatures, TData>;
 ```
 
-Defined in: [useLegacyTable.ts:321](https://github.com/TanStack/table/blob/main/packages/react-table/src/useLegacyTable.ts#L321)
+Defined in: [src/useLegacyTable.ts:336](https://github.com/TanStack/table/blob/main/packages/react-table/src/useLegacyTable.ts#L336)
 
 ## Type Parameters
 

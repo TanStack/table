@@ -1,19 +1,19 @@
-import * as React from 'react'
-import ReactDOM from 'react-dom/client'
+import { useDebouncedCallback } from '@tanstack/react-pacer/debouncer'
 import {
+  columnFilteringFeature,
   createColumnHelper,
   createFilteredRowModel,
   createPaginatedRowModel,
   createSortedRowModel,
-  filterFns,
+  filterFn_includesString,
   globalFilteringFeature,
   rowPaginationFeature,
   rowSortingFeature,
-  sortFns,
+  sortFn_alphanumeric,
+  sortFn_text,
   tableFeatures,
   useTable,
 } from '@tanstack/react-table'
-import { useDebouncedCallback } from '@tanstack/react-pacer/debouncer'
 import {
   ArrowDown,
   ArrowUp,
@@ -24,6 +24,8 @@ import {
   ChevronsRight,
   Search,
 } from 'lucide-react'
+import * as React from 'react'
+import ReactDOM from 'react-dom/client'
 import { Button } from './components/ui/button'
 import { Input } from './components/ui/input'
 import {
@@ -48,13 +50,24 @@ import './index.css'
 // 3. New in V9! Tell the table which features and row models we want to use.
 // Adding sorting, pagination, and global filtering opts the table into those
 // feature sets.
-const _features = tableFeatures({
+const features = tableFeatures({
   rowSortingFeature,
   rowPaginationFeature,
+  columnFilteringFeature,
   globalFilteringFeature,
+  sortedRowModel: createSortedRowModel(),
+  paginatedRowModel: createPaginatedRowModel(),
+  filteredRowModel: createFilteredRowModel(),
+  sortFns: {
+    alphanumeric: sortFn_alphanumeric,
+    text: sortFn_text,
+  },
+  filterFns: {
+    includesString: filterFn_includesString,
+  },
 })
 
-const columnHelper = createColumnHelper<typeof _features, Person>()
+const columnHelper = createColumnHelper<typeof features, Person>()
 // 4. Define the columns for your table.
 const columns = columnHelper.columns([
   columnHelper.accessor('firstName', {
@@ -86,20 +99,15 @@ function App() {
   // 5. Store data with a stable reference
   const [data, setData] = React.useState(() => makeData(200))
   const refreshData = () => setData(makeData(200))
-  const stressTest = () => setData(makeData(10_000))
+  const stressTest = () => setData(makeData(1_000_000))
 
-  // 6. Create the table instance with required _features, columns, and data.
+  // 6. Create the table instance with required features, columns, and data.
   // No `state` / `onSortingChange` / `onPaginationChange` props needed.
   // V9 manages sorting, pagination, and globalFilter state internally.
   const table = useTable(
     {
       debugTable: true,
-      _features,
-      _rowModels: {
-        sortedRowModel: createSortedRowModel(sortFns),
-        paginatedRowModel: createPaginatedRowModel(),
-        filteredRowModel: createFilteredRowModel(filterFns),
-      },
+      features,
       columns,
       data,
       globalFilterFn: 'includesString',
@@ -124,7 +132,7 @@ function App() {
             Regenerate Data
           </Button>
           <Button variant="outline" onClick={stressTest}>
-            Stress Test (10k rows)
+            Stress Test (1M rows)
           </Button>
         </div>
       </div>
@@ -215,6 +223,7 @@ function App() {
                     {pageSize}
                   </SelectItem>
                 ))}
+                <SelectItem value="Infinity">All</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -258,7 +267,7 @@ function App() {
               size="icon"
               className="hidden size-8 lg:flex"
               onClick={() => table.lastPage()}
-              disabled={!table.getCanNextPage()}
+              disabled={!table.getCanLastPage()}
             >
               <span className="sr-only">Go to last page</span>
               <ChevronsRight />

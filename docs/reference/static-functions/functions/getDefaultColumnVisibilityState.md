@@ -3,13 +3,11 @@ id: getDefaultColumnVisibilityState
 title: getDefaultColumnVisibilityState
 ---
 
-# Function: getDefaultColumnVisibilityState()
-
 ```ts
 function getDefaultColumnVisibilityState(): ColumnVisibilityState;
 ```
 
-Defined in: [features/column-visibility/columnVisibilityFeature.utils.ts:22](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-visibility/columnVisibilityFeature.utils.ts#L22)
+Defined in: [features/column-visibility/columnVisibilityFeature.utils.ts:28](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-visibility/columnVisibilityFeature.utils.ts#L28)
 
 Creates the default column visibility state.
 

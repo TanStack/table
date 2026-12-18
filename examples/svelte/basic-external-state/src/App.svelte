@@ -11,7 +11,8 @@
     FlexRender,
     rowPaginationFeature,
     rowSortingFeature,
-    sortFns,
+    sortFn_alphanumeric,
+    sortFn_text,
     tableFeatures,
   } from '@tanstack/svelte-table'
   import { makeData } from './makeData'
@@ -19,12 +20,18 @@
   import type { Person } from './makeData'
   import './index.css'
 
-  const _features = tableFeatures({
+  const features = tableFeatures({
     rowPaginationFeature,
     rowSortingFeature,
+    sortedRowModel: createSortedRowModel(),
+    paginatedRowModel: createPaginatedRowModel(),
+    sortFns: {
+      alphanumeric: sortFn_alphanumeric,
+      text: sortFn_text,
+    },
   })
 
-  const columnHelper = createColumnHelper<typeof _features, Person>()
+  const columnHelper = createColumnHelper<typeof features, Person>()
 
   const columns = columnHelper.columns([
     columnHelper.accessor('firstName', {
@@ -50,8 +57,12 @@
   ])
 
   let data = $state(makeData(1_000))
-  const refreshData = () => { data = makeData(1_000) }
-  const stressTest = () => { data = makeData(200_000) }
+  const refreshData = () => {
+    data = makeData(1_000)
+  }
+  const stressTest = () => {
+    data = makeData(1_000_000)
+  }
 
   const [sorting, setSorting] = createTableState<SortingState>([])
   const [pagination, setPagination] = createTableState<PaginationState>({
@@ -61,11 +72,7 @@
 
   const table = createTable({
     debugTable: true,
-    _features,
-    _rowModels: {
-      sortedRowModel: createSortedRowModel(sortFns),
-      paginatedRowModel: createPaginatedRowModel(),
-    },
+    features,
     columns,
     get data() {
       return data
@@ -86,20 +93,17 @@
 <div class="demo-root">
   <div>
     <button onclick={() => refreshData()}>Regenerate Data</button>
-    <button onclick={() => stressTest()}>Stress Test (200k rows)</button>
+    <button onclick={() => stressTest()}>Stress Test (1M rows)</button>
   </div>
   <table>
     <thead>
-      {#each table.getHeaderGroups() as headerGroup (headerGroup.id)
-      }
+      {#each table.getHeaderGroups() as headerGroup (headerGroup.id)}
         <tr>
           {#each headerGroup.headers as header (header.id)}
             <th colSpan={header.colSpan}>
               {#if !header.isPlaceholder}
                 <div
-                  class={header.column.getCanSort()
-                    ? 'sortable-header'
-                    : ''}
+                  class={header.column.getCanSort() ? 'sortable-header' : ''}
                   role="button"
                   tabindex="0"
                   onclick={header.column.getToggleSortingHandler()}
@@ -109,7 +113,7 @@
                     }
                   }}
                 >
-                  <FlexRender header={header} />
+                  <FlexRender {header} />
                   {#if header.column.getIsSorted() === 'asc'}
                     {' '}🔼
                   {:else if header.column.getIsSorted() === 'desc'}
@@ -127,7 +131,7 @@
         <tr>
           {#each row.getAllCells() as cell (cell.id)}
             <td>
-              <FlexRender cell={cell} />
+              <FlexRender {cell} />
             </td>
           {/each}
         </tr>
@@ -138,8 +142,7 @@
   <div class="controls">
     <button
       class="demo-button demo-button-sm"
-      onclick={() => table.setPageIndex(0)
-      }
+      onclick={() => table.setPageIndex(0)}
       disabled={!table.getCanPreviousPage()}
     >
       {'<<'}
@@ -160,15 +163,17 @@
     </button>
     <button
       class="demo-button demo-button-sm"
-      onclick={() => table.setPageIndex(table.getPageCount() - 1)}
-      disabled={!table.getCanNextPage()}
+      onclick={() => table.lastPage()}
+      disabled={!table.getCanLastPage()}
     >
       {'>>'}
     </button>
     <span class="inline-controls">
       <div>Page</div>
       <strong>
-        {(pagination().pageIndex + 1).toLocaleString()} of {table.getPageCount().toLocaleString()}
+        {(pagination().pageIndex + 1).toLocaleString()} of {table
+          .getPageCount()
+          .toLocaleString()}
       </strong>
     </span>
     <span class="inline-controls">
@@ -199,5 +204,9 @@
     </select>
   </div>
   <div class="spacer-md"></div>
-  <pre>{JSON.stringify(table.state, null, 2)}</pre>
+  <pre data-testid="table-state">{JSON.stringify(
+      table.store.get(),
+      null,
+      2,
+    )}</pre>
 </div>

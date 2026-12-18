@@ -1,8 +1,28 @@
-import type { OnChangeFn, RowData, Updater } from '../../types/type-utils'
+import type { Column } from '../../types/Column'
 import type { TableFeatures } from '../../types/TableFeatures'
+import type { OnChangeFn, RowData, Updater } from '../../types/type-utils'
 import type { ColumnPinningPosition } from '../column-pinning/columnPinningFeature.types'
 
 export type ColumnOrderState = Array<string>
+
+export interface ColumnIndexes {
+  /**
+   * Maps each visible leaf column id to its index in the full visible column list.
+   */
+  all: Record<string, number>
+  /**
+   * Maps each unpinned visible leaf column id to its index within the center region.
+   */
+  center: Record<string, number>
+  /**
+   * Maps each start-pinned visible leaf column id to its index within the start region.
+   */
+  start: Record<string, number>
+  /**
+   * Maps each end-pinned visible leaf column id to its index within the end region.
+   */
+  end: Record<string, number>
+}
 
 export interface TableState_ColumnOrdering {
   columnOrder: ColumnOrderState
@@ -21,7 +41,7 @@ export interface Column_ColumnOrdering {
   /**
    * Finds this column's zero-based index among visible columns.
    *
-   * Pass `'left'`, `'center'`, or `'right'` to measure within that pinned
+   * Pass `'start'`, `'center'`, or `'end'` to measure within that pinned
    * region instead of the full visible leaf order.
    */
   getIndex: (position?: ColumnPinningPosition | 'center') => number
@@ -44,9 +64,25 @@ export interface ColumnOrderDefaultOptions {
 }
 
 export interface Table_ColumnOrdering<
-  TFeatures extends TableFeatures,
-  TData extends RowData,
+  in out TFeatures extends TableFeatures,
+  in out TData extends RowData,
 > {
+  /**
+   * Builds column-id to index records for each visible pinning region.
+   *
+   * This is the memoized source that `column.getIndex` reads from; most apps
+   * will not need to call it directly.
+   */
+  getColumnIndexes: () => ColumnIndexes
+  /**
+   * Returns a function that orders leaf columns by `columnOrder`, after moving
+   * grouped columns as `groupedColumnMode` sets.
+   *
+   * Leaf column order reads it; most apps will not need to call it directly.
+   */
+  getOrderColumnsFn: () => (
+    columns: Array<Column<TFeatures, TData, unknown>>,
+  ) => Array<Column<TFeatures, TData, unknown>>
   /**
    * Resets `columnOrder` to `initialState.columnOrder`.
    *

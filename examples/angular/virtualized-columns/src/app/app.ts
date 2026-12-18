@@ -2,18 +2,22 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core'
 import {
   FlexRender,
+  columnResizingFeature,
   columnSizingFeature,
   columnVisibilityFeature,
   createColumnHelper,
   createSortedRowModel,
   injectTable,
   rowSortingFeature,
-  sortFns,
+  sortFn_alphanumeric,
+  sortFn_text,
   tableFeatures,
 } from '@tanstack/angular-table'
 import { injectVirtualizer } from '@tanstack/angular-virtual'
@@ -21,13 +25,19 @@ import { makeColumns, makeData } from './makeData'
 import type { ElementRef } from '@angular/core'
 import type { Person } from './makeData'
 
-const _features = tableFeatures({
+const features = tableFeatures({
+  columnResizingFeature,
   columnSizingFeature,
   columnVisibilityFeature,
   rowSortingFeature,
+  sortedRowModel: createSortedRowModel(),
+  sortFns: {
+    alphanumeric: sortFn_alphanumeric,
+    text: sortFn_text,
+  },
 })
 
-const columnHelper = createColumnHelper<typeof _features, Person>()
+const columnHelper = createColumnHelper<typeof features, Person>()
 
 const DEFAULT_ROW_COUNT = 1_000
 const DEFAULT_COLUMN_COUNT = 1_000
@@ -61,11 +71,11 @@ export class App {
   readonly scrollContainer =
     viewChild<ElementRef<HTMLDivElement>>('scrollContainer')
 
-  readonly table = injectTable<typeof _features, Person>(() => ({
-    _features,
-    _rowModels: { sortedRowModel: createSortedRowModel(sortFns) },
+  readonly table = injectTable<typeof features, Person>(() => ({
+    features,
     columns: this.columns(),
     data: this.data(),
+    columnResizeMode: 'onChange' as const,
     debugTable: true,
   }))
 
@@ -84,6 +94,13 @@ export class App {
     horizontal: true,
     overscan: 3, // how many columns to render on each side off screen each way (adjust this for performance)
   }))
+
+  // re-measure virtual column widths when a column is resized so the
+  // virtualizer's scroll math stays in sync with the rendered widths
+  private readonly measureOnColumnResize = effect(() => {
+    void this.table.atoms.columnSizing.get()
+    untracked(() => this.columnVirtualizer.measure())
+  })
 
   readonly rowVirtualizer = injectVirtualizer<
     HTMLDivElement,

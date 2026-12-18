@@ -3,13 +3,11 @@ id: table_resetExpanded
 title: table_resetExpanded
 ---
 
-# Function: table\_resetExpanded()
-
 ```ts
 function table_resetExpanded<TFeatures, TData>(table, defaultState?): void;
 ```
 
-Defined in: [features/row-expanding/rowExpandingFeature.utils.ts:104](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-expanding/rowExpandingFeature.utils.ts#L104)
+Defined in: [features/row-expanding/rowExpandingFeature.utils.ts:120](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-expanding/rowExpandingFeature.utils.ts#L120)
 
 Resets `expanded` to the configured initial state or feature default.
 
@@ -30,7 +28,7 @@ exists. Passing `true` ignores initial state and resets to `{}`.
 
 ### table
 
-[`Table_Internal`](../../index/type-aliases/Table_Internal.md)\<`TFeatures`, `TData`\>
+[`Table_Internal`](../../index/interfaces/Table_Internal.md)\<`TFeatures`, `TData`\>
 
 ### defaultState?
 

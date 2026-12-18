@@ -1,4 +1,3 @@
-import { For, Show, createSignal } from 'solid-js'
 import { faker } from '@faker-js/faker'
 import {
   FlexRender,
@@ -7,16 +6,17 @@ import {
   createTable,
   tableFeatures,
 } from '@tanstack/solid-table'
+import { For, Show, createSignal } from 'solid-js'
 import { makeData } from './makeData'
-import type { Person } from './makeData'
 import type { ColumnDef } from '@tanstack/solid-table'
+import type { Person } from './makeData'
 
-const _features = tableFeatures({
+const features = tableFeatures({
   columnOrderingFeature,
   columnVisibilityFeature,
 })
 
-const defaultColumns: Array<ColumnDef<typeof _features, Person>> = [
+const defaultColumns: Array<ColumnDef<typeof features, Person>> = [
   {
     header: 'Name',
     footer: (props) => props.column.id,
@@ -74,12 +74,16 @@ function App() {
   const stressTest = () => setData(makeData(1_000))
 
   const table = createTable({
-    debugTable: true,
-    _features,
+    features,
     get data() {
       return data()
     },
     columns: defaultColumns,
+    // initialState: { columnOrder: ['lastName', 'firstName'] }, // set column order on first render
+    // atoms: { columnOrder: columnOrderAtom }, // preferred: own ordering state with an external atom
+    // state: { columnOrder }, // classic controlled state; pair with onColumnOrderChange
+    // onColumnOrderChange: setColumnOrder,
+    debugTable: true,
   })
 
   const randomizeColumns = () => {
@@ -187,7 +191,9 @@ function App() {
         </tfoot>
       </table>
       <div class="spacer-md" />
-      <pre>{JSON.stringify(table.state(), null, 2)}</pre>
+      <pre data-testid="table-state">
+        {JSON.stringify(table.store.get(), null, 2)}
+      </pre>
     </div>
   )
 }

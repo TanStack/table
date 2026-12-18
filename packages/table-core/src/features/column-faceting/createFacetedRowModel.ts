@@ -1,14 +1,14 @@
 import { tableMemo } from '../../utils'
 import { filterRows } from '../column-filtering/filterRowsUtils'
+import type { RowModel } from '../../core/row-models/coreRowModelsFeature.types'
+import type { Row } from '../../types/Row'
 import type { Table, Table_Internal } from '../../types/Table'
+import type { TableFeatures } from '../../types/TableFeatures'
+import type { RowData } from '../../types/type-utils'
 import type {
   ColumnFiltersState,
   Row_ColumnFiltering,
 } from '../column-filtering/columnFilteringFeature.types'
-import type { TableFeatures } from '../../types/TableFeatures'
-import type { RowModel } from '../../core/row-models/coreRowModelsFeature.types'
-import type { Row } from '../../types/Row'
-import type { RowData } from '../../types/type-utils'
 
 /**
  * Creates a memoized faceted row model factory.
@@ -23,7 +23,7 @@ export function createFacetedRowModel<
   columnId: string,
 ) => () => RowModel<TFeatures, TData> {
   return (_table, columnId) => {
-    const table: Table_Internal<TFeatures, TData> = _table
+    const table = _table as unknown as Table_Internal<TFeatures, TData>
     return tableMemo({
       feature: 'columnFacetingFeature',
       table,
@@ -54,9 +54,15 @@ function _createFacetedRowModel<
   columnId: string,
   preRowModel: RowModel<TFeatures, TData>,
   columnFilters?: ColumnFiltersState,
-  globalFilter?: string,
+  globalFilter?: any,
 ) {
-  if (!preRowModel.rows.length || (!columnFilters?.length && !globalFilter)) {
+  const hasGlobalFilter =
+    globalFilter !== undefined && globalFilter !== null && globalFilter !== ''
+
+  if (
+    !preRowModel.rows.length ||
+    (!columnFilters?.length && !hasGlobalFilter)
+  ) {
     return preRowModel
   }
 
@@ -67,7 +73,14 @@ function _createFacetedRowModel<
       if (id !== columnId) filterableIds.push(id)
     }
   }
-  if (globalFilter) filterableIds.push('__global__')
+  // The global context excludes the global filter itself, mirroring how a
+  // column's faceted model excludes that column's own filter
+  if (hasGlobalFilter && columnId !== '__global__')
+    filterableIds.push('__global__')
+
+  if (!filterableIds.length) {
+    return preRowModel
+  }
 
   const filterRowsImpl = (
     row: Row<TFeatures, TData> & Partial<Row_ColumnFiltering<TFeatures, TData>>,

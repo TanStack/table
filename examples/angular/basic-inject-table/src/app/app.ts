@@ -1,7 +1,17 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core'
-import { FlexRender, injectTable, tableFeatures } from '@tanstack/angular-table'
+import {
+  ChangeDetectionStrategy,
+  Component,
+  Injector,
+  inject,
+  signal,
+} from '@angular/core'
+import {
+  FlexRender,
+  createColumnHelper,
+  injectTable,
+  tableFeatures,
+} from '@tanstack/angular-table'
 import { injectTanStackTableDevtools } from '@tanstack/angular-table-devtools'
-import type { ColumnDef } from '@tanstack/angular-table'
 
 // This example uses the Angular standalone `injectTable` helper to create a table without the `createTableHook` util.
 
@@ -53,41 +63,37 @@ const defaultData: Array<Person> = [
 
 // 3. New in V9! Tell the table which features and row models we want to use.
 // In this case, this will be a basic table with no additional features
-const _features = tableFeatures({})
+const features = tableFeatures({})
 
-// 4. Define the columns for your table. This uses the new `ColumnDef` type to define columns.
-// Alternatively, check out the createTableHook/createColumnHelper util for an even more type-safe way to define columns.
-const columns: Array<ColumnDef<typeof _features, Person>> = [
-  {
-    accessorKey: 'firstName',
+// 4. Create a column helper with the table features and row type
+const columnHelper = createColumnHelper<typeof features, Person>()
+
+// 5. Define the columns for your table with the column helper
+const columns = columnHelper.columns([
+  columnHelper.accessor('firstName', {
     header: 'First Name',
     cell: (info) => info.getValue(),
-  },
-  {
-    accessorFn: (row) => row.lastName,
+  }),
+  columnHelper.accessor((row) => row.lastName, {
     id: 'lastName',
     header: () => 'Last Name',
-    cell: (info) => info.getValue<string>(),
-  },
-  {
-    accessorFn: (row) => Number(row.age),
+    cell: (info) => info.getValue(),
+  }),
+  columnHelper.accessor((row) => Number(row.age), {
     id: 'age',
     header: () => 'Age',
     cell: (info) => info.renderValue(),
-  },
-  {
-    accessorKey: 'visits',
+  }),
+  columnHelper.accessor('visits', {
     header: () => 'Visits',
-  },
-  {
-    accessorKey: 'status',
+  }),
+  columnHelper.accessor('status', {
     header: 'Status',
-  },
-  {
-    accessorKey: 'progress',
+  }),
+  columnHelper.accessor('progress', {
     header: 'Profile Progress',
-  },
-]
+  }),
+])
 
 @Component({
   selector: 'app-root',
@@ -96,26 +102,28 @@ const columns: Array<ColumnDef<typeof _features, Person>> = [
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class App {
-  constructor() {
-    injectTanStackTableDevtools(() => ({
-      table: this.table,
-    }))
-  }
-  // 5. Store data with a stable reference
-  readonly data = signal<Array<Person>>([...defaultData])
-  readonly renderCount = signal(0)
+  private readonly injector = inject(Injector)
 
-  // 6. Create the table instance with required _features, columns, and data
+  // 6. Store data with a stable reference
+  readonly data = signal<Array<Person>>([...defaultData])
+
+  // 7. Create the table instance with required features, columns, and data
   readonly table = injectTable(() => ({
     key: 'basic-inject-table', // needed for devtools
     debugTable: true,
-    _features,
-    _rowModels: {},
+    features,
     columns,
     data: this.data(),
   }))
 
-  rerender() {
-    this.renderCount.update((count) => count + 1)
+  ngOnInit() {
+    this.registerTableDevtools()
+  }
+
+  private registerTableDevtools() {
+    injectTanStackTableDevtools(() => ({
+      table: this.table,
+      injector: this.injector,
+    }))
   }
 }

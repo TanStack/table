@@ -17,6 +17,10 @@ export const packages = [
     packageDir: 'packages/table-devtools',
   },
   {
+    name: '@tanstack/alpine-table',
+    packageDir: 'packages/alpine-table',
+  },
+  {
     name: '@tanstack/angular-table',
     packageDir: 'packages/angular-table',
   },
@@ -25,8 +29,16 @@ export const packages = [
     packageDir: 'packages/angular-table-devtools',
   },
   {
+    name: '@tanstack/ember-table',
+    packageDir: 'packages/ember-table',
+  },
+  {
     name: '@tanstack/lit-table',
     packageDir: 'packages/lit-table',
+  },
+  {
+    name: '@tanstack/octane-table',
+    packageDir: 'packages/octane-table',
   },
   {
     name: '@tanstack/preact-table',
@@ -69,25 +81,6 @@ export const packages = [
     packageDir: 'packages/match-sorter-utils',
   },
 ]
-
-/**
- * Contains config for publishable branches.
- * @type {Record<string, import('./types').BranchConfig>}
- */
-export const branchConfigs = {
-  main: {
-    prerelease: false,
-  },
-  alpha: {
-    prerelease: true,
-  },
-  beta: {
-    prerelease: true,
-  },
-  rc: {
-    prerelease: true,
-  },
-}
 
 const __dirname = fileURLToPath(new URL('.', import.meta.url))
 export const rootDir = resolve(__dirname, '..')

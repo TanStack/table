@@ -3,13 +3,11 @@ id: getDefaultRowSelectionState
 title: getDefaultRowSelectionState
 ---
 
-# Function: getDefaultRowSelectionState()
-
 ```ts
 function getDefaultRowSelectionState(): RowSelectionState;
 ```
 
-Defined in: [features/row-selection/rowSelectionFeature.utils.ts:22](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.utils.ts#L22)
+Defined in: [features/row-selection/rowSelectionFeature.utils.ts:31](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.utils.ts#L31)
 
 Creates the default row selection state.
 

@@ -3,13 +3,11 @@ id: table_getVisibleLeafColumns
 title: table_getVisibleLeafColumns
 ---
 
-# Function: table\_getVisibleLeafColumns()
-
 ```ts
 function table_getVisibleLeafColumns<TFeatures, TData>(table): Column<TFeatures, TData, unknown>[];
 ```
 
-Defined in: [features/column-visibility/columnVisibilityFeature.utils.ts:239](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-visibility/columnVisibilityFeature.utils.ts#L239)
+Defined in: [features/column-visibility/columnVisibilityFeature.utils.ts:244](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-visibility/columnVisibilityFeature.utils.ts#L244)
 
 Filters leaf columns down to those currently visible.
 
@@ -30,7 +28,7 @@ partitioning.
 
 ### table
 
-[`Table_Internal`](../../index/type-aliases/Table_Internal.md)\<`TFeatures`, `TData`\>
+[`Table_Internal`](../../index/interfaces/Table_Internal.md)\<`TFeatures`, `TData`\>
 
 ## Returns
 

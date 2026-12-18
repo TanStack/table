@@ -3,29 +3,27 @@ id: API
 title: API
 ---
 
-# Interface: API\<TDeps, TDepArgs\>
-
-Defined in: [utils.ts:310](https://github.com/TanStack/table/blob/main/packages/table-core/src/utils.ts#L310)
+Defined in: [utils.ts:508](https://github.com/TanStack/table/blob/main/packages/table-core/src/utils.ts#L508)
 
 ## Type Parameters
 
-### TDeps
+### _TDeps
 
-`TDeps` *extends* `ReadonlyArray`\<`any`\>
+`_TDeps` *extends* `ReadonlyArray`\<`any`\>
 
-### TDepArgs
+### _TDepArgs
 
-`TDepArgs`
+`_TDepArgs`
 
 ## Properties
 
-### fn()
+### fn
 
 ```ts
 fn: (...args) => any;
 ```
 
-Defined in: [utils.ts:311](https://github.com/TanStack/table/blob/main/packages/table-core/src/utils.ts#L311)
+Defined in: [utils.ts:509](https://github.com/TanStack/table/blob/main/packages/table-core/src/utils.ts#L509)
 
 #### Parameters
 
@@ -39,13 +37,13 @@ Defined in: [utils.ts:311](https://github.com/TanStack/table/blob/main/packages/
 
 ***
 
-### memoDeps()?
+### memoDeps?
 
 ```ts
-optional memoDeps: (depArgs?) => any[] | undefined;
+optional memoDeps?: (depArgs?) => any[] | undefined;
 ```
 
-Defined in: [utils.ts:312](https://github.com/TanStack/table/blob/main/packages/table-core/src/utils.ts#L312)
+Defined in: [utils.ts:510](https://github.com/TanStack/table/blob/main/packages/table-core/src/utils.ts#L510)
 
 #### Parameters
 

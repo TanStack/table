@@ -3,13 +3,11 @@ id: table_getAllLeafColumnsById
 title: table_getAllLeafColumnsById
 ---
 
-# Function: table\_getAllLeafColumnsById()
-
 ```ts
 function table_getAllLeafColumnsById<TFeatures, TData>(table): Record<string, Column<TFeatures, TData, unknown>>;
 ```
 
-Defined in: [core/columns/coreColumnsFeature.utils.ts:235](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/columns/coreColumnsFeature.utils.ts#L235)
+Defined in: [core/columns/coreColumnsFeature.utils.ts:240](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/columns/coreColumnsFeature.utils.ts#L240)
 
 Builds an id lookup for terminal leaf columns only.
 
@@ -30,7 +28,7 @@ cells and feature state keyed by data columns.
 
 ### table
 
-[`Table_Internal`](../../index/type-aliases/Table_Internal.md)\<`TFeatures`, `TData`\>
+[`Table_Internal`](../../index/interfaces/Table_Internal.md)\<`TFeatures`, `TData`\>
 
 ## Returns
 

@@ -1,6 +1,3 @@
-import { customElement, state } from 'lit/decorators.js'
-import { LitElement, html } from 'lit'
-import { repeat } from 'lit/directives/repeat.js'
 import {
   FlexRender,
   TableController,
@@ -9,10 +6,14 @@ import {
   createSortedRowModel,
   rowPaginationFeature,
   rowSortingFeature,
-  sortFns,
+  sortFn_alphanumeric,
+  sortFn_text,
   tableFeatures,
 } from '@tanstack/lit-table'
 import { createAtom } from '@tanstack/store'
+import { LitElement, html } from 'lit'
+import { customElement, state } from 'lit/decorators.js'
+import { repeat } from 'lit/directives/repeat.js'
 import { makeData } from './makeData'
 import type { PaginationState, SortingState } from '@tanstack/lit-table'
 import type { Person } from './makeData'
@@ -22,12 +23,18 @@ import type { Person } from './makeData'
 // reactive cell — you can read, write, or subscribe to it from anywhere,
 // which makes it convenient for sharing state across components or modules.
 
-const _features = tableFeatures({
+const features = tableFeatures({
   rowPaginationFeature,
   rowSortingFeature,
+  sortedRowModel: createSortedRowModel(),
+  paginatedRowModel: createPaginatedRowModel(),
+  sortFns: {
+    alphanumeric: sortFn_alphanumeric,
+    text: sortFn_text,
+  },
 })
 
-const columnHelper = createColumnHelper<typeof _features, Person>()
+const columnHelper = createColumnHelper<typeof features, Person>()
 
 const columns = columnHelper.columns([
   columnHelper.accessor('firstName', {
@@ -66,7 +73,7 @@ class LitTableExample extends LitElement {
   @state()
   private _data: Array<Person> = makeData(1_000)
 
-  private tableController = new TableController<typeof _features, Person>(this)
+  private tableController = new TableController<typeof features, Person>(this)
 
   protected render() {
     // The table creates internal base atoms for every slice, and (because we
@@ -76,11 +83,7 @@ class LitTableExample extends LitElement {
     // flowing through the derived store triggers `host.requestUpdate()`.
     const table = this.tableController.table(
       {
-        _features,
-        _rowModels: {
-          sortedRowModel: createSortedRowModel(sortFns),
-          paginatedRowModel: createPaginatedRowModel(),
-        },
+        features,
         columns,
         data: this._data,
         atoms: {
@@ -110,10 +113,10 @@ class LitTableExample extends LitElement {
           </button>
           <button
             @click=${() => {
-              this._data = makeData(200_000)
+              this._data = makeData(1_000_000)
             }}
           >
-            Stress Test (200k rows)
+            Stress Test (1M rows)
           </button>
         </div>
         <table>
@@ -128,20 +131,27 @@ class LitTableExample extends LitElement {
                     (header) => header.id,
                     (header) => html`
                       <th colspan="${header.colSpan}">
-                        ${header.isPlaceholder
-                          ? null
-                          : html`<div
-                              class="${header.column.getCanSort()
-                                ? 'sortable-header'
-                                : ''}"
-                              @click="${header.column.getToggleSortingHandler()}"
-                            >
-                              ${FlexRender({ header })}
-                              ${{
-                                asc: ' 🔼',
-                                desc: ' 🔽',
-                              }[header.column.getIsSorted() as string] ?? null}
-                            </div>`}
+                        ${
+                          header.isPlaceholder
+                            ? null
+                            : html`<div
+                                class="${
+                                  header.column.getCanSort()
+                                    ? 'sortable-header'
+                                    : ''
+                                }"
+                                @click="${header.column.getToggleSortingHandler()}"
+                              >
+                                ${FlexRender({ header })}
+                                ${
+                                  {
+                                    asc: ' 🔼',
+                                    desc: ' 🔽',
+                                  }[header.column.getIsSorted() as string] ??
+                                  null
+                                }
+                              </div>`
+                        }
                       </th>
                     `,
                   )}
@@ -190,8 +200,8 @@ class LitTableExample extends LitElement {
           </button>
           <button
             class="demo-button demo-button-sm"
-            @click="${() => table.setPageIndex(table.getPageCount() - 1)}"
-            ?disabled="${!table.getCanNextPage()}"
+            @click="${() => table.lastPage()}"
+            ?disabled="${!table.getCanLastPage()}"
           >
             &gt;&gt;
           </button>
@@ -231,7 +241,8 @@ class LitTableExample extends LitElement {
           </select>
         </div>
         <div class="spacer-md"></div>
-        <pre>${JSON.stringify(table.state, null, 2)}</pre>
+        <pre data-testid="table-state">
+${JSON.stringify(table.state, null, 2)}</pre>
       </div>
       <style>
         * {

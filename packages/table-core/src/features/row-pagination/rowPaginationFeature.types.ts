@@ -1,10 +1,13 @@
 import type { RowModel } from '../../core/row-models/coreRowModelsFeature.types'
-import type { Table } from '../../types/Table'
-import type { OnChangeFn, RowData, Updater } from '../../types/type-utils'
 import type { TableFeatures } from '../../types/TableFeatures'
+import type { OnChangeFn, RowData, Updater } from '../../types/type-utils'
 
 export interface PaginationState {
   pageIndex: number
+  /**
+   * The number of rows per page. Set to `Infinity` to place all rows on a
+   * single page.
+   */
   pageSize: number
 }
 
@@ -14,7 +17,7 @@ export interface TableState_RowPagination {
 
 export interface TableOptions_RowPagination {
   /**
-   * If set to `true`, pagination will be reset to the first page when page-altering state changes eg. `data` is updated, filters change, grouping changes, etc.
+   * If set to `true`, pagination will be reset to the first page when page-altering state changes e.g. `data` is updated, filters change, grouping changes, etc.
    */
   autoResetPageIndex?: boolean
   /**
@@ -42,14 +45,25 @@ export interface PaginationDefaultOptions {
 }
 
 export interface Table_RowPagination<
-  TFeatures extends TableFeatures,
-  TData extends RowData,
+  in out _TFeatures extends TableFeatures,
+  in out _TData extends RowData,
 > {
-  _autoResetPageIndex: () => void
+  /**
+   * Resets the page index to `0` after page-altering changes such as new
+   * data, filtering, sorting, or grouping.
+   *
+   * Honors `autoResetAll`, `autoResetPageIndex`, and `manualPagination`.
+   * Called by the row models; you rarely need to invoke it yourself.
+   */
+  autoResetPageIndex: () => void
   /**
    * Checks whether the current page index can move forward.
    */
   getCanNextPage: () => boolean
+  /**
+   * Checks whether a known, finite last page exists after the current page.
+   */
+  getCanLastPage: () => boolean
   /**
    * Checks whether the current page index can move backward.
    */
@@ -82,7 +96,8 @@ export interface Table_RowPagination<
    */
   firstPage: () => void
   /**
-   * Sets the page index to the last page.
+   * Sets the page index to the last known page. Does nothing when the page
+   * count is unknown, empty, or non-finite.
    */
   lastPage: () => void
   /**
@@ -117,8 +132,8 @@ export interface Table_RowPagination<
 }
 
 export interface Table_RowModels_Paginated<
-  TFeatures extends TableFeatures,
-  TData extends RowData,
+  in out TFeatures extends TableFeatures,
+  in out TData extends RowData,
 > {
   /**
    * Resolves the row model after pagination has sliced the current page.
@@ -130,23 +145,9 @@ export interface Table_RowModels_Paginated<
   getPrePaginatedRowModel: () => RowModel<TFeatures, TData>
 }
 
-export interface CreateRowModel_Paginated<
-  TFeatures extends TableFeatures,
-  TData extends RowData,
-> {
-  /**
-   * Factory used to retrieve the paginated row model. If using server-side
-   * pagination, this is not required. To use client-side pagination, pass
-   * `createPaginatedRowModel()` or implement your own factory.
-   */
-  paginatedRowModel?: (
-    table: Table<TFeatures, TData>,
-  ) => () => RowModel<TFeatures, TData>
-}
-
 export interface CachedRowModel_Paginated<
-  TFeatures extends TableFeatures,
-  TData extends RowData,
+  in out TFeatures extends TableFeatures,
+  in out TData extends RowData,
 > {
   paginatedRowModel: () => RowModel<TFeatures, TData>
 }

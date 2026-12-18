@@ -1,4 +1,3 @@
-import { defineComponent, ref, watchEffect } from 'vue'
 import {
   FlexRender,
   columnFilteringFeature,
@@ -16,6 +15,7 @@ import {
   tableFeatures,
   useTable,
 } from '@tanstack/vue-table'
+import { defineComponent, ref, watchEffect } from 'vue'
 import { makeData } from './makeData'
 import type {
   Cell,
@@ -27,15 +27,21 @@ import type {
 } from '@tanstack/vue-table'
 import type { Person } from './makeData'
 
-const _features = tableFeatures({
+const features = tableFeatures({
   columnFilteringFeature,
   rowExpandingFeature,
   rowPaginationFeature,
   rowSortingFeature,
   rowSelectionFeature,
+  expandedRowModel: createExpandedRowModel(),
+  filteredRowModel: createFilteredRowModel(),
+  paginatedRowModel: createPaginatedRowModel(),
+  sortedRowModel: createSortedRowModel(),
+  filterFns,
+  sortFns,
 })
 
-const columnHelper = createColumnHelper<typeof _features, Person>()
+const columnHelper = createColumnHelper<typeof features, Person>()
 
 const IndeterminateCheckbox = defineComponent({
   name: 'IndeterminateCheckbox',
@@ -43,6 +49,7 @@ const IndeterminateCheckbox = defineComponent({
     checked: Boolean,
     indeterminate: Boolean,
     onChange: Function,
+    onClick: Function,
     className: String,
   },
   setup(props) {
@@ -61,14 +68,15 @@ const IndeterminateCheckbox = defineComponent({
         class={`${props.className ?? ''} sortable-header`}
         checked={props.checked}
         onChange={props.onChange as any}
+        onClick={props.onClick as any}
       />
     )
   },
 })
 
 function renderFilter(
-  column: Column<typeof _features, Person>,
-  table: Table<typeof _features, Person>,
+  column: Column<typeof features, Person>,
+  table: Table<typeof features, Person>,
 ) {
   const firstValue = table
     .getPreFilteredRowModel()
@@ -132,6 +140,11 @@ export default defineComponent({
     }
 
     const columns = columnHelper.columns([
+      columnHelper.display({
+        id: 'rowNumber',
+        header: '#',
+        cell: ({ row }) => row.getDisplayIndex() + 1,
+      }),
       columnHelper.accessor('firstName', {
         header: ({ table }) => (
           <>
@@ -150,9 +163,14 @@ export default defineComponent({
           <div style={{ paddingLeft: `${row.depth * 2}rem` }}>
             <div>
               <IndeterminateCheckbox
-                checked={row.getIsSelected()}
+                checked={
+                  row.getIsSelected() ||
+                  (row.getCanSelectSubRows() && row.getIsAllSubRowsSelected())
+                }
                 indeterminate={row.getIsSomeSelected()}
-                onChange={row.getToggleSelectedHandler()}
+                onClick={row.getToggleSelectedHandler({
+                  // selectChildren: false
+                })}
               />{' '}
               {row.getCanExpand() ? (
                 <button
@@ -196,18 +214,32 @@ export default defineComponent({
     ])
 
     const table = useTable({
-      _features,
-      _rowModels: {
-        expandedRowModel: createExpandedRowModel(),
-        filteredRowModel: createFilteredRowModel(filterFns),
-        paginatedRowModel: createPaginatedRowModel(),
-        sortedRowModel: createSortedRowModel(sortFns),
-      },
+      features,
       columns,
       get data() {
         return data.value
       },
-      getSubRows: (row: Person) => row.subRows,
+      getSubRows: (row: Person) => row.subRows, // tell the table where nested rows live
+      // enableRowSelection: row => row.original.age > 18, // enable selection conditionally; default true
+      // enableMultiRowSelection: false, // allow only one selected row at a time; default true
+      // enableSubRowSelection: false, // disable sub-row selection; default true
+      // enableRowRangeSelection: false, // disable shift-click range selection; default true
+      // initialState: { expanded: { '0': true } }, // expand rows on first render
+      // atoms: { expanded: expandedAtom }, // preferred: own expanded state with an external atom
+      // state: { expanded }, // classic controlled state; pair with onExpandedChange
+      // onExpandedChange: setExpanded,
+      // enableExpanding: false, // disable expanding for every row; default true
+      // getRowCanExpand: row => row.original.subRows?.length > 0, // override which rows can expand
+      // getIsRowExpanded: row => row.id === '0', // override whether a row is expanded
+      // manualExpanding: true, // pass data that is already expanded, for example from a server
+      // paginateExpandedRows: false, // keep expanded children on their parent page; default true
+      // autoResetExpanded: false, // keep expanded rows after page-altering changes; default true
+      // autoResetAll: false, // turn off every feature's automatic reset, including expansion
+      // enableFilters: false, // disable all column and global filtering; default true
+      // enableColumnFilters: false, // disable per-column filters; default true
+      // filterFromLeafRows: true, // with filtering, keep parents whose descendants match
+      // maxLeafRowFilterDepth: 0, // with filtering, only filter root rows
+      // manualFiltering: true, // pass data that is already filtered, for example from a server
       debugTable: true,
     })
 
@@ -226,10 +258,10 @@ export default defineComponent({
           <thead>
             {table
               .getHeaderGroups()
-              .map((headerGroup: HeaderGroup<typeof _features, Person>) => (
+              .map((headerGroup: HeaderGroup<typeof features, Person>) => (
                 <tr key={headerGroup.id}>
                   {headerGroup.headers.map(
-                    (header: Header<typeof _features, Person, unknown>) => (
+                    (header: Header<typeof features, Person, unknown>) => (
                       <th key={header.id} colspan={header.colSpan}>
                         {header.isPlaceholder ? null : (
                           <div>
@@ -248,11 +280,11 @@ export default defineComponent({
           <tbody>
             {table
               .getRowModel()
-              .rows.map((row: Row<typeof _features, Person>) => (
+              .rows.map((row: Row<typeof features, Person>) => (
                 <tr key={row.id}>
                   {row
                     .getAllCells()
-                    .map((cell: Cell<typeof _features, Person, unknown>) => (
+                    .map((cell: Cell<typeof features, Person, unknown>) => (
                       <td key={cell.id}>
                         <FlexRender cell={cell} />
                       </td>
@@ -286,15 +318,15 @@ export default defineComponent({
           </button>
           <button
             class="demo-button demo-button-sm"
-            onClick={() => table.setPageIndex(table.getPageCount() - 1)}
-            disabled={!table.getCanNextPage()}
+            onClick={() => table.lastPage()}
+            disabled={!table.getCanLastPage()}
           >
             {'>>'}
           </button>
           <span class="inline-controls">
             <div>Page</div>
             <strong>
-              {(table.state.pagination.pageIndex + 1).toLocaleString()} of{' '}
+              {(table.atoms.pagination.get().pageIndex + 1).toLocaleString()} of{' '}
               {table.getPageCount().toLocaleString()}
             </strong>
           </span>
@@ -304,7 +336,7 @@ export default defineComponent({
               type="number"
               min="1"
               max={table.getPageCount()}
-              value={table.state.pagination.pageIndex + 1}
+              value={table.atoms.pagination.get().pageIndex + 1}
               onInput={(event: Event) => {
                 const target = event.currentTarget as HTMLInputElement
                 const page = target.value ? Number(target.value) - 1 : 0
@@ -314,7 +346,7 @@ export default defineComponent({
             />
           </span>
           <select
-            value={table.state.pagination.pageSize}
+            value={table.atoms.pagination.get().pageSize}
             onChange={(event: Event) => {
               const target = event.currentTarget as HTMLSelectElement
               table.setPageSize(Number(target.value))
@@ -328,7 +360,9 @@ export default defineComponent({
           </select>
         </div>
         <div>{table.getRowModel().rows.length.toLocaleString()} Rows</div>
-        <pre>{JSON.stringify(table.state, null, 2)}</pre>
+        <pre data-testid="table-state">
+          {JSON.stringify(table.store.get(), null, 2)}
+        </pre>
       </div>
     )
   },

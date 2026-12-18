@@ -3,13 +3,11 @@ id: table_setColumnFilters
 title: table_setColumnFilters
 ---
 
-# Function: table\_setColumnFilters()
-
 ```ts
 function table_setColumnFilters<TFeatures, TData>(table, updater): void;
 ```
 
-Defined in: [features/column-filtering/columnFilteringFeature.utils.ts:255](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-filtering/columnFilteringFeature.utils.ts#L255)
+Defined in: [features/column-filtering/columnFilteringFeature.utils.ts:283](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-filtering/columnFilteringFeature.utils.ts#L283)
 
 Routes a column filter updater through the table's filter change handler.
 
@@ -31,7 +29,7 @@ auto-removed.
 
 ### table
 
-[`Table_Internal`](../../index/type-aliases/Table_Internal.md)\<`TFeatures`, `TData`\>
+[`Table_Internal`](../../index/interfaces/Table_Internal.md)\<`TFeatures`, `TData`\>
 
 ### updater
 

@@ -1,33 +1,44 @@
-import React from 'react'
-import ReactDOM from 'react-dom/client'
-import './index.css'
-
-// 3 TanStack Libraries!!!
-import {
-  columnSizingFeature,
-  createColumnHelper,
-  createSortedRowModel,
-  rowSortingFeature,
-  sortFns,
-  tableFeatures,
-  useTable,
-} from '@tanstack/react-table'
 import {
   QueryClient,
   QueryClientProvider,
   keepPreviousData,
   useInfiniteQuery,
 } from '@tanstack/react-query'
+// 3 TanStack Libraries!!!
+import {
+  columnSizingFeature,
+  createColumnHelper,
+  createSortedRowModel,
+  rowSortingFeature,
+  sortFn_alphanumeric,
+  sortFn_datetime,
+  sortFn_text,
+  tableFeatures,
+  useTable,
+} from '@tanstack/react-table'
+import './index.css'
+
 import { useVirtualizer } from '@tanstack/react-virtual'
+import React from 'react'
+import ReactDOM from 'react-dom/client'
 import { fetchData } from './makeData'
-import type { Person, PersonApiResponse } from './makeData'
 import type { OnChangeFn, SortingState } from '@tanstack/react-table'
+import type { Person, PersonApiResponse } from './makeData'
 
 const fetchSize = 50
 
-const _features = tableFeatures({ columnSizingFeature, rowSortingFeature })
+const features = tableFeatures({
+  columnSizingFeature,
+  rowSortingFeature,
+  sortedRowModel: createSortedRowModel(),
+  sortFns: {
+    alphanumeric: sortFn_alphanumeric,
+    datetime: sortFn_datetime,
+    text: sortFn_text,
+  },
+})
 
-const columnHelper = createColumnHelper<typeof _features, Person>()
+const columnHelper = createColumnHelper<typeof features, Person>()
 
 function App() {
   // we need a reference to the scrolling element for logic down below
@@ -125,8 +136,7 @@ function App() {
 
   const table = useTable(
     {
-      _features,
-      _rowModels: { sortedRowModel: createSortedRowModel(sortFns) },
+      features,
       data: flatData,
       columns,
       state: {
@@ -192,7 +202,7 @@ function App() {
           height: '600px', // should be a fixed height
         }}
       >
-        {/* Even though we're still using sematic table tags, we must use CSS grid and flexbox for dynamic row heights */}
+        {/* Even though we're still using semantic table tags, we must use CSS grid and flexbox for dynamic row heights */}
         <table style={{ display: 'grid' }}>
           <thead
             style={{

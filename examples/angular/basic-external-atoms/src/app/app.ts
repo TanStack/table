@@ -1,7 +1,9 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  Injector,
   effect,
+  inject,
   signal,
 } from '@angular/core'
 import { createAtom } from '@tanstack/angular-store'
@@ -13,7 +15,8 @@ import {
   injectTable,
   rowPaginationFeature,
   rowSortingFeature,
-  sortFns,
+  sortFn_alphanumeric,
+  sortFn_text,
   tableFeatures,
 } from '@tanstack/angular-table'
 import { injectTanStackTableDevtools } from '@tanstack/angular-table-devtools'
@@ -21,9 +24,18 @@ import { makeData } from './makeData'
 import type { PaginationState, SortingState } from '@tanstack/angular-table'
 import type { Person } from './makeData'
 
-const _features = tableFeatures({ rowPaginationFeature, rowSortingFeature })
+const features = tableFeatures({
+  rowPaginationFeature,
+  rowSortingFeature,
+  sortedRowModel: createSortedRowModel(),
+  paginatedRowModel: createPaginatedRowModel(),
+  sortFns: {
+    alphanumeric: sortFn_alphanumeric,
+    text: sortFn_text,
+  },
+})
 
-const columnHelper = createColumnHelper<typeof _features, Person>()
+const columnHelper = createColumnHelper<typeof features, Person>()
 
 const columns = columnHelper.columns([
   columnHelper.accessor('firstName', {
@@ -47,14 +59,9 @@ const columns = columnHelper.columns([
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class App {
-  constructor() {
-    injectTanStackTableDevtools(() => ({
-      table: this.table,
-    }))
-  }
+  private readonly injector = inject(Injector)
 
   readonly data = signal(makeData(1_000))
-  readonly renderCount = signal(0)
   readonly sortingAtom = createAtom<SortingState>([])
   readonly paginationAtom = createAtom<PaginationState>({
     pageIndex: 0,
@@ -64,11 +71,7 @@ export class App {
   readonly table = injectTable(() => ({
     key: 'basic-external-atoms', // needed for devtools
     debugTable: true,
-    _features,
-    _rowModels: {
-      sortedRowModel: createSortedRowModel<typeof _features, Person>(sortFns),
-      paginatedRowModel: createPaginatedRowModel<typeof _features, Person>(),
-    },
+    features,
     columns,
     data: this.data(),
     atoms: {
@@ -77,18 +80,24 @@ export class App {
     },
   }))
 
+  ngOnInit() {
+    this.registerTableDevtools()
+  }
+
+  private registerTableDevtools() {
+    injectTanStackTableDevtools(() => ({
+      table: this.table,
+      injector: this.injector,
+    }))
+  }
+
   refreshData() {
     this.data.set(makeData(1_000))
   }
 
   stressTest() {
-    this.data.set(makeData(200_000))
+    this.data.set(makeData(1_000_000))
   }
-
-  rerender() {
-    this.renderCount.update((count) => count + 1)
-  }
-
   onPageInputChange(event: Event) {
     const input = event.target as HTMLInputElement
     const page = input.value ? Number(input.value) - 1 : 0
@@ -101,6 +110,6 @@ export class App {
   }
 
   stringifiedState() {
-    return JSON.stringify(this.table.state, null, 2)
+    return JSON.stringify(this.table.store.get(), null, 2)
   }
 }

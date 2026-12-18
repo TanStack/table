@@ -3,19 +3,17 @@ id: Row_RowSelection
 title: Row_RowSelection
 ---
 
-# Interface: Row\_RowSelection
-
-Defined in: [features/row-selection/rowSelectionFeature.types.ts:54](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.types.ts#L54)
+Defined in: [features/row-selection/rowSelectionFeature.types.ts:89](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.types.ts#L89)
 
 ## Properties
 
-### getCanMultiSelect()
+### getCanMultiSelect
 
 ```ts
 getCanMultiSelect: () => boolean;
 ```
 
-Defined in: [features/row-selection/rowSelectionFeature.types.ts:58](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.types.ts#L58)
+Defined in: [features/row-selection/rowSelectionFeature.types.ts:93](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.types.ts#L93)
 
 Checks whether this row can be selected alongside other rows.
 
@@ -25,13 +23,13 @@ Checks whether this row can be selected alongside other rows.
 
 ***
 
-### getCanSelect()
+### getCanSelect
 
 ```ts
 getCanSelect: () => boolean;
 ```
 
-Defined in: [features/row-selection/rowSelectionFeature.types.ts:62](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.types.ts#L62)
+Defined in: [features/row-selection/rowSelectionFeature.types.ts:97](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.types.ts#L97)
 
 Checks whether this row can currently be selected.
 
@@ -41,13 +39,13 @@ Checks whether this row can currently be selected.
 
 ***
 
-### getCanSelectSubRows()
+### getCanSelectSubRows
 
 ```ts
 getCanSelectSubRows: () => boolean;
 ```
 
-Defined in: [features/row-selection/rowSelectionFeature.types.ts:66](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.types.ts#L66)
+Defined in: [features/row-selection/rowSelectionFeature.types.ts:101](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.types.ts#L101)
 
 Checks whether selecting this row should also select its subRows.
 
@@ -57,13 +55,13 @@ Checks whether selecting this row should also select its subRows.
 
 ***
 
-### getIsAllSubRowsSelected()
+### getIsAllSubRowsSelected
 
 ```ts
 getIsAllSubRowsSelected: () => boolean;
 ```
 
-Defined in: [features/row-selection/rowSelectionFeature.types.ts:70](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.types.ts#L70)
+Defined in: [features/row-selection/rowSelectionFeature.types.ts:105](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.types.ts#L105)
 
 Checks whether all selectable descendants are selected.
 
@@ -73,13 +71,13 @@ Checks whether all selectable descendants are selected.
 
 ***
 
-### getIsSelected()
+### getIsSelected
 
 ```ts
 getIsSelected: () => boolean;
 ```
 
-Defined in: [features/row-selection/rowSelectionFeature.types.ts:74](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.types.ts#L74)
+Defined in: [features/row-selection/rowSelectionFeature.types.ts:109](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.types.ts#L109)
 
 Checks whether this row id is selected.
 
@@ -89,13 +87,13 @@ Checks whether this row id is selected.
 
 ***
 
-### getIsSomeSelected()
+### getIsSomeSelected
 
 ```ts
 getIsSomeSelected: () => boolean;
 ```
 
-Defined in: [features/row-selection/rowSelectionFeature.types.ts:78](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.types.ts#L78)
+Defined in: [features/row-selection/rowSelectionFeature.types.ts:113](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.types.ts#L113)
 
 Checks whether some selectable descendants are selected.
 
@@ -105,41 +103,38 @@ Checks whether some selectable descendants are selected.
 
 ***
 
-### getToggleSelectedHandler()
+### getToggleSelectedHandler
 
 ```ts
-getToggleSelectedHandler: () => (event) => void;
+getToggleSelectedHandler: (opts?) => (event) => void;
 ```
 
-Defined in: [features/row-selection/rowSelectionFeature.types.ts:82](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.types.ts#L82)
+Defined in: [features/row-selection/rowSelectionFeature.types.ts:120](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.types.ts#L120)
 
 Creates a checkbox-style handler that toggles this row's selected state.
+Pass the original checkbox click event, or a framework event whose
+`nativeEvent` is that click, so Shift range selection can detect the
+modifier key.
+
+#### Parameters
+
+##### opts?
+
+[`ToggleSelectedOptions`](ToggleSelectedOptions.md)
 
 #### Returns
 
-```ts
-(event): void;
-```
-
-##### Parameters
-
-###### event
-
-`unknown`
-
-##### Returns
-
-`void`
+(`event`) => `void`
 
 ***
 
-### toggleSelected()
+### toggleSelected
 
 ```ts
 toggleSelected: (value?, opts?) => void;
 ```
 
-Defined in: [features/row-selection/rowSelectionFeature.types.ts:86](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.types.ts#L86)
+Defined in: [features/row-selection/rowSelectionFeature.types.ts:126](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.types.ts#L126)
 
 Selects/deselects the row.
 
@@ -151,9 +146,7 @@ Selects/deselects the row.
 
 ##### opts?
 
-###### selectChildren?
-
-`boolean`
+[`ToggleSelectedOptions`](ToggleSelectedOptions.md)
 
 #### Returns
 

@@ -3,13 +3,11 @@ id: table_getCanPreviousPage
 title: table_getCanPreviousPage
 ---
 
-# Function: table\_getCanPreviousPage()
-
 ```ts
 function table_getCanPreviousPage<TFeatures, TData>(table): boolean;
 ```
 
-Defined in: [features/row-pagination/rowPaginationFeature.utils.ts:250](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-pagination/rowPaginationFeature.utils.ts#L250)
+Defined in: [features/row-pagination/rowPaginationFeature.utils.ts:251](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-pagination/rowPaginationFeature.utils.ts#L251)
 
 Checks whether the current page index can move backward.
 
@@ -30,7 +28,7 @@ to a previous page.
 
 ### table
 
-[`Table_Internal`](../../index/type-aliases/Table_Internal.md)\<`TFeatures`, `TData`\>
+[`Table_Internal`](../../index/interfaces/Table_Internal.md)\<`TFeatures`, `TData`\>
 
 ## Returns
 

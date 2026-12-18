@@ -3,13 +3,11 @@ id: table_getPageCount
 title: table_getPageCount
 ---
 
-# Function: table\_getPageCount()
-
 ```ts
 function table_getPageCount<TFeatures, TData>(table): number;
 ```
 
-Defined in: [features/row-pagination/rowPaginationFeature.utils.ts:370](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-pagination/rowPaginationFeature.utils.ts#L370)
+Defined in: [features/row-pagination/rowPaginationFeature.utils.ts:401](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-pagination/rowPaginationFeature.utils.ts#L401)
 
 Resolves the number of pages for the current pagination state.
 
@@ -30,7 +28,7 @@ calculated from `table_getRowCount(table)` and the current `pageSize`.
 
 ### table
 
-[`Table_Internal`](../../index/type-aliases/Table_Internal.md)\<`TFeatures`, `TData`\>
+[`Table_Internal`](../../index/interfaces/Table_Internal.md)\<`TFeatures`, `TData`\>
 
 ## Returns
 

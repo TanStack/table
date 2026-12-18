@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { faker } from '@faker-js/faker'
 import {
   FlexRender,
   columnOrderingFeature,
@@ -8,17 +9,16 @@ import {
   useTable,
 } from '@tanstack/vue-table'
 import { ref } from 'vue'
-import { faker } from '@faker-js/faker'
 import { makeData } from './makeData'
-import type { Person } from './makeData'
 import type { Column } from '@tanstack/vue-table'
+import type { Person } from './makeData'
 
-const _features = tableFeatures({
+const features = tableFeatures({
   columnOrderingFeature,
   columnVisibilityFeature,
 })
 
-const columnHelper = createColumnHelper<typeof _features, Person>()
+const columnHelper = createColumnHelper<typeof features, Person>()
 
 const data = ref(makeData(20))
 
@@ -78,36 +78,34 @@ const stressTest = () => {
   data.value = makeData(1_000)
 }
 
-const table = useTable(
-  {
-    _features,
-    data,
-    get columns() {
-      return columns.value
-    },
-    debugTable: true,
-    debugHeaders: true,
-    debugColumns: true,
+const table = useTable({
+  features,
+  data,
+  get columns() {
+    return columns.value
   },
-  (state) => ({
-    columnOrder: state.columnOrder,
-    columnVisibility: state.columnVisibility,
-  }),
-)
+  // initialState: { columnOrder: ['lastName', 'firstName'] }, // set column order on first render
+  // atoms: { columnOrder: columnOrderAtom }, // preferred: own ordering state with an external atom
+  // state: { columnOrder }, // classic controlled state; pair with onColumnOrderChange
+  // onColumnOrderChange: setColumnOrder,
+  debugTable: true,
+  debugHeaders: true,
+  debugColumns: true,
+})
 
 const randomizeColumns = () => {
   table.setColumnOrder(
     faker.helpers.shuffle(
       table
         .getAllLeafColumns()
-        .map((column: Column<typeof _features, Person>) => column.id),
+        .map((column: Column<typeof features, Person>) => column.id),
     ),
   )
 }
 
-function toggleColumnVisibility(column: Column<typeof _features, Person>) {
+function toggleColumnVisibility(column: Column<typeof features, Person>) {
   table.setColumnVisibility({
-    ...table.state.columnVisibility,
+    ...table.atoms.columnVisibility.get(),
     [column.id]: !column.getIsVisible(),
   })
 }
@@ -115,7 +113,7 @@ function toggleColumnVisibility(column: Column<typeof _features, Person>) {
 function toggleAllColumnsVisibility() {
   table
     .getAllLeafColumns()
-    .forEach((column: Column<typeof _features, Person>) => {
+    .forEach((column: Column<typeof features, Person>) => {
       toggleColumnVisibility(column)
     })
 }
@@ -201,7 +199,9 @@ function toggleAllColumnsVisibility() {
         </tr>
       </tfoot>
     </table>
-    <pre>{{ JSON.stringify(table.state.columnOrder, null, 2) }}</pre>
+    <pre data-testid="table-state">{{
+      JSON.stringify(table.store.get(), null, 2)
+    }}</pre>
   </div>
 </template>
 

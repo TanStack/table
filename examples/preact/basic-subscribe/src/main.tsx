@@ -1,13 +1,13 @@
-import { useEffect, useMemo, useReducer, useRef, useState } from 'preact/hooks'
-import { render } from 'preact'
 import { TanStackDevtools } from '@tanstack/preact-devtools'
+import { useCreateAtom } from '@tanstack/preact-store'
 import {
   Subscribe,
   columnFilteringFeature,
   createColumnHelper,
   createFilteredRowModel,
   createPaginatedRowModel,
-  filterFns,
+  filterFn_inNumberRange,
+  filterFn_includesString,
   globalFilteringFeature,
   rowPaginationFeature,
   rowSelectionFeature,
@@ -18,7 +18,8 @@ import {
   tableDevtoolsPlugin,
   useTanStackTableDevtools,
 } from '@tanstack/preact-table-devtools'
-import { useCreateAtom } from '@tanstack/preact-store'
+import { render } from 'preact'
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { makeData } from './makeData'
 import type {
   Column,
@@ -29,24 +30,28 @@ import type { JSX } from 'preact'
 import type { Person } from './makeData'
 import './index.css'
 
-const _features = tableFeatures({
+const features = tableFeatures({
   rowPaginationFeature,
   rowSelectionFeature,
   columnFilteringFeature,
   globalFilteringFeature,
+  filteredRowModel: createFilteredRowModel(),
+  paginatedRowModel: createPaginatedRowModel(),
+  filterFns: {
+    includesString: filterFn_includesString,
+    inNumberRange: filterFn_inNumberRange,
+  },
 })
 
-const columnHelper = createColumnHelper<typeof _features, Person>()
+const columnHelper = createColumnHelper<typeof features, Person>()
 
 /**
  * This is an example showing how to use advanced re-rendering optimizations with more fine-grained control over what is subscribed to.
  * Subscribe/table.Subscribe is a higher-order component that allows you to subscribe to the table state or individual atoms/stores.
- * This is useful for making sure that re-renders only happen at certain parts of the preact tree exactly where need to be.
+ * This is useful for making sure that re-renders only happen at certain parts of the preact tree exactly where they need to be.
  * We recommend only using these patterns when you run into specific performance issues.
  */
 function App() {
-  const rerender = useReducer(() => ({}), {})[1]
-
   const columns = useMemo(
     () =>
       columnHelper.columns([
@@ -87,7 +92,7 @@ function App() {
                     checked={!!isRowSelected}
                     disabled={!row.getCanSelect()}
                     indeterminate={row.getIsSomeSelected()}
-                    onChange={row.getToggleSelectedHandler()}
+                    onClick={row.getToggleSelectedHandler()}
                   />
                 </div>
               )}
@@ -127,7 +132,7 @@ function App() {
 
   const [data, setData] = useState(() => makeData(1_000))
   const refreshData = () => setData(() => makeData(1_000))
-  const stressTest = () => setData(() => makeData(200_000))
+  const stressTest = () => setData(() => makeData(1_000_000))
 
   // optionally, raise the selection state to your own atom
   const rowSelectionAtom = useCreateAtom<RowSelectionState>({})
@@ -135,11 +140,7 @@ function App() {
   const table = useTable(
     {
       key: 'basic-subscribe', // needed for devtools
-      _features,
-      _rowModels: {
-        filteredRowModel: createFilteredRowModel(filterFns),
-        paginatedRowModel: createPaginatedRowModel(),
-      },
+      features,
       atoms: {
         rowSelection: rowSelectionAtom,
       },
@@ -168,7 +169,7 @@ function App() {
           className="demo-button demo-button-spaced"
           onClick={() => stressTest()}
         >
-          Stress Test (200k rows)
+          Stress Test (1M rows)
         </button>
       </div>
       <div>
@@ -290,8 +291,8 @@ function App() {
             </button>
             <button
               className="demo-button demo-button-sm"
-              onClick={() => table.setPageIndex(table.getPageCount() - 1)}
-              disabled={!table.getCanNextPage()}
+              onClick={() => table.lastPage()}
+              disabled={!table.getCanLastPage()}
             >
               {'>>'}
             </button>
@@ -347,14 +348,6 @@ function App() {
       <div>
         <button
           className="demo-button demo-button-spaced"
-          onClick={() => rerender(0)}
-        >
-          Force Rerender
-        </button>
-      </div>
-      <div>
-        <button
-          className="demo-button demo-button-spaced"
           onClick={() =>
             console.info(
               'table.getSelectedRowModel().flatRows',
@@ -380,8 +373,8 @@ function Filter({
   column,
   table,
 }: {
-  column: Column<typeof _features, Person>
-  table: PreactTable<typeof _features, Person, null>
+  column: Column<typeof features, Person>
+  table: PreactTable<typeof features, Person, null>
 }) {
   const firstValue = table
     .getPreFilteredRowModel()

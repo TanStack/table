@@ -14,8 +14,8 @@ export type {
   AppSvelteTable,
   ComponentType,
   CreateTableHookOptions,
+  CreateTableHookResult,
 } from './createTableHook.svelte'
 export { createTableState } from './createTableState.svelte'
 export { default as FlexRender } from './FlexRender.svelte'
-export { subscribeTable, type SubscribeSource } from './subscribe'
 export { renderComponent, renderSnippet } from './render-component'

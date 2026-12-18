@@ -3,20 +3,23 @@ id: shouldAutoRemoveFilter
 title: shouldAutoRemoveFilter
 ---
 
-# Function: shouldAutoRemoveFilter()
-
 ```ts
 function shouldAutoRemoveFilter<TFeatures, TData, TValue>(
-   filterFn?, 
-   value?, 
+   filterFn?,
+   value?,
    column?): boolean;
 ```
 
-Defined in: [features/column-filtering/columnFilteringFeature.utils.ts:315](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-filtering/columnFilteringFeature.utils.ts#L315)
+Defined in: [features/column-filtering/columnFilteringFeature.utils.ts:348](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-filtering/columnFilteringFeature.utils.ts#L348)
 
 Returns whether a filter value should be removed from filter state.
 
-This checks the filter function's `autoRemove` hook and built-in empty-value rules.
+`undefined` always removes: it is the universal "clear this filter"
+sentinel used by `setFilterValue(undefined)` and functional updaters. For
+any other value, a filter function's `autoRemove` hook is authoritative
+when provided, so custom filter functions can keep values (such as empty
+strings) that the default heuristic would drop. Without an `autoRemove`
+hook, empty strings are removed.
 
 ## Type Parameters
 
@@ -44,7 +47,7 @@ This checks the filter function's `autoRemove` hook and built-in empty-value rul
 
 ### column?
 
-[`Column_Internal`](../../index/type-aliases/Column_Internal.md)\<`TFeatures`, `TData`, `TValue`\>
+[`Column_Internal`](../../index/interfaces/Column_Internal.md)\<`TFeatures`, `TData`, `TValue`\>
 
 ## Returns
 

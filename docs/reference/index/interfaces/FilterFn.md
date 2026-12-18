@@ -3,9 +3,7 @@ id: FilterFn
 title: FilterFn
 ---
 
-# Interface: FilterFn()\<TFeatures, TData\>
-
-Defined in: [features/column-filtering/columnFilteringFeature.types.ts:45](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-filtering/columnFilteringFeature.types.ts#L45)
+Defined in: [features/column-filtering/columnFilteringFeature.types.ts:60](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-filtering/columnFilteringFeature.types.ts#L60)
 
 ## Type Parameters
 
@@ -19,13 +17,13 @@ Defined in: [features/column-filtering/columnFilteringFeature.types.ts:45](https
 
 ```ts
 FilterFn(
-   row, 
-   columnId, 
-   filterValue, 
+   row,
+   columnId,
+   filterValue,
    addMeta?): boolean;
 ```
 
-Defined in: [features/column-filtering/columnFilteringFeature.types.ts:49](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-filtering/columnFilteringFeature.types.ts#L49)
+Defined in: [features/column-filtering/columnFilteringFeature.types.ts:64](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-filtering/columnFilteringFeature.types.ts#L64)
 
 ## Parameters
 
@@ -54,17 +52,44 @@ Defined in: [features/column-filtering/columnFilteringFeature.types.ts:49](https
 ### autoRemove?
 
 ```ts
-optional autoRemove: ColumnFilterAutoRemoveTestFn<TFeatures, TData, unknown>;
+optional autoRemove?: ColumnFilterAutoRemoveTestFn<TFeatures, TData, unknown>;
 ```
 
-Defined in: [features/column-filtering/columnFilteringFeature.types.ts:55](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-filtering/columnFilteringFeature.types.ts#L55)
+Defined in: [features/column-filtering/columnFilteringFeature.types.ts:79](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-filtering/columnFilteringFeature.types.ts#L79)
+
+Removes the filter from `state.columnFilters` when the filter value fails
+this test (e.g. empty strings for text filters).
+
+When provided, this test is authoritative: values it keeps stay in filter
+state even when they are empty strings, which the default heuristic would
+otherwise remove. An `undefined` filter value always clears the filter
+regardless.
+
+***
+
+### resolveDataValue?
+
+```ts
+optional resolveDataValue?: TransformDataValueFn;
+```
+
+Defined in: [features/column-filtering/columnFilteringFeature.types.ts:92](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-filtering/columnFilteringFeature.types.ts#L92)
+
+Normalizes each row's value before it is compared against the filter
+value. Only honored by filter functions built with `constructFilterFn`
+(including all built-in filter functions).
 
 ***
 
 ### resolveFilterValue?
 
 ```ts
-optional resolveFilterValue: TransformFilterValueFn<TFeatures, TData, unknown>;
+optional resolveFilterValue?: TransformFilterValueFn<TFeatures, TData, unknown>;
 ```
 
-Defined in: [features/column-filtering/columnFilteringFeature.types.ts:56](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-filtering/columnFilteringFeature.types.ts#L56)
+Defined in: [features/column-filtering/columnFilteringFeature.types.ts:86](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-filtering/columnFilteringFeature.types.ts#L86)
+
+Normalizes the filter value before filtering runs.
+
+The table applies this once per filter (not per row) and passes the
+resolved value to the filter function as `filterValue`.

@@ -3,13 +3,11 @@ id: table_getTopRows
 title: table_getTopRows
 ---
 
-# Function: table\_getTopRows()
-
 ```ts
 function table_getTopRows<TFeatures, TData>(table): Row<TFeatures, TData>[];
 ```
 
-Defined in: [features/row-pinning/rowPinningFeature.utils.ts:152](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-pinning/rowPinningFeature.utils.ts#L152)
+Defined in: [features/row-pinning/rowPinningFeature.utils.ts:153](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-pinning/rowPinningFeature.utils.ts#L153)
 
 Resolves the visible rows pinned to the top region.
 
@@ -30,7 +28,7 @@ The result follows `state.rowPinning.top` order and marks each row with
 
 ### table
 
-[`Table_Internal`](../../index/type-aliases/Table_Internal.md)\<`TFeatures`, `TData`\>
+[`Table_Internal`](../../index/interfaces/Table_Internal.md)\<`TFeatures`, `TData`\>
 
 ## Returns
 

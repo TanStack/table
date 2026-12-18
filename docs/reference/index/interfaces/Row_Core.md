@@ -3,9 +3,7 @@ id: Row_Core
 title: Row_Core
 ---
 
-# Interface: Row\_Core\<TFeatures, TData\>
-
-Defined in: [types/Row.ts:21](https://github.com/TanStack/table/blob/main/packages/table-core/src/types/Row.ts#L21)
+Defined in: [types/Row.ts:13](https://github.com/TanStack/table/blob/main/packages/table-core/src/types/Row.ts#L13)
 
 ## Extends
 
@@ -23,13 +21,49 @@ Defined in: [types/Row.ts:21](https://github.com/TanStack/table/blob/main/packag
 
 ## Properties
 
+### \_cellsCache?
+
+```ts
+optional _cellsCache?: WeakMap<Column<TFeatures, TData, unknown>, Cell<TFeatures, TData, unknown>>;
+```
+
+Defined in: [core/rows/coreRowsFeature.types.ts:12](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/rows/coreRowsFeature.types.ts#L12)
+
+#### Inherited from
+
+[`Row_Row`](Row_Row.md).[`_cellsCache`](Row_Row.md#_cellscache)
+
+***
+
+### \_displayIndexCache
+
+```ts
+_displayIndexCache: number;
+```
+
+Defined in: [core/rows/coreRowsFeature.types.ts:25](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/rows/coreRowsFeature.types.ts#L25)
+
+**`Internal`**
+
+Internal cache used while resolving the current display order.
+
+This value may be stale until display order is recomputed. Use
+`row.getDisplayIndex()` instead; it refreshes and validates the cached
+position before returning it.
+
+#### Inherited from
+
+[`Row_Row`](Row_Row.md).[`_displayIndexCache`](Row_Row.md#_displayindexcache)
+
+***
+
 ### \_uniqueValuesCache
 
 ```ts
 _uniqueValuesCache: Record<string, unknown>;
 ```
 
-Defined in: [core/rows/coreRowsFeature.types.ts:11](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/rows/coreRowsFeature.types.ts#L11)
+Defined in: [core/rows/coreRowsFeature.types.ts:26](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/rows/coreRowsFeature.types.ts#L26)
 
 #### Inherited from
 
@@ -43,7 +77,7 @@ Defined in: [core/rows/coreRowsFeature.types.ts:11](https://github.com/TanStack/
 _valuesCache: Record<string, unknown>;
 ```
 
-Defined in: [core/rows/coreRowsFeature.types.ts:12](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/rows/coreRowsFeature.types.ts#L12)
+Defined in: [core/rows/coreRowsFeature.types.ts:27](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/rows/coreRowsFeature.types.ts#L27)
 
 #### Inherited from
 
@@ -57,7 +91,7 @@ Defined in: [core/rows/coreRowsFeature.types.ts:12](https://github.com/TanStack/
 depth: number;
 ```
 
-Defined in: [core/rows/coreRowsFeature.types.ts:16](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/rows/coreRowsFeature.types.ts#L16)
+Defined in: [core/rows/coreRowsFeature.types.ts:31](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/rows/coreRowsFeature.types.ts#L31)
 
 The depth of the row (if nested or grouped) relative to the root row array.
 
@@ -67,13 +101,13 @@ The depth of the row (if nested or grouped) relative to the root row array.
 
 ***
 
-### getAllCells()
+### getAllCells
 
 ```ts
 getAllCells: () => Cell<TFeatures, TData, unknown>[];
 ```
 
-Defined in: [core/rows/coreRowsFeature.types.ts:58](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/rows/coreRowsFeature.types.ts#L58)
+Defined in: [core/rows/coreRowsFeature.types.ts:80](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/rows/coreRowsFeature.types.ts#L80)
 
 Builds one cell for each leaf column, including cells for hidden columns.
 
@@ -87,13 +121,13 @@ Builds one cell for each leaf column, including cells for hidden columns.
 
 ***
 
-### getAllCellsByColumnId()
+### getAllCellsByColumnId
 
 ```ts
 getAllCellsByColumnId: () => Record<string, Cell<TFeatures, TData, unknown>>;
 ```
 
-Defined in: [core/rows/coreRowsFeature.types.ts:54](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/rows/coreRowsFeature.types.ts#L54)
+Defined in: [core/rows/coreRowsFeature.types.ts:76](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/rows/coreRowsFeature.types.ts#L76)
 
 Builds a lookup of this row's cells keyed by leaf column id.
 
@@ -107,13 +141,36 @@ Builds a lookup of this row's cells keyed by leaf column id.
 
 ***
 
-### getLeafRows()
+### getDisplayIndex
+
+```ts
+getDisplayIndex: () => number;
+```
+
+Defined in: [core/rows/coreRowsFeature.types.ts:72](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/rows/coreRowsFeature.types.ts#L72)
+
+Returns the zero-based index of the row in the current display order
+before pagination, or `-1` if the row is not in that model. Use this for
+display row-number columns instead of `row.index` or the internal
+`_displayIndexCache` field.
+
+#### Returns
+
+`number`
+
+#### Inherited from
+
+[`Row_Row`](Row_Row.md).[`getDisplayIndex`](Row_Row.md#getdisplayindex)
+
+***
+
+### getLeafRows
 
 ```ts
 getLeafRows: () => Row<TFeatures, TData>[];
 ```
 
-Defined in: [core/rows/coreRowsFeature.types.ts:62](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/rows/coreRowsFeature.types.ts#L62)
+Defined in: [core/rows/coreRowsFeature.types.ts:84](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/rows/coreRowsFeature.types.ts#L84)
 
 Returns the leaf rows for the row, not including any parent rows.
 
@@ -127,13 +184,13 @@ Returns the leaf rows for the row, not including any parent rows.
 
 ***
 
-### getParentRow()
+### getParentRow
 
 ```ts
 getParentRow: () => Row<TFeatures, TData> | undefined;
 ```
 
-Defined in: [core/rows/coreRowsFeature.types.ts:66](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/rows/coreRowsFeature.types.ts#L66)
+Defined in: [core/rows/coreRowsFeature.types.ts:88](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/rows/coreRowsFeature.types.ts#L88)
 
 Returns the parent row for the row, if it exists.
 
@@ -147,13 +204,13 @@ Returns the parent row for the row, if it exists.
 
 ***
 
-### getParentRows()
+### getParentRows
 
 ```ts
 getParentRows: () => Row<TFeatures, TData>[];
 ```
 
-Defined in: [core/rows/coreRowsFeature.types.ts:70](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/rows/coreRowsFeature.types.ts#L70)
+Defined in: [core/rows/coreRowsFeature.types.ts:92](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/rows/coreRowsFeature.types.ts#L92)
 
 Returns the parent rows for the row, all the way up to a root row.
 
@@ -167,13 +224,13 @@ Returns the parent rows for the row, all the way up to a root row.
 
 ***
 
-### getUniqueValues()
+### getUniqueValues
 
 ```ts
 getUniqueValues: <TValue>(columnId) => TValue[];
 ```
 
-Defined in: [core/rows/coreRowsFeature.types.ts:74](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/rows/coreRowsFeature.types.ts#L74)
+Defined in: [core/rows/coreRowsFeature.types.ts:96](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/rows/coreRowsFeature.types.ts#L96)
 
 Reads the values this row contributes to faceting/grouping for a column.
 
@@ -199,13 +256,13 @@ Reads the values this row contributes to faceting/grouping for a column.
 
 ***
 
-### getValue()
+### getValue
 
 ```ts
 getValue: <TValue>(columnId) => TValue;
 ```
 
-Defined in: [core/rows/coreRowsFeature.types.ts:78](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/rows/coreRowsFeature.types.ts#L78)
+Defined in: [core/rows/coreRowsFeature.types.ts:100](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/rows/coreRowsFeature.types.ts#L100)
 
 Reads this row's accessor value for a column id and caches the result.
 
@@ -237,7 +294,7 @@ Reads this row's accessor value for a column id and caches the result.
 id: string;
 ```
 
-Defined in: [core/rows/coreRowsFeature.types.ts:20](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/rows/coreRowsFeature.types.ts#L20)
+Defined in: [core/rows/coreRowsFeature.types.ts:35](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/rows/coreRowsFeature.types.ts#L35)
 
 The resolved unique identifier for the row resolved via the `options.getRowId` option. Defaults to the row's index (or relative index if it is a subRow).
 
@@ -253,7 +310,7 @@ The resolved unique identifier for the row resolved via the `options.getRowId` o
 index: number;
 ```
 
-Defined in: [core/rows/coreRowsFeature.types.ts:24](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/rows/coreRowsFeature.types.ts#L24)
+Defined in: [core/rows/coreRowsFeature.types.ts:39](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/rows/coreRowsFeature.types.ts#L39)
 
 The index of the row within its parent array (or the root data array).
 
@@ -269,7 +326,7 @@ The index of the row within its parent array (or the root data array).
 original: TData;
 ```
 
-Defined in: [core/rows/coreRowsFeature.types.ts:28](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/rows/coreRowsFeature.types.ts#L28)
+Defined in: [core/rows/coreRowsFeature.types.ts:43](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/rows/coreRowsFeature.types.ts#L43)
 
 The original row object provided to the table. If the row is a grouped row, the original row object will be the first original in the group.
 
@@ -282,10 +339,10 @@ The original row object provided to the table. If the row is a grouped row, the 
 ### originalSubRows?
 
 ```ts
-optional originalSubRows: readonly TData[];
+optional originalSubRows?: readonly TData[];
 ```
 
-Defined in: [core/rows/coreRowsFeature.types.ts:32](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/rows/coreRowsFeature.types.ts#L32)
+Defined in: [core/rows/coreRowsFeature.types.ts:47](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/rows/coreRowsFeature.types.ts#L47)
 
 An array of the original subRows as returned by the `options.getSubRows` option.
 
@@ -298,10 +355,10 @@ An array of the original subRows as returned by the `options.getSubRows` option.
 ### parentId?
 
 ```ts
-optional parentId: string;
+optional parentId?: string;
 ```
 
-Defined in: [core/rows/coreRowsFeature.types.ts:36](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/rows/coreRowsFeature.types.ts#L36)
+Defined in: [core/rows/coreRowsFeature.types.ts:51](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/rows/coreRowsFeature.types.ts#L51)
 
 If nested, this row's parent row id.
 
@@ -311,13 +368,13 @@ If nested, this row's parent row id.
 
 ***
 
-### renderValue()
+### renderValue
 
 ```ts
 renderValue: <TValue>(columnId) => TValue;
 ```
 
-Defined in: [core/rows/coreRowsFeature.types.ts:82](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/rows/coreRowsFeature.types.ts#L82)
+Defined in: [core/rows/coreRowsFeature.types.ts:104](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/rows/coreRowsFeature.types.ts#L104)
 
 Renders the value for the row in a given columnId the same as `getValue`, but will return the `renderFallbackValue` if no value is found.
 
@@ -349,7 +406,7 @@ Renders the value for the row in a given columnId the same as `getValue`, but wi
 subRows: Row<TFeatures, TData>[];
 ```
 
-Defined in: [core/rows/coreRowsFeature.types.ts:40](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/rows/coreRowsFeature.types.ts#L40)
+Defined in: [core/rows/coreRowsFeature.types.ts:55](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/rows/coreRowsFeature.types.ts#L55)
 
 An array of subRows for the row as returned and created by the `options.getSubRows` option.
 
@@ -365,7 +422,7 @@ An array of subRows for the row as returned and created by the `options.getSubRo
 table: Table_Internal<TFeatures, TData>;
 ```
 
-Defined in: [core/rows/coreRowsFeature.types.ts:44](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/rows/coreRowsFeature.types.ts#L44)
+Defined in: [core/rows/coreRowsFeature.types.ts:59](https://github.com/TanStack/table/blob/main/packages/table-core/src/core/rows/coreRowsFeature.types.ts#L59)
 
 Reference to the parent table instance.
 

@@ -3,9 +3,7 @@ id: Table_RowSelection
 title: Table_RowSelection
 ---
 
-# Interface: Table\_RowSelection\<TFeatures, TData\>
-
-Defined in: [features/row-selection/rowSelectionFeature.types.ts:89](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.types.ts#L89)
+Defined in: [features/row-selection/rowSelectionFeature.types.ts:129](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.types.ts#L129)
 
 ## Type Parameters
 
@@ -19,13 +17,27 @@ Defined in: [features/row-selection/rowSelectionFeature.types.ts:89](https://git
 
 ## Properties
 
-### getFilteredSelectedRowModel()
+### \_lastSelectedRowId
+
+```ts
+_lastSelectedRowId: string | null;
+```
+
+Defined in: [features/row-selection/rowSelectionFeature.types.ts:138](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.types.ts#L138)
+
+**`Internal`**
+
+The most recent row interacted with through the row selection handler.
+
+***
+
+### getFilteredSelectedRowModel
 
 ```ts
 getFilteredSelectedRowModel: () => RowModel<TFeatures, TData>;
 ```
 
-Defined in: [features/row-selection/rowSelectionFeature.types.ts:96](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.types.ts#L96)
+Defined in: [features/row-selection/rowSelectionFeature.types.ts:142](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.types.ts#L142)
 
 Builds a selected-row model from rows after filtering.
 
@@ -35,13 +47,13 @@ Builds a selected-row model from rows after filtering.
 
 ***
 
-### getGroupedSelectedRowModel()
+### getGroupedSelectedRowModel
 
 ```ts
 getGroupedSelectedRowModel: () => RowModel<TFeatures, TData>;
 ```
 
-Defined in: [features/row-selection/rowSelectionFeature.types.ts:100](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.types.ts#L100)
+Defined in: [features/row-selection/rowSelectionFeature.types.ts:146](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.types.ts#L146)
 
 Builds a selected-row model from rows after grouping.
 
@@ -51,15 +63,16 @@ Builds a selected-row model from rows after grouping.
 
 ***
 
-### getIsAllPageRowsSelected()
+### getIsAllPageRowsSelected
 
 ```ts
 getIsAllPageRowsSelected: () => boolean;
 ```
 
-Defined in: [features/row-selection/rowSelectionFeature.types.ts:104](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.types.ts#L104)
+Defined in: [features/row-selection/rowSelectionFeature.types.ts:155](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.types.ts#L155)
 
 Checks whether every selectable row on the current page is selected.
+Sub-rows whose ancestors block sub-row selection are ignored.
 
 #### Returns
 
@@ -67,15 +80,16 @@ Checks whether every selectable row on the current page is selected.
 
 ***
 
-### getIsAllRowsSelected()
+### getIsAllRowsSelected
 
 ```ts
 getIsAllRowsSelected: () => boolean;
 ```
 
-Defined in: [features/row-selection/rowSelectionFeature.types.ts:108](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.types.ts#L108)
+Defined in: [features/row-selection/rowSelectionFeature.types.ts:160](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.types.ts#L160)
 
 Checks whether every selectable filtered row is selected.
+Sub-rows whose ancestors block sub-row selection are ignored.
 
 #### Returns
 
@@ -83,15 +97,15 @@ Checks whether every selectable filtered row is selected.
 
 ***
 
-### getIsSomePageRowsSelected()
+### getIsSomePageRowsSelected
 
 ```ts
 getIsSomePageRowsSelected: () => boolean;
 ```
 
-Defined in: [features/row-selection/rowSelectionFeature.types.ts:112](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.types.ts#L112)
+Defined in: [features/row-selection/rowSelectionFeature.types.ts:164](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.types.ts#L164)
 
-Checks whether the current page has a partial row selection.
+Checks whether at least one selectable row on the current page is selected.
 
 #### Returns
 
@@ -99,15 +113,15 @@ Checks whether the current page has a partial row selection.
 
 ***
 
-### getIsSomeRowsSelected()
+### getIsSomeRowsSelected
 
 ```ts
 getIsSomeRowsSelected: () => boolean;
 ```
 
-Defined in: [features/row-selection/rowSelectionFeature.types.ts:116](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.types.ts#L116)
+Defined in: [features/row-selection/rowSelectionFeature.types.ts:168](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.types.ts#L168)
 
-Checks whether filtered rows have a partial row selection.
+Checks whether at least one row id is selected.
 
 #### Returns
 
@@ -115,13 +129,13 @@ Checks whether filtered rows have a partial row selection.
 
 ***
 
-### getPreSelectedRowModel()
+### getPreSelectedRowModel
 
 ```ts
 getPreSelectedRowModel: () => RowModel<TFeatures, TData>;
 ```
 
-Defined in: [features/row-selection/rowSelectionFeature.types.ts:120](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.types.ts#L120)
+Defined in: [features/row-selection/rowSelectionFeature.types.ts:172](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.types.ts#L172)
 
 Returns the core row model of all rows before row selection has been applied.
 
@@ -131,13 +145,29 @@ Returns the core row model of all rows before row selection has been applied.
 
 ***
 
-### getSelectedRowModel()
+### getSelectedRowIds
+
+```ts
+getSelectedRowIds: () => string[];
+```
+
+Defined in: [features/row-selection/rowSelectionFeature.types.ts:150](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.types.ts#L150)
+
+Returns the ids of all selected rows.
+
+#### Returns
+
+`string`[]
+
+***
+
+### getSelectedRowModel
 
 ```ts
 getSelectedRowModel: () => RowModel<TFeatures, TData>;
 ```
 
-Defined in: [features/row-selection/rowSelectionFeature.types.ts:124](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.types.ts#L124)
+Defined in: [features/row-selection/rowSelectionFeature.types.ts:176](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.types.ts#L176)
 
 Builds a selected-row model from the core row model.
 
@@ -147,69 +177,45 @@ Builds a selected-row model from the core row model.
 
 ***
 
-### getToggleAllPageRowsSelectedHandler()
+### getToggleAllPageRowsSelectedHandler
 
 ```ts
 getToggleAllPageRowsSelectedHandler: () => (event) => void;
 ```
 
-Defined in: [features/row-selection/rowSelectionFeature.types.ts:128](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.types.ts#L128)
+Defined in: [features/row-selection/rowSelectionFeature.types.ts:180](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.types.ts#L180)
 
 Creates a checkbox-style handler that toggles all current-page rows.
 
 #### Returns
 
-```ts
-(event): void;
-```
-
-##### Parameters
-
-###### event
-
-`unknown`
-
-##### Returns
-
-`void`
+(`event`) => `void`
 
 ***
 
-### getToggleAllRowsSelectedHandler()
+### getToggleAllRowsSelectedHandler
 
 ```ts
 getToggleAllRowsSelectedHandler: () => (event) => void;
 ```
 
-Defined in: [features/row-selection/rowSelectionFeature.types.ts:132](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.types.ts#L132)
+Defined in: [features/row-selection/rowSelectionFeature.types.ts:184](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.types.ts#L184)
 
 Creates a checkbox-style handler that toggles all selectable rows.
 
 #### Returns
 
-```ts
-(event): void;
-```
-
-##### Parameters
-
-###### event
-
-`unknown`
-
-##### Returns
-
-`void`
+(`event`) => `void`
 
 ***
 
-### resetRowSelection()
+### resetRowSelection
 
 ```ts
 resetRowSelection: (defaultState?) => void;
 ```
 
-Defined in: [features/row-selection/rowSelectionFeature.types.ts:138](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.types.ts#L138)
+Defined in: [features/row-selection/rowSelectionFeature.types.ts:190](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.types.ts#L190)
 
 Resets `rowSelection` to `initialState.rowSelection`.
 
@@ -227,13 +233,13 @@ Pass `true` to ignore initial state and reset to `{}`.
 
 ***
 
-### setRowSelection()
+### setRowSelection
 
 ```ts
 setRowSelection: (updater) => void;
 ```
 
-Defined in: [features/row-selection/rowSelectionFeature.types.ts:142](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.types.ts#L142)
+Defined in: [features/row-selection/rowSelectionFeature.types.ts:194](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.types.ts#L194)
 
 Updates row selection state with a next map or updater function.
 
@@ -249,13 +255,13 @@ Updates row selection state with a next map or updater function.
 
 ***
 
-### toggleAllPageRowsSelected()
+### toggleAllPageRowsSelected
 
 ```ts
-toggleAllPageRowsSelected: (value?) => void;
+toggleAllPageRowsSelected: (value?, opts?) => void;
 ```
 
-Defined in: [features/row-selection/rowSelectionFeature.types.ts:146](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.types.ts#L146)
+Defined in: [features/row-selection/rowSelectionFeature.types.ts:198](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.types.ts#L198)
 
 Selects/deselects all rows on the current page.
 
@@ -265,25 +271,40 @@ Selects/deselects all rows on the current page.
 
 `boolean`
 
+##### opts?
+
+###### deselectAll?
+
+`boolean`
+
 #### Returns
 
 `void`
 
 ***
 
-### toggleAllRowsSelected()
+### toggleAllRowsSelected
 
 ```ts
-toggleAllRowsSelected: (value?) => void;
+toggleAllRowsSelected: (value?, opts?) => void;
 ```
 
-Defined in: [features/row-selection/rowSelectionFeature.types.ts:150](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.types.ts#L150)
+Defined in: [features/row-selection/rowSelectionFeature.types.ts:208](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.types.ts#L208)
 
 Selects/deselects all rows in the table.
+
+Deselecting keeps rows that cannot be selected in the selection map unless
+`opts.deselectAll` is `true`.
 
 #### Parameters
 
 ##### value?
+
+`boolean`
+
+##### opts?
+
+###### deselectAll?
 
 `boolean`
 

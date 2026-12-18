@@ -1,5 +1,19 @@
 <div align="center">
-  <img src="./media/header_table.png" alt="TanStack Table">
+  <picture>
+    <source
+      media="(prefers-color-scheme: dark)"
+      srcset="https://tanstack.com/api/readme/table.png?theme=dark"
+    />
+    <source
+      media="(prefers-color-scheme: light)"
+      srcset="https://tanstack.com/api/readme/table.png"
+    />
+    <img
+      src="https://tanstack.com/api/readme/table.png"
+      alt="TanStack Table"
+      width="900"
+    />
+  </picture>
 </div>
 
 <br />
@@ -33,16 +47,20 @@
 > [!NOTE]
 > You may know TanStack Table by the adapter names:
 >
-> - [Angular Table](https://tanstack.com/table/alpha/docs/framework/angular/angular-table)
-> - [Lit Table](https://tanstack.com/table/alpha/docs/framework/lit/lit-table)
-> - [React Table](https://tanstack.com/table/alpha/docs/framework/react/react-table)
-> - [Solid Table](https://tanstack.com/table/alpha/docs/framework/solid/solid-table)
-> - [Svelte Table](https://tanstack.com/table/alpha/docs/framework/svelte/svelte-table)
-> - [Vue Table](https://tanstack.com/table/alpha/docs/framework/vue/vue-table)
+> - [Angular Table](https://tanstack.com/table/latest/docs/framework/angular/angular-table)
+> - [Lit Table](https://tanstack.com/table/latest/docs/framework/lit/lit-table)
+> - [Octane Table](https://tanstack.com/table/latest/docs/framework/octane/quick-start)
+> - [Preact Table](https://tanstack.com/table/latest/docs/framework/preact/quick-start)
+> - [React Table](https://tanstack.com/table/latest/docs/framework/react/react-table)
+> - [Solid Table](https://tanstack.com/table/latest/docs/framework/solid/solid-table)
+> - [Svelte Table](https://tanstack.com/table/latest/docs/framework/svelte/svelte-table)
+> - [Vue Table](https://tanstack.com/table/latest/docs/framework/vue/vue-table)
+> - [Alpine Table](https://tanstack.com/table/latest/docs/framework/alpine/alpine-table)
+> - [Ember Table](https://tanstack.com/table/latest/docs/framework/ember/ember-table)
 
 A headless table library for building powerful datagrids with full control over markup, styles, and behavior.
 
-- Framework‑agnostic core with bindings for React, Vue & Solid
+- Framework-agnostic core with bindings for React, Preact, Octane, Vue, Solid, Svelte, Angular, Ember, Lit, and Alpine
 - 100% customizable — bring your own UI, components, and styles
 - Sorting, filtering, grouping, aggregation & row selection
 - Lightweight, virtualizable & server‑side friendly
@@ -57,7 +75,7 @@ TanStack Table ships [TanStack Intent](https://github.com/TanStack/intent) skill
 npx @tanstack/intent@latest install
 ```
 
-to add skill-loading guidance for your agent (Claude Code, Cursor, Copilot, etc.). The same CLI also exposes `intent list` to browse available skills and `intent load <skill>` to print one for inspection. Skills version with the library — your agent gets guidance that matches the version of `@tanstack/<framework>-table` you installed. Only available for v9 and above.
+to add skill-loading guidance for your agent (Claude Code, Cursor, Copilot, etc.). The same CLI also exposes `intent list` to browse available skills and `intent load <skill>` to print one for inspection. Skills are versioned with the library — your agent gets guidance that matches the version of `@tanstack/<framework>-table` you installed. Only available for v9 and above.
 
 ## Get Involved
 
@@ -70,31 +88,13 @@ to add skill-loading guidance for your agent (Claude Code, Cursor, Copilot, etc.
 
 <table align="center">
   <tr>
-    <td>
-        <a href="https://www.coderabbit.ai/?via=tanstack&dub_id=aCcEEdAOqqutX6OS">
-			<picture>
-			  <source media="(prefers-color-scheme: dark)" srcset="https://tanstack.com/assets/coderabbit-dark-CMcuvjEy.svg" height="40" />
-			  <source media="(prefers-color-scheme: light)" srcset="https://tanstack.com/assets/coderabbit-light-DVMJ2jHi.svg" height="40" />
-			  <img src="https://tanstack.com/assets/coderabbit-light-DVMJ2jHi.svg" height="40" alt="CodeRabbit" />
-			</picture>        
-		</a>
-    </td>
     <td padding="20">
       <a href="https://www.cloudflare.com?utm_source=tanstack">
          <picture>
-		  <source media="(prefers-color-scheme: dark)" srcset="https://tanstack.com/assets/cloudflare-white-DQDB7UaL.svg" height="60" />
-		  <source media="(prefers-color-scheme: light)" srcset="https://tanstack.com/assets/cloudflare-black-CPufaW0B.svg" height="60" />
-		  <img src="https://tanstack.com/assets/cloudflare-black-CPufaW0B.svg" height="60" alt="Cloudflare" />
+		  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/TanStack/tanstack.com/main/src/images/cloudflare-white.svg" height="60" />
+		  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/TanStack/tanstack.com/main/src/images/cloudflare-black.svg" height="60" />
+		  <img src="https://raw.githubusercontent.com/TanStack/tanstack.com/main/src/images/cloudflare-black.svg" height="60" alt="Cloudflare" />
 		</picture>
-      </a>
-    </td>
-    <td>
-     <a href="https://ag-grid.com/react-data-grid/?utm_source=reacttable&utm_campaign=githubreacttable" style="display: flex; align-items: center; border: none;">
-       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="./media/ag-grid-dark.svg" height="40" />
-        <source media="(prefers-color-scheme: light)" srcset="./media/ag-grid-light.svg" height="40" />
-        <img src="https://raw.githubusercontent.com/tannerlinsley/files/master/partners/ag-grid.svg" height="60" alt="AG Grid" />
-      </picture>
       </a>
     </td>
   </tr>

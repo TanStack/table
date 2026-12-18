@@ -6,8 +6,7 @@ import {
   ChevronsLeft,
   ChevronsRight,
 } from 'lucide-react'
-import type { RowData, Table, TableFeatures } from '@tanstack/react-table'
-
+import * as React from 'react'
 import { Button } from '@/components/ui/button'
 import {
   Select,
@@ -16,16 +15,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-
-interface DataTablePaginationProps {
-  table: Table<Pick<TableFeatures, 'rowPaginationFeature'>, RowData>
-  pageSizeOptions?: Array<number>
-}
+import { useTableContext } from '@/hooks/table'
 
 export function DataTablePagination({
-  table,
-  pageSizeOptions = [10, 20, 30, 40, 50],
-}: DataTablePaginationProps) {
+  pageSizeOptions = [10, 20, 30, 40, 50, Infinity],
+}: {
+  pageSizeOptions?: Array<number>
+}): React.ReactNode {
+  const table = useTableContext()
+
   return (
     <div className="flex w-full flex-col-reverse items-center justify-between gap-4 overflow-auto p-1 sm:flex-row sm:gap-8">
       <div className="flex-1 whitespace-nowrap text-muted-foreground text-sm">
@@ -48,7 +46,7 @@ export function DataTablePagination({
             <SelectContent side="top">
               {pageSizeOptions.map((pageSize) => (
                 <SelectItem key={pageSize} value={`${pageSize}`}>
-                  {pageSize}
+                  {pageSize === Infinity ? 'All' : pageSize}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -93,8 +91,8 @@ export function DataTablePagination({
             variant="outline"
             size="icon"
             className="hidden size-8 lg:flex"
-            onClick={() => table.setPageIndex(table.getPageCount() - 1)}
-            disabled={!table.getCanNextPage()}
+            onClick={() => table.lastPage()}
+            disabled={!table.getCanLastPage()}
           >
             <ChevronsRight className="size-4" aria-hidden="true" />
           </Button>

@@ -3,9 +3,7 @@ id: Column_RowSorting
 title: Column_RowSorting
 ---
 
-# Interface: Column\_RowSorting\<TFeatures, TData\>
-
-Defined in: [features/row-sorting/rowSortingFeature.types.ts:89](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-sorting/rowSortingFeature.types.ts#L89)
+Defined in: [features/row-sorting/rowSortingFeature.types.ts:160](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-sorting/rowSortingFeature.types.ts#L160)
 
 ## Type Parameters
 
@@ -19,13 +17,13 @@ Defined in: [features/row-sorting/rowSortingFeature.types.ts:89](https://github.
 
 ## Properties
 
-### clearSorting()
+### clearSorting
 
 ```ts
 clearSorting: () => void;
 ```
 
-Defined in: [features/row-sorting/rowSortingFeature.types.ts:96](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-sorting/rowSortingFeature.types.ts#L96)
+Defined in: [features/row-sorting/rowSortingFeature.types.ts:167](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-sorting/rowSortingFeature.types.ts#L167)
 
 Removes this column from the table's sorting state
 
@@ -35,13 +33,13 @@ Removes this column from the table's sorting state
 
 ***
 
-### getAutoSortDir()
+### getAutoSortDir
 
 ```ts
 getAutoSortDir: () => SortDirection;
 ```
 
-Defined in: [features/row-sorting/rowSortingFeature.types.ts:100](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-sorting/rowSortingFeature.types.ts#L100)
+Defined in: [features/row-sorting/rowSortingFeature.types.ts:171](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-sorting/rowSortingFeature.types.ts#L171)
 
 Returns a sort direction automatically inferred based on the columns values.
 
@@ -51,13 +49,13 @@ Returns a sort direction automatically inferred based on the columns values.
 
 ***
 
-### getAutoSortFn()
+### getAutoSortFn
 
 ```ts
 getAutoSortFn: () => SortFn<TFeatures, TData>;
 ```
 
-Defined in: [features/row-sorting/rowSortingFeature.types.ts:104](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-sorting/rowSortingFeature.types.ts#L104)
+Defined in: [features/row-sorting/rowSortingFeature.types.ts:175](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-sorting/rowSortingFeature.types.ts#L175)
 
 Returns a sorting function automatically inferred based on the columns values.
 
@@ -67,13 +65,13 @@ Returns a sorting function automatically inferred based on the columns values.
 
 ***
 
-### getCanMultiSort()
+### getCanMultiSort
 
 ```ts
 getCanMultiSort: () => boolean;
 ```
 
-Defined in: [features/row-sorting/rowSortingFeature.types.ts:108](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-sorting/rowSortingFeature.types.ts#L108)
+Defined in: [features/row-sorting/rowSortingFeature.types.ts:179](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-sorting/rowSortingFeature.types.ts#L179)
 
 Returns whether this column can be multi-sorted.
 
@@ -83,13 +81,13 @@ Returns whether this column can be multi-sorted.
 
 ***
 
-### getCanSort()
+### getCanSort
 
 ```ts
 getCanSort: () => boolean;
 ```
 
-Defined in: [features/row-sorting/rowSortingFeature.types.ts:112](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-sorting/rowSortingFeature.types.ts#L112)
+Defined in: [features/row-sorting/rowSortingFeature.types.ts:183](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-sorting/rowSortingFeature.types.ts#L183)
 
 Returns whether this column can be sorted.
 
@@ -99,13 +97,13 @@ Returns whether this column can be sorted.
 
 ***
 
-### getFirstSortDir()
+### getFirstSortDir
 
 ```ts
 getFirstSortDir: () => SortDirection;
 ```
 
-Defined in: [features/row-sorting/rowSortingFeature.types.ts:116](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-sorting/rowSortingFeature.types.ts#L116)
+Defined in: [features/row-sorting/rowSortingFeature.types.ts:187](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-sorting/rowSortingFeature.types.ts#L187)
 
 Returns the first direction that should be used when sorting this column.
 
@@ -115,13 +113,13 @@ Returns the first direction that should be used when sorting this column.
 
 ***
 
-### getIsSorted()
+### getIsSorted
 
 ```ts
 getIsSorted: () => false | SortDirection;
 ```
 
-Defined in: [features/row-sorting/rowSortingFeature.types.ts:120](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-sorting/rowSortingFeature.types.ts#L120)
+Defined in: [features/row-sorting/rowSortingFeature.types.ts:191](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-sorting/rowSortingFeature.types.ts#L191)
 
 Reads this column's current sort direction, or `false` when unsorted.
 
@@ -131,15 +129,23 @@ Reads this column's current sort direction, or `false` when unsorted.
 
 ***
 
-### getNextSortingOrder()
+### getNextSortingOrder
 
 ```ts
-getNextSortingOrder: () => false | SortDirection;
+getNextSortingOrder: (multi?) => false | SortDirection;
 ```
 
-Defined in: [features/row-sorting/rowSortingFeature.types.ts:124](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-sorting/rowSortingFeature.types.ts#L124)
+Defined in: [features/row-sorting/rowSortingFeature.types.ts:197](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-sorting/rowSortingFeature.types.ts#L197)
 
-Returns the next sorting order.
+Returns the next sorting order. Pass `multi` to resolve the order for a
+multi-sort toggle, where `enableMultiRemove` governs whether the cycle can
+remove the sort.
+
+#### Parameters
+
+##### multi?
+
+`boolean`
 
 #### Returns
 
@@ -147,13 +153,13 @@ Returns the next sorting order.
 
 ***
 
-### getSortFn()
+### getSortFn
 
 ```ts
 getSortFn: () => SortFn<TFeatures, TData>;
 ```
 
-Defined in: [features/row-sorting/rowSortingFeature.types.ts:132](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-sorting/rowSortingFeature.types.ts#L132)
+Defined in: [features/row-sorting/rowSortingFeature.types.ts:205](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-sorting/rowSortingFeature.types.ts#L205)
 
 Returns the resolved sorting function to be used for this column
 
@@ -163,13 +169,13 @@ Returns the resolved sorting function to be used for this column
 
 ***
 
-### getSortIndex()
+### getSortIndex
 
 ```ts
 getSortIndex: () => number;
 ```
 
-Defined in: [features/row-sorting/rowSortingFeature.types.ts:128](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-sorting/rowSortingFeature.types.ts#L128)
+Defined in: [features/row-sorting/rowSortingFeature.types.ts:201](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-sorting/rowSortingFeature.types.ts#L201)
 
 Finds this column's position in the ordered sorting state.
 
@@ -179,31 +185,31 @@ Finds this column's position in the ordered sorting state.
 
 ***
 
-### getToggleSortingHandler()
+### getToggleSortingHandler
 
 ```ts
-getToggleSortingHandler: () => (event) => void | undefined;
+getToggleSortingHandler: () => ((event) => void) | undefined;
 ```
 
-Defined in: [features/row-sorting/rowSortingFeature.types.ts:136](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-sorting/rowSortingFeature.types.ts#L136)
+Defined in: [features/row-sorting/rowSortingFeature.types.ts:209](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-sorting/rowSortingFeature.types.ts#L209)
 
 Creates a header/control handler that toggles this column's sorting state.
 
 #### Returns
 
-(`event`) => `void` \| `undefined`
+((`event`) => `void`) \| `undefined`
 
 ***
 
-### toggleSorting()
+### toggleSorting
 
 ```ts
 toggleSorting: (desc?, isMulti?) => void;
 ```
 
-Defined in: [features/row-sorting/rowSortingFeature.types.ts:140](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-sorting/rowSortingFeature.types.ts#L140)
+Defined in: [features/row-sorting/rowSortingFeature.types.ts:213](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-sorting/rowSortingFeature.types.ts#L213)
 
-Toggles this columns sorting state. If `desc` is provided, it will force the sort direction to that value. If `isMulti` is provided, it will additivity multi-sort the column (or toggle it if it is already sorted).
+Toggles this column's sorting state. If `desc` is provided, it will force the sort direction to that value. If `isMulti` is provided, it will additively multi-sort the column (or toggle it if it is already sorted).
 
 #### Parameters
 

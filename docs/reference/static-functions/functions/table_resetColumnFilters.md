@@ -3,13 +3,11 @@ id: table_resetColumnFilters
 title: table_resetColumnFilters
 ---
 
-# Function: table\_resetColumnFilters()
-
 ```ts
 function table_resetColumnFilters<TFeatures, TData>(table, defaultState?): void;
 ```
 
-Defined in: [features/column-filtering/columnFilteringFeature.utils.ts:295](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-filtering/columnFilteringFeature.utils.ts#L295)
+Defined in: [features/column-filtering/columnFilteringFeature.utils.ts:323](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-filtering/columnFilteringFeature.utils.ts#L323)
 
 Resets `columnFilters` to the configured initial state or feature default.
 
@@ -30,7 +28,7 @@ exists. Passing `true` ignores initial state and resets to `[]`.
 
 ### table
 
-[`Table_Internal`](../../index/type-aliases/Table_Internal.md)\<`TFeatures`, `TData`\>
+[`Table_Internal`](../../index/interfaces/Table_Internal.md)\<`TFeatures`, `TData`\>
 
 ### defaultState?
 

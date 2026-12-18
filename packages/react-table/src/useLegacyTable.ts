@@ -22,16 +22,18 @@ import type {
   Cell,
   Column,
   ColumnDef,
-  CreateRowModels_All,
+  ColumnHelper,
   FilterFns,
   Header,
   HeaderGroup,
+  Prettify,
   Row,
   RowData,
   RowModel,
   SortFns,
   StockFeatures,
   Table,
+  TableFeatures,
   TableOptions,
   TableState,
 } from '@tanstack/table-core'
@@ -45,7 +47,7 @@ import type { ReactTable } from './useTable'
 // =============================================================================
 
 /**
- * @deprecated Use `createFilteredRowModel(filterFns)` with the new `useTable` hook instead.
+ * @deprecated Use `createFilteredRowModel()` in the `filteredRowModel` feature slot with the new `useTable` hook instead.
  *
  * This is a stub function for v8 API compatibility with `useLegacyTable`.
  * It acts as a marker to enable the filtered row model.
@@ -57,7 +59,7 @@ export function getFilteredRowModel<
 }
 
 /**
- * @deprecated Use `createSortedRowModel(sortFns)` with the new `useTable` hook instead.
+ * @deprecated Use `createSortedRowModel()` in the `sortedRowModel` feature slot with the new `useTable` hook instead.
  *
  * This is a stub function for v8 API compatibility with `useLegacyTable`.
  * It acts as a marker to enable the sorted row model.
@@ -93,7 +95,7 @@ export function getExpandedRowModel<
 }
 
 /**
- * @deprecated Use `createGroupedRowModel(aggregationFns)` with the new `useTable` hook instead.
+ * @deprecated Use `createGroupedRowModel()` in the `groupedRowModel` feature slot with the new `useTable` hook instead.
  *
  * This is a stub function for v8 API compatibility with `useLegacyTable`.
  * It acts as a marker to enable the grouped row model.
@@ -157,25 +159,38 @@ export function getCoreRowModel<
 // =============================================================================
 
 /**
+ * Feature set registered by `useLegacyTable`.
+ *
+ * Extends the stock features with the built-in filter, sort, and aggregation
+ * registries so column definitions accept the v8 string identifiers such as
+ * `'mean'` and `'includesString'`.
+ */
+export interface LegacyFeatures extends StockFeatures {
+  aggregationFns: Prettify<AggregationFns & typeof aggregationFns>
+  filterFns: Prettify<FilterFns & typeof filterFns>
+  sortFns: Prettify<SortFns & typeof sortFns>
+}
+
+/**
  * Row model factory function type from v8 API
  */
 export type RowModelFactory<TData extends RowData> = (
-  table: Table<StockFeatures, TData>,
-) => () => RowModel<StockFeatures, TData>
+  table: Table<LegacyFeatures, TData>,
+) => () => RowModel<LegacyFeatures, TData>
 
 /**
  * Faceted row model factory function type from v8 API
  */
 export type FacetedRowModelFactory<TData extends RowData> = (
-  table: Table<StockFeatures, TData>,
+  table: Table<LegacyFeatures, TData>,
   columnId: string,
-) => () => RowModel<StockFeatures, TData>
+) => () => RowModel<LegacyFeatures, TData>
 
 /**
  * Faceted min/max values factory function type from v8 API
  */
 export type FacetedMinMaxValuesFactory<TData extends RowData> = (
-  table: Table<StockFeatures, TData>,
+  table: Table<LegacyFeatures, TData>,
   columnId: string,
 ) => () => undefined | [number, number]
 
@@ -183,7 +198,7 @@ export type FacetedMinMaxValuesFactory<TData extends RowData> = (
  * Faceted unique values factory function type from v8 API
  */
 export type FacetedUniqueValuesFactory<TData extends RowData> = (
-  table: Table<StockFeatures, TData>,
+  table: Table<LegacyFeatures, TData>,
   columnId: string,
 ) => () => Map<any, number>
 
@@ -198,57 +213,57 @@ export interface LegacyRowModelOptions<TData extends RowData> {
   getCoreRowModel?: RowModelFactory<TData>
   /**
    * Returns the filtered row model for the table.
-   * @deprecated Use `_rowModels.filteredRowModel` with `createFilteredRowModel(filterFns)` instead.
+   * @deprecated Use the `filteredRowModel`/`filterFns` slots on the `features` option with `createFilteredRowModel()` instead.
    */
   getFilteredRowModel?: RowModelFactory<TData>
   /**
    * Returns the sorted row model for the table.
-   * @deprecated Use `_rowModels.sortedRowModel` with `createSortedRowModel(sortFns)` instead.
+   * @deprecated Use the `sortedRowModel`/`sortFns` slots on the `features` option with `createSortedRowModel()` instead.
    */
   getSortedRowModel?: RowModelFactory<TData>
   /**
    * Returns the paginated row model for the table.
-   * @deprecated Use `_rowModels.paginatedRowModel` with `createPaginatedRowModel()` instead.
+   * @deprecated Use the `paginatedRowModel` slot on the `features` option with `createPaginatedRowModel()` instead.
    */
   getPaginationRowModel?: RowModelFactory<TData>
   /**
    * Returns the expanded row model for the table.
-   * @deprecated Use `_rowModels.expandedRowModel` with `createExpandedRowModel()` instead.
+   * @deprecated Use the `expandedRowModel` slot on the `features` option with `createExpandedRowModel()` instead.
    */
   getExpandedRowModel?: RowModelFactory<TData>
   /**
    * Returns the grouped row model for the table.
-   * @deprecated Use `_rowModels.groupedRowModel` with `createGroupedRowModel(aggregationFns)` instead.
+   * @deprecated Use `columnGroupingFeature` with the `groupedRowModel` slot and `createGroupedRowModel()` instead. Add `rowAggregationFeature` separately when grouped rows aggregate values.
    */
   getGroupedRowModel?: RowModelFactory<TData>
   /**
    * Returns the faceted row model for a column.
-   * @deprecated Use `_rowModels.facetedRowModel` with `createFacetedRowModel()` instead.
+   * @deprecated Use the `facetedRowModel` slot on the `features` option with `createFacetedRowModel()` instead.
    */
   getFacetedRowModel?: FacetedRowModelFactory<TData>
   /**
    * Returns the faceted min/max values for a column.
-   * @deprecated Use `_rowModels.facetedMinMaxValues` with `createFacetedMinMaxValues()` instead.
+   * @deprecated Use the `facetedMinMaxValues` slot on the `features` option with `createFacetedMinMaxValues()` instead.
    */
   getFacetedMinMaxValues?: FacetedMinMaxValuesFactory<TData>
   /**
    * Returns the faceted unique values for a column.
-   * @deprecated Use `_rowModels.facetedUniqueValues` with `createFacetedUniqueValues()` instead.
+   * @deprecated Use the `facetedUniqueValues` slot on the `features` option with `createFacetedUniqueValues()` instead.
    */
   getFacetedUniqueValues?: FacetedUniqueValuesFactory<TData>
   /**
    * Additional filter functions to apply to the table.
-   * @deprecated Use `_rowModels.filteredRowModel` with `createFilteredRowModel(filterFns)` instead.
+   * @deprecated Use the `filteredRowModel`/`filterFns` slots on the `features` option with `createFilteredRowModel()` instead.
    */
   filterFns?: FilterFns
   /**
    * Additional sort functions to apply to the table.
-   * @deprecated Use `_rowModels.sortedRowModel` with `createSortedRowModel(sortFns)` instead.
+   * @deprecated Use the `sortedRowModel`/`sortFns` slots on the `features` option with `createSortedRowModel()` instead.
    */
   sortFns?: SortFns
   /**
    * Additional aggregation functions to apply to the table.
-   * @deprecated Use `_rowModels.groupedRowModel` with `createGroupedRowModel(aggregationFns)` instead.
+   * @deprecated Use `rowAggregationFeature` with the `aggregationFns` slot instead. Add `columnGroupingFeature` and `groupedRowModel` only when grouping rows.
    */
   aggregationFns?: AggregationFns
 }
@@ -256,14 +271,14 @@ export interface LegacyRowModelOptions<TData extends RowData> {
 /**
  * Legacy v8-style table options that work with useLegacyTable.
  *
- * This type omits `_features` and `_rowModels` and instead accepts the v8-style
+ * This type omits `features` and instead accepts the v8-style
  * `get*RowModel` function options.
  *
- * @deprecated This is a compatibility layer for migrating from v8. Use `useTable` with explicit `_features` and `_rowModels` instead.
+ * @deprecated This is a compatibility layer for migrating from v8. Use `useTable` with an explicit `features` option instead.
  */
 export type LegacyTableOptions<TData extends RowData> = Omit<
-  TableOptions<StockFeatures, TData>,
-  '_features' | '_rowModels'
+  TableOptions<LegacyFeatures, TData>,
+  'features'
 > &
   LegacyRowModelOptions<TData>
 
@@ -273,53 +288,53 @@ export type LegacyTableOptions<TData extends RowData> = Omit<
  * @deprecated Use `useTable` with explicit state selection instead.
  */
 export type LegacyReactTable<TData extends RowData> = ReactTable<
-  StockFeatures,
+  LegacyFeatures,
   TData,
-  TableState<StockFeatures>
+  TableState<LegacyFeatures>
 > & {
   /**
    * Returns the current table state.
    * @deprecated In v9, access state directly via `table.state` or use `table.state` for the full state.
    */
-  getState: () => TableState<StockFeatures>
+  getState: () => TableState<LegacyFeatures>
   /**
    * Sets the current table state.
    * @deprecated In v9, access state directly via `table.baseAtoms`
    */
-  setState: (state: TableState<StockFeatures>) => void
+  setState: (state: TableState<LegacyFeatures>) => void
 }
 
 // =============================================================================
-// Legacy type aliases - StockFeatures hardcoded for simpler prop typing with useLegacyTable
+// Legacy type aliases - LegacyFeatures hardcoded for simpler prop typing with useLegacyTable
 // =============================================================================
 
 /** @deprecated Use Column<TFeatures, TData, TValue> with useTable instead. */
 export type LegacyColumn<TData extends RowData, TValue = unknown> = Column<
-  StockFeatures,
+  LegacyFeatures,
   TData,
   TValue
 >
 
 /** @deprecated Use Row<TFeatures, TData> with useTable instead. */
-export type LegacyRow<TData extends RowData> = Row<StockFeatures, TData>
+export type LegacyRow<TData extends RowData> = Row<LegacyFeatures, TData>
 
 /** @deprecated Use Cell<TFeatures, TData, TValue> with useTable instead. */
 export type LegacyCell<TData extends RowData, TValue = unknown> = Cell<
-  StockFeatures,
+  LegacyFeatures,
   TData,
   TValue
 >
 
 /** @deprecated Use Header<TFeatures, TData, TValue> with useTable instead. */
 export type LegacyHeader<TData extends RowData, TValue = unknown> = Header<
-  StockFeatures,
+  LegacyFeatures,
   TData,
   TValue
 >
 
 /** @deprecated Use HeaderGroup<TFeatures, TData> with useTable instead. */
 export type LegacyHeaderGroup<TData extends RowData> = HeaderGroup<
-  StockFeatures,
+  LegacyFeatures,
   TData
 >
 
@@ -327,23 +342,26 @@ export type LegacyHeaderGroup<TData extends RowData> = HeaderGroup<
 export type LegacyColumnDef<
   TData extends RowData,
   TValue = unknown,
-> = ColumnDef<StockFeatures, TData, TValue>
+> = ColumnDef<LegacyFeatures, TData, TValue>
 
 /** @deprecated Use Table<TFeatures, TData> with useTable instead. */
-export type LegacyTable<TData extends RowData> = Table<StockFeatures, TData>
+export type LegacyTable<TData extends RowData> = Table<LegacyFeatures, TData>
 
 // =============================================================================
-// Legacy column helper - StockFeatures hardcoded
+// Legacy column helper - LegacyFeatures hardcoded
 // =============================================================================
 
 /**
  * @deprecated Use `createColumnHelper<TFeatures, TData>()` with useTable instead.
  *
- * A column helper with StockFeatures pre-bound for use with useLegacyTable.
+ * A column helper with LegacyFeatures pre-bound for use with useLegacyTable.
  * Only requires TData—no need to specify TFeatures.
  */
-export function legacyCreateColumnHelper<TData extends RowData>() {
-  return createColumnHelper<StockFeatures, TData>()
+export function legacyCreateColumnHelper<TData extends RowData>(): ColumnHelper<
+  LegacyFeatures,
+  TData
+> {
+  return createColumnHelper<LegacyFeatures, TData>()
 }
 
 // =============================================================================
@@ -353,23 +371,23 @@ export function legacyCreateColumnHelper<TData extends RowData>() {
 /**
  * @deprecated This hook is provided as a compatibility layer for migrating from TanStack Table v8.
  *
- * Use the new `useTable` hook instead with explicit `_features` and `_rowModels`:
+ * Use the new `useTable` hook instead with an explicit `features` option:
  *
  * ```tsx
  * // New v9 API
- * const _features = tableFeatures({
+ * const features = tableFeatures({
  *   columnFilteringFeature,
  *   rowSortingFeature,
  *   rowPaginationFeature,
+ *   filteredRowModel: createFilteredRowModel(),
+ *   sortedRowModel: createSortedRowModel(),
+ *   paginatedRowModel: createPaginatedRowModel(),
+ *   filterFns,
+ *   sortFns,
  * })
  *
  * const table = useTable({
- *   _features,
- *   _rowModels: {
- *     filteredRowModel: createFilteredRowModel(filterFns),
- *     sortedRowModel: createSortedRowModel(sortFns),
- *     paginatedRowModel: createPaginatedRowModel(),
- *   },
+ *   features,
  *   columns,
  *   data,
  * })
@@ -377,7 +395,7 @@ export function legacyCreateColumnHelper<TData extends RowData>() {
  *
  * Key differences from v8:
  * - Features are tree-shakeable - only import what you use
- * - Row models are explicitly passed via `_rowModels`
+ * - Row models and fn registries are explicitly passed on the `features` option
  * - Use `table.Subscribe` for fine-grained re-renders
  * - State is accessed via `table.state` after selecting with the 2nd argument
  *
@@ -402,62 +420,61 @@ export function useLegacyTable<TData extends RowData>(
     ...restOptions
   } = options
 
-  const [_rowModels] = useState(() => {
-    const rowModels: CreateRowModels_All<StockFeatures, TData> = {}
-
+  const [features] = useState(() => {
     // Legacy row model options are setup-only. Capture the first render's
     // marker options to match the table instance lifecycle.
+    const legacyFeatures: LegacyFeatures & Partial<TableFeatures> = {
+      ...stockFeatures,
+      // Declaration-merged names are required members of the registries, so the
+      // optional options are asserted; spreading `undefined` yields no keys.
+      filterFns: { ...filterFns, ...(options.filterFns as FilterFns) },
+      sortFns: { ...sortFns, ...(options.sortFns as SortFns) },
+      aggregationFns: {
+        ...aggregationFns,
+        ...(options.aggregationFns as AggregationFns),
+      },
+    }
 
     if (getFilteredRowModel) {
-      rowModels.filteredRowModel = createFilteredRowModel({
-        ...filterFns,
-        ...options.filterFns,
-      })
+      legacyFeatures.filteredRowModel = createFilteredRowModel()
     }
 
     if (getSortedRowModel) {
-      rowModels.sortedRowModel = createSortedRowModel({
-        ...sortFns,
-        ...options.sortFns,
-      })
+      legacyFeatures.sortedRowModel = createSortedRowModel()
     }
 
     if (getPaginationRowModel) {
-      rowModels.paginatedRowModel = createPaginatedRowModel()
+      legacyFeatures.paginatedRowModel = createPaginatedRowModel()
     }
 
     if (getExpandedRowModel) {
-      rowModels.expandedRowModel = createExpandedRowModel()
+      legacyFeatures.expandedRowModel = createExpandedRowModel()
     }
 
     if (getGroupedRowModel) {
-      rowModels.groupedRowModel = createGroupedRowModel({
-        ...aggregationFns,
-        ...options.aggregationFns,
-      })
+      legacyFeatures.groupedRowModel = createGroupedRowModel()
     }
 
     if (getFacetedRowModel) {
-      rowModels.facetedRowModel = createFacetedRowModel()
+      legacyFeatures.facetedRowModel = createFacetedRowModel()
     }
 
     if (getFacetedMinMaxValues) {
-      rowModels.facetedMinMaxValues = createFacetedMinMaxValues()
+      legacyFeatures.facetedMinMaxValues = createFacetedMinMaxValues()
     }
 
     if (getFacetedUniqueValues) {
-      rowModels.facetedUniqueValues = createFacetedUniqueValues()
+      legacyFeatures.facetedUniqueValues = createFacetedUniqueValues()
     }
 
-    return rowModels
+    return legacyFeatures
   })
 
   // Call useTable with the v9 API, subscribing to all state changes
-  const table = useTable<StockFeatures, TData, TableState<StockFeatures>>(
+  const table = useTable<LegacyFeatures, TData, TableState<LegacyFeatures>>(
     {
       ...restOptions,
-      _features: stockFeatures,
-      _rowModels,
+      features,
     },
     (state) => state,
   )
@@ -467,7 +484,7 @@ export function useLegacyTable<TData extends RowData>(
   }, [table])
 
   const setState = useCallback(
-    (state: TableState<StockFeatures>) => {
+    (state: TableState<LegacyFeatures>) => {
       Object.entries(state).forEach(([key, value]) => {
         // @ts-expect-error - baseAtoms is indexed by dynamic string keys
         table.baseAtoms[key].set(value)

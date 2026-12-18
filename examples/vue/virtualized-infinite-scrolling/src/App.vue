@@ -1,18 +1,17 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { keepPreviousData, useInfiniteQuery } from '@tanstack/vue-query'
+import { createAtom, useSelector } from '@tanstack/vue-store'
 import {
   FlexRender,
   columnSizingFeature,
   createColumnHelper,
   createSortedRowModel,
   rowSortingFeature,
-  sortFns,
   tableFeatures,
   useTable,
 } from '@tanstack/vue-table'
-import { keepPreviousData, useInfiniteQuery } from '@tanstack/vue-query'
-import { createAtom, useSelector } from '@tanstack/vue-store'
 import { useVirtualizer } from '@tanstack/vue-virtual'
+import { computed, onMounted, ref } from 'vue'
 import { fetchData } from './makeData'
 import type { ComponentPublicInstance } from 'vue'
 import type { Person, PersonApiResponse } from './makeData'
@@ -20,12 +19,14 @@ import type { Person, PersonApiResponse } from './makeData'
 const fetchSize = 50
 const isDev = import.meta.env.DEV
 
-const _features = tableFeatures({
+const features = tableFeatures({
   columnSizingFeature,
   rowSortingFeature,
+  sortedRowModel: createSortedRowModel(),
+  // no sortFns registered: this example uses `manualSorting` (server-side sorting)
 })
 
-const columnHelper = createColumnHelper<typeof _features, Person>()
+const columnHelper = createColumnHelper<typeof features, Person>()
 
 const columns = columnHelper.columns([
   columnHelper.accessor('id', {
@@ -113,10 +114,7 @@ onMounted(() => {
 })
 
 const table = useTable({
-  _features,
-  _rowModels: {
-    sortedRowModel: createSortedRowModel(sortFns),
-  },
+  features,
   get data() {
     return flatData.value
   },

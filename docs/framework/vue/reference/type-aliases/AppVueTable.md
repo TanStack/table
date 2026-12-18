@@ -3,13 +3,11 @@ id: AppVueTable
 title: AppVueTable
 ---
 
-# Type Alias: AppVueTable\<TFeatures, TData, TSelected, TTableComponents, TCellComponents, THeaderComponents\>
-
 ```ts
-type AppVueTable<TFeatures, TData, TSelected, TTableComponents, TCellComponents, THeaderComponents> = VueTable<TFeatures, TData, TSelected> & NoInfer<TTableComponents> & object;
+type AppVueTable<TFeatures, TData, TTableComponents, _TCellComponents, _THeaderComponents> = VueTable<TFeatures, TData> & NoInfer<TTableComponents> & object;
 ```
 
-Defined in: [packages/vue-table/src/createTableHook.ts:222](https://github.com/TanStack/table/blob/main/packages/vue-table/src/createTableHook.ts#L222)
+Defined in: [createTableHook.ts:211](https://github.com/TanStack/table/blob/main/packages/vue-table/src/createTableHook.ts#L211)
 
 ## Type Declaration
 
@@ -34,7 +32,7 @@ AppHeader: Component<AppHeaderProps<TFeatures, TData>>;
 ### AppTable
 
 ```ts
-AppTable: Component<AppTableProps<TFeatures>>;
+AppTable: Component<AppTableProps>;
 ```
 
 ### FlexRender
@@ -53,18 +51,14 @@ FlexRender: typeof AppFlexRender;
 
 `TData` *extends* `RowData`
 
-### TSelected
-
-`TSelected`
-
 ### TTableComponents
 
 `TTableComponents` *extends* `Record`\<`string`, [`ComponentType`](ComponentType.md)\<`any`\>\>
 
-### TCellComponents
+### _TCellComponents
 
-`TCellComponents` *extends* `Record`\<`string`, [`ComponentType`](ComponentType.md)\<`any`\>\>
+`_TCellComponents` *extends* `Record`\<`string`, [`ComponentType`](ComponentType.md)\<`any`\>\>
 
-### THeaderComponents
+### _THeaderComponents
 
-`THeaderComponents` *extends* `Record`\<`string`, [`ComponentType`](ComponentType.md)\<`any`\>\>
+`_THeaderComponents` *extends* `Record`\<`string`, [`ComponentType`](ComponentType.md)\<`any`\>\>

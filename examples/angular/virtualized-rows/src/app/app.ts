@@ -11,19 +11,39 @@ import {
   createColumnHelper,
   createSortedRowModel,
   injectTable,
+  rowSelectionFeature,
   rowSortingFeature,
-  sortFns,
+  sortFn_alphanumeric,
+  sortFn_datetime,
+  sortFn_text,
   tableFeatures,
 } from '@tanstack/angular-table'
 import { injectVirtualizer } from '@tanstack/angular-virtual'
 import { makeData } from './makeData'
 import type { ElementRef } from '@angular/core'
+import type { Row } from '@tanstack/angular-table'
 import type { Person } from './makeData'
 
-const _features = tableFeatures({ columnSizingFeature, rowSortingFeature })
-const columnHelper = createColumnHelper<typeof _features, Person>()
+const features = tableFeatures({
+  columnSizingFeature,
+  rowSelectionFeature,
+  rowSortingFeature,
+  sortedRowModel: createSortedRowModel(),
+  sortFns: {
+    alphanumeric: sortFn_alphanumeric,
+    datetime: sortFn_datetime,
+    text: sortFn_text,
+  },
+})
+const columnHelper = createColumnHelper<typeof features, Person>()
 
 const columns = columnHelper.columns([
+  columnHelper.display({
+    id: 'select',
+    header: '',
+    cell: '',
+    size: 40,
+  }),
   columnHelper.accessor('id', {
     header: 'ID',
     size: 60,
@@ -74,11 +94,11 @@ export class App {
   readonly scrollContainer =
     viewChild<ElementRef<HTMLDivElement>>('scrollContainer')
 
-  readonly table = injectTable<typeof _features, Person>(() => ({
-    _features,
-    _rowModels: { sortedRowModel: createSortedRowModel(sortFns) },
+  readonly table = injectTable<typeof features, Person>(() => ({
+    features,
     columns,
     data: this.data(),
+    getRowId: (row) => String(row.id),
     debugTable: true,
   }))
 
@@ -102,14 +122,16 @@ export class App {
   readonly virtualRows = computed(() => this.rowVirtualizer.getVirtualItems())
   readonly totalSize = computed(() => this.rowVirtualizer.getTotalSize())
 
-  stringifiedState() {
-    return JSON.stringify(this.table.state, null, 2)
-  }
-
   refreshData = () => this.data.set(makeData(200_000))
   stressTest = () => this.data.set(makeData(1_000_000))
 
   sortIndicator(sortDirection: false | 'asc' | 'desc') {
     return sortDirection ? sortIndicators[sortDirection] : null
+  }
+
+  toggleSelected(row: Row<typeof features, Person>, event: Event) {
+    row.getToggleSelectedHandler({
+      // selectChildren: false
+    })(event)
   }
 }

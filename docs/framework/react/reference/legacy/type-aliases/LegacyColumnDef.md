@@ -3,13 +3,11 @@ id: LegacyColumnDef
 title: LegacyColumnDef
 ---
 
-# ~~Type Alias: LegacyColumnDef\<TData, TValue\>~~
-
 ```ts
-type LegacyColumnDef<TData, TValue> = ColumnDef<StockFeatures, TData, TValue>;
+type LegacyColumnDef<TData, TValue> = ColumnDef<LegacyFeatures, TData, TValue>;
 ```
 
-Defined in: [useLegacyTable.ts:327](https://github.com/TanStack/table/blob/main/packages/react-table/src/useLegacyTable.ts#L327)
+Defined in: [src/useLegacyTable.ts:342](https://github.com/TanStack/table/blob/main/packages/react-table/src/useLegacyTable.ts#L342)
 
 ## Type Parameters
 

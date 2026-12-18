@@ -3,13 +3,11 @@ id: passiveEventSupported
 title: passiveEventSupported
 ---
 
-# Function: passiveEventSupported()
-
 ```ts
 function passiveEventSupported(): boolean;
 ```
 
-Defined in: [features/column-resizing/columnResizingFeature.utils.ts:329](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-resizing/columnResizingFeature.utils.ts#L329)
+Defined in: [features/column-resizing/columnResizingFeature.utils.ts:397](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-resizing/columnResizingFeature.utils.ts#L397)
 
 Detects whether the current environment supports passive event listeners.
 

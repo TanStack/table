@@ -3,13 +3,11 @@ id: tableMemo
 title: tableMemo
 ---
 
-# Function: tableMemo()
-
 ```ts
 function tableMemo<TFeatures, TDeps, TDepArgs, TResult>(__namedParameters): (depArgs?) => TResult;
 ```
 
-Defined in: [utils.ts:182](https://github.com/TanStack/table/blob/main/packages/table-core/src/utils.ts#L182)
+Defined in: [utils.ts:387](https://github.com/TanStack/table/blob/main/packages/table-core/src/utils.ts#L387)
 
 Creates a table-aware memoized function.
 
@@ -41,16 +39,4 @@ This wraps `memo` with table debug options and feature metadata so row models an
 
 ## Returns
 
-```ts
-(depArgs?): TResult;
-```
-
-### Parameters
-
-#### depArgs?
-
-`TDepArgs`
-
-### Returns
-
-`TResult`
+(`depArgs?`) => `TResult`

@@ -1,13 +1,12 @@
-import { defineComponent, ref } from 'vue'
-import { FlexRender, tableFeatures, useTable } from '@tanstack/vue-table'
-import { useTanStackTableDevtools } from '@tanstack/vue-table-devtools'
-import type {
-  Cell,
-  ColumnDef,
-  Header,
-  HeaderGroup,
-  Row,
+import {
+  FlexRender,
+  createColumnHelper,
+  tableFeatures,
+  useTable,
 } from '@tanstack/vue-table'
+import { useTanStackTableDevtools } from '@tanstack/vue-table-devtools'
+import { defineComponent, ref } from 'vue'
+import type { Cell, Header, HeaderGroup, Row } from '@tanstack/vue-table'
 
 type Person = {
   firstName: string
@@ -53,39 +52,35 @@ const defaultData: Array<Person> = [
   },
 ]
 
-const _features = tableFeatures({})
+const features = tableFeatures({})
 
-const columns: Array<ColumnDef<typeof _features, Person>> = [
-  {
-    accessorKey: 'firstName',
+const columnHelper = createColumnHelper<typeof features, Person>()
+
+const columns = columnHelper.columns([
+  columnHelper.accessor('firstName', {
     header: 'First Name',
     cell: (info) => info.getValue(),
-  },
-  {
-    accessorFn: (row) => row.lastName,
+  }),
+  columnHelper.accessor((row) => row.lastName, {
     id: 'lastName',
     header: () => <span>Last Name</span>,
-    cell: (info) => <i>{info.getValue<string>()}</i>,
-  },
-  {
-    accessorFn: (row) => Number(row.age),
+    cell: (info) => <i>{info.getValue()}</i>,
+  }),
+  columnHelper.accessor((row) => Number(row.age), {
     id: 'age',
     header: () => 'Age',
     cell: (info) => info.renderValue(),
-  },
-  {
-    accessorKey: 'visits',
+  }),
+  columnHelper.accessor('visits', {
     header: () => <span>Visits</span>,
-  },
-  {
-    accessorKey: 'status',
+  }),
+  columnHelper.accessor('status', {
     header: 'Status',
-  },
-  {
-    accessorKey: 'progress',
+  }),
+  columnHelper.accessor('progress', {
     header: 'Profile Progress',
-  },
-]
+  }),
+])
 
 export default defineComponent({
   name: 'BasicUseTableExample',
@@ -95,8 +90,7 @@ export default defineComponent({
     const table = useTable({
       key: 'basic-use-table', // needed for devtools
       debugTable: true,
-      _features,
-      _rowModels: {},
+      features,
       columns,
       get data() {
         return data.value
@@ -105,20 +99,16 @@ export default defineComponent({
 
     useTanStackTableDevtools(table)
 
-    const rerender = () => {
-      data.value = [...defaultData]
-    }
-
     return () => (
       <div class="demo-root">
         <table>
           <thead>
             {table
               .getHeaderGroups()
-              .map((headerGroup: HeaderGroup<typeof _features, Person>) => (
+              .map((headerGroup: HeaderGroup<typeof features, Person>) => (
                 <tr key={headerGroup.id}>
                   {headerGroup.headers.map(
-                    (header: Header<typeof _features, Person, unknown>) => (
+                    (header: Header<typeof features, Person, unknown>) => (
                       <th key={header.id}>
                         {header.isPlaceholder ? null : (
                           <FlexRender header={header} />
@@ -132,11 +122,11 @@ export default defineComponent({
           <tbody>
             {table
               .getRowModel()
-              .rows.map((row: Row<typeof _features, Person>) => (
+              .rows.map((row: Row<typeof features, Person>) => (
                 <tr key={row.id}>
                   {row
                     .getAllCells()
-                    .map((cell: Cell<typeof _features, Person, unknown>) => (
+                    .map((cell: Cell<typeof features, Person, unknown>) => (
                       <td key={cell.id}>
                         <FlexRender cell={cell} />
                       </td>
@@ -147,10 +137,10 @@ export default defineComponent({
           <tfoot>
             {table
               .getFooterGroups()
-              .map((footerGroup: HeaderGroup<typeof _features, Person>) => (
+              .map((footerGroup: HeaderGroup<typeof features, Person>) => (
                 <tr key={footerGroup.id}>
                   {footerGroup.headers.map(
-                    (header: Header<typeof _features, Person, unknown>) => (
+                    (header: Header<typeof features, Person, unknown>) => (
                       <th key={header.id}>
                         {header.isPlaceholder ? null : (
                           <FlexRender footer={header} />
@@ -162,10 +152,6 @@ export default defineComponent({
               ))}
           </tfoot>
         </table>
-        <div class="spacer-md" />
-        <button onClick={rerender} class="demo-button">
-          Rerender
-        </button>
       </div>
     )
   },

@@ -3,13 +3,11 @@ id: table_resetColumnSizing
 title: table_resetColumnSizing
 ---
 
-# Function: table\_resetColumnSizing()
-
 ```ts
 function table_resetColumnSizing<TFeatures, TData>(table, defaultState?): void;
 ```
 
-Defined in: [features/column-sizing/columnSizingFeature.utils.ts:277](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-sizing/columnSizingFeature.utils.ts#L277)
+Defined in: [features/column-sizing/columnSizingFeature.utils.ts:354](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-sizing/columnSizingFeature.utils.ts#L354)
 
 Resets `columnSizing` to the configured initial state or feature default.
 
@@ -30,7 +28,7 @@ exists. Passing `true` ignores initial state and resets to `{}`.
 
 ### table
 
-[`Table_Internal`](../../index/type-aliases/Table_Internal.md)\<`TFeatures`, `TData`\>
+[`Table_Internal`](../../index/interfaces/Table_Internal.md)\<`TFeatures`, `TData`\>
 
 ### defaultState?
 

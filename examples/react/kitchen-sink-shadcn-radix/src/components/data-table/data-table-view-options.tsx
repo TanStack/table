@@ -1,14 +1,7 @@
 'use client'
 
-import * as React from 'react'
 import { Check, ChevronsUpDown, GripVertical, Settings2 } from 'lucide-react'
-import type {
-  ColumnOrderState,
-  RowData,
-  Table,
-  TableFeatures,
-} from '@tanstack/react-table'
-
+import * as React from 'react'
 import { Button } from '@/components/ui/button'
 import {
   Command,
@@ -24,7 +17,6 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover'
-import { cn } from '@/lib/utils'
 import {
   Sortable,
   SortableContent,
@@ -32,28 +24,19 @@ import {
   SortableItemHandle,
   SortableOverlay,
 } from '@/components/ui/sortable'
+import { useTableContext } from '@/hooks/table'
+import { cn } from '@/lib/utils'
 
-interface DataTableViewOptionsProps<
-  TFeatures extends TableFeatures,
-  TRowData extends RowData,
-> {
-  table: Table<Pick<TFeatures, 'columnVisibilityFeature'>, TRowData>
-  columnOrder: ColumnOrderState
-  onColumnOrderChange: (columnOrder: ColumnOrderState) => void
-}
-
-export function DataTableViewOptions<
-  TFeatures extends TableFeatures,
-  TRowData extends RowData,
->({
-  table,
-  columnOrder,
-  onColumnOrderChange,
-}: DataTableViewOptionsProps<TFeatures, TRowData>) {
+export function DataTableViewOptions(): React.ReactNode {
+  const table = useTableContext()
   const triggerRef = React.useRef<HTMLButtonElement>(null)
+  const columnOrder = table.state.columnOrder
 
   return (
-    <Sortable value={columnOrder} onValueChange={onColumnOrderChange}>
+    <Sortable
+      value={columnOrder}
+      onValueChange={(order) => table.setColumnOrder(order)}
+    >
       <Popover>
         <PopoverTrigger asChild>
           <Button
@@ -64,8 +47,6 @@ export function DataTableViewOptions<
             size="sm"
             className="ml-auto hidden h-8 gap-2 focus:outline-none focus:ring-1 focus:ring-ring lg:flex"
             onPointerDown={(event) => {
-              // prevent implicit pointer capture
-              // https://www.w3.org/TR/pointerevents3/#implicit-pointer-capture
               const target = event.target
               if (!(target instanceof HTMLElement)) return
               if (target.hasPointerCapture(event.pointerId)) {
@@ -77,7 +58,6 @@ export function DataTableViewOptions<
                 event.ctrlKey === false &&
                 event.pointerType === 'mouse'
               ) {
-                // prevent trigger from stealing focus from the active item after opening.
                 event.preventDefault()
               }
             }}

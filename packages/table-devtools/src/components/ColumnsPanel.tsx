@@ -1,15 +1,14 @@
 import { For, Show, createMemo } from 'solid-js'
 import { useTableDevtoolsContext } from '../TableContextProvider'
-import { useTableStore } from '../useTableStore'
 import { useStyles } from '../styles/use-styles'
+import { useTableStore } from '../useTableStore'
 import { NoTableConnected } from './NoTableConnected'
-
 import type { Column, RowData, TableFeatures } from '@tanstack/table-core'
 
 type AnyColumn = Column<TableFeatures, RowData, unknown>
 
 function getColumnDefSummary(column: AnyColumn): string {
-  const def = column.columnDef as Record<string, unknown>
+  const def = column.columnDef as unknown as Record<string, unknown>
   const header = def.header
   const accessorKey = def.accessorKey
   const accessorFn = def.accessorFn
@@ -32,9 +31,9 @@ export function ColumnsPanel() {
   const styles = useStyles()
   const { table } = useTableDevtoolsContext()
 
-  const tableState = useTableStore(
-    () => table()?.store,
-    (state) => state,
+  const optionsStoreValue = useTableStore(
+    () => table()?.optionsStore,
+    (options) => options,
   )
 
   const columns = createMemo<Array<AnyColumn>>(() => {
@@ -43,11 +42,16 @@ export function ColumnsPanel() {
       return []
     }
 
-    tableState()
+    optionsStoreValue()
+
+    const tableWithColumnFns = tableInstance as unknown as {
+      getAllFlatColumns?: () => Array<AnyColumn>
+      getAllLeafColumns?: () => Array<AnyColumn>
+    }
 
     return (
-      tableInstance.getAllFlatColumns?.() ??
-      tableInstance.getAllLeafColumns?.() ??
+      tableWithColumnFns.getAllFlatColumns?.() ??
+      tableWithColumnFns.getAllLeafColumns?.() ??
       []
     )
   })

@@ -1,10 +1,5 @@
 <script lang="ts">
   import { faker } from '@faker-js/faker'
-  import type {
-    ColumnDef,
-    ColumnOrderState,
-    ColumnVisibilityState,
-  } from '@tanstack/svelte-table'
   import {
     columnOrderingFeature,
     columnVisibilityFeature,
@@ -13,15 +8,20 @@
     createTableState,
     tableFeatures,
   } from '@tanstack/svelte-table'
-  import './index.css'
   import { makeData, type Person } from './makeData'
+  import './index.css'
+  import type {
+    ColumnDef,
+    ColumnOrderState,
+    ColumnVisibilityState,
+  } from '@tanstack/svelte-table'
 
-  const _features = tableFeatures({
+  const features = tableFeatures({
     columnOrderingFeature,
     columnVisibilityFeature,
   })
 
-  const columns: ColumnDef<typeof _features, Person>[] = [
+  const columns: ColumnDef<typeof features, Person>[] = [
     {
       header: 'Name',
       footer: (props) => props.column.id,
@@ -74,8 +74,12 @@
   ]
 
   let data = $state(makeData(1_000))
-  const refreshData = () => { data = makeData(1_000) }
-  const stressTest = () => { data = makeData(500_000) }
+  const refreshData = () => {
+    data = makeData(1_000)
+  }
+  const stressTest = () => {
+    data = makeData(1_000_000)
+  }
 
   const [columnOrder, setColumnOrder] = createTableState<ColumnOrderState>([])
   const [columnVisibility, setColumnVisibility] =
@@ -88,8 +92,7 @@
   }
 
   const table = createTable({
-    _features,
-    _rowModels: {},
+    features,
     get data() {
       return data
     },
@@ -104,6 +107,8 @@
     },
     onColumnOrderChange: setColumnOrder,
     onColumnVisibilityChange: setColumnVisibility,
+    // initialState: { columnOrder: ['lastName', 'firstName'] }, // set column order on first render
+    // atoms: { columnOrder: columnOrderAtom }, // preferred: own ordering state with an external atom
     debugTable: true,
   })
 </script>
@@ -111,7 +116,7 @@
 <div class="demo-root">
   <div>
     <button onclick={() => refreshData()}>Regenerate Data</button>
-    <button onclick={() => stressTest()}>Stress Test (500k rows)</button>
+    <button onclick={() => stressTest()}>Stress Test (1M rows)</button>
   </div>
   <div class="column-toggle-panel">
     <div class="column-toggle-panel-header">
@@ -141,20 +146,22 @@
   </div>
   <div class="spacer-md"></div>
   <div class="button-row">
-    <button onclick={() => randomizeColumns()} class="demo-button demo-button-sm">
+    <button
+      onclick={() => randomizeColumns()}
+      class="demo-button demo-button-sm"
+    >
       Shuffle Columns
     </button>
   </div>
   <div class="spacer-md"></div>
   <table class="outlined-table">
     <thead>
-      {#each table.getHeaderGroups() as headerGroup (headerGroup.id)
-      }
+      {#each table.getHeaderGroups() as headerGroup (headerGroup.id)}
         <tr>
           {#each headerGroup.headers as header (header.id)}
             <th colSpan={header.colSpan}>
               {#if !header.isPlaceholder}
-                <FlexRender header={header} />
+                <FlexRender {header} />
               {/if}
             </th>
           {/each}
@@ -166,13 +173,16 @@
         <tr>
           {#each row.getVisibleCells() as cell (cell.id)}
             <td>
-              <FlexRender cell={cell} />
+              <FlexRender {cell} />
             </td>
           {/each}
         </tr>
       {/each}
     </tbody>
   </table>
-  <pre>{JSON.stringify(table.state, null, 2)
-  }</pre>
+  <pre data-testid="table-state">{JSON.stringify(
+      table.store.get(),
+      null,
+      2,
+    )}</pre>
 </div>

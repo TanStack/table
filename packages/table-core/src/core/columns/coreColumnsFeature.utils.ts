@@ -1,15 +1,15 @@
-import { callMemoOrStaticFn } from '../../utils'
-import { table_getOrderColumnsFn } from '../../features/column-ordering/columnOrderingFeature.utils'
+import { makeObjectMap } from '../../utils'
+import { orderLeafColumns } from '../featureStubs'
 import { constructColumn } from './constructColumn'
-import type { Table_Internal } from '../../types/Table'
-import type { CellData, RowData } from '../../types/type-utils'
-import type { TableFeatures } from '../../types/TableFeatures'
+import type { Column } from '../../types/Column'
 import type {
   ColumnDef,
   ColumnDefResolved,
   GroupColumnDef,
 } from '../../types/ColumnDef'
-import type { Column } from '../../types/Column'
+import type { Table_Internal } from '../../types/Table'
+import type { TableFeatures } from '../../types/TableFeatures'
+import type { CellData, RowData } from '../../types/type-utils'
 
 /**
  * Flattens this column and every descendant column into a single array.
@@ -55,11 +55,7 @@ export function column_getLeafColumns<
       (col) => col.getLeafColumns(), // recursive
     )
 
-    return callMemoOrStaticFn(
-      column.table,
-      'getOrderColumns',
-      table_getOrderColumnsFn,
-    )(leafColumns as any) as any
+    return orderLeafColumns(column.table, leafColumns)
   }
 
   return [column]
@@ -106,6 +102,41 @@ export function table_getDefaultColumnDef<
   } as Partial<ColumnDef<TFeatures, TData, unknown>>
 }
 
+function constructColumns<
+  TFeatures extends TableFeatures,
+  TData extends RowData,
+>(
+  table: Table_Internal<TFeatures, TData>,
+  columnDefs: ReadonlyArray<ColumnDef<TFeatures, TData, unknown>>,
+  parent?: Column<TFeatures, TData, unknown>,
+  depth = 0,
+): Array<Column<TFeatures, TData, unknown>> {
+  const columns = new Array<Column<TFeatures, TData, unknown>>(
+    columnDefs.length,
+  )
+
+  for (let i = 0; i < columnDefs.length; i++) {
+    if (!(i in columnDefs)) {
+      continue
+    }
+
+    const columnDef = columnDefs[i]!
+    const column = constructColumn(table, columnDef, depth, parent)
+    const groupingColumnDef = columnDef as GroupColumnDef<
+      TFeatures,
+      TData,
+      unknown
+    >
+
+    column.columns = groupingColumnDef.columns
+      ? constructColumns(table, groupingColumnDef.columns, column, depth + 1)
+      : []
+    columns[i] = column
+  }
+
+  return columns
+}
+
 /**
  * Normalizes `options.columns` into the table's nested column tree.
  *
@@ -123,29 +154,7 @@ export function table_getAllColumns<
 >(
   table: Table_Internal<TFeatures, TData>,
 ): Array<Column<TFeatures, TData, unknown>> {
-  const recurseColumns = (
-    colDefs: ReadonlyArray<ColumnDef<TFeatures, TData, unknown>>,
-    parent?: Column<TFeatures, TData, unknown>,
-    depth = 0,
-  ): Array<Column<TFeatures, TData, unknown>> => {
-    return colDefs.map((columnDef) => {
-      const column = constructColumn(table, columnDef, depth, parent)
-
-      const groupingColumnDef = columnDef as GroupColumnDef<
-        TFeatures,
-        TData,
-        unknown
-      >
-
-      column.columns = groupingColumnDef.columns
-        ? recurseColumns(groupingColumnDef.columns, column, depth + 1)
-        : []
-
-      return column
-    })
-  }
-
-  return recurseColumns(table.options.columns)
+  return constructColumns(table, table.options.columns)
 }
 
 /**
@@ -185,7 +194,7 @@ export function table_getAllFlatColumnsById<
 >(
   table: Table_Internal<TFeatures, TData>,
 ): Record<string, Column<TFeatures, TData, unknown>> {
-  const result: Record<string, Column<TFeatures, TData, unknown>> = {}
+  const result = makeObjectMap<Column<TFeatures, TData, unknown>>()
   const flatColumns = table.getAllFlatColumns()
   for (let i = 0; i < flatColumns.length; i++) {
     const column = flatColumns[i]!
@@ -214,11 +223,7 @@ export function table_getAllLeafColumns<
   const leafColumns = table.getAllColumns().flatMap(
     (c) => c.getLeafColumns(), // recursive
   )
-  return callMemoOrStaticFn(
-    table,
-    'getOrderColumns',
-    table_getOrderColumnsFn,
-  )(leafColumns)
+  return orderLeafColumns(table, leafColumns)
 }
 
 /**
@@ -238,7 +243,7 @@ export function table_getAllLeafColumnsById<
 >(
   table: Table_Internal<TFeatures, TData>,
 ): Record<string, Column<TFeatures, TData, unknown>> {
-  const result: Record<string, Column<TFeatures, TData, unknown>> = {}
+  const result = makeObjectMap<Column<TFeatures, TData, unknown>>()
   const leafColumns = table.getAllLeafColumns()
   for (let i = 0; i < leafColumns.length; i++) {
     const column = leafColumns[i]!

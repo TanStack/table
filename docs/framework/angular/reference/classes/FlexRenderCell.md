@@ -3,8 +3,6 @@ id: FlexRenderCell
 title: FlexRenderCell
 ---
 
-# Class: FlexRenderCell\<TFeatures, TData, TValue\>
-
 Defined in: [packages/angular-table/src/helpers/flexRenderCell.ts:62](https://github.com/TanStack/table/blob/main/packages/angular-table/src/helpers/flexRenderCell.ts#L62)
 
 Simplified directive wrapper of `*flexRender`.
@@ -28,11 +26,11 @@ This replaces calling `*flexRender` directly like this:
 <td *flexRender="footer.column.columnDef.footer; props: footer.getContext(); let footer">{{footer}}</td>
 ```
 
-Can be imported through FlexRenderCell or [FlexRender](../variables/FlexRender.md) import,
-which the latter is preferred.
+Can be imported through FlexRenderCell or [FlexRender](../variables/FlexRender.md), with
+the latter preferred.
 
 ```ts
-import {FlexRender} from '@tanstack/angular-table
+import {FlexRender} from '@tanstack/angular-table'
 
 @Component({
  // ...
@@ -64,7 +62,7 @@ import {FlexRender} from '@tanstack/angular-table
 new FlexRenderCell<TFeatures, TData, TValue>(): FlexRenderCell<TFeatures, TData, TValue>;
 ```
 
-Defined in: [packages/angular-table/src/helpers/flexRenderCell.ts:118](https://github.com/TanStack/table/blob/main/packages/angular-table/src/helpers/flexRenderCell.ts#L118)
+Defined in: [packages/angular-table/src/helpers/flexRenderCell.ts:132](https://github.com/TanStack/table/blob/main/packages/angular-table/src/helpers/flexRenderCell.ts#L132)
 
 #### Returns
 

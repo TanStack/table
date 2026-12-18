@@ -3,18 +3,13 @@ id: table_getToggleAllRowsExpandedHandler
 title: table_getToggleAllRowsExpandedHandler
 ---
 
-# Function: table\_getToggleAllRowsExpandedHandler()
-
 ```ts
-function table_getToggleAllRowsExpandedHandler<TFeatures, TData>(table): (e) => void;
+function table_getToggleAllRowsExpandedHandler<TFeatures, TData>(table): (_e) => void;
 ```
 
-Defined in: [features/row-expanding/rowExpandingFeature.utils.ts:145](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-expanding/rowExpandingFeature.utils.ts#L145)
+Defined in: [features/row-expanding/rowExpandingFeature.utils.ts:167](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-expanding/rowExpandingFeature.utils.ts#L167)
 
 Creates an event handler that toggles all rows expanded.
-
-React-style synthetic events are persisted when present before the table state
-is toggled.
 
 ## Type Parameters
 
@@ -30,23 +25,11 @@ is toggled.
 
 ### table
 
-[`Table_Internal`](../../index/type-aliases/Table_Internal.md)\<`TFeatures`, `TData`\>
+[`Table_Internal`](../../index/interfaces/Table_Internal.md)\<`TFeatures`, `TData`\>
 
 ## Returns
 
-```ts
-(e): void;
-```
-
-### Parameters
-
-#### e
-
-`unknown`
-
-### Returns
-
-`void`
+(`_e`) => `void`
 
 ## Example
 
