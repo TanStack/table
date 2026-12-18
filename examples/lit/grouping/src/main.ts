@@ -1,6 +1,3 @@
-import { customElement, state } from 'lit/decorators.js'
-import { LitElement, html } from 'lit'
-import { repeat } from 'lit/directives/repeat.js'
 import {
   FlexRender,
   TableController,
@@ -21,6 +18,9 @@ import {
   sortFn_text,
   tableFeatures,
 } from '@tanstack/lit-table'
+import { LitElement, html } from 'lit'
+import { customElement, state } from 'lit/decorators.js'
+import { repeat } from 'lit/directives/repeat.js'
 import { makeData } from './makeData'
 import type { ColumnDef } from '@tanstack/lit-table'
 import type { Person } from './makeData'
@@ -224,8 +224,8 @@ class LitTableExample extends LitElement {
             &gt;
           </button>
           <button
-            @click=${() => table.setPageIndex(table.getPageCount() - 1)}
-            ?disabled=${!table.getCanNextPage()}
+            @click=${() => table.lastPage()}
+            ?disabled=${!table.getCanLastPage()}
           >
             &gt;&gt;
           </button>

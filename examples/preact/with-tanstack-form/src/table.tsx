@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'preact/hooks'
+import { useDebouncedCallback } from '@tanstack/preact-pacer/debouncer'
 import {
   columnFilteringFeature,
   createFilteredRowModel,
@@ -13,9 +13,9 @@ import {
   sortFn_text,
   tableFeatures,
 } from '@tanstack/preact-table'
-import { useDebouncedCallback } from '@tanstack/preact-pacer/debouncer'
-import type { JSX } from 'preact'
+import { useEffect, useState } from 'preact/hooks'
 import type { Column, PreactTable } from '@tanstack/preact-table'
+import type { ComponentProps } from 'preact'
 
 function SortIndicator() {
   const header = useHeaderContext()
@@ -74,7 +74,7 @@ function PaginationControls() {
           type="button"
           className="demo-button demo-button-sm"
           onClick={() => table.lastPage()}
-          disabled={!table.getCanNextPage()}
+          disabled={!table.getCanLastPage()}
         >
           {'>>'}
         </button>
@@ -145,6 +145,7 @@ function Filter({
   return typeof firstValue === 'number' ? (
     <div className="filter-row">
       <DebouncedInput
+        devtoolsKey={`with-tanstack-form-${column.id}-min`}
         type="number"
         value={(columnFilterValue as [number, number] | undefined)?.[0] ?? ''}
         onChange={(value) =>
@@ -157,6 +158,7 @@ function Filter({
         className="filter-input"
       />
       <DebouncedInput
+        devtoolsKey={`with-tanstack-form-${column.id}-max`}
         type="number"
         value={(columnFilterValue as [number, number] | undefined)?.[1] ?? ''}
         onChange={(value) =>
@@ -171,6 +173,7 @@ function Filter({
     </div>
   ) : (
     <DebouncedInput
+      devtoolsKey={`with-tanstack-form-${column.id}`}
       type="text"
       value={(columnFilterValue ?? '') as string}
       onChange={(value) => column.setFilterValue(value)}
@@ -180,23 +183,33 @@ function Filter({
   )
 }
 
+// Keeps Preact's per-`type` <input> prop union intact.
+type DistributiveOmit<T, K extends PropertyKey> = T extends unknown
+  ? Omit<T, K>
+  : never
+
 function DebouncedInput({
   value: initialValue,
   onChange,
   debounce = 500,
+  devtoolsKey,
   ...props
 }: {
   value: string | number
   onChange: (value: string | number) => void
   debounce?: number
-} & Omit<JSX.InputHTMLAttributes<HTMLInputElement>, 'onChange'>) {
+  devtoolsKey: string
+} & DistributiveOmit<ComponentProps<'input'>, 'onChange' | 'value'>) {
   const [value, setValue] = useState(initialValue)
 
   useEffect(() => {
     setValue(initialValue)
   }, [initialValue])
 
-  const debouncedOnChange = useDebouncedCallback(onChange, { wait: debounce })
+  const debouncedOnChange = useDebouncedCallback(onChange, {
+    key: devtoolsKey,
+    wait: debounce,
+  })
 
   return (
     <input

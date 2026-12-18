@@ -3,15 +3,13 @@ id: column_getAutoFilterFn
 title: column_getAutoFilterFn
 ---
 
-# Function: column\_getAutoFilterFn()
-
 ```ts
 function column_getAutoFilterFn<TFeatures, TData, TValue>(column):
   | FilterFn<TFeatures, TData>
   | undefined;
 ```
 
-Defined in: [features/column-filtering/columnFilteringFeature.utils.ts:42](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-filtering/columnFilteringFeature.utils.ts#L42)
+Defined in: [features/column-filtering/columnFilteringFeature.utils.ts:47](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-filtering/columnFilteringFeature.utils.ts#L47)
 
 Chooses a built-in filter function from the column's first core row value.
 

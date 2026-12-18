@@ -1,5 +1,5 @@
+import { rankItem } from '@tanstack/match-sorter-utils'
 import {
-  rowAggregationFeature,
   aggregationFn_mean,
   aggregationFn_min,
   columnFacetingFeature,
@@ -19,6 +19,7 @@ import {
   createSortedRowModel,
   globalFilteringFeature,
   metaHelper,
+  rowAggregationFeature,
   rowExpandingFeature,
   rowPaginationFeature,
   rowSelectionFeature,
@@ -28,7 +29,6 @@ import {
   sortFn_text,
   tableFeatures,
 } from '@tanstack/react-table'
-import { rankItem } from '@tanstack/match-sorter-utils'
 
 export interface MyColumnMeta {
   label?: string

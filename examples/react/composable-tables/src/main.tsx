@@ -1,14 +1,14 @@
-import * as React from 'react'
 import { TanStackDevtools } from '@tanstack/react-devtools'
-import { useCallback, useMemo, useState } from 'react'
-import ReactDOM from 'react-dom/client'
+import { Subscribe } from '@tanstack/react-table'
 import {
   tableDevtoolsPlugin,
   useTanStackTableDevtools,
 } from '@tanstack/react-table-devtools'
-import { Subscribe } from '@tanstack/react-table'
-import { createAppColumnHelper, useAppTable } from './hooks/table'
+import * as React from 'react'
+import { useCallback, useMemo, useState } from 'react'
+import ReactDOM from 'react-dom/client'
 import { IndeterminateCheckbox } from './components/indeterminate-checkbox'
+import { createAppColumnHelper, useAppTable } from './hooks/table'
 import { makeData, makeProductData } from './makeData'
 import type { Person, Product } from './makeData'
 import './index.css'

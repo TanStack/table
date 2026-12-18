@@ -1,14 +1,17 @@
 <script lang="ts">
   // This example uses the standalone `createTable` function to create a table without the `createTableHook` util.
 
-  import { createColumnHelper, createTable, FlexRender, tableFeatures
+  import {
+    createColumnHelper,
+    createTable,
+    FlexRender,
+    tableFeatures,
   } from '@tanstack/svelte-table'
   import { makeData, type Person } from './makeData'
   import './index.css'
 
   // 1. New in V9! Tell the table which features and row models we want to use. In this case, this will be a basic table with no additional features
-  const features = tableFeatures({
-  }) // util method to create sharable TFeatures object/type
+  const features = tableFeatures({}) // util method to create sharable TFeatures object/type
 
   // 2. Create a column helper with the table features and row type
   const columnHelper = createColumnHelper<typeof features, Person>()
@@ -42,8 +45,12 @@
 
   // 4. Store data with a $state rune for reactivity
   let data = $state(makeData(20))
-  const refreshData = () => { data = makeData(20) }
-  const stressTest = () => { data = makeData(1_000) }
+  const refreshData = () => {
+    data = makeData(20)
+  }
+  const stressTest = () => {
+    data = makeData(1_000)
+  }
 
   // 5. Create the table instance with required features, columns, and data
   const table = createTable({
@@ -60,19 +67,17 @@
 <!-- 6. Render your table markup from the table instance APIs -->
 <div class="demo-root">
   <div>
-    <button onclick={() => refreshData()
-    }>Regenerate Data</button>
+    <button onclick={() => refreshData()}>Regenerate Data</button>
     <button onclick={() => stressTest()}>Stress Test (1k rows)</button>
   </div>
   <table>
     <thead>
-      {#each table.getHeaderGroups() as headerGroup (headerGroup.id)
-      }
+      {#each table.getHeaderGroups() as headerGroup (headerGroup.id)}
         <tr>
           {#each headerGroup.headers as header (header.id)}
             <th>
               {#if !header.isPlaceholder}
-                <FlexRender header={header} />
+                <FlexRender {header} />
               {/if}
             </th>
           {/each}
@@ -84,7 +89,7 @@
         <tr>
           {#each row.getAllCells() as cell (cell.id)}
             <td>
-              <FlexRender cell={cell} />
+              <FlexRender {cell} />
             </td>
           {/each}
         </tr>

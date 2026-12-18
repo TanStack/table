@@ -218,7 +218,7 @@ function App() @{
           {table.getFooterGroups().map((group) => (
             <tr key={group.id}>
               {group.headers.map((header) => (
-                <th key={header.id} colSpan={header.colSpan}>
+                <th key={header.id} colspan={header.colSpan}>
                   {header.isPlaceholder ? null : (
                     <table.FlexRender footer={header} />
                   )}
@@ -254,7 +254,7 @@ function App() @{
         <button
           className="demo-button demo-button-sm"
           onClick={() => table.lastPage()}
-          disabled={!table.getCanNextPage()}
+          disabled={!table.getCanLastPage()}
         >
           {'>>'}
         </button>

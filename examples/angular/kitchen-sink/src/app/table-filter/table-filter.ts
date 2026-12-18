@@ -1,8 +1,8 @@
 import { Component, computed, input } from '@angular/core'
 import { DebouncedInput } from '../debounced-input/debounced-input'
+import type { Column } from '@tanstack/angular-table'
 import type { features } from '../app'
 import type { Person } from '../makeData'
-import type { Column } from '@tanstack/angular-table'
 
 @Component({
   selector: 'app-table-filter',

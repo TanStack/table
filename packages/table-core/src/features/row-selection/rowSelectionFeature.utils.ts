@@ -5,11 +5,11 @@ import {
   hasOwn,
   makeObjectMap,
 } from '../../utils'
-import type { RowData, Updater } from '../../types/type-utils'
-import type { TableFeatures } from '../../types/TableFeatures'
 import type { RowModel } from '../../core/row-models/coreRowModelsFeature.types'
-import type { Table_Internal } from '../../types/Table'
 import type { Row } from '../../types/Row'
+import type { Table_Internal } from '../../types/Table'
+import type { TableFeatures } from '../../types/TableFeatures'
+import type { RowData, Updater } from '../../types/type-utils'
 import type {
   RowSelectionState,
   ToggleSelectedOptions,
@@ -50,6 +50,9 @@ export function table_setRowSelection<
   table: Table_Internal<TFeatures, TData>,
   updater: Updater<RowSelectionState>,
 ) {
+  // Unguarded: there is no auto reset and selection maps can scale to the
+  // full row count, where an O(n) comparison on every gesture would be pure
+  // overhead for real changes.
   table.options.onRowSelectionChange?.(updater)
 }
 

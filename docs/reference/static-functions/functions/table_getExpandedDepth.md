@@ -3,13 +3,11 @@ id: table_getExpandedDepth
 title: table_getExpandedDepth
 ---
 
-# Function: table\_getExpandedDepth()
-
 ```ts
 function table_getExpandedDepth<TFeatures, TData>(table): number;
 ```
 
-Defined in: [features/row-expanding/rowExpandingFeature.utils.ts:245](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-expanding/rowExpandingFeature.utils.ts#L245)
+Defined in: [features/row-expanding/rowExpandingFeature.utils.ts:250](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-expanding/rowExpandingFeature.utils.ts#L250)
 
 Computes the deepest expanded row id depth.
 

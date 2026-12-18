@@ -1,4 +1,3 @@
-import Alpine from 'alpinejs'
 import {
   FlexRender,
   columnResizingFeature,
@@ -6,6 +5,7 @@ import {
   createTable,
   tableFeatures,
 } from '@tanstack/alpine-table'
+import Alpine from 'alpinejs'
 import { makeData } from './makeData'
 import './index.css'
 import type {

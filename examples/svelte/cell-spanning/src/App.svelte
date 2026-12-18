@@ -210,8 +210,7 @@
     <select
       data-testid="status-filter"
       value={(table.getColumn('status')!.getFilterValue() as
-        | string
-        | undefined) ?? ''}
+        string | undefined) ?? ''}
       onchange={(event) =>
         table
           .getColumn('status')!
@@ -227,8 +226,7 @@
       class="filter-input"
       placeholder="Filter employees..."
       value={(table.getColumn('employee')!.getFilterValue() as
-        | string
-        | undefined) ?? ''}
+        string | undefined) ?? ''}
       oninput={(event) =>
         table
           .getColumn('employee')!
@@ -267,9 +265,9 @@
     </select>
     <span>
       Visible columns:
-      <span data-testid="visible-leaf-count"
-        >{table.getVisibleLeafColumns().length}</span
-      >
+      <span data-testid="visible-leaf-count">
+        {table.getVisibleLeafColumns().length}
+      </span>
     </span>
     <span>
       Selected cells:
@@ -351,7 +349,11 @@
         </thead>
         <tbody>
           {#each summaryTable.getRowModel().rows as row (row.id)}
-            <tr class={row.original.kind === 'subtotal' ? 'subtotal-row' : undefined}>
+            <tr
+              class={row.original.kind === 'subtotal'
+                ? 'subtotal-row'
+                : undefined}
+            >
               {#each row.getVisibleCells() as cell (cell.id)}
                 {@const rowSpan = cell.getRowSpan()}
                 {@const colSpan = cell.getColSpan()}
@@ -368,5 +370,9 @@
     </section>
   </div>
   <div class="spacer-md"></div>
-  <pre data-testid="table-state">{JSON.stringify(table.store.get(), null, 2)}</pre>
+  <pre data-testid="table-state">{JSON.stringify(
+      table.store.get(),
+      null,
+      2,
+    )}</pre>
 </div>

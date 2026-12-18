@@ -6,19 +6,21 @@
     "build": "vite build",
     "serve": "vite preview",
     "start": "vite",
-    "lint": "eslint ./src --ext .ts",
+    "lint": "oxlint ./src",
     "test:e2e": "PLAYWRIGHT_TEST_DIR=$PWD/tests/e2e playwright test --config ../../../playwright.config.ts",
     "test:types": "tsrx-tsc --noEmit"
   },
   "dependencies": {
-    "@faker-js/faker": "^10.5.0",
-    "@tanstack/octane-store": "^0.12.1",
-    "@tanstack/octane-table": "^9.0.0-beta.80",
-    "octane": "0.1.21"
+    "@faker-js/faker": "^10.6.0",
+    "@tanstack/octane-store": "^0.13.1",
+    "@tanstack/octane-table": "^9.3.1",
+    "octane": "0.39.1"
   },
   "devDependencies": {
-    "@tsrx/typescript-plugin": "^0.3.118",
+    "@rolldown/binding-wasm32-wasi": "~1.5.1",
+    "@tsrx/oxc": "0.24.0",
+    "@tsrx/typescript-plugin": "^0.7.28",
     "typescript": "6.0.3",
-    "vite": "^8.2.0"
+    "vite": "^8.4.4"
   }
 }

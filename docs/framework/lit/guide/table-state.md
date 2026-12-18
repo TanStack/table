@@ -182,7 +182,8 @@ const table = this.tableController.table({
 })
 ```
 
-> **Note:** Do not provide the same state slice in multiple ownership places unless you intentionally want one to win. For a slice like `pagination`, prefer exactly one of `initialState.pagination`, `atoms.pagination`, or `state.pagination` as the source of truth. External atoms take precedence over external `state`; external `state` syncs into the table's internal base atom.
+> [!NOTE]
+> Do not provide the same state slice in multiple ownership places unless you intentionally want one to win. For a slice like `pagination`, prefer exactly one of `initialState.pagination`, `atoms.pagination`, or `state.pagination` as the source of truth. External atoms take precedence over external `state`; external `state` syncs into the table's internal base atom.
 
 #### Resetting to Initial State
 
@@ -205,13 +206,13 @@ If you need easy access to table state in other parts of your application, you c
 Use external atoms when the app should own one or more table state slices. Create stable writable atoms with `createAtom` from `@tanstack/store`, pass them to `atoms`, and read them where needed.
 
 ```ts
-import { createAtom } from '@tanstack/store'
 import {
   TableController,
   rowPaginationFeature,
   tableFeatures,
   type PaginationState,
 } from '@tanstack/lit-table'
+import { createAtom } from '@tanstack/store'
 
 const features = tableFeatures({
   rowPaginationFeature,

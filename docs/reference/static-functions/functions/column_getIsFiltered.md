@@ -3,13 +3,11 @@ id: column_getIsFiltered
 title: column_getIsFiltered
 ---
 
-# Function: column\_getIsFiltered()
-
 ```ts
 function column_getIsFiltered<TFeatures, TData, TValue>(column): boolean;
 ```
 
-Defined in: [features/column-filtering/columnFilteringFeature.utils.ts:168](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-filtering/columnFilteringFeature.utils.ts#L168)
+Defined in: [features/column-filtering/columnFilteringFeature.utils.ts:173](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-filtering/columnFilteringFeature.utils.ts#L173)
 
 Checks whether this column currently has an entry in `state.columnFilters`.
 

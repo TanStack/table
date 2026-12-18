@@ -3,6 +3,7 @@ import {
   assignTableAPIs,
   makeStateUpdater,
 } from '../../utils'
+import { expandRows } from './createExpandedRowModel'
 import {
   getDefaultExpandedState,
   row_getCanExpand,
@@ -88,6 +89,11 @@ export const rowExpandingFeature: TableFeature = {
       },
       table_getExpandedDepth: {
         fn: () => table_getExpandedDepth(table),
+      },
+      // Internal: row display order and the paginated row model expand rows
+      // through this
+      table__expandRows: {
+        fn: expandRows,
       },
     })
   },

@@ -3,35 +3,33 @@ id: LegacyReactTable
 title: LegacyReactTable
 ---
 
-# ~~Type Alias: LegacyReactTable\<TData\>~~
-
 ```ts
-type LegacyReactTable<TData> = ReactTable<StockFeatures, TData, TableState<StockFeatures>> & object;
+type LegacyReactTable<TData> = ReactTable<LegacyFeatures, TData, TableState<LegacyFeatures>> & object;
 ```
 
-Defined in: [useLegacyTable.ts:276](https://github.com/TanStack/table/blob/main/packages/react-table/src/useLegacyTable.ts#L276)
+Defined in: [src/useLegacyTable.ts:290](https://github.com/TanStack/table/blob/main/packages/react-table/src/useLegacyTable.ts#L290)
 
 Legacy table instance type that includes the v8-style `getState()` method.
 
 ## Type Declaration
 
-### ~~getState()~~
+### ~~getState~~
 
 ```ts
-getState: () => TableState<StockFeatures>;
+getState: () => TableState<LegacyFeatures>;
 ```
 
 Returns the current table state.
 
 #### Returns
 
-`TableState`\<`StockFeatures`\>
+`TableState`\<[`LegacyFeatures`](../interfaces/LegacyFeatures.md)\>
 
 #### Deprecated
 
 In v9, access state directly via `table.state` or use `table.state` for the full state.
 
-### ~~setState()~~
+### ~~setState~~
 
 ```ts
 setState: (state) => void;
@@ -43,7 +41,7 @@ Sets the current table state.
 
 ##### state
 
-`TableState`\<`StockFeatures`\>
+`TableState`\<[`LegacyFeatures`](../interfaces/LegacyFeatures.md)\>
 
 #### Returns
 

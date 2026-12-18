@@ -13,13 +13,13 @@ Want to skip to the implementation? Check out these Lit examples:
 Here's how you set up your table to use column ordering features. Adding the column ordering feature enables the related APIs.
 
 ```ts
-import { LitElement, html } from 'lit'
-import { customElement, state } from 'lit/decorators.js'
 import {
   TableController,
   tableFeatures,
   columnOrderingFeature,
 } from '@tanstack/lit-table'
+import { LitElement, html } from 'lit'
+import { customElement, state } from 'lit/decorators.js'
 
 const features = tableFeatures({ columnOrderingFeature })
 
@@ -54,7 +54,8 @@ There are 3 table features that can reorder columns, which happen in the followi
 2. Manual **Column Ordering** - A manually specified column order is applied.
 3. [Grouping](./grouping) - If grouping is enabled, a grouping state is active, and `tableOptions.groupedColumnMode` is set to `'reorder' | 'remove'`, then the grouped columns are reordered to the start of the column flow.
 
-> **Note:** `columnOrder` state will only affect unpinned columns if used in conjunction with column pinning.
+> [!NOTE]
+> `columnOrder` state will only affect unpinned columns if used in conjunction with column pinning.
 
 ### Column Order State
 
@@ -77,7 +78,8 @@ const table = this.tableController.table({
 })
 ```
 
-> **Note:** If you are using the `state` table option to also specify the `columnOrder` state, the `initialState` will have no effect. Only specify particular states in either `initialState` or `state`, not both.
+> [!NOTE]
+> If you are using the `state` table option to also specify the `columnOrder` state, the `initialState` will have no effect. Only specify particular states in either `initialState` or `state`, not both.
 
 #### Managing Column Order State
 
@@ -86,12 +88,12 @@ If you need to dynamically change the column order, or set the column order afte
 In v9, the recommended way to own a state slice is with an external atom passed to the table's `atoms` option. External atoms give you fine-grained subscriptions anywhere in your app, and other code can read or write the column order without going through the component that owns the table.
 
 ```ts
-import { createAtom } from '@tanstack/store'
 import {
   TableController,
   tableFeatures,
   columnOrderingFeature,
 } from '@tanstack/lit-table'
+import { createAtom } from '@tanstack/store'
 import type { ColumnOrderState } from '@tanstack/lit-table'
 
 const features = tableFeatures({ columnOrderingFeature })

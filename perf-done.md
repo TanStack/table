@@ -7,8 +7,8 @@ Entries are sorted by adjusted effectiveness score descending.
 
 ## Counts
 
-- **Entries:** 59
-- **Source findings:** 57
+- **Entries:** 60
+- **Source findings:** 58
 - **Cross-cutting sweeps:** 2
 - 2026-07-03: #102 (C9) moved here from perf-todo.md after the row-model benchmark confirmed and the fix landed.
 - 2026-07-07: #68 (A4) moved here from perf-todo.md after implementation.
@@ -16,6 +16,7 @@ Entries are sorted by adjusted effectiveness score descending.
 - 2026-07-07: #85 (A6) moved here from perf-todo.md after implementation.
 - 2026-07-07: #92 (C11) moved here from perf-todo.md after implementation.
 - 2026-07-29: #65 (F1) moved here from perf-todo.md after the Svelte selector layer was removed.
+- 2026-08-25: #29 moved here from perf-todo.md with the filtered-row pre-order fix.
 
 ## Score 9
 
@@ -60,7 +61,7 @@ if (!filterableIds.length) {
 
 **Big-O:** O(R) → O(1) for the excluded-own-filter-only case: ~100k iterations + ~100k object-map insertions + 2 array allocations avoided per keystroke per faceted column (~10-30ms at 100k rows). Verified bonus: `getFacetedUniqueValues`/`getFacetedMinMaxValues` memoDeps key on `.flatRows` identity, so the stable `preRowModel` reference also converts the downstream O(R) facet-map rebuild into a memo hit per keystroke.
 
-**Risk:** Returns `preRowModel` by reference instead of a fresh model with identical contents; same referential behavior as the existing empty-filter branch. For hierarchical data there is a flatRows-order note: the current all-pass `filterRows` emits child-before-parent flatRows while `preRowModel` is parent-first, so facet `Map` insertion order can shift (content identical; the existing no-filter branch already returns parent-first, so precedent exists). The early return never reads tags, so B17's ordering constraint does not apply.
+**Risk:** Returns `preRowModel` by reference instead of a fresh model with identical contents; same referential behavior as the existing empty-filter branch. PR #6568 later aligned hierarchical `filterRows` with the parent-first order already used by `preRowModel`, removing the former facet `Map` insertion-order delta. The early return never reads tags, so B17's ordering constraint does not apply.
 **Verification:** CONFIRMED, raised 8 → 9; verifier added the downstream facet-map memo-hit win and the hierarchical flatRows-order note.
 
 ---
@@ -1297,6 +1298,8 @@ table_getIsSomeRowsSelected: {
 **Status:** `[x]` done
 **Implementation note:** Investigated why the clone existed: the post-sort loop assigns `row.subRows = sortData(row.subRows)`, which would corrupt the source row model if `row` were the original. So the clone is genuinely necessary for **rows with subRows**, but pointless for leaf rows. Refactored: `rows.slice()` produces a sortable array copy (one allocation), the sort runs as before, and the post-sort loop clones only rows where `row.subRows.length > 0`. Leaf rows pass through as their original references. For a flat table (the common case) this drops from N heavy clones to **zero per-row clones** plus one `slice()`. For nested tables, only parent rows are cloned (typically a small fraction of total rows). The native `Array.prototype.sort` is stable since ES2019; the explicit `row.index` tiebreaker was preserved in the comparator for any caller that relied on it.
 
+**2026-08-08 follow-up (#6529):** The branch-only clone rewrite moved the branch's `flatRows` insertion below recursive sorting, unintentionally changing sorted hierarchical models from parent-first to post-order. Restored the v8 parent-first contract by reserving the parent's flat-array slot before recursion and replacing that slot when a clone is required; worker-backed sorted tree reconstruction now mirrors it. The original optimization remains intact: leaf rows are still reused rather than cloned, and the flattening pass remains O(R).
+
 **Location:** `src/features/row-sorting/createSortedRowModel.ts:81–89`
 **Category:** `big-o`, `micro`
 
@@ -1312,39 +1315,49 @@ This allocates N row clones every time the sorted row model rebuilds. `Array.pro
 **After**
 
 ```ts
+const sortedData = rows.slice()
+sortedData.sort(compareRows)
+let changed = false
+
 // If there are sub-rows, sort them. Clone only rows that need mutation
 // (i.e. have subRows) so we don't corrupt the source row model.
 for (let i = 0; i < sortedData.length; i++) {
   const row = sortedData[i]!
+  if (row !== rows[i]) changed = true
+
+  const flatIndex = sortedFlatRows.length
+  sortedFlatRows.push(row)
+
   if (row.subRows.length) {
-    // Preserve prototype chain so methods like getValue() remain accessible
-    const cloned = Object.create(Object.getPrototypeOf(row))
-    Object.assign(cloned, row)
-    cloned.subRows = sortData(row.subRows)
-    sortedData[i] = cloned
-    sortedFlatRows.push(cloned)
-  } else {
-    sortedFlatRows.push(row)
+    const sortedSubRows = sortData(row.subRows)
+    if (sortedSubRows.changed) {
+      const cloned = Object.create(Object.getPrototypeOf(row))
+      copyInstancePropertiesWithoutMemos(cloned, row)
+      cloned.subRows = sortedSubRows.rows
+      sortedData[i] = cloned
+      sortedFlatRows[flatIndex] = cloned
+      changed = true
+    }
   }
 }
 
-return sortedData
+return { rows: sortedData, changed }
 ```
 
 **Big-O:** Drops O(n) heavy object allocations per sort.
 
-**Scale impact** (heavy row clones replaced with lightweight `{row, index}` wrappers — dimension: rows sorted per sort pass):
+**Scale impact** (flat-table case — dimension: rows sorted per sort pass):
 
-| Rows sorted | Before (full row clones via `Object.create` + `Object.assign`) | After (`{row, index}` wrappers) | Saved                         |
-| ----------- | -------------------------------------------------------------- | ------------------------------- | ----------------------------- |
-| 10          | 10 heavy clones                                                | 10 small wrappers               | ~10 wide → narrow allocations |
-| 100         | 100                                                            | 100                             | ~100                          |
-| 1,000       | 1,000                                                          | 1,000                           | ~1,000                        |
-| 10,000      | 10,000                                                         | 10,000                          | ~10,000                       |
+| Rows sorted | Before (full row clones via `Object.create` + `Object.assign`) | After (`rows.slice()`) | Saved heavy clones |
+| ----------- | -------------------------------------------------------------- | ---------------------- | ------------------ |
+| 10          | 10                                                             | 0                      | 10                 |
+| 100         | 100                                                            | 0                      | 100                |
+| 1,000       | 1,000                                                          | 0                      | 1,000              |
+| 10,000      | 10,000                                                         | 0                      | 10,000             |
 
-(Memory is the bigger win than count: each "heavy clone" copies _all_ enumerable fields on a constructed Row, vs `{row, index}` which is 2 fields.)
+(Nested tables still clone only branches whose sorted descendants changed.)
 
-**Risk:** Behavior depends on whether downstream code mutates the returned rows. The current clone is defensive against mutation. Verify nothing post-sort writes to row instances (the project uses prototype methods, so mutations should not occur).
+**Risk:** Behavior depends on whether downstream code mutates the returned rows. The current clone is defensive against mutation. Verify nothing post-sort writes to row instances (the project uses prototype methods, so mutations should not occur). Recursive rewrites must also preserve parent-first `flatRows` order and replace reserved entries with any branch clones; #6529 adds direct and worker-backed nested-tree coverage for both invariants.
 
 ---
 
@@ -2464,6 +2477,32 @@ Swap `.map()` and `for...of` for indexed loops. Called for every row in the row 
 
 ---
 
+## 29. `filterRowModelFromLeafs` duplicates predicate work — Score: 4
+
+**Status:** `[x]` done
+**Implementation note:** Collapsed the two overlapping branch predicates into one `newRow.subRows.length || filterRow(newRow)` check while restructuring filtered `flatRows` into parent-first order. The child-first short circuit also avoids the tag scan entirely for parents retained by matching descendants. Added nested leaf-first filtering coverage that exercises matching parents, retained non-matching ancestors, pre-order flattening, row identity, and preserved filter metadata.
+
+**Location:** `packages/table-core/src/features/column-filtering/filterRowsUtils.ts:43–101`
+**Category:** `micro`
+
+`filterRow(row)` is called twice in some branches. Cache the boolean and the `hasVisibleSubRows` flag, branch once.
+
+**Scale impact** (duplicate `filterRow` invocations saved — dimension: rows in subtree-bearing branches per filter pass):
+
+| Rows in subtree-bearing branches | Before (`filterRow` calls) | After  | Saved  |
+| -------------------------------- | -------------------------- | ------ | ------ |
+| 10                               | 20                         | 10     | 10     |
+| 100                              | 200                        | 100    | 100    |
+| 1,000                            | 2,000                      | 1,000  | 1,000  |
+| 10,000                           | 20,000                     | 10,000 | 10,000 |
+
+**Risk:** Logic is subtle; focused regression coverage now verifies parent-first flattening, retained ancestors, filter metadata, and unfiltered descendants at the maximum leaf-filter depth.
+
+**2026-07-01 audit (B6, score 4 — verified simplification):** The from-leafs branch calls `filterRow(newRow)` (an O(F) tag scan) twice per passing branch row, and the first of two identical-bodied branches is provably subsumed by the second (`(A && !B)` implies `(A || B)`). Fix: single `if (newRow.subRows.length || filterRow(newRow))` — checking subRows first also skips the predicate entirely for parents kept alive by children. Boolean-identical simplification, verified airtight; opt-in `filterFromLeafRows` path only.
+**Verification:** Verified (2026-07-01 audit); boolean equivalence proven.
+
+---
+
 ## 39. `row_getVisibleCells` builds Sets for the small `left`/`right` arrays — Score: 4
 
 **Status:** `[x]` done
@@ -2647,7 +2686,7 @@ if (Array.isArray(value)) {
 ## 116. B10: createSortedRowModel: no availableSorting.length guard; branch rows cloned even when subRows unchanged — Score: 4
 
 **Status:** `[x]` done
-**Implementation note:** Added the `availableSorting.length` guard after missing/unsortable sorting entries are filtered, so a sorting state containing only unavailable ids returns `preSortedRowModel` directly. Also changed recursive sorting to return a `changed` flag computed during the existing post-sort `flatRows` walk; branch rows are cloned only when their sorted `subRows` changed order or contain a cloned descendant. Added focused row-sorting tests for unknown-only sorting returning the pre-sorted model, unchanged branch-row identity preservation, and clone-on-changed-subRows behavior.
+**Implementation note:** Added the `availableSorting.length` guard after missing/unsortable sorting entries are filtered, so a sorting state containing only unavailable ids returns `preSortedRowModel` directly. Also changed recursive sorting to return a `changed` flag computed during the existing post-sort `flatRows` walk; branch rows are cloned only when their sorted `subRows` changed order or contain a cloned descendant. Added focused row-sorting tests for unknown-only sorting returning the pre-sorted model, unchanged branch-row identity preservation, and clone-on-changed-subRows behavior. Follow-up #6529 found that this inherited #49's post-order flat-row regression and restored parent-first insertion without changing the clone-skipping logic.
 
 **Location:** `createSortedRowModel.ts:47–58, 130–147`
 **Category:** `micro`

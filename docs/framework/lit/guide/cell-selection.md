@@ -13,12 +13,12 @@ Want to skip to the implementation? Check out these Lit examples:
 Here's how you set up your table to use cell selection features. Adding the cell selection feature enables the related APIs.
 
 ```ts
-import { LitElement, html } from 'lit'
 import {
   TableController,
   tableFeatures,
   cellSelectionFeature,
 } from '@tanstack/lit-table'
+import { LitElement, html } from 'lit'
 
 const features = tableFeatures({ cellSelectionFeature })
 
@@ -79,7 +79,7 @@ type CellSelectionState = Array<CellSelectionRange>
 
 The `anchor` corner is where the selection started and stays put. The `focus` corner is the one that moves while dragging or Shift-extending. Storing both corners, rather than a normalized min/max rectangle, is what makes Shift-extend and "collapse back to the active cell" possible.
 
-Ranges are applied in order. An omitted `operation` is an inclusion for backward compatibility; an `exclude` range subtracts its rectangle from the selection produced so far. This compact operation log means a “select all except these cells” interaction does not build a map with one entry per selected cell.
+Ranges are applied in order. An omitted `operation` is an inclusion for backward compatibility; an `exclude` range subtracts its rectangle from the selection produced so far. This compact operation log means a "select all except these cells" interaction does not build a map with one entry per selected cell.
 
 ### Manage Cell Selection State
 
@@ -120,7 +120,8 @@ const table = this.tableController.table({
 })
 ```
 
-> Note: a drag emits one change per cell boundary the pointer crosses, so `onCellSelectionChange` fires repeatedly during a drag. If you are syncing selection to a server or a URL, debounce it or commit on `mouseup`.
+> [!NOTE]
+> a drag emits one change per cell boundary the pointer crosses, so `onCellSelectionChange` fires repeatedly during a drag. If you are syncing selection to a server or a URL, debounce it or commit on `mouseup`.
 
 ### Useful Row Ids
 
@@ -237,7 +238,8 @@ function getCellClassName(cell) {
 }
 ```
 
-> Tip: draw the outline with `box-shadow: inset ...` rather than `border`. On a `border-collapse` table a thicker border widens the shared grid line, which makes rows change height as cells become selected. A box-shadow never affects layout.
+> [!TIP]
+> draw the outline with `box-shadow: inset ...` rather than `border`. On a `border-collapse` table a thicker border widens the shared grid line, which makes rows change height as cells become selected. A box-shadow never affects layout.
 
 ### Keyboard Navigation
 
@@ -252,19 +254,31 @@ Cell selection ships no keyboard handling of its own. Instead it exposes imperat
 `direction` is `'up'`, `'down'`, `'left'`, or `'right'`.
 
 ```ts
-import { createMultiHotkeyHandler } from '@tanstack/lit-hotkeys'
+import { createRef, ref } from 'lit/directives/ref.js'
+import { HotkeyController } from '@tanstack/lit-hotkeys'
+import type { HotkeyChord } from '@tanstack/lit-hotkeys'
 
-// one stateless handler is simpler here than a HotkeyController per binding
-const onGridKeyDown = createMultiHotkeyHandler({
-  ArrowUp: () => table.moveCellSelection('up'),
-  ArrowDown: () => table.moveCellSelection('down'),
-  'Shift+ArrowDown': () => table.extendCellSelection('down'),
-  'Mod+A': () => table.selectAllCells(),
-  Escape: () => table.resetCellSelection(true),
-})
+// inside the element class: one HotkeyController per binding, each scoped to
+// the grid element
+private _grid = createRef<HTMLDivElement>()
 
-// then, in the template:
-// html`<div tabindex="0" @keydown=${onGridKeyDown}> ... </div>`
+private _gridHotkeys = (
+  [
+    ['ArrowUp', () => this._table?.moveCellSelection('up')],
+    ['ArrowDown', () => this._table?.moveCellSelection('down')],
+    ['Shift+ArrowDown', () => this._table?.extendCellSelection('down')],
+    ['Mod+A', () => this._table?.selectAllCells()],
+    ['Escape', () => this._table?.resetCellSelection(true)],
+  ] satisfies Array<[HotkeyChord, () => void]>
+).map(
+  ([hotkey, callback]) =>
+    new HotkeyController(this, hotkey, callback, () => ({
+      target: this._grid.value,
+    })),
+)
+
+// then, in render():
+// html`<div tabindex="0" ${ref(this._grid)}> ... </div>`
 ```
 
 Scope the hotkeys to the grid element rather than the document, or arrow keys and Escape will hijack inputs elsewhere on the page.

@@ -10,6 +10,7 @@ yarn.lock
 build
 dist
 lib
+!examples/**/src/lib/
 es
 artifacts
 .rpt2_cache
@@ -61,6 +62,5 @@ vite.config.ts.timestamp-*
 .claude/*
 .cursor/*
 
-Agents.md
 .agents/*
 terminalOutput

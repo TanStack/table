@@ -13,13 +13,13 @@ Want to skip to the implementation? Check out these Lit examples:
 Here's how you set up your table to use column sizing features. Adding the column sizing feature enables the related APIs.
 
 ```ts
-import { LitElement, html } from 'lit'
-import { customElement, state } from 'lit/decorators.js'
 import {
   TableController,
   tableFeatures,
   columnSizingFeature,
 } from '@tanstack/lit-table'
+import { LitElement, html } from 'lit'
+import { customElement, state } from 'lit/decorators.js'
 
 const features = tableFeatures({ columnSizingFeature })
 
@@ -44,7 +44,7 @@ class MyTable extends LitElement {
 
 ## Column Sizing (Lit) Guide
 
-The column sizing feature allows you to optionally specify the width of each column including min and max widths.
+The column sizing feature lets you optionally set the width of each column including min and max widths.
 
 If you want users to dynamically change column widths by dragging column headers, see the [Column Resizing Guide](./column-resizing).
 

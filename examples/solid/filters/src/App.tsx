@@ -1,3 +1,4 @@
+import { createDebouncer } from '@tanstack/solid-pacer/debouncer'
 import {
   FlexRender,
   columnFacetingFeature,
@@ -8,18 +9,18 @@ import {
   createFilteredRowModel,
   createPaginatedRowModel,
   createTable,
+  filterFn_inDateRange,
   filterFn_inNumberRange,
   filterFn_includesString,
   globalFilteringFeature,
   rowPaginationFeature,
   tableFeatures,
 } from '@tanstack/solid-table'
-import { createDebouncer } from '@tanstack/solid-pacer/debouncer'
 import { For, createSignal } from 'solid-js'
-import { makeData } from './makeData'
 import ColumnFilter from './ColumnFilter'
-import type { Person } from './makeData'
+import { makeData } from './makeData'
 import type { ColumnDef } from '@tanstack/solid-table'
+import type { Person } from './makeData'
 
 export const features = tableFeatures({
   columnFilteringFeature,
@@ -34,6 +35,7 @@ export const features = tableFeatures({
   filterFns: {
     includesString: filterFn_includesString,
     inNumberRange: filterFn_inNumberRange,
+    inDateRange: filterFn_inDateRange,
   },
 })
 
@@ -90,6 +92,15 @@ const columns: Array<ColumnDef<typeof features, Person>> = [
             header: 'Profile Progress',
             footer: (props) => props.column.id,
             filterFn: 'inNumberRange',
+          },
+          {
+            accessorKey: 'birthDate',
+            header: 'Birth Date',
+            // A locale-independent date format keeps the demo (and its tests) stable
+            cell: (info) =>
+              (info.getValue() as Date).toISOString().slice(0, 10),
+            footer: (props) => props.column.id,
+            filterFn: 'inDateRange', // accepts Date objects, timestamps, or parseable date strings
           },
         ],
       },
@@ -213,7 +224,7 @@ function App() {
         <button
           class="demo-button demo-button-sm"
           onClick={() => table.lastPage()}
-          disabled={!table.getCanNextPage()}
+          disabled={!table.getCanLastPage()}
         >
           {'>>'}
         </button>

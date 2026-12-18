@@ -7,9 +7,9 @@ import {
   rowPaginationFeature,
   rowPinningFeature,
 } from '../../../../src'
-import { testFeatures } from '../../../fixtures/features'
 import { generateTestColumnDefs } from '../../../fixtures/data/generateTestColumnDefs'
 import { generateTestData } from '../../../fixtures/data/generateTestData'
+import { testFeatures } from '../../../fixtures/features'
 import type { Table, TableOptions } from '../../../../src'
 import type { Person } from '../../../fixtures/data/types'
 
@@ -80,7 +80,9 @@ describe('table methods', () => {
 
       table.setRowPinning(newState)
 
-      expect(onRowPinningChangeMock).toHaveBeenCalledWith(newState)
+      expect(onRowPinningChangeMock).toHaveBeenCalledTimes(1)
+      const updater = onRowPinningChangeMock.mock.calls[0]![0]
+      expect(updater({ top: [], bottom: [] })).toEqual(newState)
     })
   })
 

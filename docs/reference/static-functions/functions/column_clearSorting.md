@@ -3,13 +3,11 @@ id: column_clearSorting
 title: column_clearSorting
 ---
 
-# Function: column\_clearSorting()
-
 ```ts
 function column_clearSorting<TFeatures, TData, TValue>(column): void;
 ```
 
-Defined in: [features/row-sorting/rowSortingFeature.utils.ts:510](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-sorting/rowSortingFeature.utils.ts#L510)
+Defined in: [features/row-sorting/rowSortingFeature.utils.ts:512](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-sorting/rowSortingFeature.utils.ts#L512)
 
 Removes this column from the sorting state.
 

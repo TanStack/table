@@ -1,4 +1,3 @@
-import { createTableDevtoolsRegistrationManager } from '@tanstack/table-devtools'
 import {
   DestroyRef,
   Injector,
@@ -7,7 +6,13 @@ import {
   inject,
   untracked,
 } from '@angular/core'
+import {
+  createTableDevtoolsRegistrationManager,
+  seedDevtoolsFontStyle,
+} from '@tanstack/table-devtools'
 import type { RowData, Table, TableFeatures } from '@tanstack/table-core'
+
+seedDevtoolsFontStyle()
 
 export interface InjectTanStackTableDevtoolsOptions<
   TFeatures extends TableFeatures = TableFeatures,

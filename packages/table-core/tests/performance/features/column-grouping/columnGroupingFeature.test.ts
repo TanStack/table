@@ -6,9 +6,9 @@ import {
   constructTable,
   createGroupedRowModel,
 } from '../../../../src'
-import { testFeatures } from '../../../fixtures/features'
 import { generateTestColumnDefs } from '../../../fixtures/data/generateTestColumnDefs'
 import { generateTestData } from '../../../fixtures/data/generateTestData'
+import { testFeatures } from '../../../fixtures/features'
 import type { Person } from '../../../fixtures/data/types'
 
 const features = testFeatures({

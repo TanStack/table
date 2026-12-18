@@ -1,6 +1,3 @@
-import React from 'react'
-import ReactDOM from 'react-dom/client'
-import './index.css'
 import {
   columnResizingFeature,
   columnSizingFeature,
@@ -13,6 +10,9 @@ import {
   useTable,
 } from '@tanstack/react-table'
 import { useVirtualizer } from '@tanstack/react-virtual'
+import './index.css'
+import React from 'react'
+import ReactDOM from 'react-dom/client'
 import { makeColumns, makeData } from './makeData'
 import type {
   Cell,
@@ -260,7 +260,13 @@ interface TableHeadCellProps {
 
 function TableHeadCell({ header, table }: TableHeadCellProps) {
   return (
-    <table.Subscribe source={table.atoms.columnSizing}>
+    <table.Subscribe
+      selector={(state) => [
+        state.columnSizing[header.column.id],
+        state.columnResizing.isResizingColumn === header.column.id,
+        state.sorting.find((sort) => sort.id === header.column.id)?.desc,
+      ]}
+    >
       {() => (
         <th
           key={header.id}
@@ -413,7 +419,10 @@ interface TableBodyCellProps {
 
 function TableBodyCell({ cell, table }: TableBodyCellProps) {
   return (
-    <table.Subscribe source={table.atoms.columnSizing}>
+    <table.Subscribe
+      source={table.atoms.columnSizing}
+      selector={(columnSizing) => columnSizing[cell.column.id]}
+    >
       {() => (
         <td
           key={cell.id}

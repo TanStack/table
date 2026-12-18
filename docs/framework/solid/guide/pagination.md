@@ -12,7 +12,7 @@ Use getters for reactive inputs such as `data` when passing Solid signals to `cr
 
 ### Pagination Setup
 
-Here's how you set up your table to use pagination features. Adding the pagination feature enables the related APIs. Additionally, if using client-side pagination, you also need to set up `paginatedRowModel` after its associated feature because row model slots are type-checked.
+Here's how you set up your table to use pagination features. Adding the pagination feature enables the related APIs. If you use client-side pagination, also set up `paginatedRowModel` after its feature, since row model slots are type-checked.
 
 ```tsx
 import {
@@ -25,6 +25,7 @@ import {
 const features = tableFeatures({
   rowPaginationFeature,
   paginatedRowModel: createPaginatedRowModel(), // if using client-side pagination
+  // manualPagination: true, // if using manual server-side pagination
 })
 
 const table = createTable({
@@ -88,7 +89,7 @@ No pagination row model is needed for server-side pagination, but if you have pr
 
 #### Page Count and Row Count
 
-The table instance will have no way of knowing how many rows/pages there are in total in your back-end unless you tell it. Provide either the `rowCount` or `pageCount` table option to let the table instance know how many pages there are in total. If you provide a `rowCount`, the table instance will calculate the `pageCount` internally from `rowCount` and `pageSize`. Otherwise, you can directly provide the `pageCount` if you already have it. If you don't know the page count, you can just pass in `-1` for the `pageCount`, but the `getCanNextPage` and `getCanPreviousPage` row model functions will always return `true` in this case.
+The table instance will have no way of knowing how many rows/pages there are in total in your back-end unless you tell it. Provide either the `rowCount` or `pageCount` table option to let the table instance know how many pages there are in total. If you provide a `rowCount`, the table instance will calculate the `pageCount` internally from `rowCount` and `pageSize`. Otherwise, you can directly provide the `pageCount` if you already have it. If you don't know the page count, pass `-1` for `pageCount`. In that case, `getCanNextPage()` returns `true` because the table cannot detect the end, `getCanPreviousPage()` depends on the current `pageIndex`, and `getCanLastPage()` returns `false` because no finite last page is known.
 
 ```tsx
 import {
@@ -109,7 +110,108 @@ const table = createTable({
 })
 ```
 
-> **Note**: Setting the `manualPagination` option to `true` will make the table instance assume that the `data` that you pass in is already paginated.
+> [!NOTE]
+> Setting the `manualPagination` option to `true` will make the table instance assume that the `data` that you pass in is already paginated.
+
+#### Using TanStack Query
+
+TanStack Query can own the request lifecycle while TanStack Table owns the controlled pagination state. See the complete [With TanStack Query example](../examples/with-tanstack-query), which includes both patterns below.
+
+##### Page-Index Pagination with `useQuery`
+
+Include the pagination state in the query key, return the requested rows plus a total `rowCount`, and pass both to the table:
+
+```tsx
+const dataQuery = useQuery(() => ({
+  queryKey: ['people', 'offset', pagination(), sorting(), globalFilter()],
+  queryFn: () =>
+    fetchPeople({
+      pagination: pagination(),
+      sorting: sorting(),
+      globalFilter: globalFilter(),
+    }),
+  placeholderData: keepPreviousData,
+}))
+
+const table = createTable({
+  features,
+  columns,
+  get data() {
+    return dataQuery.data?.rows ?? []
+  },
+  get rowCount() {
+    return dataQuery.data?.rowCount
+  },
+  state: {
+    get pagination() {
+      return pagination()
+    },
+  },
+  onPaginationChange: setPagination,
+  manualPagination: true,
+})
+```
+
+This supports page counts, page-number navigation, and `lastPage()` because the total row count is known.
+
+##### Cursor-Based Pagination with `useInfiniteQuery`
+
+For a cursor API, return the current rows, a `nextCursor`, and `hasNextPage`. The cursor can be the last row ID when IDs are unique and the server's ordering is stable:
+
+```tsx
+const dataQuery = useInfiniteQuery(() => ({
+  queryKey: [
+    'people',
+    'cursor',
+    pagination().pageSize,
+    sorting(),
+    globalFilter(),
+  ],
+  queryFn: ({ pageParam }) =>
+    fetchPeople({
+      cursor: pageParam,
+      pageSize: pagination().pageSize,
+      sorting: sorting(),
+      globalFilter: globalFilter(),
+    }),
+  initialPageParam: null,
+  getNextPageParam: (lastPage) => lastPage.nextCursor,
+}))
+
+const currentPage = () => dataQuery.data?.pages[pagination().pageIndex]
+const canNextPage = () =>
+  Boolean(dataQuery.data?.pages[pagination().pageIndex + 1]) ||
+  Boolean(currentPage()?.hasNextPage)
+
+const table = createTable({
+  features,
+  columns,
+  get data() {
+    return currentPage()?.rows ?? []
+  },
+  pageCount: -1,
+  state: {
+    get pagination() {
+      return pagination()
+    },
+  },
+  onPaginationChange: setPagination,
+  manualPagination: true,
+})
+
+async function goToNextPage() {
+  const nextPageIndex = pagination().pageIndex + 1
+
+  if (!dataQuery.data?.pages[nextPageIndex]) {
+    const result = await dataQuery.fetchNextPage()
+    if (!result.data?.pages[nextPageIndex]) return
+  }
+
+  table.nextPage()
+}
+```
+
+Use `canNextPage()` for the Next button because `getCanNextPage()` cannot know when an unknown page count has reached the end. Cached pages support backward navigation. Since no finite last page is known, `getCanLastPage()` returns `false`. Reset `pageIndex` to `0` whenever sorting, filtering, or page size changes.
 
 ### Pagination State
 
@@ -120,7 +222,7 @@ The `pagination` state is an object that contains the following properties:
 - `pageIndex`: The current page index (zero-based).
 - `pageSize`: The current page size.
 
-In Solid, the table's state atoms are backed by Solid signals, so `table.atoms.pagination.get()` is a reactive read when called inside a tracked scope (JSX, `createMemo`, `createEffect`, or `table.Subscribe`). In event handlers, the same call simply returns the current value.
+In Solid, the table's state atoms are backed by Solid signals, so `table.atoms.pagination.get()` is a reactive read when called inside a tracked scope (JSX, `createMemo`, or `createEffect`). In event handlers, the same call simply returns the current value.
 
 If you need access to the `pagination` state outside of the table (a server-side query key is the most common case), you can own the slice yourself. The recommended way in v9 is an external atom passed through the `atoms` table option. Atoms preserve fine-grained subscriptions, and the pagination value can be used in a query key without making the table depend on component-local state.
 
@@ -191,7 +293,8 @@ const table = createTable({
 })
 ```
 
-> **Note**: Do NOT provide the `pagination` slice in more than one of the `atoms`, `state`, and `initialState` options. Controlled values (`atoms` or `state`) will overwrite `initialState`. Only use one of them.
+> [!NOTE]
+> Do NOT provide the `pagination` slice in more than one of the `atoms`, `state`, and `initialState` options. Controlled values (`atoms` or `state`) will overwrite `initialState`. Only use one of them.
 
 ### Pagination Options
 
@@ -200,6 +303,9 @@ Besides the `manualPagination`, `pageCount`, and `rowCount` options which are us
 #### Auto Reset Page Index
 
 By default, `pageIndex` is reset to `0` whenever the client-side row models recompute, such as when the `data` is updated, filters change, sorting changes, or grouping changes. This behavior is automatically disabled when `manualPagination` is `true`, but it can be overridden by explicitly assigning a boolean value to the `autoResetPageIndex` table option. There is also a global `autoResetAll` table option that disables (or enables) every auto-reset behavior at once.
+
+> [!NOTE]
+> Automatic resets run only when an included client-side row model that triggers them recomputes. If a manual server-side table omits the filtered, sorted, grouped, or other relevant row model, changing that controlled state does not trigger a page-index reset, even when `autoResetPageIndex` or `autoResetAll` is `true`. Reset `pageIndex` yourself in the corresponding change handler.
 
 ```tsx
 const table = createTable({
@@ -223,6 +329,7 @@ There are several pagination table instance APIs that are useful for hooking up 
 
 - `getCanPreviousPage`: Useful for disabling the "previous page" button when on the first page.
 - `getCanNextPage`: Useful for disabling the "next page" button when there are no more pages.
+- `getCanLastPage`: Useful for disabling the "last page" button when no finite last page is known.
 - `previousPage`: Useful for going to the previous page. (Button click handler)
 - `nextPage`: Useful for going to the next page. (Button click handler)
 - `firstPage`: Useful for going to the first page. (Button click handler)
@@ -234,7 +341,8 @@ There are several pagination table instance APIs that are useful for hooking up 
 - `setPagination`: Useful for setting all of the pagination state at once.
 - `resetPagination`: Useful for resetting the table state to the original pagination state.
 
-> **Note**: These pagination APIs are available when using `rowPaginationFeature`.
+> [!NOTE]
+> These pagination APIs are available when using `rowPaginationFeature`.
 
 ```tsx
 <button
@@ -257,7 +365,7 @@ There are several pagination table instance APIs that are useful for hooking up 
 </button>
 <button
   onClick={() => table.lastPage()}
-  disabled={!table.getCanNextPage()}
+  disabled={!table.getCanLastPage()}
 >
   {'>>'}
 </button>

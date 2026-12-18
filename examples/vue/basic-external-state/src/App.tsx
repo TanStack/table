@@ -1,4 +1,3 @@
-import { defineComponent, ref } from 'vue'
 import {
   FlexRender,
   createColumnHelper,
@@ -11,6 +10,7 @@ import {
   useTable,
 } from '@tanstack/vue-table'
 import { useTanStackTableDevtools } from '@tanstack/vue-table-devtools'
+import { defineComponent, ref } from 'vue'
 import { makeData } from './makeData'
 import type {
   Cell,
@@ -190,8 +190,8 @@ export default defineComponent({
           </button>
           <button
             class="demo-button demo-button-sm"
-            onClick={() => table.setPageIndex(table.getPageCount() - 1)}
-            disabled={!table.getCanNextPage()}
+            onClick={() => table.lastPage()}
+            disabled={!table.getCanLastPage()}
           >
             {'>>'}
           </button>

@@ -3,13 +3,11 @@ id: row_getToggleSelectedHandler
 title: row_getToggleSelectedHandler
 ---
 
-# Function: row\_getToggleSelectedHandler()
-
 ```ts
 function row_getToggleSelectedHandler<TFeatures, TData>(row, opts?): (e) => void;
 ```
 
-Defined in: [features/row-selection/rowSelectionFeature.utils.ts:694](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.utils.ts#L694)
+Defined in: [features/row-selection/rowSelectionFeature.utils.ts:697](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.utils.ts#L697)
 
 Creates a checkbox-style handler that selects or deselects this row.
 
@@ -42,19 +40,7 @@ ids from the selection when rows are deselected.
 
 ## Returns
 
-```ts
-(e): void;
-```
-
-### Parameters
-
-#### e
-
-`unknown`
-
-### Returns
-
-`void`
+(`e`) => `void`
 
 ## Example
 

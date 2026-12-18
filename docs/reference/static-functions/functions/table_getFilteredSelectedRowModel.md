@@ -3,8 +3,6 @@ id: table_getFilteredSelectedRowModel
 title: table_getFilteredSelectedRowModel
 ---
 
-# Function: table\_getFilteredSelectedRowModel()
-
 ```ts
 function table_getFilteredSelectedRowModel<TFeatures, TData>(table):
   | RowModel<TFeatures, TData>
@@ -15,7 +13,7 @@ function table_getFilteredSelectedRowModel<TFeatures, TData>(table):
 };
 ```
 
-Defined in: [features/row-selection/rowSelectionFeature.utils.ts:269](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.utils.ts#L269)
+Defined in: [features/row-selection/rowSelectionFeature.utils.ts:272](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.utils.ts#L272)
 
 Builds a row model containing selected rows from the filtered row model.
 

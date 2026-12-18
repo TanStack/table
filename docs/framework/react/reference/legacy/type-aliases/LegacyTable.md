@@ -3,13 +3,11 @@ id: LegacyTable
 title: LegacyTable
 ---
 
-# ~~Type Alias: LegacyTable\<TData\>~~
-
 ```ts
-type LegacyTable<TData> = Table<StockFeatures, TData>;
+type LegacyTable<TData> = Table<LegacyFeatures, TData>;
 ```
 
-Defined in: [useLegacyTable.ts:334](https://github.com/TanStack/table/blob/main/packages/react-table/src/useLegacyTable.ts#L334)
+Defined in: [src/useLegacyTable.ts:348](https://github.com/TanStack/table/blob/main/packages/react-table/src/useLegacyTable.ts#L348)
 
 ## Type Parameters
 

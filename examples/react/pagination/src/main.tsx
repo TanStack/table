@@ -1,6 +1,3 @@
-import React from 'react'
-import ReactDOM from 'react-dom/client'
-import './index.css'
 import {
   createColumnHelper,
   createPaginatedRowModel,
@@ -8,6 +5,9 @@ import {
   tableFeatures,
   useTable,
 } from '@tanstack/react-table'
+import React from 'react'
+import './index.css'
+import ReactDOM from 'react-dom/client'
 import { makeData } from './makeData'
 import type { Person } from './makeData'
 
@@ -161,7 +161,7 @@ function MyTable({
         <button
           className="demo-button demo-button-sm"
           onClick={() => table.lastPage()}
-          disabled={!table.getCanNextPage()}
+          disabled={!table.getCanLastPage()}
         >
           {'>>'}
         </button>
@@ -197,6 +197,7 @@ function MyTable({
               Show {pageSize}
             </option>
           ))}
+          <option value={Infinity}>Show All</option>
         </select>
       </div>
       <div>

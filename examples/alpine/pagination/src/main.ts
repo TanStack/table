@@ -1,4 +1,3 @@
-import Alpine from 'alpinejs'
 import {
   FlexRender,
   createColumnHelper,
@@ -7,6 +6,7 @@ import {
   rowPaginationFeature,
   tableFeatures,
 } from '@tanstack/alpine-table'
+import Alpine from 'alpinejs'
 import { makeData } from './makeData'
 import './index.css'
 import type { Person } from './makeData'
@@ -76,7 +76,7 @@ Alpine.data('table', () => {
   return {
     table,
     FlexRender,
-    pageSizes: [10, 20, 30, 40, 50],
+    pageSizes: [10, 20, 30, 40, 50, Infinity],
     goToPage(value: string) {
       table.setPageIndex(value ? Number(value) - 1 : 0)
     },

@@ -1,6 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
-import { render } from 'preact'
 import { TanStackDevtools } from '@tanstack/preact-devtools'
+import { useCreateAtom } from '@tanstack/preact-store'
 import {
   Subscribe,
   columnFilteringFeature,
@@ -19,7 +18,8 @@ import {
   tableDevtoolsPlugin,
   useTanStackTableDevtools,
 } from '@tanstack/preact-table-devtools'
-import { useCreateAtom } from '@tanstack/preact-store'
+import { render } from 'preact'
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { makeData } from './makeData'
 import type {
   Column,
@@ -291,8 +291,8 @@ function App() {
             </button>
             <button
               className="demo-button demo-button-sm"
-              onClick={() => table.setPageIndex(table.getPageCount() - 1)}
-              disabled={!table.getCanNextPage()}
+              onClick={() => table.lastPage()}
+              disabled={!table.getCanLastPage()}
             >
               {'>>'}
             </button>

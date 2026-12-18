@@ -3,13 +3,11 @@ id: row_getIsSomeSelected
 title: row_getIsSomeSelected
 ---
 
-# Function: row\_getIsSomeSelected()
-
 ```ts
 function row_getIsSomeSelected<TFeatures, TData>(row): boolean;
 ```
 
-Defined in: [features/row-selection/rowSelectionFeature.utils.ts:586](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.utils.ts#L586)
+Defined in: [features/row-selection/rowSelectionFeature.utils.ts:589](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.utils.ts#L589)
 
 Checks whether some, but not all, selectable descendants are selected.
 

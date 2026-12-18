@@ -1,11 +1,10 @@
 import { createColumnHelper as coreCreateColumnHelper } from '@tanstack/table-core'
-import { injectTable } from '../injectTable'
 import { injectFlexRenderContext } from '../flexRender'
+import { injectTable } from '../injectTable'
+import { injectTableCellContext as _injectTableCellContext } from './cell'
 import { injectTableHeaderContext as _injectTableHeaderContext } from './header'
 import { injectTableContext as _injectTableContext } from './table'
-import { injectTableCellContext as _injectTableCellContext } from './cell'
-import type { FlexRenderContent } from '../flexRender'
-import type { AngularTable } from '../injectTable'
+import type { Signal, Type } from '@angular/core'
 import type {
   AccessorFn,
   AccessorFnColumnDef,
@@ -29,7 +28,8 @@ import type {
   TableFeatures,
   TableOptions,
 } from '@tanstack/table-core'
-import type { Signal, Type } from '@angular/core'
+import type { FlexRenderContent } from '../flexRender'
+import type { AngularTable } from '../injectTable'
 
 export type RenderableComponent =
   | Type<any>
@@ -82,7 +82,8 @@ export type AppHeaderContext<
  * Template type for column definitions that can be a string or a function.
  */
 export type AppColumnDefTemplate<TProps extends object> =
-  string | ((props: TProps) => any)
+  | string
+  | ((props: TProps) => any)
 
 /**
  * Enhanced column definition base with pre-bound components in cell/header/footer contexts.

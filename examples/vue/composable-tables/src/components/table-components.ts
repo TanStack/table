@@ -1,5 +1,5 @@
-import { defineComponent, h } from 'vue'
 import { useSelector } from '@tanstack/vue-store'
+import { defineComponent, h } from 'vue'
 import { useTableContext } from '../hooks/table'
 import type { PropType } from 'vue'
 
@@ -42,7 +42,7 @@ export const PaginationControls = defineComponent({
           'button',
           {
             onClick: () => table.lastPage(),
-            disabled: !table.getCanNextPage(),
+            disabled: !table.getCanLastPage(),
           },
           '>>',
         ),

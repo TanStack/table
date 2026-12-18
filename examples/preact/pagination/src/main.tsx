@@ -1,6 +1,3 @@
-import { render } from 'preact'
-import { useMemo, useState } from 'preact/hooks'
-import './index.css'
 import {
   createColumnHelper,
   createPaginatedRowModel,
@@ -8,6 +5,9 @@ import {
   tableFeatures,
   useTable,
 } from '@tanstack/preact-table'
+import { render } from 'preact'
+import './index.css'
+import { useMemo, useState } from 'preact/hooks'
 import { makeData } from './makeData'
 import type { Person } from './makeData'
 
@@ -161,7 +161,7 @@ function MyTable({
         <button
           className="demo-button demo-button-sm"
           onClick={() => table.lastPage()}
-          disabled={!table.getCanNextPage()}
+          disabled={!table.getCanLastPage()}
         >
           {'>>'}
         </button>
@@ -199,6 +199,7 @@ function MyTable({
               Show {pageSize}
             </option>
           ))}
+          <option value={Infinity}>Show All</option>
         </select>
       </div>
       <div>

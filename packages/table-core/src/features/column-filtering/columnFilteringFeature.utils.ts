@@ -1,8 +1,13 @@
-import { cloneState, functionalUpdate, isFunction } from '../../utils'
-import type { CellData, RowData, Updater } from '../../types/type-utils'
-import type { TableFeatures } from '../../types/TableFeatures'
-import type { Table_Internal } from '../../types/Table'
+import {
+  cloneState,
+  functionalUpdate,
+  isFunction,
+  setStateSlice,
+} from '../../utils'
 import type { Column_Internal } from '../../types/Column'
+import type { Table_Internal } from '../../types/Table'
+import type { TableFeatures } from '../../types/TableFeatures'
+import type { CellData, RowData, Updater } from '../../types/type-utils'
 import type {
   ColumnFiltersState,
   FilterFn,
@@ -300,7 +305,7 @@ export function table_setColumnFilters<
     })
   }
 
-  table.options.onColumnFiltersChange?.(updateFn)
+  setStateSlice(table, 'columnFilters', updateFn)
 }
 
 /**

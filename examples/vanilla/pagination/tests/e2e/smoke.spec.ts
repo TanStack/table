@@ -1,7 +1,7 @@
-import { expect, test } from '@playwright/test'
-import type { Locator, Page } from '@playwright/test'
 import path from 'node:path'
+import { expect, test } from '@playwright/test'
 import { startExampleServer } from '../../../../../tests/e2e/helpers/startExampleServer'
+import type { Locator, Page } from '@playwright/test'
 
 const exampleDir = path.resolve()
 
@@ -79,6 +79,10 @@ test('renders the table without crashing', async ({ page }) => {
     await expect(table).toBeVisible()
     await expect(getHeaderCells(table).first()).toBeVisible()
     await expect(bodyRows.first()).toBeVisible()
+
+    const allPageSizeOption = page.locator('.controls select option').last()
+    await expect(allPageSizeOption).toHaveAttribute('value', 'Infinity')
+    await expect(allPageSizeOption).toHaveText('Show All')
 
     const regenerateButton = page
       .getByRole('button', { name: /^Regenerate Data$/i })

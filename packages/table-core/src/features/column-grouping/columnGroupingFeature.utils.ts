@@ -1,10 +1,10 @@
-import { cloneState, hasOwn } from '../../utils'
-import type { Column_Internal } from '../../types/Column'
-import type { CellData, RowData, Updater } from '../../types/type-utils'
-import type { TableFeatures } from '../../types/TableFeatures'
-import type { Table_Internal } from '../../types/Table'
-import type { Row } from '../../types/Row'
+import { cloneState, hasOwn, setStateSlice } from '../../utils'
 import type { Cell } from '../../types/Cell'
+import type { Column_Internal } from '../../types/Column'
+import type { Row } from '../../types/Row'
+import type { Table_Internal } from '../../types/Table'
+import type { TableFeatures } from '../../types/TableFeatures'
+import type { CellData, RowData, Updater } from '../../types/type-utils'
 import type {
   GroupingState,
   Row_ColumnGrouping,
@@ -149,7 +149,7 @@ export function table_setGrouping<
   TFeatures extends TableFeatures,
   TData extends RowData,
 >(table: Table_Internal<TFeatures, TData>, updater: Updater<GroupingState>) {
-  table.options.onGroupingChange?.(updater)
+  setStateSlice(table, 'grouping', updater)
 }
 
 /**

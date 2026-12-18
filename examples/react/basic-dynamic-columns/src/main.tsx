@@ -1,6 +1,5 @@
-import * as React from 'react'
 import { TanStackDevtools } from '@tanstack/react-devtools'
-import ReactDOM from 'react-dom/client'
+import { useDebouncedCallback } from '@tanstack/react-pacer/debouncer'
 import {
   columnFacetingFeature,
   columnFilteringFeature,
@@ -23,7 +22,8 @@ import {
   tableDevtoolsPlugin,
   useTanStackTableDevtools,
 } from '@tanstack/react-table-devtools'
-import { useDebouncedCallback } from '@tanstack/react-pacer/debouncer'
+import * as React from 'react'
+import ReactDOM from 'react-dom/client'
 import { makeData } from './makeData'
 import type {
   Column,

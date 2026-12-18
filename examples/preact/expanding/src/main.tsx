@@ -1,5 +1,3 @@
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
-import { render } from 'preact'
 import {
   columnFilteringFeature,
   createColumnHelper,
@@ -19,10 +17,12 @@ import {
   tableFeatures,
   useTable,
 } from '@tanstack/preact-table'
+import { render } from 'preact'
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { makeData } from './makeData'
-import type { JSX } from 'preact'
-import type { Person } from './makeData'
 import type { Column, Table } from '@tanstack/preact-table'
+import type { InputHTMLAttributes } from 'preact'
+import type { Person } from './makeData'
 import './index.css'
 
 const features = tableFeatures({
@@ -241,8 +241,8 @@ function App() {
         </button>
         <button
           className="demo-button demo-button-sm"
-          onClick={() => table.setPageIndex(table.getPageCount() - 1)}
-          disabled={!table.getCanNextPage()}
+          onClick={() => table.lastPage()}
+          disabled={!table.getCanLastPage()}
         >
           {'>>'}
         </button>
@@ -354,7 +354,10 @@ function IndeterminateCheckbox({
   indeterminate?: boolean
   checked?: boolean
   onChange?: (event: Event) => void
-} & Omit<JSX.HTMLAttributes<HTMLInputElement>, 'checked' | 'onChange'>) {
+} & Omit<
+  InputHTMLAttributes<HTMLInputElement>,
+  'checked' | 'onChange' | 'type' | 'role' | 'list'
+>) {
   const ref = useRef<HTMLInputElement | null>(null)
 
   useEffect(() => {

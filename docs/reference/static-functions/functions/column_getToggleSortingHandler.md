@@ -3,13 +3,11 @@ id: column_getToggleSortingHandler
 title: column_getToggleSortingHandler
 ---
 
-# Function: column\_getToggleSortingHandler()
-
 ```ts
 function column_getToggleSortingHandler<TFeatures, TData, TValue>(column): (e) => void;
 ```
 
-Defined in: [features/row-sorting/rowSortingFeature.utils.ts:532](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-sorting/rowSortingFeature.utils.ts#L532)
+Defined in: [features/row-sorting/rowSortingFeature.utils.ts:534](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-sorting/rowSortingFeature.utils.ts#L534)
 
 Creates a header event handler that toggles this column's sorting.
 
@@ -38,19 +36,7 @@ The handler ignores events when the column cannot sort, and asks
 
 ## Returns
 
-```ts
-(e): void;
-```
-
-### Parameters
-
-#### e
-
-`unknown`
-
-### Returns
-
-`void`
+(`e`) => `void`
 
 ## Example
 

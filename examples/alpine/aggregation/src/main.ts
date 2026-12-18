@@ -1,7 +1,5 @@
-import Alpine from 'alpinejs'
 import {
   FlexRender,
-  rowAggregationFeature,
   aggregationFn_count,
   aggregationFn_extent,
   aggregationFn_mean,
@@ -13,14 +11,16 @@ import {
   createTable,
   filterFn_includesString,
   metaHelper,
+  rowAggregationFeature,
   rowPaginationFeature,
   rowSelectionFeature,
   tableFeatures,
 } from '@tanstack/alpine-table'
+import Alpine from 'alpinejs'
 import { makeData } from './makeData'
 import './index.css'
-import type { Sale } from './makeData'
 import type { Table } from '@tanstack/alpine-table'
+import type { Sale } from './makeData'
 
 type RowSource = 'all' | 'custom' | 'filtered' | 'page' | 'selected'
 type AggregationTableMeta = { rowSource: RowSource }
@@ -91,6 +91,7 @@ const columns = columnHelper.columns([
 Alpine.data('table', () => {
   const local = Alpine.reactive({
     data: makeData(10_000),
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion
     rowSource: 'filtered' as RowSource,
   })
   const table = createTable({

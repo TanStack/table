@@ -3,13 +3,11 @@ id: table_getIsSomeRowsExpanded
 title: table_getIsSomeRowsExpanded
 ---
 
-# Function: table\_getIsSomeRowsExpanded()
-
 ```ts
 function table_getIsSomeRowsExpanded<TFeatures, TData>(table): boolean;
 ```
 
-Defined in: [features/row-expanding/rowExpandingFeature.utils.ts:181](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-expanding/rowExpandingFeature.utils.ts#L181)
+Defined in: [features/row-expanding/rowExpandingFeature.utils.ts:186](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-expanding/rowExpandingFeature.utils.ts#L186)
 
 Checks whether any row is expanded.
 

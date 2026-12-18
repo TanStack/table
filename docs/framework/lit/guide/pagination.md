@@ -10,21 +10,22 @@ Want to skip to the implementation? Check out these Lit examples:
 
 ### Pagination Setup
 
-Here's how you set up your table to use pagination features. Adding the pagination feature enables the related APIs. Additionally, if using client-side pagination, you also need to set up `paginatedRowModel` after its associated feature because row model slots are type-checked.
+Here's how you set up your table to use pagination features. Adding the pagination feature enables the related APIs. If you use client-side pagination, also set up `paginatedRowModel` after its feature, since row model slots are type-checked.
 
 ```ts
-import { LitElement, html } from 'lit'
-import { customElement, state } from 'lit/decorators.js'
 import {
   TableController,
   tableFeatures,
   rowPaginationFeature,
   createPaginatedRowModel,
 } from '@tanstack/lit-table'
+import { LitElement, html } from 'lit'
+import { customElement, state } from 'lit/decorators.js'
 
 const features = tableFeatures({
   rowPaginationFeature,
   paginatedRowModel: createPaginatedRowModel(), // if using client-side pagination
+  // manualPagination: true, // if using manual server-side pagination
 })
 
 @customElement('my-table')
@@ -98,7 +99,7 @@ No pagination row model is needed for server-side pagination, but if you have pr
 
 #### Page Count and Row Count
 
-The table instance will have no way of knowing how many rows/pages there are in total in your back-end unless you tell it. Provide either the `rowCount` or `pageCount` table option to let the table instance know how many pages there are in total. If you provide a `rowCount`, the table instance will calculate the `pageCount` internally from `rowCount` and `pageSize`. Otherwise, you can directly provide the `pageCount` if you already have it. If you don't know the page count, you can just pass in `-1` for the `pageCount`, but the `getCanNextPage` and `getCanPreviousPage` row model functions will always return `true` in this case.
+The table instance will have no way of knowing how many rows/pages there are in total in your back-end unless you tell it. Provide either the `rowCount` or `pageCount` table option to let the table instance know how many pages there are in total. If you provide a `rowCount`, the table instance will calculate the `pageCount` internally from `rowCount` and `pageSize`. Otherwise, you can directly provide the `pageCount` if you already have it. If you don't know the page count, pass `-1` for `pageCount`. In that case, `getCanNextPage()` returns `true` because the table cannot detect the end, `getCanPreviousPage()` depends on the current `pageIndex`, and `getCanLastPage()` returns `false` because no finite last page is known.
 
 ```ts
 import {
@@ -119,7 +120,8 @@ const table = this.tableController.table({
 })
 ```
 
-> **Note**: Setting the `manualPagination` option to `true` will make the table instance assume that the `data` that you pass in is already paginated.
+> [!NOTE]
+> Setting the `manualPagination` option to `true` will make the table instance assume that the `data` that you pass in is already paginated.
 
 ### Pagination State
 
@@ -135,13 +137,13 @@ For reads in your `render` method, use `table.state.pagination` (the state selec
 If you need access to the `pagination` state outside of the table (a server-side query key is the most common case), you can own the slice yourself. The recommended way in v9 is an external atom passed through the `atoms` table option. Atoms preserve fine-grained subscriptions, and the pagination value can be read or subscribed to from any module (such as a data-fetching module) without going through the component that owns the table.
 
 ```ts
-import { createAtom } from '@tanstack/store'
 import {
   TableController,
   tableFeatures,
   rowPaginationFeature,
   createPaginatedRowModel,
 } from '@tanstack/lit-table'
+import { createAtom } from '@tanstack/store'
 import type { PaginationState } from '@tanstack/lit-table'
 
 const features = tableFeatures({ rowPaginationFeature })
@@ -202,7 +204,8 @@ const table = this.tableController.table({
 })
 ```
 
-> **Note**: Do NOT provide the `pagination` slice in more than one of the `atoms`, `state`, and `initialState` options. Controlled values (`atoms` or `state`) will overwrite `initialState`. Only use one of them.
+> [!NOTE]
+> Do NOT provide the `pagination` slice in more than one of the `atoms`, `state`, and `initialState` options. Controlled values (`atoms` or `state`) will overwrite `initialState`. Only use one of them.
 
 ### Pagination Options
 
@@ -211,6 +214,9 @@ Besides the `manualPagination`, `pageCount`, and `rowCount` options which are us
 #### Auto Reset Page Index
 
 By default, `pageIndex` is reset to `0` whenever the client-side row models recompute, such as when the `data` is updated, filters change, sorting changes, or grouping changes. This behavior is automatically disabled when `manualPagination` is `true`, but it can be overridden by explicitly assigning a boolean value to the `autoResetPageIndex` table option. There is also a global `autoResetAll` table option that disables (or enables) every auto-reset behavior at once.
+
+> [!NOTE]
+> Automatic resets run only when an included client-side row model that triggers them recomputes. If a manual server-side table omits the filtered, sorted, grouped, or other relevant row model, changing that controlled state does not trigger a page-index reset, even when `autoResetPageIndex` or `autoResetAll` is `true`. Reset `pageIndex` yourself in the corresponding change handler.
 
 ```ts
 const table = this.tableController.table({
@@ -234,6 +240,7 @@ There are several pagination table instance APIs that are useful for hooking up 
 
 - `getCanPreviousPage`: Useful for disabling the "previous page" button when on the first page.
 - `getCanNextPage`: Useful for disabling the "next page" button when there are no more pages.
+- `getCanLastPage`: Useful for disabling the "last page" button when no finite last page is known.
 - `previousPage`: Useful for going to the previous page. (Button click handler)
 - `nextPage`: Useful for going to the next page. (Button click handler)
 - `firstPage`: Useful for going to the first page. (Button click handler)
@@ -245,7 +252,8 @@ There are several pagination table instance APIs that are useful for hooking up 
 - `setPagination`: Useful for setting all of the pagination state at once.
 - `resetPagination`: Useful for resetting the table state to the original pagination state.
 
-> **Note**: These pagination APIs are available when using `rowPaginationFeature`.
+> [!NOTE]
+> These pagination APIs are available when using `rowPaginationFeature`.
 
 ```ts
 html`
@@ -264,7 +272,7 @@ html`
   <button @click=${() => table.nextPage()} ?disabled=${!table.getCanNextPage()}>
     &gt;
   </button>
-  <button @click=${() => table.lastPage()} ?disabled=${!table.getCanNextPage()}>
+  <button @click=${() => table.lastPage()} ?disabled=${!table.getCanLastPage()}>
     &gt;&gt;
   </button>
   <select

@@ -1,6 +1,6 @@
 {
   "name": "@tanstack/table-devtools",
-  "version": "9.0.0-beta.80",
+  "version": "9.3.2",
   "description": "Devtools for TanStack Table.",
   "author": "Tanner Linsley",
   "license": "MIT",
@@ -22,9 +22,9 @@
   ],
   "scripts": {
     "clean": "rimraf ./build && rimraf ./dist",
-    "lint": "eslint ./src",
-    "lint:fix": "eslint ./src --fix",
-    "test:eslint": "eslint ./src",
+    "lint": "oxlint ./src",
+    "lint:fix": "oxlint ./src --fix",
+    "test:oxlint": "oxlint ./src",
     "test:lib": "vitest --passWithNoTests",
     "test:lib:dev": "pnpm test:lib --watch",
     "test:types": "tsc",
@@ -47,18 +47,17 @@
     "skills"
   ],
   "dependencies": {
-    "@tanstack/devtools-ui": "^0.6.0",
-    "@tanstack/devtools-utils": "^0.6.0",
-    "@tanstack/solid-store": "^0.11.0",
-    "goober": "^2.1.19",
-    "solid-js": "^1.9.14"
+    "@tanstack/devtools-ui": "^0.7.2",
+    "@tanstack/devtools-utils": "^0.7.2",
+    "@tanstack/solid-store": "^0.11.3",
+    "goober": "^2.2.0",
+    "solid-js": "^1.9.21"
   },
   "peerDependencies": {
-    "@tanstack/table-core": "^9.0.0-beta.5"
+    "@tanstack/table-core": "^9.0.0"
   },
   "devDependencies": {
     "@tanstack/table-core": "workspace:*",
-    "eslint-plugin-solid": "^0.14.5",
-    "vite-plugin-solid": "^2.11.14"
+    "vite-plugin-solid": "^2.11.17"
   }
 }

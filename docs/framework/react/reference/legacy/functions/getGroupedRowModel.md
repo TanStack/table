@@ -3,13 +3,11 @@ id: getGroupedRowModel
 title: getGroupedRowModel
 ---
 
-# ~~Function: getGroupedRowModel()~~
-
 ```ts
 function getGroupedRowModel<TData>(): RowModelFactory<TData>;
 ```
 
-Defined in: [useLegacyTable.ts:102](https://github.com/TanStack/table/blob/main/packages/react-table/src/useLegacyTable.ts#L102)
+Defined in: [src/useLegacyTable.ts:103](https://github.com/TanStack/table/blob/main/packages/react-table/src/useLegacyTable.ts#L103)
 
 ## Type Parameters
 

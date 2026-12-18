@@ -1,14 +1,14 @@
+import { cloneState, makeObjectMap } from '../../utils'
 import {
   column_getSize,
   header_getSize,
   table_setColumnSizing,
 } from '../column-sizing/columnSizingFeature.utils'
-import { cloneState, makeObjectMap } from '../../utils'
-import type { CellData, RowData, Updater } from '../../types/type-utils'
-import type { TableFeatures } from '../../types/TableFeatures'
-import type { Table_Internal } from '../../types/Table'
-import type { Header } from '../../types/Header'
 import type { Column_Internal } from '../../types/Column'
+import type { Header } from '../../types/Header'
+import type { Table_Internal } from '../../types/Table'
+import type { TableFeatures } from '../../types/TableFeatures'
+import type { CellData, RowData, Updater } from '../../types/type-utils'
 import type { ColumnSizingState } from '../column-sizing/columnSizingFeature.types'
 import type { columnResizingState } from './columnResizingFeature.types'
 
@@ -349,6 +349,9 @@ export function table_setColumnResizing<
   table: Table_Internal<TFeatures, TData>,
   updater: Updater<columnResizingState>,
 ) {
+  // Unguarded: pointer moves intentionally produce high-frequency transient
+  // state. The local resize calculations already decide whether a write is
+  // necessary.
   table.options.onColumnResizingChange?.(updater)
 }
 

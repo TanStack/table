@@ -1,5 +1,4 @@
-import React from 'react'
-import ReactDOM from 'react-dom/client'
+import { useDebouncedCallback } from '@tanstack/react-pacer/debouncer'
 import {
   columnFilteringFeature,
   createColumnHelper,
@@ -19,11 +18,12 @@ import {
   tableFeatures,
   useTable,
 } from '@tanstack/react-table'
-import { useDebouncedCallback } from '@tanstack/react-pacer/debouncer'
+import React from 'react'
+import ReactDOM from 'react-dom/client'
 import { makeData } from './makeData'
+import type { Column, Table } from '@tanstack/react-table'
 import type { HTMLProps } from 'react'
 import type { Person } from './makeData'
-import type { Column, Table } from '@tanstack/react-table'
 import './index.css'
 
 const features = tableFeatures({
@@ -244,7 +244,7 @@ function App() {
         <button
           className="demo-button demo-button-sm"
           onClick={() => table.lastPage()}
-          disabled={!table.getCanNextPage()}
+          disabled={!table.getCanLastPage()}
         >
           {'>>'}
         </button>

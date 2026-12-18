@@ -1,5 +1,4 @@
 import {
-  rowAggregationFeature,
   aggregationFn_count,
   aggregationFn_extent,
   aggregationFn_mean,
@@ -11,14 +10,15 @@ import {
   createTable,
   filterFn_includesString,
   metaHelper,
+  rowAggregationFeature,
   rowPaginationFeature,
   rowSelectionFeature,
   tableFeatures,
 } from '@tanstack/solid-table'
 import { For, createSignal } from 'solid-js'
 import { makeData } from './makeData'
-import type { Sale } from './makeData'
 import type { Table } from '@tanstack/solid-table'
+import type { Sale } from './makeData'
 
 type RowSource = 'all' | 'custom' | 'filtered' | 'page' | 'selected'
 type AggregationTableMeta = { rowSource: RowSource }
@@ -278,7 +278,7 @@ function App() {
         <button
           class="demo-button demo-button-sm"
           onClick={() => table.lastPage()}
-          disabled={!table.getCanNextPage()}
+          disabled={!table.getCanLastPage()}
         >
           {'>>'}
         </button>

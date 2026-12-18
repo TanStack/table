@@ -11,7 +11,7 @@ Want to skip to the implementation? Check out these Ember examples:
 
 ### Faceting Setup
 
-Here's how you set up your table to use faceting features. Adding the faceting feature enables the related APIs. Additionally, if using client-side faceting, you also need to set up `filteredRowModel` and `facetedRowModel` after their associated features because row model slots are type-checked.
+Here's how you set up your table to use faceting features. Adding the faceting feature enables the related APIs. If you use client-side faceting, also set up `filteredRowModel` and `facetedRowModel` after their features, since row model slots are type-checked.
 
 ```ts
 import {
@@ -30,6 +30,7 @@ const features = tableFeatures({
   columnFacetingFeature,
   columnFilteringFeature,
   filteredRowModel: createFilteredRowModel(), // if using client-side filtering
+  // manualFiltering: true, // if using manual server-side filtering
   facetedRowModel: createFacetedRowModel(), // if using client-side faceting
   facetedUniqueValues: createFacetedUniqueValues(),
   facetedMinMaxValues: createFacetedMinMaxValues(),
@@ -259,7 +260,10 @@ You can use the column's `getUniqueValues` option to return a bucket key for fac
 
 ```ts
 type StorageBucket =
-  'under-1-gb' | '1-to-10-gb' | '10-to-100-gb' | '100-gb-plus'
+  | 'under-1-gb'
+  | '1-to-10-gb'
+  | '10-to-100-gb'
+  | '100-gb-plus'
 
 const GB = 1024 ** 3
 

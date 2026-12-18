@@ -1,3 +1,4 @@
+import { rankItem } from '@tanstack/match-sorter-utils'
 import {
   filterFn_arrIncludes,
   filterFn_equals,
@@ -8,14 +9,13 @@ import {
   filterFn_lessThan,
   filterFn_lessThanOrEqualTo,
 } from '@tanstack/react-table'
-import { rankItem } from '@tanstack/match-sorter-utils'
+import type { FilterFn } from '@tanstack/react-table'
+import type { features } from '@/hooks/features'
 import type {
   ExtendedColumnFilter,
   FilterOperator,
   JoinOperator,
 } from '@/types'
-import type { FilterFn } from '@tanstack/react-table'
-import type { features } from '@/hooks/features'
 
 export const fuzzyFilter: FilterFn<typeof features, any> = (
   row,
@@ -106,7 +106,11 @@ const filterFn_enhancedGreaterThan: FilterFn<typeof features, any> = (
 
 filterFn_enhancedGreaterThan.resolveFilterValue = (val: any) => isFalsy(val)
 
-const filterFn_enhancedGreaterThanOrEqualTo: FilterFn<typeof features, any> = (row, columnId: string, filterValue: unknown) => {
+const filterFn_enhancedGreaterThanOrEqualTo: FilterFn<typeof features, any> = (
+  row,
+  columnId: string,
+  filterValue: unknown,
+) => {
   const rowValue = row.getValue(columnId)
 
   if (isValidDate(rowValue) && isValidDate(filterValue)) {

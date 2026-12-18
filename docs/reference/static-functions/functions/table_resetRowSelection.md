@@ -3,13 +3,11 @@ id: table_resetRowSelection
 title: table_resetRowSelection
 ---
 
-# Function: table\_resetRowSelection()
-
 ```ts
 function table_resetRowSelection<TFeatures, TData>(table, defaultState?): void;
 ```
 
-Defined in: [features/row-selection/rowSelectionFeature.utils.ts:68](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.utils.ts#L68)
+Defined in: [features/row-selection/rowSelectionFeature.utils.ts:71](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.utils.ts#L71)
 
 Resets `rowSelection` to the configured initial state or feature default.
 

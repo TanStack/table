@@ -1,12 +1,12 @@
-import { useMemo } from 'react'
 import Table from '@mui/material/Table'
+import { useMemo } from 'react'
+import { useMRTContext } from '../../hooks/mrtTableHook'
 import { useMRT_ColumnVirtualizer } from '../../hooks/useMRT_ColumnVirtualizer'
 import { parseCSSVarId } from '../../utils/style.utils'
 import { parseFromValuesOrFunc } from '../../utils/utils'
 import { MRT_TableBody, Memo_MRT_TableBody } from '../body/MRT_TableBody'
 import { MRT_TableFooter } from '../footer/MRT_TableFooter'
 import { MRT_TableHead } from '../head/MRT_TableHead'
-import { useMRTContext } from '../../hooks/mrtTableHook'
 import type { TableProps } from '@mui/material/Table'
 
 export interface MRT_TableProps extends TableProps {}

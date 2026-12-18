@@ -3,13 +3,11 @@ id: table_getToggleAllPageRowsSelectedHandler
 title: table_getToggleAllPageRowsSelectedHandler
 ---
 
-# Function: table\_getToggleAllPageRowsSelectedHandler()
-
 ```ts
 function table_getToggleAllPageRowsSelectedHandler<TFeatures, TData>(table): (e) => void;
 ```
 
-Defined in: [features/row-selection/rowSelectionFeature.utils.ts:500](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.utils.ts#L500)
+Defined in: [features/row-selection/rowSelectionFeature.utils.ts:503](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.utils.ts#L503)
 
 Creates a checkbox-style handler that selects or deselects current page rows.
 
@@ -34,19 +32,7 @@ checked state means "all page rows selected".
 
 ## Returns
 
-```ts
-(e): void;
-```
-
-### Parameters
-
-#### e
-
-`unknown`
-
-### Returns
-
-`void`
+(`e`) => `void`
 
 ## Example
 

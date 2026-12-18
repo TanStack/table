@@ -1,7 +1,4 @@
-import React from 'react'
 import { TanStackDevtools } from '@tanstack/react-devtools'
-import ReactDOM from 'react-dom/client'
-import './index.css'
 import {
   createColumnHelper,
   createPaginatedRowModel,
@@ -17,6 +14,9 @@ import {
   tableDevtoolsPlugin,
   useTanStackTableDevtools,
 } from '@tanstack/react-table-devtools'
+import './index.css'
+import React from 'react'
+import ReactDOM from 'react-dom/client'
 import { makeData } from './makeData'
 import type { PaginationState, SortingState } from '@tanstack/react-table'
 
@@ -176,7 +176,7 @@ function App() {
         <button
           className="demo-button demo-button-sm"
           onClick={() => table.lastPage()}
-          disabled={!table.getCanNextPage()}
+          disabled={!table.getCanLastPage()}
         >
           {'>>'}
         </button>

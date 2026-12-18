@@ -1,10 +1,15 @@
-import { table_getPinnedVisibleLeafColumns } from '../column-pinning/columnPinningFeature.utils'
-import { callMemoOrStaticFn, cloneState, makeObjectMap } from '../../utils'
-import type { GroupingState } from '../column-grouping/columnGroupingFeature.types'
-import type { CellData, RowData, Updater } from '../../types/type-utils'
-import type { TableFeatures } from '../../types/TableFeatures'
-import type { Table_Internal } from '../../types/Table'
+import { getPinnedVisibleLeafColumns } from '../../core/featureStubs'
+import {
+  callMemoOrStaticFn,
+  cloneState,
+  makeObjectMap,
+  setStateSlice,
+} from '../../utils'
 import type { Column, Column_Internal } from '../../types/Column'
+import type { Table_Internal } from '../../types/Table'
+import type { TableFeatures } from '../../types/TableFeatures'
+import type { CellData, RowData, Updater } from '../../types/type-utils'
+import type { GroupingState } from '../column-grouping/columnGroupingFeature.types'
 import type { ColumnPinningPosition } from '../column-pinning/columnPinningFeature.types'
 import type {
   ColumnIndexes,
@@ -55,10 +60,10 @@ export function table_getColumnIndexes<
   }
 
   return {
-    all: buildIndexes(table_getPinnedVisibleLeafColumns(table)),
-    center: buildIndexes(table_getPinnedVisibleLeafColumns(table, 'center')),
-    start: buildIndexes(table_getPinnedVisibleLeafColumns(table, 'start')),
-    end: buildIndexes(table_getPinnedVisibleLeafColumns(table, 'end')),
+    all: buildIndexes(getPinnedVisibleLeafColumns(table)),
+    center: buildIndexes(getPinnedVisibleLeafColumns(table, 'center')),
+    start: buildIndexes(getPinnedVisibleLeafColumns(table, 'start')),
+    end: buildIndexes(getPinnedVisibleLeafColumns(table, 'end')),
   }
 }
 
@@ -115,7 +120,7 @@ export function column_getIsFirstColumn<
   column: Column_Internal<TFeatures, TData, TValue>,
   position?: ColumnPinningPosition | 'center',
 ) {
-  const columns = table_getPinnedVisibleLeafColumns(column.table, position)
+  const columns = getPinnedVisibleLeafColumns(column.table, position)
   return columns[0]?.id === column.id
 }
 
@@ -137,7 +142,7 @@ export function column_getIsLastColumn<
   column: Column_Internal<TFeatures, TData, TValue>,
   position?: ColumnPinningPosition | 'center',
 ) {
-  const columns = table_getPinnedVisibleLeafColumns(column.table, position)
+  const columns = getPinnedVisibleLeafColumns(column.table, position)
   return columns[columns.length - 1]?.id === column.id
 }
 
@@ -156,7 +161,7 @@ export function table_setColumnOrder<
   TFeatures extends TableFeatures,
   TData extends RowData,
 >(table: Table_Internal<TFeatures, TData>, updater: Updater<ColumnOrderState>) {
-  table.options.onColumnOrderChange?.(updater)
+  setStateSlice(table, 'columnOrder', updater)
 }
 
 /**

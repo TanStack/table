@@ -1,8 +1,4 @@
-import React from 'react'
-import ReactDOM from 'react-dom/client'
-import './index.css'
 import {
-  rowAggregationFeature,
   aggregationFn_count,
   aggregationFn_extent,
   aggregationFn_mean,
@@ -13,10 +9,14 @@ import {
   createPaginatedRowModel,
   filterFn_includesString,
   metaHelper,
+  rowAggregationFeature,
   rowPaginationFeature,
   rowSelectionFeature,
   useTable,
 } from '@tanstack/react-table'
+import React from 'react'
+import './index.css'
+import ReactDOM from 'react-dom/client'
 import { makeData } from './makeData'
 import type { Table } from '@tanstack/react-table'
 import type { Sale } from './makeData'
@@ -263,7 +263,7 @@ function App() {
         <button
           className="demo-button demo-button-sm"
           onClick={() => table.lastPage()}
-          disabled={!table.getCanNextPage()}
+          disabled={!table.getCanLastPage()}
         >
           {'>>'}
         </button>

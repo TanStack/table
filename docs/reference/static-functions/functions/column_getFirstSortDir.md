@@ -3,13 +3,11 @@ id: column_getFirstSortDir
 title: column_getFirstSortDir
 ---
 
-# Function: column\_getFirstSortDir()
-
 ```ts
 function column_getFirstSortDir<TFeatures, TData, TValue>(column): "asc" | "desc";
 ```
 
-Defined in: [features/row-sorting/rowSortingFeature.utils.ts:366](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-sorting/rowSortingFeature.utils.ts#L366)
+Defined in: [features/row-sorting/rowSortingFeature.utils.ts:368](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-sorting/rowSortingFeature.utils.ts#L368)
 
 Resolves the first direction used when this column begins sorting.
 

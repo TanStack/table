@@ -1,10 +1,10 @@
-import { filterFn_includesString } from '../column-filtering/filterFns'
 import { cloneState, isFunction } from '../../utils'
+import { filterFn_includesString } from '../column-filtering/filterFns'
 import type { Column_Internal } from '../../types/Column'
-import type { FilterFn } from '../column-filtering/columnFilteringFeature.types'
-import type { CellData, RowData } from '../../types/type-utils'
-import type { TableFeatures } from '../../types/TableFeatures'
 import type { Table_Internal } from '../../types/Table'
+import type { TableFeatures } from '../../types/TableFeatures'
+import type { CellData, RowData } from '../../types/type-utils'
+import type { FilterFn } from '../column-filtering/columnFilteringFeature.types'
 
 /**
  * Checks whether this accessor column participates in global filtering.
@@ -100,6 +100,8 @@ export function table_setGlobalFilter<
   TFeatures extends TableFeatures,
   TData extends RowData,
 >(table: Table_Internal<TFeatures, TData>, updater: any) {
+  // Unguarded: the global filter is a scalar, so the state owner's own
+  // identity bailout (Object.is) already suppresses no-op writes by value.
   table.options.onGlobalFilterChange?.(updater)
 }
 

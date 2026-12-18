@@ -3,8 +3,6 @@ id: table_getSelectedRowModel
 title: table_getSelectedRowModel
 ---
 
-# Function: table\_getSelectedRowModel()
-
 ```ts
 function table_getSelectedRowModel<TFeatures, TData>(table):
   | RowModel<TFeatures, TData>
@@ -15,7 +13,7 @@ function table_getSelectedRowModel<TFeatures, TData>(table):
 };
 ```
 
-Defined in: [features/row-selection/rowSelectionFeature.utils.ts:235](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.utils.ts#L235)
+Defined in: [features/row-selection/rowSelectionFeature.utils.ts:238](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.utils.ts#L238)
 
 Builds a row model containing selected rows from the core row model.
 

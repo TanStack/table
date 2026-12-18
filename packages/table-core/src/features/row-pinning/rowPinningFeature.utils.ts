@@ -1,9 +1,9 @@
-import { row_getIsAllParentsExpanded } from '../row-expanding/rowExpandingFeature.utils'
-import { callMemoOrStaticFn, cloneState } from '../../utils'
-import type { RowData, Updater } from '../../types/type-utils'
-import type { TableFeatures } from '../../types/TableFeatures'
-import type { Table_Internal } from '../../types/Table'
+import { getIsAllParentsExpanded } from '../../core/featureStubs'
+import { callMemoOrStaticFn, cloneState, setStateSlice } from '../../utils'
 import type { Row } from '../../types/Row'
+import type { Table_Internal } from '../../types/Table'
+import type { TableFeatures } from '../../types/TableFeatures'
+import type { RowData, Updater } from '../../types/type-utils'
 import type {
   RowPinningPosition,
   RowPinningState,
@@ -47,7 +47,7 @@ export function table_setRowPinning<
   table: Table_Internal<TFeatures, TData>,
   updater: Updater<RowPinningState>,
 ): void {
-  table.options.onRowPinningChange?.(updater)
+  setStateSlice(table, 'rowPinning', updater)
 }
 
 /**
@@ -126,7 +126,7 @@ function table_getPinnedRows<
       const fullRow =
         table.getPrePaginatedRowModel().rowsById[rowId] ??
         table.getCoreRowModel().rowsById[rowId]
-      if (fullRow && row_getIsAllParentsExpanded(fullRow)) row = fullRow
+      if (fullRow && getIsAllParentsExpanded(fullRow)) row = fullRow
     } else {
       // else get only visible rows that are pinned
       row = visibleRows.find((r) => r.id === rowId)

@@ -1,7 +1,3 @@
-import { customElement, state } from 'lit/decorators.js'
-import { LitElement, html } from 'lit'
-import { repeat } from 'lit/directives/repeat.js'
-import { styleMap } from 'lit/directives/style-map.js'
 import { faker } from '@faker-js/faker'
 import {
   FlexRender,
@@ -27,9 +23,11 @@ import {
   tableFeatures,
 } from '@tanstack/lit-table'
 import { compareItems, rankItem } from '@tanstack/match-sorter-utils'
+import { LitElement, html } from 'lit'
+import { customElement, state } from 'lit/decorators.js'
+import { repeat } from 'lit/directives/repeat.js'
+import { styleMap } from 'lit/directives/style-map.js'
 import { makeData } from './makeData'
-import type { RankingInfo } from '@tanstack/match-sorter-utils'
-import type { Person } from './makeData'
 import type {
   Cell,
   Column,
@@ -41,6 +39,8 @@ import type {
   SortFn,
   TableFeatures,
 } from '@tanstack/lit-table'
+import type { RankingInfo } from '@tanstack/match-sorter-utils'
+import type { Person } from './makeData'
 
 interface FuzzyFilterMeta {
   itemRank?: RankingInfo
@@ -371,8 +371,8 @@ class LitTableExample extends LitElement {
           </button>
           <button
             class="demo-button demo-button-sm"
-            @click=${() => table.setPageIndex(table.getPageCount() - 1)}
-            ?disabled=${!table.getCanNextPage()}
+            @click=${() => table.lastPage()}
+            ?disabled=${!table.getCanLastPage()}
           >
             &gt;&gt;
           </button>
@@ -410,6 +410,7 @@ class LitTableExample extends LitElement {
               (pageSize) =>
                 html`<option value=${pageSize}>Show ${pageSize}</option>`,
             )}
+            <option value=${Infinity}>Show All</option>
           </select>
         </div>
         <div class="spacer-sm"></div>

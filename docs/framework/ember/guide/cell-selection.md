@@ -75,7 +75,7 @@ type CellSelectionState = Array<CellSelectionRange>
 
 The `anchor` corner is where the selection started and stays put. The `focus` corner is the one that moves while dragging or Shift-extending. Storing both corners, rather than a normalized min/max rectangle, is what makes Shift-extend and "collapse back to the active cell" possible.
 
-Ranges are applied in order. An omitted `operation` is an inclusion for backward compatibility; an `exclude` range subtracts its rectangle from the selection produced so far. This compact operation log means a “select all except these cells” interaction does not build a map with one entry per selected cell.
+Ranges are applied in order. An omitted `operation` is an inclusion for backward compatibility; an `exclude` range subtracts its rectangle from the selection produced so far. This compact operation log means a "select all except these cells" interaction does not build a map with one entry per selected cell.
 
 ### Manage Cell Selection State
 
@@ -118,7 +118,8 @@ table = useTable(() => ({
 }))
 ```
 
-> Note: a drag emits one change per cell boundary the pointer crosses, so `onCellSelectionChange` fires repeatedly during a drag. If you are syncing selection to a server or a URL, debounce it or commit on `mouseup`.
+> [!NOTE]
+> a drag emits one change per cell boundary the pointer crosses, so `onCellSelectionChange` fires repeatedly during a drag. If you are syncing selection to a server or a URL, debounce it or commit on `mouseup`.
 
 ### Useful Row Ids
 
@@ -237,7 +238,8 @@ function getCellClassName(cell) {
 }
 ```
 
-> Tip: draw the outline with `box-shadow: inset ...` rather than `border`. On a `border-collapse` table a thicker border widens the shared grid line, which makes rows change height as cells become selected. A box-shadow never affects layout.
+> [!TIP]
+> draw the outline with `box-shadow: inset ...` rather than `border`. On a `border-collapse` table a thicker border widens the shared grid line, which makes rows change height as cells become selected. A box-shadow never affects layout.
 
 ### Keyboard Navigation
 
@@ -252,19 +254,23 @@ Cell selection ships no keyboard handling of its own. Instead it exposes imperat
 `direction` is `'up'`, `'down'`, `'left'`, or `'right'`.
 
 ```ts
-import { createMultiHotkeyHandler } from '@tanstack/hotkeys'
+import { onHotkeys } from '@tanstack/ember-hotkeys'
+import type { EmberHotkeyDefinition } from '@tanstack/ember-hotkeys'
 
-// Ember has no hotkeys adapter, so the framework-agnostic core handler is used
-onGridKeyDown = createMultiHotkeyHandler({
-  ArrowUp: () => this.table.moveCellSelection('up'),
-  ArrowDown: () => this.table.moveCellSelection('down'),
-  'Shift+ArrowDown': () => this.table.extendCellSelection('down'),
-  'Mod+A': () => this.table.selectAllCells(),
-  Escape: () => this.table.resetCellSelection(true),
-})
+// the onHotkeys modifier scopes every binding to the element it is on
+gridHotkeys: Array<EmberHotkeyDefinition> = [
+  { hotkey: 'ArrowUp', callback: () => this.table.moveCellSelection('up') },
+  { hotkey: 'ArrowDown', callback: () => this.table.moveCellSelection('down') },
+  {
+    hotkey: 'Shift+ArrowDown',
+    callback: () => this.table.extendCellSelection('down'),
+  },
+  { hotkey: 'Mod+A', callback: () => this.table.selectAllCells() },
+  { hotkey: 'Escape', callback: () => this.table.resetCellSelection(true) },
+]
 
 // then, in the template:
-// <div tabindex='0' {{on 'keydown' this.onGridKeyDown}}> ... </div>
+// <div tabindex='0' {{onHotkeys this.gridHotkeys}}> ... </div>
 ```
 
 Scope the hotkeys to the grid element rather than the document, or arrow keys and Escape will hijack inputs elsewhere on the page.

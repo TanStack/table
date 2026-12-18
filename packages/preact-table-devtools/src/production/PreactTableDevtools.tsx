@@ -1,7 +1,7 @@
-import { h } from 'preact'
-import { useMemo } from 'preact/hooks'
 import { createPreactPanel } from '@tanstack/devtools-utils/preact'
 import { TableDevtoolsCore } from '@tanstack/table-devtools/production'
+import { h } from 'preact'
+import { useMemo } from 'preact/hooks'
 import type { DevtoolsPanelProps } from '@tanstack/devtools-utils/preact'
 import type { JSX } from 'preact'
 import type { TableDevtoolsPreactInit } from '../PreactTableDevtools'
@@ -17,7 +17,7 @@ function resolvePanelProps(
 ): DevtoolsPanelProps {
   return {
     theme: props?.theme ?? 'dark',
-    devtoolsOpen: props?.devtoolsOpen ?? false,
+    devtoolsOpen: props?.devtoolsOpen ?? true,
   }
 }
 

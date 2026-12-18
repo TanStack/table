@@ -1,7 +1,7 @@
-import { defineConfig } from 'vite'
-import react, { reactCompilerPreset } from '@vitejs/plugin-react'
 import babel from '@rolldown/plugin-babel'
 import rollupReplace from '@rollup/plugin-replace'
+import react, { reactCompilerPreset } from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -19,12 +19,9 @@ export default defineConfig({
     }),
     react(),
     // React Compiler - comment out the next line to disable
-    // NOTE: kept disabled here because the compiler memoizes getter calls like
-    // `header.getSize()` on stable table objects, which breaks live column
-    // resizing in extracted components
-    // babel({
-    //   presets: [reactCompilerPreset()],
-    //   include: [/\/src\/.*\.[jt]sx?$/],
-    // }),
+    babel({
+      presets: [reactCompilerPreset()],
+      include: [/\/src\/.*\.[jt]sx?$/],
+    }),
   ],
 })

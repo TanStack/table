@@ -3,9 +3,7 @@ id: Table_RowPagination
 title: Table_RowPagination
 ---
 
-# Interface: Table\_RowPagination\<_TFeatures, _TData\>
-
-Defined in: [features/row-pagination/rowPaginationFeature.types.ts:43](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-pagination/rowPaginationFeature.types.ts#L43)
+Defined in: [features/row-pagination/rowPaginationFeature.types.ts:47](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-pagination/rowPaginationFeature.types.ts#L47)
 
 ## Type Parameters
 
@@ -19,13 +17,19 @@ Defined in: [features/row-pagination/rowPaginationFeature.types.ts:43](https://g
 
 ## Properties
 
-### \_autoResetPageIndex()
+### autoResetPageIndex
 
 ```ts
-_autoResetPageIndex: () => void;
+autoResetPageIndex: () => void;
 ```
 
-Defined in: [features/row-pagination/rowPaginationFeature.types.ts:47](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-pagination/rowPaginationFeature.types.ts#L47)
+Defined in: [features/row-pagination/rowPaginationFeature.types.ts:58](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-pagination/rowPaginationFeature.types.ts#L58)
+
+Resets the page index to `0` after page-altering changes such as new
+data, filtering, sorting, or grouping.
+
+Honors `autoResetAll`, `autoResetPageIndex`, and `manualPagination`.
+Called by the row models; you rarely need to invoke it yourself.
 
 #### Returns
 
@@ -33,13 +37,13 @@ Defined in: [features/row-pagination/rowPaginationFeature.types.ts:47](https://g
 
 ***
 
-### firstPage()
+### firstPage
 
 ```ts
 firstPage: () => void;
 ```
 
-Defined in: [features/row-pagination/rowPaginationFeature.types.ts:82](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-pagination/rowPaginationFeature.types.ts#L82)
+Defined in: [features/row-pagination/rowPaginationFeature.types.ts:97](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-pagination/rowPaginationFeature.types.ts#L97)
 
 Sets the page index to `0`.
 
@@ -49,13 +53,29 @@ Sets the page index to `0`.
 
 ***
 
-### getCanNextPage()
+### getCanLastPage
+
+```ts
+getCanLastPage: () => boolean;
+```
+
+Defined in: [features/row-pagination/rowPaginationFeature.types.ts:66](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-pagination/rowPaginationFeature.types.ts#L66)
+
+Checks whether a known, finite last page exists after the current page.
+
+#### Returns
+
+`boolean`
+
+***
+
+### getCanNextPage
 
 ```ts
 getCanNextPage: () => boolean;
 ```
 
-Defined in: [features/row-pagination/rowPaginationFeature.types.ts:51](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-pagination/rowPaginationFeature.types.ts#L51)
+Defined in: [features/row-pagination/rowPaginationFeature.types.ts:62](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-pagination/rowPaginationFeature.types.ts#L62)
 
 Checks whether the current page index can move forward.
 
@@ -65,13 +85,13 @@ Checks whether the current page index can move forward.
 
 ***
 
-### getCanPreviousPage()
+### getCanPreviousPage
 
 ```ts
 getCanPreviousPage: () => boolean;
 ```
 
-Defined in: [features/row-pagination/rowPaginationFeature.types.ts:55](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-pagination/rowPaginationFeature.types.ts#L55)
+Defined in: [features/row-pagination/rowPaginationFeature.types.ts:70](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-pagination/rowPaginationFeature.types.ts#L70)
 
 Checks whether the current page index can move backward.
 
@@ -81,13 +101,13 @@ Checks whether the current page index can move backward.
 
 ***
 
-### getPageCount()
+### getPageCount
 
 ```ts
 getPageCount: () => number;
 ```
 
-Defined in: [features/row-pagination/rowPaginationFeature.types.ts:60](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-pagination/rowPaginationFeature.types.ts#L60)
+Defined in: [features/row-pagination/rowPaginationFeature.types.ts:75](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-pagination/rowPaginationFeature.types.ts#L75)
 
 Resolves the current page count from `options.pageCount` or row count and
 page size.
@@ -98,13 +118,13 @@ page size.
 
 ***
 
-### getPageOptions()
+### getPageOptions
 
 ```ts
 getPageOptions: () => number[];
 ```
 
-Defined in: [features/row-pagination/rowPaginationFeature.types.ts:70](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-pagination/rowPaginationFeature.types.ts#L70)
+Defined in: [features/row-pagination/rowPaginationFeature.types.ts:85](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-pagination/rowPaginationFeature.types.ts#L85)
 
 Builds zero-based page indexes for the current page count.
 
@@ -114,13 +134,13 @@ Builds zero-based page indexes for the current page count.
 
 ***
 
-### getRowCount()
+### getRowCount
 
 ```ts
 getRowCount: () => number;
 ```
 
-Defined in: [features/row-pagination/rowPaginationFeature.types.ts:66](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-pagination/rowPaginationFeature.types.ts#L66)
+Defined in: [features/row-pagination/rowPaginationFeature.types.ts:81](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-pagination/rowPaginationFeature.types.ts#L81)
 
 Resolves the row count used for pagination math.
 
@@ -132,15 +152,16 @@ Resolves the row count used for pagination math.
 
 ***
 
-### lastPage()
+### lastPage
 
 ```ts
 lastPage: () => void;
 ```
 
-Defined in: [features/row-pagination/rowPaginationFeature.types.ts:86](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-pagination/rowPaginationFeature.types.ts#L86)
+Defined in: [features/row-pagination/rowPaginationFeature.types.ts:102](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-pagination/rowPaginationFeature.types.ts#L102)
 
-Sets the page index to the last page.
+Sets the page index to the last known page. Does nothing when the page
+count is unknown, empty, or non-finite.
 
 #### Returns
 
@@ -148,13 +169,13 @@ Sets the page index to the last page.
 
 ***
 
-### nextPage()
+### nextPage
 
 ```ts
 nextPage: () => void;
 ```
 
-Defined in: [features/row-pagination/rowPaginationFeature.types.ts:74](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-pagination/rowPaginationFeature.types.ts#L74)
+Defined in: [features/row-pagination/rowPaginationFeature.types.ts:89](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-pagination/rowPaginationFeature.types.ts#L89)
 
 Increments the page index by one, if possible.
 
@@ -164,13 +185,13 @@ Increments the page index by one, if possible.
 
 ***
 
-### previousPage()
+### previousPage
 
 ```ts
 previousPage: () => void;
 ```
 
-Defined in: [features/row-pagination/rowPaginationFeature.types.ts:78](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-pagination/rowPaginationFeature.types.ts#L78)
+Defined in: [features/row-pagination/rowPaginationFeature.types.ts:93](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-pagination/rowPaginationFeature.types.ts#L93)
 
 Decrements the page index by one, if possible.
 
@@ -180,13 +201,13 @@ Decrements the page index by one, if possible.
 
 ***
 
-### resetPageIndex()
+### resetPageIndex
 
 ```ts
 resetPageIndex: (defaultState?) => void;
 ```
 
-Defined in: [features/row-pagination/rowPaginationFeature.types.ts:91](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-pagination/rowPaginationFeature.types.ts#L91)
+Defined in: [features/row-pagination/rowPaginationFeature.types.ts:107](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-pagination/rowPaginationFeature.types.ts#L107)
 
 Resets `pagination.pageIndex` to initial state, or to `0` when
 `defaultState` is `true`.
@@ -203,13 +224,13 @@ Resets `pagination.pageIndex` to initial state, or to `0` when
 
 ***
 
-### resetPageSize()
+### resetPageSize
 
 ```ts
 resetPageSize: (defaultState?) => void;
 ```
 
-Defined in: [features/row-pagination/rowPaginationFeature.types.ts:96](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-pagination/rowPaginationFeature.types.ts#L96)
+Defined in: [features/row-pagination/rowPaginationFeature.types.ts:112](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-pagination/rowPaginationFeature.types.ts#L112)
 
 Resets `pagination.pageSize` to initial state, or to `10` when
 `defaultState` is `true`.
@@ -226,13 +247,13 @@ Resets `pagination.pageSize` to initial state, or to `10` when
 
 ***
 
-### resetPagination()
+### resetPagination
 
 ```ts
 resetPagination: (defaultState?) => void;
 ```
 
-Defined in: [features/row-pagination/rowPaginationFeature.types.ts:103](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-pagination/rowPaginationFeature.types.ts#L103)
+Defined in: [features/row-pagination/rowPaginationFeature.types.ts:119](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-pagination/rowPaginationFeature.types.ts#L119)
 
 Resets `pagination` to `initialState.pagination`.
 
@@ -251,13 +272,13 @@ Pass `true` to ignore initial state and reset to
 
 ***
 
-### setPageIndex()
+### setPageIndex
 
 ```ts
 setPageIndex: (updater) => void;
 ```
 
-Defined in: [features/row-pagination/rowPaginationFeature.types.ts:107](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-pagination/rowPaginationFeature.types.ts#L107)
+Defined in: [features/row-pagination/rowPaginationFeature.types.ts:123](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-pagination/rowPaginationFeature.types.ts#L123)
 
 Updates `pagination.pageIndex` using a value or updater.
 
@@ -273,13 +294,13 @@ Updates `pagination.pageIndex` using a value or updater.
 
 ***
 
-### setPageSize()
+### setPageSize
 
 ```ts
 setPageSize: (updater) => void;
 ```
 
-Defined in: [features/row-pagination/rowPaginationFeature.types.ts:111](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-pagination/rowPaginationFeature.types.ts#L111)
+Defined in: [features/row-pagination/rowPaginationFeature.types.ts:127](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-pagination/rowPaginationFeature.types.ts#L127)
 
 Updates `pagination.pageSize` using a value or updater.
 
@@ -295,13 +316,13 @@ Updates `pagination.pageSize` using a value or updater.
 
 ***
 
-### setPagination()
+### setPagination
 
 ```ts
 setPagination: (updater) => void;
 ```
 
-Defined in: [features/row-pagination/rowPaginationFeature.types.ts:115](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-pagination/rowPaginationFeature.types.ts#L115)
+Defined in: [features/row-pagination/rowPaginationFeature.types.ts:131](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-pagination/rowPaginationFeature.types.ts#L131)
 
 Updates pagination state with a next state or updater function.
 

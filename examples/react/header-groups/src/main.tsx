@@ -1,11 +1,11 @@
-import * as React from 'react'
-import ReactDOM from 'react-dom/client'
-import './index.css'
 import {
   createColumnHelper,
   tableFeatures,
   useTable,
 } from '@tanstack/react-table'
+import * as React from 'react'
+import './index.css'
+import ReactDOM from 'react-dom/client'
 import { makeData } from './makeData'
 import type { Person } from './makeData'
 

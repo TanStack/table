@@ -3,13 +3,11 @@ id: selectRowsFn
 title: selectRowsFn
 ---
 
-# Function: selectRowsFn()
-
 ```ts
 function selectRowsFn<TFeatures, TData>(rowModel, table): RowModel<TFeatures, TData>;
 ```
 
-Defined in: [features/row-selection/rowSelectionFeature.utils.ts:962](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.utils.ts#L962)
+Defined in: [features/row-selection/rowSelectionFeature.utils.ts:965](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.utils.ts#L965)
 
 Builds a row model containing rows selected by the current row selection state.
 

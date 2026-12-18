@@ -1,6 +1,5 @@
 import { createSolidPanel } from '@tanstack/devtools-utils/solid'
 import { TableDevtoolsCore } from '@tanstack/table-devtools/production'
-
 import type { DevtoolsPanelProps } from '@tanstack/devtools-utils/solid'
 import type { JSX } from 'solid-js'
 
@@ -18,7 +17,7 @@ function resolvePanelProps(props?: TableDevtoolsSolidInit): DevtoolsPanelProps {
       return props?.theme ?? 'dark'
     },
     get devtoolsOpen() {
-      return props?.devtoolsOpen ?? false
+      return props?.devtoolsOpen ?? true
     },
   }
 }

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
 import {
   FlexRender,
   columnResizingFeature,
@@ -13,6 +12,7 @@ import {
   useTable,
 } from '@tanstack/vue-table'
 import { useVirtualizer } from '@tanstack/vue-virtual'
+import { computed, ref, watch } from 'vue'
 import { makeColumns, makeData } from './makeData'
 import type { ComponentPublicInstance } from 'vue'
 import type { Person } from './makeData'

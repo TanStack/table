@@ -1,7 +1,7 @@
-import { expect, test } from '@playwright/test'
-import type { Locator, Page } from '@playwright/test'
 import path from 'node:path'
+import { expect, test } from '@playwright/test'
 import { startExampleServer } from '../../../../../tests/e2e/helpers/startExampleServer'
+import type { Locator, Page } from '@playwright/test'
 
 const exampleDir = path.resolve()
 const ignoredConsoleErrors = [
@@ -87,6 +87,22 @@ test('regenerates table data', async ({ page }) => {
 
     await expect.poll(() => getFirstBodyRowText(table)).not.toBe(firstRowBefore)
     await expect(bodyRows.first()).toBeVisible()
+    expect(errors).toEqual([])
+  } finally {
+    await server.close()
+  }
+})
+
+test('does not render undefined values in grouped rows', async ({ page }) => {
+  const { errors, server } = await openExample(page)
+
+  try {
+    await page.getByRole('button', { name: /Status/ }).click()
+    await page.getByRole('menuitem', { name: /Group by/ }).click()
+
+    const firstGroupRow = page.locator('table tbody tr').first()
+    await expect(firstGroupRow).toBeVisible()
+    await expect(firstGroupRow).not.toContainText('undefined')
     expect(errors).toEqual([])
   } finally {
     await server.close()

@@ -1,17 +1,17 @@
-import { useMemo, useState } from 'react'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Divider from '@mui/material/Divider'
 import Menu from '@mui/material/Menu'
-import { getDefaultColumnOrderIds } from '../../utils/displayColumn.utils'
+import { useMemo, useState } from 'react'
 import { useMRTContext } from '../../hooks/mrtTableHook'
+import { getDefaultColumnOrderIds } from '../../utils/displayColumn.utils'
 import { MRT_ShowHideColumnsMenuItems } from './MRT_ShowHideColumnsMenuItems'
+import type { MenuProps } from '@mui/material/Menu'
 import type {
   MRT_Column,
   MRT_ColumnVisibilityState,
   MRT_RowData,
 } from '../../types'
-import type { MenuProps } from '@mui/material/Menu'
 
 export interface MRT_ShowHideColumnsMenuProps extends Partial<MenuProps> {
   anchorEl: HTMLElement | null

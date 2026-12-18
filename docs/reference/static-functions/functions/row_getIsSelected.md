@@ -3,13 +3,11 @@ id: row_getIsSelected
 title: row_getIsSelected
 ---
 
-# Function: row\_getIsSelected()
-
 ```ts
 function row_getIsSelected<TFeatures, TData>(row): boolean;
 ```
 
-Defined in: [features/row-selection/rowSelectionFeature.utils.ts:568](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.utils.ts#L568)
+Defined in: [features/row-selection/rowSelectionFeature.utils.ts:571](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.utils.ts#L571)
 
 Checks whether this row id is selected in `state.rowSelection`.
 

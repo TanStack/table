@@ -1,14 +1,18 @@
 <script lang="ts">
+  import { TanStackDevtools } from '@tanstack/svelte-devtools'
   import { FlexRender, renderComponent } from '@tanstack/svelte-table'
-  import { untrack } from 'svelte'
-  import { createAppColumnHelper, createAppTable } from './table'
-  import { createAppForm } from './form'
-  import { formSchema, personSchema } from './schema'
-  import { makeData } from './makeData'
+  import { createTableDevtoolsRegistrationManager } from '@tanstack/table-devtools'
+  import { onDestroy, untrack } from 'svelte'
   import NumberFieldCell from './NumberFieldCell.svelte'
   import RowSubmitTableRow from './RowSubmitTableRow.svelte'
   import SelectFieldCell from './SelectFieldCell.svelte'
+  import TableDevtoolsPanel from './TableDevtoolsPanel.svelte'
   import TextFieldCell from './TextFieldCell.svelte'
+  import { createAppForm } from './form'
+  import { makeData } from './makeData'
+  import { formSchema, personSchema } from './schema'
+  import { createAppColumnHelper, createAppTable } from './table'
+  import type { TanStackDevtoolsSveltePlugin } from '@tanstack/svelte-devtools'
   import type { FormData, FormRow } from './schema'
   import './index.css'
 
@@ -98,6 +102,7 @@
   ])
 
   const fullTable = createAppTable({
+    key: 'with-tanstack-form-full-table',
     columns: fullColumns,
     get data() {
       return fullData
@@ -166,6 +171,7 @@
   ])
 
   const rowTable = createAppTable({
+    key: 'with-tanstack-form-row-submit',
     columns: rowColumns,
     get data() {
       return rowData
@@ -175,6 +181,22 @@
 
   const rowHeaderGroups = $derived(rowTable.getHeaderGroups())
   const rowRows = $derived(rowTable.getRowModel().rows)
+
+  const fullTableDevtools = createTableDevtoolsRegistrationManager()
+  const rowTableDevtools = createTableDevtoolsRegistrationManager()
+  fullTableDevtools.update(fullTable)
+  rowTableDevtools.update(rowTable)
+  onDestroy(() => {
+    fullTableDevtools.dispose()
+    rowTableDevtools.dispose()
+  })
+
+  const plugins: Array<TanStackDevtoolsSveltePlugin> = [
+    {
+      name: 'TanStack Table',
+      component: TableDevtoolsPanel,
+    },
+  ]
 
   function refreshRowData() {
     rowData = makeData(100)
@@ -204,7 +226,11 @@
             <form.SubmitButton label="Save All Changes" />
           {/snippet}
         </form.AppForm>
-        <button type="button" onclick={addRow} class="demo-button success-action">
+        <button
+          type="button"
+          onclick={addRow}
+          class="demo-button success-action"
+        >
           Add Row
         </button>
         <button
@@ -251,7 +277,7 @@
                                     : 'Clear sort'
                                 : undefined}
                             >
-                              <header.FlexRender header={header} />
+                              <header.FlexRender {header} />
                               <header.SortIndicator />
                               <header.ColumnFilter />
                             </div>
@@ -268,7 +294,7 @@
                 <tr>
                   {#each row.getAllCells() as cell (cell.id)}
                     <td>
-                      <FlexRender cell={cell} />
+                      <FlexRender {cell} />
                     </td>
                   {/each}
                 </tr>
@@ -324,7 +350,7 @@
                                   : 'Clear sort'
                               : undefined}
                           >
-                            <header.FlexRender header={header} />
+                            <header.FlexRender {header} />
                             <header.SortIndicator />
                             <header.ColumnFilter />
                           </div>
@@ -338,7 +364,7 @@
           </thead>
           <tbody>
             {#each rowRows as row (row.id)}
-              <RowSubmitTableRow row={row} onSave={saveRow} />
+              <RowSubmitTableRow {row} onSave={saveRow} />
             {/each}
           </tbody>
         </table>
@@ -349,3 +375,5 @@
     </rowTable.AppTable>
   </section>
 </div>
+
+<TanStackDevtools {plugins} />

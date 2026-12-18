@@ -1,7 +1,7 @@
-import { expect, test } from '@playwright/test'
-import type { Locator, Page } from '@playwright/test'
 import path from 'node:path'
+import { expect, test } from '@playwright/test'
 import { startExampleServer } from '../../../../../tests/e2e/helpers/startExampleServer'
+import type { Locator, Page } from '@playwright/test'
 
 const exampleDir = path.resolve()
 const ignoredConsoleErrors = [
@@ -87,6 +87,26 @@ test('regenerates table data', async ({ page }) => {
 
     await expect.poll(() => getFirstBodyRowText(table)).not.toBe(firstRowBefore)
     await expect(bodyRows.first()).toBeVisible()
+    expect(errors).toEqual([])
+  } finally {
+    await server.close()
+  }
+})
+
+test('switches themes and restores the saved preference', async ({ page }) => {
+  const { errors, server } = await openExample(page)
+
+  try {
+    await page.getByRole('button', { name: 'Theme', exact: true }).click()
+    await page.getByRole('menuitem', { name: 'Dark', exact: true }).click()
+    await expect(page.locator('html')).toHaveClass(/dark/)
+
+    await page.reload()
+    await expect(page.locator('html')).toHaveClass(/dark/)
+
+    await page.getByRole('button', { name: 'Theme', exact: true }).click()
+    await page.getByRole('menuitem', { name: 'Light', exact: true }).click()
+    await expect(page.locator('html')).toHaveClass(/light/)
     expect(errors).toEqual([])
   } finally {
     await server.close()

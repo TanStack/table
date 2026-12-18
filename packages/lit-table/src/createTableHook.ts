@@ -1,11 +1,8 @@
-import { createColumnHelper as coreCreateColumnHelper } from '@tanstack/table-core'
 import { ContextConsumer, ContextProvider, createContext } from '@lit/context'
-import { FlexRender, flexRender } from './flexRender'
+import { createColumnHelper as coreCreateColumnHelper } from '@tanstack/table-core'
 import { TableController } from './TableController'
+import { FlexRender, flexRender } from './flexRender'
 import type { Context } from '@lit/context'
-import type { LitRenderable } from './flexRender'
-import type { LitTable } from './TableController'
-import type { ReactiveControllerHost } from 'lit'
 import type {
   AccessorFn,
   AccessorFnColumnDef,
@@ -29,6 +26,9 @@ import type {
   TableOptions,
   TableState,
 } from '@tanstack/table-core'
+import type { ReactiveControllerHost } from 'lit'
+import type { LitTable } from './TableController'
+import type { LitRenderable } from './flexRender'
 
 export type ComponentType<T extends Record<string, any>> = (props: T) => any
 
@@ -89,7 +89,8 @@ export type AppHeaderContext<
  * Template type for column definitions that can be a string or a function.
  */
 export type AppColumnDefTemplate<TProps extends object> =
-  string | ((props: TProps) => any)
+  | string
+  | ((props: TProps) => any)
 
 /**
  * Enhanced column definition base with pre-bound components in cell/header/footer contexts.

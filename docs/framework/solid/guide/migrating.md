@@ -2,34 +2,25 @@
 title: Migrating to TanStack Table V9 (Solid)
 ---
 
-> [!NOTE]
-> `v9.0.0-beta.48`/`beta.49` split aggregation out of `columnGroupingFeature` into a new `rowAggregationFeature` (`stockFeatures` includes both). If you declare features explicitly, add `rowAggregationFeature` anywhere you use `aggregationFns`, `aggregationFn`, `aggregatedCell`, `cell.getIsAggregated()`, or `column.getAggregationValue()`. Aggregation function definitions, row-depth selection, and the `getAggregationValue` signature also changed. See [Grouping and Aggregation](#grouping-and-aggregation) below.
-
-> [!NOTE]
-> `v9.0.0-beta.38` renames column pinning from physical `left`/`right` terminology to logical `start`/`end` terminology (in LTR layouts `start` usually means left; in RTL it usually means right). Update `columnPinning.left`/`right` to `columnPinning.start`/`end`, `column.pin('left' | 'right')` to `column.pin('start' | 'end')`, and `getLeft*`/`getRight*` APIs to `getStart*`/`getEnd*`. See [Column Pinning](#column-pinning) for the full mapping.
-
-> [!NOTE]
-> `v9.0.0-beta.10` moves row model factories and the `filterFns`/`sortFns`/`aggregationFns` registries onto the `features` object (the separate `rowModels` option is gone, and the factories no longer take arguments). See the row models section below for the new shape.
-
 ## What's New in TanStack Table V9
 
-TanStack Table V9 is a major release with significant internal architectural improvements while maintaining the core table logic you're familiar with. Here are the key changes:
+TanStack Table V9 delivers major performance improvements, hundreds of bug fixes, new and refreshed features, and optional helpers for composing and managing tables. Despite the scale of the release, the headless model, core table logic, column definitions, and rendering patterns remain familiar. Here are the key changes:
 
 ### 1. Better Performance
 
 - **Lower memory usage**: The core architecture now shares more behavior across table objects, with some large-table scenarios seeing up to 90% memory savings.
 - **Faster client-side row models**: Sorting, filtering, and aggregation paths have improved algorithms and memoization, with many scenarios seeing up to 40-70% speed improvements.
-- **Better column resizing performance**: Column resizing also gets significant performance improvements from the same architectural and memoization work.
+- **Better column resizing performance**: The same architectural and memoization work also speeds up column resizing.
 
 ### 2. State Management Overhaul
 
 - **TanStack Store foundation**: State is backed by TanStack Store atoms with Solid-aware reactivity.
-- **Solid-native reads**: Atom reads participate in Solid tracking when called inside JSX, `createMemo`, `createEffect`, or `table.Subscribe`.
+- **Solid-native reads**: Atom reads participate in Solid tracking when called inside JSX, `createMemo`, or `createEffect`.
 - **External atoms**: Apps can own individual slices with atoms from `@tanstack/solid-store`.
 
 ### 3. Type-Safety Improvements
 
-- **New and revamped type helpers**: New type helpers help define columns, custom filters, sorts, aggregations, column and table meta, shared table options and components, and more.
+- **New and revamped type helpers**: There are helpers for defining columns, custom filters, sorts, aggregations, column and table meta, shared table options and components, and more.
 - **Per-table meta types**: `tableMeta`, `columnMeta`, and `filterMeta` slots let you type meta for a specific table instead of globally augmenting shared interfaces. **No more global declaration merging required!**
 - **Feature-gated APIs**: APIs only exist when their feature is registered, and `tableFeatures()` validates feature prerequisites at the type level.
 
@@ -46,10 +37,18 @@ TanStack Table V9 is a major release with significant internal architectural imp
 
 ### 6. New and Refreshed Features
 
-- **New features**: `cellSelectionFeature` adds spreadsheet-style rectangular cell range selection, with drag, Shift-extend, and multiple disjoint ranges. See the [Cell Selection Guide](./cell-selection.md).
-- **Cell and header spanning**: the new `cellSpanningFeature` merges body cells across rows and columns (`spanRows` / `spanColumns`, with span-aware cell selection), and header groups now compute `header.rowSpan` so shallow columns can span header rows. See the [Cell Spanning Guide](./cell-spanning.md).
-- **More capable features**: Aggregation, Row Selection, Column Pinning, and Column Resizing have all been made more feature rich (multiple aggregation definitions per column, Shift range selection, logical `start`/`end` pinning, and more).
-- **New core APIs**: New table and row APIs (like `table.getMaxSubRowDepth()`, `row.getDisplayIndex()`) round out the core feature set.
+- **New Features**
+  - **Cell Selection**: `cellSelectionFeature` adds spreadsheet-style rectangular cell range selection, with drag, Shift-extend, and multiple disjoint ranges. See the [Cell Selection Guide](./cell-selection.md).
+  - **Cell Spanning**: `cellSpanningFeature` merges body cells across rows and columns (`spanRows` / `spanColumns`, with span-aware cell selection), and header groups now compute `header.rowSpan` so shallow columns can span header rows. See the [Cell Spanning Guide](./cell-spanning.md).
+- **Refreshed Features**
+  - **More capable features**: Aggregation, Row Selection, Column Pinning, and Column Resizing have all been made more feature rich (multiple aggregation definitions per column, Shift range selection, logical `start`/`end` pinning, and more).
+  - **New core APIs**: New table and row APIs (like `table.getMaxSubRowDepth()`, `row.getDisplayIndex()`) round out the core feature set.
+
+### 7. Modern Builds
+
+- **ESM-only**: UMD and CJS builds have been dropped. Packages ship as modern ESM.
+- **TypeScript target `ES2022`**: Compiled output now targets ES2022.
+- **Smaller install size**: Published packages no longer ship `src` or source maps, which reduces install footprint.
 
 ### The Good News: Most Upgrades Are Opt-in
 
@@ -247,7 +246,7 @@ const table = createTable({
 
 #### Prefer Individual Fn Imports Over Full Registries
 
-The `filterFns`, `sortFns`, and `aggregationFns` registry exports are now deprecated in favor of importing individual `filterFn_*`, `sortFn_*`, and `aggregationFn_*` functions and registering only the ones you use (or passing functions directly in column definitions with no registration at all). The full registries still work, but spreading them puts every built-in function in your bundle. Keep in mind that string names, including the default `'auto'`, only resolve functions you have registered.
+The `filterFns`, `sortFns`, and `aggregationFns` registry exports are now deprecated in favor of importing individual `filterFn_*`, `sortFn_*`, and `aggregationFn_*` functions and registering only the ones you use (or passing functions directly in column definitions with no registration at all). The full registries still work, but spreading them puts every built-in function in your bundle. String names, including the default `'auto'`, only resolve functions you have registered.
 
 ```tsx
 // Before: registers every built-in function
@@ -296,12 +295,12 @@ Because these methods now live on the prototype, they also do not appear as own 
 
 Solid v9 uses table atoms backed by Solid primitives. Prefer narrow atom reads or Solid memos over broad whole-state reads.
 
-| Surface                     | Use                                                                                           |
-| --------------------------- | --------------------------------------------------------------------------------------------- |
-| `table.atoms.<slice>.get()` | Narrow reactive reads inside Solid tracking scopes.                                           |
-| `table.store.get()`         | Current full state snapshot. Use mostly for debug output or intentionally broad dependencies. |
-| `table.Subscribe`           | A Solid render boundary whose child reads the atoms it needs.                                 |
-| `table.baseAtoms.<slice>`   | Internal writable atoms. Prefer feature APIs or external atoms.                               |
+| Surface                     | Use                                                                                            |
+| --------------------------- | ---------------------------------------------------------------------------------------------- |
+| `table.atoms.<slice>.get()` | Narrow reactive reads inside Solid tracking scopes.                                            |
+| `table.store.get()`         | Current full state snapshot. Use mostly for debug output or intentionally broad dependencies.  |
+| `table.Subscribe`           | Deprecated compatibility wrapper. Read table APIs or atoms directly in JSX, memos, or effects. |
+| `table.baseAtoms.<slice>`   | Internal writable atoms. Prefer feature APIs or external atoms.                                |
 
 ### Accessing State
 
@@ -336,15 +335,15 @@ Atom reads can also be used directly in JSX:
 </span>
 ```
 
-### Fine-grained Updates with `table.Subscribe`
+### Replace `table.Subscribe`
 
-`table.Subscribe` passes `table.atoms` to its child function. As with any Solid component, the child function body runs once and is untracked, so read atoms inside JSX expressions (or thunks called from JSX) for Solid to track them.
+`table.Subscribe` is deprecated. It only passes `table.atoms` to its child function and creates no subscription or tracking scope. Remove the wrapper and read atoms directly inside JSX, `createMemo`, or `createEffect`:
 
 ```tsx
-<table.Subscribe>
-  {(atoms) => <span>Page {atoms.pagination.get().pageIndex + 1}</span>}
-</table.Subscribe>
+<span>Page {table.atoms.pagination.get().pageIndex + 1}</span>
 ```
+
+Solid tracks these reads natively. Component bodies run once, so keep reactive reads inside a tracked scope.
 
 ### Controlled State
 
@@ -442,9 +441,9 @@ Sorting-related APIs have been renamed for consistency:
 
 ### Column Pinning
 
-`v9.0.0-beta.38` changes column pinning to use logical `start`/`end` terminology instead of physical `left`/`right` terminology. In LTR languages/layouts, `start` usually corresponds to left and `end` to right; in RTL languages/layouts, `start` usually corresponds to right and `end` to left. There are no deprecated aliases in beta.38.
+V9 changes column pinning to use logical `start`/`end` terminology instead of the physical `left`/`right` terminology used in V8. In LTR languages/layouts, `start` usually corresponds to left and `end` to right; in RTL languages/layouts, `start` usually corresponds to right and `end` to left. There are no deprecated aliases.
 
-| Before beta.38                       | beta.38+                             |
+| V8                                   | V9                                   |
 | ------------------------------------ | ------------------------------------ |
 | `columnPinning.left`                 | `columnPinning.start`                |
 | `columnPinning.right`                | `columnPinning.end`                  |

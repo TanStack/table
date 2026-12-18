@@ -1,7 +1,5 @@
-import Alpine from 'alpinejs'
 import {
   FlexRender,
-  rowAggregationFeature,
   aggregationFn_mean,
   aggregationFn_median,
   aggregationFn_sum,
@@ -16,6 +14,7 @@ import {
   createTable,
   filterFn_inNumberRange,
   filterFn_includesString,
+  rowAggregationFeature,
   rowExpandingFeature,
   rowPaginationFeature,
   rowSortingFeature,
@@ -23,6 +22,7 @@ import {
   sortFn_text,
   tableFeatures,
 } from '@tanstack/alpine-table'
+import Alpine from 'alpinejs'
 import { makeData } from './makeData'
 import './index.css'
 import type { ColumnDef } from '@tanstack/alpine-table'

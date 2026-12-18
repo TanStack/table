@@ -3,13 +3,11 @@ id: column_getCanMultiSort
 title: column_getCanMultiSort
 ---
 
-# Function: column\_getCanMultiSort()
-
 ```ts
 function column_getCanMultiSort<TFeatures, TData, TValue>(column): boolean;
 ```
 
-Defined in: [features/row-sorting/rowSortingFeature.utils.ts:445](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-sorting/rowSortingFeature.utils.ts#L445)
+Defined in: [features/row-sorting/rowSortingFeature.utils.ts:447](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-sorting/rowSortingFeature.utils.ts#L447)
 
 Checks whether this column can be added to a multi-sort state.
 

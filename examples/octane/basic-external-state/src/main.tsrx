@@ -93,7 +93,7 @@ function App() @{
         @for (const headerGroup of table.getHeaderGroups(); key headerGroup.id) {
           <tr>
             @for (const header of headerGroup.headers; key header.id) {
-              <th colSpan={header.colSpan}>
+              <th colspan={header.colSpan}>
                 {header.isPlaceholder ? null : <div
                   className={header.column.getCanSort() ? 'sortable-header' : ''}
                   onClick={header.column.getToggleSortingHandler()}
@@ -125,7 +125,7 @@ function App() @{
       <button className="demo-button demo-button-sm" onClick={() => table.firstPage()} disabled={!table.getCanPreviousPage()}>{'<<'}</button>
       <button className="demo-button demo-button-sm" onClick={() => table.previousPage()} disabled={!table.getCanPreviousPage()}>{'<'}</button>
       <button className="demo-button demo-button-sm" onClick={() => table.nextPage()} disabled={!table.getCanNextPage()}>{'>'}</button>
-      <button className="demo-button demo-button-sm" onClick={() => table.lastPage()} disabled={!table.getCanNextPage()}>{'>>'}</button>
+      <button className="demo-button demo-button-sm" onClick={() => table.lastPage()} disabled={!table.getCanLastPage()}>{'>>'}</button>
       <span className="inline-controls">
         <div>Page</div>
         <strong>{String(paginationState.pageIndex + 1)} of {String(table.getPageCount())}</strong>

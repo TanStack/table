@@ -1,7 +1,8 @@
 import TableRow from '@mui/material/TableRow'
-import { parseFromValuesOrFunc } from '../../utils/utils'
 import { useMRTContext } from '../../hooks/mrtTableHook'
+import { parseFromValuesOrFunc } from '../../utils/utils'
 import { MRT_TableFooterCell } from './MRT_TableFooterCell'
+import type { TableRowProps } from '@mui/material/TableRow'
 import type {
   MRT_ColumnVirtualizer,
   MRT_Header,
@@ -9,7 +10,6 @@ import type {
   MRT_RowData,
   MRT_VirtualItem,
 } from '../../types'
-import type { TableRowProps } from '@mui/material/TableRow'
 
 export interface MRT_TableFooterRowProps<
   TData extends MRT_RowData,

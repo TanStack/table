@@ -219,7 +219,7 @@ function App() @{
                 return (
                   <th
                     key={header.id}
-                    colSpan={header.colSpan}
+                    colspan={header.colSpan}
                     style={{
                       // using our new feature
                       padding:
@@ -308,7 +308,7 @@ function App() @{
         <button
           className="demo-button demo-button-sm"
           onClick={() => table.lastPage()}
-          disabled={!table.getCanNextPage()}
+          disabled={!table.getCanLastPage()}
         >
           {'>>'}
         </button>

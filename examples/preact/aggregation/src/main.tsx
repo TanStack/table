@@ -1,8 +1,4 @@
-import { render } from 'preact'
-import { useMemo, useState } from 'preact/hooks'
-import './index.css'
 import {
-  rowAggregationFeature,
   aggregationFn_count,
   aggregationFn_extent,
   aggregationFn_mean,
@@ -13,11 +9,15 @@ import {
   createPaginatedRowModel,
   filterFn_includesString,
   metaHelper,
+  rowAggregationFeature,
   rowPaginationFeature,
   rowSelectionFeature,
   tableFeatures,
   useTable,
 } from '@tanstack/preact-table'
+import { render } from 'preact'
+import './index.css'
+import { useMemo, useState } from 'preact/hooks'
 import { makeData } from './makeData'
 import type { Table } from '@tanstack/preact-table'
 import type { Sale } from './makeData'
@@ -252,7 +252,7 @@ function App() {
         <button
           className="demo-button demo-button-sm"
           onClick={() => table.lastPage()}
-          disabled={!table.getCanNextPage()}
+          disabled={!table.getCanLastPage()}
         >
           {'>>'}
         </button>

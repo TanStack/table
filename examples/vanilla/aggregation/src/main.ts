@@ -19,8 +19,8 @@ import {
 import { FlexRender } from '@tanstack/table-core/flex-render'
 import { storeReactivityBindings } from '@tanstack/table-core/store-reactivity-bindings'
 import { makeData } from './makeData'
-import type { Sale } from './makeData'
 import type { Table } from '@tanstack/table-core'
+import type { Sale } from './makeData'
 
 type RowSource = 'all' | 'custom' | 'filtered' | 'page' | 'selected'
 type AggregationTableMeta = { rowSource: RowSource }
@@ -214,7 +214,7 @@ function renderTable(table: Table<typeof features, Sale>) {
     button('<<', () => table.firstPage(), !table.getCanPreviousPage()),
     button('<', () => table.previousPage(), !table.getCanPreviousPage()),
     button('>', () => table.nextPage(), !table.getCanNextPage()),
-    button('>>', () => table.lastPage(), !table.getCanNextPage()),
+    button('>>', () => table.lastPage(), !table.getCanLastPage()),
   )
   const info = el('span')
   info.className = 'inline-controls'

@@ -1,5 +1,6 @@
-import { table_autoResetPageIndex } from '../features/row-pagination/rowPaginationFeature.utils'
 import { table_autoResetExpanded } from '../features/row-expanding/rowExpandingFeature.utils'
+import { table_autoResetPageIndex } from '../features/row-pagination/rowPaginationFeature.utils'
+import { applyFilterDataToCoreRows } from './rebuildRowModel'
 import {
   tableWorkerPipeline,
   tableWorkerStageStateDeps,
@@ -236,6 +237,9 @@ function handleResult(
     [TableWorkerStage, TableWorkerStagePayload]
   >) {
     if (payload.kind === 'unchanged') continue
+    if (stage === 'filtered') {
+      applyFilterDataToCoreRows(table.getCoreRowModel().flatRows, payload)
+    }
     bridge.results[stage] = payload
     bridge.stageVersions[stage] = (bridge.stageVersions[stage] ?? 0) + 1
     anyChanged = true

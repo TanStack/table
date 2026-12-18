@@ -7,8 +7,8 @@ import {
 } from '@tanstack/vue-table'
 import { ref } from 'vue'
 import Filter from './Filter.vue'
-import { appFeatures } from './tableHelper'
 import { makeData } from './makeData'
+import { appFeatures } from './tableHelper'
 import type { Person } from './makeData'
 
 const columnHelper = createColumnHelper<typeof appFeatures, Person>()
@@ -168,7 +168,7 @@ function handlePageSizeChange(e: any) {
       <button
         class="demo-button demo-button-sm"
         @click="() => table.lastPage()"
-        :disabled="!table.getCanNextPage()"
+        :disabled="!table.getCanLastPage()"
       >
         >>
       </button>

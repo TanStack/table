@@ -1,6 +1,3 @@
-import { useMemo, useState } from 'preact/hooks'
-import { render } from 'preact'
-import './index.css'
 import {
   assignTableAPIs,
   columnFilteringFeature,
@@ -19,6 +16,9 @@ import {
   tableFeatures,
   useTable,
 } from '@tanstack/preact-table'
+import { render } from 'preact'
+import './index.css'
+import { useMemo, useState } from 'preact/hooks'
 import { makeData } from './makeData'
 import type {
   Column,
@@ -309,7 +309,7 @@ function App() {
         <button
           className="demo-button demo-button-sm"
           onClick={() => table.lastPage()}
-          disabled={!table.getCanNextPage()}
+          disabled={!table.getCanLastPage()}
         >
           {'>>'}
         </button>

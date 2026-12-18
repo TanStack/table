@@ -1,6 +1,6 @@
-import type { CellData, RowData } from '../../types/type-utils'
-import type { TableFeatures } from '../../types/TableFeatures'
 import type { Cell } from '../../types/Cell'
+import type { TableFeatures } from '../../types/TableFeatures'
+import type { CellData, RowData } from '../../types/type-utils'
 
 /**
  * Reads this cell's accessor value from its owning row and column.

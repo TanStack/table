@@ -3,13 +3,11 @@ id: column_getAutoSortDir
 title: column_getAutoSortDir
 ---
 
-# Function: column\_getAutoSortDir()
-
 ```ts
 function column_getAutoSortDir<TFeatures, TData, TValue>(column): "asc" | "desc";
 ```
 
-Defined in: [features/row-sorting/rowSortingFeature.utils.ts:181](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-sorting/rowSortingFeature.utils.ts#L181)
+Defined in: [features/row-sorting/rowSortingFeature.utils.ts:183](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-sorting/rowSortingFeature.utils.ts#L183)
 
 Chooses the default first sort direction from sampled filtered row values.
 

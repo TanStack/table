@@ -3,8 +3,6 @@ id: index
 title: index
 ---
 
-# index
-
 ## Interfaces
 
 - [AggregationContext](interfaces/AggregationContext.md)
@@ -149,6 +147,7 @@ title: index
 - [Table\_GlobalFiltering](interfaces/Table_GlobalFiltering.md)
 - [Table\_Headers](interfaces/Table_Headers.md)
 - [Table\_Internal](interfaces/Table_Internal.md)
+- [Table\_RowAggregation](interfaces/Table_RowAggregation.md)
 - [Table\_RowExpanding](interfaces/Table_RowExpanding.md)
 - [Table\_RowModels\_Core](interfaces/Table_RowModels_Core.md)
 - [Table\_RowModels\_Expanded](interfaces/Table_RowModels_Expanded.md)
@@ -292,6 +291,7 @@ title: index
 - [SortDirection](type-aliases/SortDirection.md)
 - [SortFnOption](type-aliases/SortFnOption.md)
 - [SortingState](type-aliases/SortingState.md)
+- [StateSliceEqualityFn](type-aliases/StateSliceEqualityFn.md)
 - [StringOrTemplateHeader](type-aliases/StringOrTemplateHeader.md)
 - [Table](type-aliases/Table.md)
 - [Table\_RowModels](type-aliases/Table_RowModels.md)
@@ -413,7 +413,9 @@ title: index
 - [makeStateUpdater](functions/makeStateUpdater.md)
 - [memo](functions/memo.md)
 - [metaHelper](functions/metaHelper.md)
+- [setStateSlice](functions/setStateSlice.md)
 - [skipFirstRun](functions/skipFirstRun.md)
+- [stateSlicesEqual](functions/stateSlicesEqual.md)
 - [tableFeatures](functions/tableFeatures.md)
 - [tableMemo](functions/tableMemo.md)
 - [tableOptions](functions/tableOptions.md)

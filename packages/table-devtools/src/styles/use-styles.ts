@@ -1,6 +1,7 @@
+import { createTheme } from '@tanstack/devtools-ui'
 import * as goober from 'goober'
 import { createMemo } from 'solid-js'
-import { createTheme } from '@tanstack/devtools-ui'
+import { resolveDevtoolsTheme } from '../panelProps'
 import { tokens } from './tokens'
 
 const stylesFactory = (theme: 'light' | 'dark') => {
@@ -238,6 +239,9 @@ const stylesFactory = (theme: 'light' | 'dark') => {
       color: ${t(colors.gray[700], colors.gray[200])};
     `,
     rowModelFnItem: css`
+      display: flex;
+      align-items: baseline;
+      gap: ${size[2]};
       padding: ${size[1]} 0 ${size[1]} ${size[4]};
       font-size: ${font.size.sm};
       font-family: ${font.family.mono};
@@ -398,7 +402,7 @@ const stylesFactory = (theme: 'light' | 'dark') => {
 
 export function useStyles() {
   const { theme } = createTheme()
-  const styles = createMemo(() => getStyles(theme()))
+  const styles = createMemo(() => getStyles(resolveDevtoolsTheme(theme())))
   return styles
 }
 

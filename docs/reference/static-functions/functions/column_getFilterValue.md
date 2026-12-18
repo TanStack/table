@@ -3,13 +3,11 @@ id: column_getFilterValue
 title: column_getFilterValue
 ---
 
-# Function: column\_getFilterValue()
-
 ```ts
 function column_getFilterValue<TFeatures, TData, TValue>(column): unknown;
 ```
 
-Defined in: [features/column-filtering/columnFilteringFeature.utils.ts:186](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-filtering/columnFilteringFeature.utils.ts#L186)
+Defined in: [features/column-filtering/columnFilteringFeature.utils.ts:191](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-filtering/columnFilteringFeature.utils.ts#L191)
 
 Reads this column's current filter value from `state.columnFilters`.
 

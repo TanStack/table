@@ -3,13 +3,11 @@ id: table_toggleAllRowsExpanded
 title: table_toggleAllRowsExpanded
 ---
 
-# Function: table\_toggleAllRowsExpanded()
-
 ```ts
 function table_toggleAllRowsExpanded<TFeatures, TData>(table, expanded?): void;
 ```
 
-Defined in: [features/row-expanding/rowExpandingFeature.utils.ts:88](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-expanding/rowExpandingFeature.utils.ts#L88)
+Defined in: [features/row-expanding/rowExpandingFeature.utils.ts:92](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-expanding/rowExpandingFeature.utils.ts#L92)
 
 Expands or collapses every row.
 

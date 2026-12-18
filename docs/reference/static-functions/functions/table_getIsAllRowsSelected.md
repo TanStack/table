@@ -3,13 +3,11 @@ id: table_getIsAllRowsSelected
 title: table_getIsAllRowsSelected
 ---
 
-# Function: table\_getIsAllRowsSelected()
-
 ```ts
 function table_getIsAllRowsSelected<TFeatures, TData>(table): boolean;
 ```
 
-Defined in: [features/row-selection/rowSelectionFeature.utils.ts:355](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.utils.ts#L355)
+Defined in: [features/row-selection/rowSelectionFeature.utils.ts:358](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/row-selection/rowSelectionFeature.utils.ts#L358)
 
 Checks whether every selectable filtered row is selected.
 

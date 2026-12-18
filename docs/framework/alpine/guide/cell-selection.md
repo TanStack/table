@@ -13,12 +13,12 @@ Want to skip to the implementation? Check out these Alpine examples:
 Here's how you set up your table to use cell selection features. Adding the cell selection feature enables the related APIs.
 
 ```ts
-import Alpine from 'alpinejs'
 import {
   createTable,
   tableFeatures,
   cellSelectionFeature,
 } from '@tanstack/alpine-table'
+import Alpine from 'alpinejs'
 
 const features = tableFeatures({ cellSelectionFeature })
 
@@ -85,20 +85,20 @@ type CellSelectionState = Array<CellSelectionRange>
 
 The `anchor` corner is where the selection started and stays put. The `focus` corner is the one that moves while dragging or Shift-extending. Storing both corners, rather than a normalized min/max rectangle, is what makes Shift-extend and "collapse back to the active cell" possible.
 
-Ranges are applied in order. An omitted `operation` is an inclusion for backward compatibility; an `exclude` range subtracts its rectangle from the selection produced so far. This compact operation log means a “select all except these cells” interaction does not build a map with one entry per selected cell.
+Ranges are applied in order. An omitted `operation` is an inclusion for backward compatibility; an `exclude` range subtracts its rectangle from the selection produced so far. This compact operation log means a "select all except these cells" interaction does not build a map with one entry per selected cell.
 
 ### Manage Cell Selection State
 
 If you need access to the selection elsewhere in your application, you can own the state slice yourself. The recommended way in v9 is an external atom passed through the `atoms` table option.
 
 ```ts
-import { createAtom } from '@tanstack/store'
 import {
   createTable,
   tableFeatures,
   cellSelectionFeature,
   type CellSelectionState,
 } from '@tanstack/alpine-table'
+import { createAtom } from '@tanstack/store'
 
 const features = tableFeatures({ cellSelectionFeature })
 const cellSelectionAtom = createAtom<CellSelectionState>([])
@@ -140,7 +140,8 @@ const table = createTable(
 )
 ```
 
-> Note: a drag emits one change per cell boundary the pointer crosses, so `onCellSelectionChange` fires repeatedly during a drag. If you are syncing selection to a server or a URL, debounce it or commit on `mouseup`.
+> [!NOTE]
+> a drag emits one change per cell boundary the pointer crosses, so `onCellSelectionChange` fires repeatedly during a drag. If you are syncing selection to a server or a URL, debounce it or commit on `mouseup`.
 
 ### Useful Row Ids
 
@@ -257,7 +258,8 @@ function getCellClassName(cell) {
 }
 ```
 
-> Tip: draw the outline with `box-shadow: inset ...` rather than `border`. On a `border-collapse` table a thicker border widens the shared grid line, which makes rows change height as cells become selected. A box-shadow never affects layout.
+> [!TIP]
+> draw the outline with `box-shadow: inset ...` rather than `border`. On a `border-collapse` table a thicker border widens the shared grid line, which makes rows change height as cells become selected. A box-shadow never affects layout.
 
 ### Keyboard Navigation
 
@@ -272,19 +274,43 @@ Cell selection ships no keyboard handling of its own. Instead it exposes imperat
 `direction` is `'up'`, `'down'`, `'left'`, or `'right'`.
 
 ```ts
-import { createMultiHotkeyHandler } from '@tanstack/hotkeys'
+import { createHotkeysScope, hotkeysPlugin } from '@tanstack/alpine-hotkeys'
+import Alpine from 'alpinejs'
 
-// Alpine has no hotkeys adapter, so the framework-agnostic core handler is used
-onGridKeyDown: createMultiHotkeyHandler({
-  ArrowUp: () => table.moveCellSelection('up'),
-  ArrowDown: () => table.moveCellSelection('down'),
-  'Shift+ArrowDown': () => table.extendCellSelection('down'),
-  'Mod+A': () => table.selectAllCells(),
-  Escape: () => table.resetCellSelection(true),
-}),
+Alpine.plugin(hotkeysPlugin)
+
+Alpine.data('table', () => {
+  // ...create the table
+  const hotkeys = createHotkeysScope()
+
+  return {
+    init() {
+      hotkeys.createHotkeys(
+        [
+          { hotkey: 'ArrowUp', callback: () => table.moveCellSelection('up') },
+          {
+            hotkey: 'ArrowDown',
+            callback: () => table.moveCellSelection('down'),
+          },
+          {
+            hotkey: 'Shift+ArrowDown',
+            callback: () => table.extendCellSelection('down'),
+          },
+          { hotkey: 'Mod+A', callback: () => table.selectAllCells() },
+          { hotkey: 'Escape', callback: () => table.resetCellSelection(true) },
+        ],
+        // scope every binding to the grid element
+        () => ({ target: this.$refs.grid }),
+      )
+    },
+    destroy() {
+      hotkeys.destroy()
+    },
+  }
+})
 
 // then, in the markup:
-// <div tabindex="0" @keydown="onGridKeyDown($event)"> ... </div>
+// <div x-ref="grid" tabindex="0"> ... </div>
 ```
 
 Scope the hotkeys to the grid element rather than the document, or arrow keys and Escape will hijack inputs elsewhere on the page.

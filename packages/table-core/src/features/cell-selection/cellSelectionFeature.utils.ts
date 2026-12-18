@@ -1,16 +1,23 @@
-import { callMemoOrStaticFn, cloneState, makeObjectMap } from '../../utils'
-import { table_getVisibleLeafColumns } from '../column-visibility/columnVisibilityFeature.utils'
+import {
+  getVisibleLeafColumns,
+  orderByColumnPinning,
+} from '../../core/featureStubs'
+import {
+  callMemoOrStaticFn,
+  cloneState,
+  makeObjectMap,
+  setStateSlice,
+} from '../../utils'
 import {
   applyCellSelectionBoundsOperations,
   expandCellSelectionBounds,
 } from './cellSelectionGeometry'
-import type { CellSelectionBoundsOperation } from './cellSelectionGeometry'
-import type { CellData, RowData, Updater } from '../../types/type-utils'
-import type { TableFeatures } from '../../types/TableFeatures'
-import type { Table_Internal } from '../../types/Table'
-import type { Row } from '../../types/Row'
 import type { Cell } from '../../types/Cell'
 import type { Column } from '../../types/Column'
+import type { Row } from '../../types/Row'
+import type { Table_Internal } from '../../types/Table'
+import type { TableFeatures } from '../../types/TableFeatures'
+import type { CellData, RowData, Updater } from '../../types/type-utils'
 import type {
   CellSelectionBounds,
   CellSelectionDirection,
@@ -20,6 +27,7 @@ import type {
   ColumnDef_CellSelection,
   SelectCellRangeOptions,
 } from './cellSelectionFeature.types'
+import type { CellSelectionBoundsOperation } from './cellSelectionGeometry'
 
 // State APIs
 
@@ -53,6 +61,8 @@ export function table_setCellSelection<
   table: Table_Internal<TFeatures, TData>,
   updater: Updater<CellSelectionState>,
 ) {
+  // Unguarded: selection updates are pointer-driven and ranges can be large.
+  // Keep the hot path direct; the auto-reset path guards in reset below.
   table.options.onCellSelectionChange?.(updater)
 }
 
@@ -71,8 +81,9 @@ export function table_resetCellSelection<
   TFeatures extends TableFeatures,
   TData extends RowData,
 >(table: Table_Internal<TFeatures, TData>, defaultState?: boolean) {
-  table_setCellSelection(
+  setStateSlice(
     table,
+    'cellSelection',
     defaultState
       ? getDefaultCellSelectionState()
       : (cloneState(table.initialState.cellSelection) ??
@@ -134,46 +145,11 @@ function getDisplayOrderedColumns<
 >(
   table: Table_Internal<TFeatures, TData>,
 ): ReadonlyArray<Column<TFeatures, TData, unknown>> {
-  const columns = callMemoOrStaticFn(
+  return orderByColumnPinning(
     table,
-    'getVisibleLeafColumns',
-    table_getVisibleLeafColumns,
+    getVisibleLeafColumns(table),
+    (column) => column.id,
   )
-  const pinning = table.atoms.columnPinning?.get()
-
-  if (!pinning || (!pinning.start.length && !pinning.end.length)) {
-    return columns
-  }
-
-  const byId = makeObjectMap<Column<TFeatures, TData, unknown>>()
-  for (let i = 0; i < columns.length; i++) {
-    byId[columns[i]!.id] = columns[i]!
-  }
-
-  const start: Array<Column<TFeatures, TData, unknown>> = []
-  for (let i = 0; i < pinning.start.length; i++) {
-    const column = byId[pinning.start[i]!]
-    if (column) start.push(column)
-  }
-
-  const end: Array<Column<TFeatures, TData, unknown>> = []
-  for (let i = 0; i < pinning.end.length; i++) {
-    const column = byId[pinning.end[i]!]
-    if (column) end.push(column)
-  }
-
-  const center: Array<Column<TFeatures, TData, unknown>> = []
-  for (let i = 0; i < columns.length; i++) {
-    const column = columns[i]!
-    if (
-      !pinning.start.includes(column.id) &&
-      !pinning.end.includes(column.id)
-    ) {
-      center.push(column)
-    }
-  }
-
-  return [...start, ...center, ...end]
 }
 
 /**
@@ -1502,7 +1478,8 @@ export function cell_getSelectionExtendHandler<
     const rowId = cell.row.id
     const columnId = cell.column.id
 
-    // re-entering the cell the range already focuses would be a no-op write
+    // Avoid allocating and comparing a replacement range when pointer events
+    // re-enter the cell the active range already focuses.
     if (active.focusRowId === rowId && active.focusColumnId === columnId) return
 
     table_setCellSelection(table, (old) => {

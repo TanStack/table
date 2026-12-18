@@ -1,30 +1,33 @@
 import {
-  DestroyRef,
   Injector,
   NgZone,
   assertInInjectionContext,
+  computed,
   effect,
   inject,
   untracked,
 } from '@angular/core'
 import { constructTable } from '@tanstack/table-core'
-import { lazyInit } from './lazySignalInitializer'
+import { injectLazyInit } from './injectLazyInit'
 import { angularReactivity } from './reactivity'
-import type {
-  RowData,
-  Table,
-  TableFeatures,
-  TableOptions,
-} from '@tanstack/table-core'
 import type {
   Atom,
   ReadonlyAtom,
   ReadonlyStore,
   Store,
 } from '@tanstack/angular-store'
+import type {
+  RowData,
+  Table,
+  TableFeatures,
+  TableOptions,
+} from '@tanstack/table-core'
 
 export type SubscribeSource<TValue> =
-  Atom<TValue> | ReadonlyAtom<TValue> | Store<TValue> | ReadonlyStore<TValue>
+  | Atom<TValue>
+  | ReadonlyAtom<TValue>
+  | Store<TValue>
+  | ReadonlyStore<TValue>
 
 export type AngularTable<
   TFeatures extends TableFeatures,
@@ -91,48 +94,43 @@ export function injectTable<
   TFeatures extends TableFeatures,
   TData extends RowData,
 >(
-  options: () => TableOptions<TFeatures, TData>,
+  optionsFactory: () => TableOptions<TFeatures, TData>,
 ): AngularTable<TFeatures, TData> {
   assertInInjectionContext(injectTable)
   const injector = inject(Injector)
   const ngZone = inject(NgZone)
+  const options = computed(() => optionsFactory())
+  const coreReactivityFeature = angularReactivity(injector)
 
-  return ngZone.runOutsideAngular(() =>
-    lazyInit(() => {
-      // Explicit type arguments skip generic inference from the spread object
-      // (a type-check hot spot); the spread only adds the angular reactivity
-      // binding to `features`.
-      const table = constructTable<TFeatures, TData>({
-        ...options(),
-        features: {
-          coreReactivityFeature: angularReactivity(injector),
-          ...options().features,
-        },
-      })
-
-      injector.get(DestroyRef).onDestroy(() => {
-        table._reactivity.unmount?.()
-      })
-
-      let isMount = true
-      effect(
-        () => {
-          const newOptions = options()
-          if (isMount) {
-            isMount = false
-            return
-          }
-          untracked(() =>
-            table.setOptions((previous) => ({
-              ...previous,
-              ...newOptions,
-            })),
-          )
-        },
-        { injector, debugName: 'tableOptionsUpdate' },
-      )
-
-      return table
-    }),
+  const lazyTable = ngZone.runOutsideAngular(() =>
+    injectLazyInit(
+      () => {
+        const currentOptions = options()
+        const features = {
+          coreReactivityFeature,
+          ...currentOptions.features,
+        } satisfies TableFeatures
+        return constructTable<TFeatures, TData>({
+          ...currentOptions,
+          features,
+        })
+      },
+      (table) => table._reactivity.unmount?.(),
+    ),
   )
+
+  effect(
+    () => {
+      const currentOptions = options()
+      untracked(() =>
+        lazyTable.setOptions((previous) => ({
+          ...previous,
+          ...currentOptions,
+        })),
+      )
+    },
+    { injector, debugName: 'tableOptionsUpdate' },
+  )
+
+  return lazyTable
 }

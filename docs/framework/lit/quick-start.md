@@ -6,10 +6,8 @@ TanStack Table is a headless table library. It manages your table's state and lo
 
 ## Installation
 
-TanStack Table v9 is currently published under the `beta` tag:
-
 ```bash
-npm install @tanstack/lit-table@beta
+npm install @tanstack/lit-table
 ```
 
 ## Your First Table
@@ -17,10 +15,10 @@ npm install @tanstack/lit-table@beta
 The component below is complete. Paste it into a Lit app and you will see a working table. The `@tanstack/lit-table` adapter is built around `TableController`, a Lit `ReactiveController` that constructs the table once, subscribes the host to state changes, and gives you a fresh table instance on each render pass.
 
 ```ts
+import { FlexRender, TableController, tableFeatures } from '@tanstack/lit-table'
 import { LitElement, html } from 'lit'
 import { customElement, state } from 'lit/decorators.js'
 import { repeat } from 'lit/directives/repeat.js'
-import { FlexRender, TableController, tableFeatures } from '@tanstack/lit-table'
 import type { ColumnDef } from '@tanstack/lit-table'
 
 // 1. Define the shape of your data
@@ -212,7 +210,7 @@ Clicking a header now toggles between ascending, descending, and unsorted. Every
 
 ## Where to Go Next
 
-**Table state.** In v9, table state is backed by TanStack Store atoms. You usually do not need to manage it yourself: set `initialState` for starting values and call feature APIs like `table.setSorting(...)` or `table.nextPage()`. When your app should own a state slice (via the `atoms` option), or you want fine-grained subscriptions, read the [Table State Guide](./guide/table-state.md). It is the foundational guide for everything else.
+**Table state.** In v9, table state is backed by TanStack Store atoms. You usually do not need to manage it yourself. Set `initialState` for starting values and call feature APIs like `table.setSorting(...)` or `table.nextPage()`. When your app should own a state slice (via the `atoms` option), or you want fine-grained subscriptions, read the [Table State Guide](./guide/table-state.md). It is the foundational guide for everything else.
 
 **Feature guides.** Each feature has its own guide, such as [Column Filtering](./guide/column-filtering.md), [Pagination](./guide/pagination.md), [Row Selection](./guide/row-selection.md), and [Column Visibility](./guide/column-visibility.md).
 

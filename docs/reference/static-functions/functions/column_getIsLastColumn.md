@@ -3,13 +3,11 @@ id: column_getIsLastColumn
 title: column_getIsLastColumn
 ---
 
-# Function: column\_getIsLastColumn()
-
 ```ts
 function column_getIsLastColumn<TFeatures, TData, TValue>(column, position?): boolean;
 ```
 
-Defined in: [features/column-ordering/columnOrderingFeature.utils.ts:132](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-ordering/columnOrderingFeature.utils.ts#L132)
+Defined in: [features/column-ordering/columnOrderingFeature.utils.ts:137](https://github.com/TanStack/table/blob/main/packages/table-core/src/features/column-ordering/columnOrderingFeature.utils.ts#L137)
 
 Checks whether this column is the last visible column in a pinning region.
 
@@ -37,7 +35,8 @@ The same `position` semantics as `column_getIndex` apply.
 
 ### position?
 
-[`ColumnPinningPosition`](../../index/type-aliases/ColumnPinningPosition.md) | `"center"`
+  \| [`ColumnPinningPosition`](../../index/type-aliases/ColumnPinningPosition.md)
+  \| `"center"`
 
 ## Returns
 

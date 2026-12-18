@@ -1,8 +1,8 @@
 import { Component, computed, input } from '@angular/core'
-import type { features } from '../app'
-import type { Account } from '../makeData'
-import type { FacetKey } from '../buckets'
 import type { Column, Table } from '@tanstack/angular-table'
+import type { features } from '../app'
+import type { FacetKey } from '../buckets'
+import type { Account } from '../makeData'
 
 @Component({
   selector: 'app-table-filter',

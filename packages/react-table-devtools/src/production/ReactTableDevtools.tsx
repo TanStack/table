@@ -1,6 +1,6 @@
-import { createElement, useMemo } from 'react'
 import { createReactPanel } from '@tanstack/devtools-utils/react'
 import { TableDevtoolsCore } from '@tanstack/table-devtools/production'
+import { createElement, useMemo } from 'react'
 import type { DevtoolsPanelProps } from '@tanstack/devtools-utils/react'
 import type { JSX } from 'react'
 import type { TableDevtoolsReactInit } from '../ReactTableDevtools'
@@ -14,7 +14,7 @@ const [TableDevtoolsPanelBase] = createReactPanel(TableDevtoolsCore)
 function resolvePanelProps(props?: TableDevtoolsReactInit): DevtoolsPanelProps {
   return {
     theme: props?.theme ?? 'dark',
-    devtoolsOpen: props?.devtoolsOpen ?? false,
+    devtoolsOpen: props?.devtoolsOpen ?? true,
   }
 }
 

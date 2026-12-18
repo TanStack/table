@@ -106,7 +106,7 @@ function MyTable({
             <tr key={headerGroup.id}>
               {headerGroup.headers.map((header) => {
                 return (
-                  <th key={header.id} colSpan={header.colSpan}>
+                  <th key={header.id} colspan={header.colSpan}>
                     <div>
                       <table.FlexRender header={header} />
                     </div>
@@ -158,7 +158,7 @@ function MyTable({
         <button
           className="demo-button demo-button-sm"
           onClick={() => table.lastPage()}
-          disabled={!table.getCanNextPage()}
+          disabled={!table.getCanLastPage()}
         >
           {'>>'}
         </button>
@@ -196,6 +196,7 @@ function MyTable({
               Show {pageSize}
             </option>
           ))}
+          <option value={Infinity}>Show All</option>
         </select>
       </div>
       <div>
