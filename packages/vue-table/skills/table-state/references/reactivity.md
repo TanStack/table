@@ -5,12 +5,12 @@ Read when optimizing subscriptions, composing external atoms, or debugging Vue-s
 ## Example context
 
 ```ts
-import { computed, ref } from 'vue'
 import {
   rowPaginationFeature,
   tableFeatures,
   useTable,
 } from '@tanstack/vue-table'
+import { computed, ref } from 'vue'
 
 const features = tableFeatures({ rowPaginationFeature })
 const data = ref([{ name: 'Ada' }])

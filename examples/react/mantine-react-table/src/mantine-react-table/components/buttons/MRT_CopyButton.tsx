@@ -1,12 +1,9 @@
-import clsx from 'clsx'
-
 import { CopyButton, Tooltip, UnstyledButton } from '@mantine/core'
+import clsx from 'clsx'
 import { parseFromValuesOrFunc } from '../../utils/utils'
 import classes from './MRT_CopyButton.module.css'
-import type { ReactNode } from 'react'
-
 import type { UnstyledButtonProps } from '@mantine/core'
-
+import type { ReactNode } from 'react'
 import type {
   MRT_Cell,
   MRT_CellValue,

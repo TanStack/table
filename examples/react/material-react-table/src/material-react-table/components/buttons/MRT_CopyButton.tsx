@@ -1,12 +1,12 @@
-import { useState } from 'react'
 import Button from '@mui/material/Button'
 import Tooltip from '@mui/material/Tooltip'
-import { getCommonTooltipProps } from '../../utils/style.utils'
+import { useState } from 'react'
 import { useMRTContext } from '../../hooks/mrtTableHook'
+import { getCommonTooltipProps } from '../../utils/style.utils'
 import { parseFromValuesOrFunc } from '../../utils/utils'
-import type { MRT_Cell, MRT_RowData } from '../../types'
 import type { ButtonProps } from '@mui/material/Button'
 import type { MouseEvent } from 'react'
+import type { MRT_Cell, MRT_RowData } from '../../types'
 
 export interface MRT_CopyButtonProps<
   TData extends MRT_RowData,

@@ -1,3 +1,4 @@
+import { rankItem } from '@tanstack/match-sorter-utils'
 import {
   filterFn_arrIncludes,
   filterFn_equals,
@@ -8,14 +9,13 @@ import {
   filterFn_lessThan,
   filterFn_lessThanOrEqualTo,
 } from '@tanstack/svelte-table'
-import { rankItem } from '@tanstack/match-sorter-utils'
+import type { FilterFn } from '@tanstack/svelte-table'
+import type { features } from '@/hooks/features'
 import type {
   ExtendedColumnFilter,
   FilterOperator,
   JoinOperator,
 } from '@/types'
-import type { FilterFn } from '@tanstack/svelte-table'
-import type { features } from '@/hooks/features'
 
 // Date filter values cross the FilterList boundary as ISO strings (the
 // calendar's DateValue is converted before it lands in columnFilters).

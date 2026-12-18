@@ -1,17 +1,17 @@
-import { makeObjectMap, skipFirstRun, tableMemo } from '../../utils'
 import { table_getColumn } from '../../core/columns/coreColumnsFeature.utils'
 import {
   autoResetPageIndex,
   getCanGlobalFilter,
   getGlobalFilterFn,
 } from '../../core/featureStubs'
-import { filterRows } from './filterRowsUtils'
+import { makeObjectMap, skipFirstRun, tableMemo } from '../../utils'
 import { column_getFilterFn } from './columnFilteringFeature.utils'
-import type { RowData } from '../../types/type-utils'
-import type { TableFeatures } from '../../types/TableFeatures'
+import { filterRows } from './filterRowsUtils'
 import type { RowModel } from '../../core/row-models/coreRowModelsFeature.types'
-import type { Table, Table_Internal } from '../../types/Table'
 import type { Row } from '../../types/Row'
+import type { Table, Table_Internal } from '../../types/Table'
+import type { TableFeatures } from '../../types/TableFeatures'
+import type { RowData } from '../../types/type-utils'
 import type {
   ResolvedColumnFilter,
   Row_ColumnFiltering,

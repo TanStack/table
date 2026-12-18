@@ -1,15 +1,14 @@
-import clsx from 'clsx'
-
-import { memo, useEffect, useRef, useState } from 'react'
-
 import { Skeleton, TableTd, useDirection } from '@mantine/core'
-
+import clsx from 'clsx'
+import { memo, useEffect, useRef, useState } from 'react'
 import { parseCSSVarId } from '../../utils/style.utils'
 import { parseFromValuesOrFunc } from '../../utils/utils'
 import { MRT_CopyButton } from '../buttons/MRT_CopyButton'
 import { MRT_EditCellTextInput } from '../inputs/MRT_EditCellTextInput'
-import { MRT_TableBodyCellValue } from './MRT_TableBodyCellValue'
 import classes from './MRT_TableBodyCell.module.css'
+import { MRT_TableBodyCellValue } from './MRT_TableBodyCellValue'
+import type { TableTdProps } from '@mantine/core'
+import type { CSSProperties, DragEvent, MouseEvent, RefObject } from 'react'
 import type {
   MRT_Cell,
   MRT_CellValue,
@@ -17,8 +16,6 @@ import type {
   MRT_TableInstance,
   MRT_VirtualItem,
 } from '../../types'
-import type { CSSProperties, DragEvent, MouseEvent, RefObject } from 'react'
-import type { TableTdProps } from '@mantine/core'
 
 interface Props<
   TData extends MRT_RowData,

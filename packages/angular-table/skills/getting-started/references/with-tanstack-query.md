@@ -7,11 +7,11 @@ This reference inherits the version of its owning skill.
 ## Setup
 
 ```ts
+import { Component, signal } from '@angular/core'
 import {
   injectQuery,
   keepPreviousData,
 } from '@tanstack/angular-query-experimental'
-import { Component, signal } from '@angular/core'
 import {
   injectTable,
   rowPaginationFeature,

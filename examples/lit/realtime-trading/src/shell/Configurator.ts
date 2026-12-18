@@ -15,8 +15,8 @@ import { ControllerElement } from './controller-element'
 import './Diagnostics'
 import './MetricsStrip'
 import './SelectedInstrument'
-import type { MarketFeedController } from '../feed/market-feed-controller'
 import type { TradingBenchmarkController } from '../benchmark/trading-benchmark-controller'
+import type { MarketFeedController } from '../feed/market-feed-controller'
 
 const rate = new Intl.NumberFormat('en-US', {
   notation: 'compact',

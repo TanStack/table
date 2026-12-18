@@ -1,4 +1,3 @@
-import Alpine from 'alpinejs'
 import {
   FlexRender,
   cellSelectionFeature,
@@ -17,6 +16,7 @@ import {
   sortFn_basic,
   tableFeatures,
 } from '@tanstack/alpine-table'
+import Alpine from 'alpinejs'
 import { makeData, makeSummaryData } from './makeData'
 import './index.css'
 import type { Cell, Header } from '@tanstack/alpine-table'

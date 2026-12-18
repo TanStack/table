@@ -8,8 +8,8 @@ import {
   injectFlexRenderContext,
 } from '../../src'
 import { setFixtureSignalInput, setFixtureSignalInputs } from '../test-utils'
-import type { ComponentFixture } from '@angular/core/testing'
 import type { TemplateRef } from '@angular/core'
+import type { ComponentFixture } from '@angular/core/testing'
 
 describe('FlexRenderDirective', () => {
   test('should render primitives', () => {

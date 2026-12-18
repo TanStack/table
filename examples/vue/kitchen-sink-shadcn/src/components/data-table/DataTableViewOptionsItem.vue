@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import { Check, GripVertical } from '@lucide/vue'
 import { useSortable } from 'dnd-kit-vue'
-import type { Column, RowData } from '@tanstack/vue-table'
-import type { features } from '@/hooks/features'
-
 import { Button } from '@/components/ui/button'
 import { CommandItem } from '@/components/ui/command'
 import { cn } from '@/lib/utils'
+import type { Column, RowData } from '@tanstack/vue-table'
+import type { features } from '@/hooks/features'
 
 const props = defineProps<{
   column: Column<typeof features, RowData>

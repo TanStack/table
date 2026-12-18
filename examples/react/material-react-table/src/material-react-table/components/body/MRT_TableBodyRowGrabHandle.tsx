@@ -1,8 +1,8 @@
-import { parseFromValuesOrFunc } from '../../utils/utils'
 import { useMRTContext } from '../../hooks/mrtTableHook'
+import { parseFromValuesOrFunc } from '../../utils/utils'
 import { MRT_GrabHandleButton } from '../buttons/MRT_GrabHandleButton'
-import type { DragEvent, RefObject } from 'react'
 import type { IconButtonProps } from '@mui/material/IconButton'
+import type { DragEvent, RefObject } from 'react'
 import type { MRT_Row, MRT_RowData } from '../../types'
 
 export interface MRT_TableBodyRowGrabHandleProps<

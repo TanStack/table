@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
 import { batch, createAtom } from '@tanstack/store'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { constructTable, rowSortingFeature } from '../../../src'
 import {
   createRenderPhaseSource,

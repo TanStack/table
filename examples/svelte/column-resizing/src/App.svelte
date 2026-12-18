@@ -7,11 +7,11 @@
     FlexRender,
     tableFeatures,
   } from '@tanstack/svelte-table'
+  import { makeData, type Person } from './makeData'
   import type {
     ColumnResizeDirection,
     ColumnResizeMode,
   } from '@tanstack/svelte-table'
-  import { makeData, type Person } from './makeData'
   import './index.css'
 
   const features = tableFeatures({
@@ -68,35 +68,37 @@
   ])
 
   let data = $state(makeData(10))
-  const refreshData = () => { data = makeData(10) }
-  const stressTest = () => { data = makeData(100) }
+  const refreshData = () => {
+    data = makeData(10)
+  }
+  const stressTest = () => {
+    data = makeData(100)
+  }
 
   let columnResizeMode = $state<ColumnResizeMode>('onChange')
   let columnResizeDirection = $state<ColumnResizeDirection>('ltr')
 
-  const table = createTable(
-    {
-      features,
-      columns,
-      get data() {
-        return data
-      },
-      get columnResizeMode() {
-        return columnResizeMode
-      },
-      get columnResizeDirection() {
-        return columnResizeDirection
-      },
-      // initialState: { columnSizing: { firstName: 200 } }, // set column sizes on first render
-      // atoms: { columnResizing: columnResizingAtom }, // preferred: own transient resize state with an external atom
-      // state: { columnResizing }, // classic controlled state; pair with onColumnResizingChange
-      // onColumnResizingChange: setColumnResizing,
-      // enableColumnResizing: false, // disable resizing for every column; default true
-      debugTable: true,
-      debugHeaders: true,
-      debugColumns: true,
+  const table = createTable({
+    features,
+    columns,
+    get data() {
+      return data
     },
-  )
+    get columnResizeMode() {
+      return columnResizeMode
+    },
+    get columnResizeDirection() {
+      return columnResizeDirection
+    },
+    // initialState: { columnSizing: { firstName: 200 } }, // set column sizes on first render
+    // atoms: { columnResizing: columnResizingAtom }, // preferred: own transient resize state with an external atom
+    // state: { columnResizing }, // classic controlled state; pair with onColumnResizingChange
+    // onColumnResizingChange: setColumnResizing,
+    // enableColumnResizing: false, // disable resizing for every column; default true
+    debugTable: true,
+    debugHeaders: true,
+    debugColumns: true,
+  })
 
   function resizerTransform(
     header: ReturnType<typeof table.getHeaderGroups>[number]['headers'][number],
@@ -104,8 +106,7 @@
     if (columnResizeMode === 'onEnd' && header.column.getIsResizing()) {
       const delta = table.atoms.columnResizing.get().deltaOffset ?? 0
       const dir = table.options.columnResizeDirection === 'rtl' ? -1 : 1
-      return `translateX(${dir * delta
-      }px)`
+      return `translateX(${dir * delta}px)`
     }
     return ''
   }
@@ -119,7 +120,8 @@
   <select
     value={columnResizeMode}
     onchange={(e) => {
-      columnResizeMode = (e.target as HTMLSelectElement).value as ColumnResizeMode
+      columnResizeMode = (e.target as HTMLSelectElement)
+        .value as ColumnResizeMode
     }}
     class="demo-button outlined-control"
   >
@@ -141,8 +143,7 @@
     <div class="spacer-md"></div>
     <div class="section-title">{'<table/>'}</div>
     <div class="scroll-container">
-      <table style="width: {table.getCenterTotalSize()
-      }px">
+      <table style="width: {table.getCenterTotalSize()}px">
         <thead>
           {#each table.getHeaderGroups() as headerGroup (headerGroup.id)}
             <tr>
@@ -152,7 +153,7 @@
                   style="width: {header.getSize()}px"
                 >
                   {#if !header.isPlaceholder}
-                    <FlexRender header={header} />
+                    <FlexRender {header} />
                   {/if}
                   <div
                     ondblclick={() => header.column.resetSize()}
@@ -175,7 +176,7 @@
             <tr>
               {#each row.getAllCells() as cell (cell.id)}
                 <td style="width: {cell.column.getSize()}px">
-                  <FlexRender cell={cell} />
+                  <FlexRender {cell} />
                 </td>
               {/each}
             </tr>
@@ -184,8 +185,7 @@
       </table>
     </div>
     <div class="spacer-md"></div>
-    <div class="section-title">{'<div/> (relative)'
-    }</div>
+    <div class="section-title">{'<div/> (relative)'}</div>
     <div class="scroll-container">
       <div class="divTable" style="width: {table.getTotalSize()}px">
         <div class="thead">
@@ -194,7 +194,7 @@
               {#each headerGroup.headers as header (header.id)}
                 <div class="th" style="width: {header.getSize()}px">
                   {#if !header.isPlaceholder}
-                    <FlexRender header={header} />
+                    <FlexRender {header} />
                   {/if}
                   <div
                     ondblclick={() => header.column.resetSize()}
@@ -217,7 +217,7 @@
             <div class="tr">
               {#each row.getAllCells() as cell (cell.id)}
                 <div class="td" style="width: {cell.column.getSize()}px">
-                  <FlexRender cell={cell} />
+                  <FlexRender {cell} />
                 </div>
               {/each}
             </div>
@@ -238,7 +238,7 @@
                   style="position: absolute; left: {header.getStart()}px; width: {header.getSize()}px"
                 >
                   {#if !header.isPlaceholder}
-                    <FlexRender header={header} />
+                    <FlexRender {header} />
                   {/if}
                   <div
                     ondblclick={() => header.column.resetSize()}
@@ -264,7 +264,7 @@
                   class="td"
                   style="position: absolute; left: {cell.column.getStart()}px; width: {cell.column.getSize()}px"
                 >
-                  <FlexRender cell={cell} />
+                  <FlexRender {cell} />
                 </div>
               {/each}
             </div>
@@ -274,5 +274,9 @@
     </div>
   </div>
   <div class="spacer-md"></div>
-  <pre data-testid="table-state">{JSON.stringify(table.store.get(), null, 2)}</pre>
+  <pre data-testid="table-state">{JSON.stringify(
+      table.store.get(),
+      null,
+      2,
+    )}</pre>
 </div>

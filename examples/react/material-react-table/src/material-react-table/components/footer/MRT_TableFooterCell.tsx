@@ -1,11 +1,11 @@
 import TableCell from '@mui/material/TableCell'
 import { useTheme } from '@mui/material/styles'
+import { useMRTContext } from '../../hooks/mrtTableHook'
+import { cellKeyboardShortcuts } from '../../utils/cell.utils'
 import { getCommonMRTCellStyles } from '../../utils/style.utils'
 import { parseFromValuesOrFunc } from '../../utils/utils'
-import { cellKeyboardShortcuts } from '../../utils/cell.utils'
-import { useMRTContext } from '../../hooks/mrtTableHook'
-import type { MRT_Header, MRT_RowData } from '../../types'
 import type { TableCellProps } from '@mui/material/TableCell'
+import type { MRT_Header, MRT_RowData } from '../../types'
 
 export interface MRT_TableFooterCellProps<
   TData extends MRT_RowData,

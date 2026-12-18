@@ -1,11 +1,11 @@
-import * as React from 'react'
 import { TanStackDevtools } from '@tanstack/react-devtools'
-import ReactDOM from 'react-dom/client'
 import { createTableHook } from '@tanstack/react-table'
 import {
   tableDevtoolsPlugin,
   useTanStackTableDevtools,
 } from '@tanstack/react-table-devtools'
+import * as React from 'react'
+import ReactDOM from 'react-dom/client'
 import './index.css'
 
 // This example uses the new `createTableHook` method to create a re-usable table hook factory instead of independently using the standalone `useTable` hook and `createColumnHelper` method. You can choose to use either way.

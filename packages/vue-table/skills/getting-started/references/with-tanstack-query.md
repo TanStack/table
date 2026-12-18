@@ -5,13 +5,13 @@ Use this reference when Query owns server data for a Vue table. Read [table stat
 ## Setup
 
 ```ts
-import { computed, ref } from 'vue'
 import { keepPreviousData, useQuery } from '@tanstack/vue-query'
 import {
   rowPaginationFeature,
   tableFeatures,
   useTable,
 } from '@tanstack/vue-table'
+import { computed, ref } from 'vue'
 
 const features = tableFeatures({ rowPaginationFeature })
 const emptyRows: Array<{ name: string }> = []

@@ -1,5 +1,5 @@
-import React from 'react'
-import ReactDOM from 'react-dom/client'
+import { compareItems, rankItem } from '@tanstack/match-sorter-utils'
+import { useDebouncedCallback } from '@tanstack/react-pacer/debouncer'
 import './index.css'
 import {
   columnFilteringFeature,
@@ -19,19 +19,18 @@ import {
   tableFeatures,
   useTable,
 } from '@tanstack/react-table'
-import { useDebouncedCallback } from '@tanstack/react-pacer/debouncer'
-import { compareItems, rankItem } from '@tanstack/match-sorter-utils'
+import React from 'react'
+import ReactDOM from 'react-dom/client'
 import { makeData } from './makeData'
-import type { Person } from './makeData'
+// A TanStack fork of Kent C. Dodds' match-sorter library that provides ranking information
+import type { RankingInfo } from '@tanstack/match-sorter-utils'
 import type {
   Column,
   FilterFn,
   SortFn,
   TableFeatures,
 } from '@tanstack/react-table'
-
-// A TanStack fork of Kent C. Dodds' match-sorter library that provides ranking information
-import type { RankingInfo } from '@tanstack/match-sorter-utils'
+import type { Person } from './makeData'
 
 // The filter meta that the fuzzy filter attaches to rows, declared per-table
 // via the `filterMeta` slot below. No declaration merging needed!

@@ -1,29 +1,7 @@
 import type { ReadonlyStore } from '@tanstack/store'
-import type { Table_CellSelection } from '../features/cell-selection/cellSelectionFeature.types'
-import type { Table_CellSpanning } from '../features/cell-spanning/cellSpanningFeature.types'
-import type { Table_ColumnFaceting } from '../features/column-faceting/columnFacetingFeature.types'
-import type { Table_ColumnResizing } from '../features/column-resizing/columnResizingFeature.types'
-import type { Table_ColumnFiltering } from '../features/column-filtering/columnFilteringFeature.types'
-import type { Table_ColumnGrouping } from '../features/column-grouping/columnGroupingFeature.types'
-import type { Table_ColumnPinning } from '../features/column-pinning/columnPinningFeature.types'
-import type { Table_ColumnOrdering } from '../features/column-ordering/columnOrderingFeature.types'
-import type { Table_ColumnVisibility } from '../features/column-visibility/columnVisibilityFeature.types'
-import type { Table_ColumnSizing } from '../features/column-sizing/columnSizingFeature.types'
-import type { Table_RowPinning } from '../features/row-pinning/rowPinningFeature.types'
-import type { Table_RowAggregation } from '../features/row-aggregation/rowAggregationFeature.types'
-import type { Table_GlobalFiltering } from '../features/global-filtering/globalFilteringFeature.types'
-import type { Table_RowExpanding } from '../features/row-expanding/rowExpandingFeature.types'
-import type { Table_RowPagination } from '../features/row-pagination/rowPaginationFeature.types'
-import type { Table_RowSelection } from '../features/row-selection/rowSelectionFeature.types'
-import type { Table_RowSorting } from '../features/row-sorting/rowSortingFeature.types'
-import type { Table_RowModels } from '../core/row-models/coreRowModelsFeature.types'
-import type { CachedRowModel_All } from './RowModel'
-import type { RowModelFns_All } from './RowModelFns'
-import type { TableState, TableState_All } from './TableState'
-import type { RowData } from './type-utils'
-import type { ExtractFeatureMapTypes, TableFeatures } from './TableFeatures'
 import type { Table_Columns } from '../core/columns/coreColumnsFeature.types'
 import type { Table_Headers } from '../core/headers/coreHeadersFeature.types'
+import type { Table_RowModels } from '../core/row-models/coreRowModelsFeature.types'
 import type { Table_Rows } from '../core/rows/coreRowsFeature.types'
 import type {
   Atoms,
@@ -33,7 +11,29 @@ import type {
   ExternalAtoms_All,
   Table_Table,
 } from '../core/table/coreTablesFeature.types'
+import type { Table_CellSelection } from '../features/cell-selection/cellSelectionFeature.types'
+import type { Table_CellSpanning } from '../features/cell-spanning/cellSpanningFeature.types'
+import type { Table_ColumnFaceting } from '../features/column-faceting/columnFacetingFeature.types'
+import type { Table_ColumnFiltering } from '../features/column-filtering/columnFilteringFeature.types'
+import type { Table_ColumnGrouping } from '../features/column-grouping/columnGroupingFeature.types'
+import type { Table_ColumnOrdering } from '../features/column-ordering/columnOrderingFeature.types'
+import type { Table_ColumnPinning } from '../features/column-pinning/columnPinningFeature.types'
+import type { Table_ColumnResizing } from '../features/column-resizing/columnResizingFeature.types'
+import type { Table_ColumnSizing } from '../features/column-sizing/columnSizingFeature.types'
+import type { Table_ColumnVisibility } from '../features/column-visibility/columnVisibilityFeature.types'
+import type { Table_GlobalFiltering } from '../features/global-filtering/globalFilteringFeature.types'
+import type { Table_RowAggregation } from '../features/row-aggregation/rowAggregationFeature.types'
+import type { Table_RowExpanding } from '../features/row-expanding/rowExpandingFeature.types'
+import type { Table_RowPagination } from '../features/row-pagination/rowPaginationFeature.types'
+import type { Table_RowPinning } from '../features/row-pinning/rowPinningFeature.types'
+import type { Table_RowSelection } from '../features/row-selection/rowSelectionFeature.types'
+import type { Table_RowSorting } from '../features/row-sorting/rowSortingFeature.types'
+import type { CachedRowModel_All } from './RowModel'
+import type { RowModelFns_All } from './RowModelFns'
+import type { ExtractFeatureMapTypes, TableFeatures } from './TableFeatures'
 import type { DebugOptions, TableOptions_All } from './TableOptions'
+import type { TableState, TableState_All } from './TableState'
+import type { RowData } from './type-utils'
 
 /**
  * The core table object that only includes the core table functionality such as column, header, row, and table APIS.
@@ -88,7 +88,11 @@ export type Table<
  * construction code can assign them.
  */
 type Table_InternalBroadenedKeys =
-  '_rowModels' | '_rowModelFns' | 'options' | 'initialState' | 'store'
+  | '_rowModels'
+  | '_rowModelFns'
+  | 'options'
+  | 'initialState'
+  | 'store'
 
 /**
  * Internal broad table shape used by feature implementations.

@@ -1,5 +1,15 @@
 <script setup lang="ts">
-import { h, ref } from 'vue'
+import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronsLeft,
+  ChevronsRight,
+  Search,
+} from '@lucide/vue'
+import { debounce } from '@tanstack/pacer'
 import {
   FlexRender,
   columnFilteringFeature,
@@ -16,17 +26,7 @@ import {
   tableFeatures,
   useTable,
 } from '@tanstack/vue-table'
-import { debounce } from '@tanstack/pacer'
-import {
-  ArrowDown,
-  ArrowUp,
-  ArrowUpDown,
-  ChevronLeft,
-  ChevronRight,
-  ChevronsLeft,
-  ChevronsRight,
-  Search,
-} from '@lucide/vue'
+import { h, ref } from 'vue'
 import { Button } from './components/ui/button'
 import { Input } from './components/ui/input'
 import {

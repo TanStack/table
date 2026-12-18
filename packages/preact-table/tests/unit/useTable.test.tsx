@@ -1,12 +1,12 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/preact'
-import { useState } from 'preact/hooks'
-import { act } from 'preact/test-utils'
+import { createAtom } from '@tanstack/preact-store'
 import {
   createPaginatedRowModel,
   rowPaginationFeature,
   tableFeatures,
 } from '@tanstack/table-core'
-import { createAtom } from '@tanstack/preact-store'
+import { cleanup, fireEvent, render, screen } from '@testing-library/preact'
+import { useState } from 'preact/hooks'
+import { act } from 'preact/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { useTable } from '../../src/useTable'
 import type { ColumnDef, PaginationState } from '@tanstack/table-core'
@@ -131,7 +131,8 @@ describe('useTable controlled state', () => {
 
   it('notifies external store subscribers exactly once per controlled update, after commit', () => {
     let latestTable:
-      PreactTable<typeof features, TestRow, PaginationState> | undefined
+      | PreactTable<typeof features, TestRow, PaginationState>
+      | undefined
     let harnessRenderCount = 0
 
     function PublicationHarness() {

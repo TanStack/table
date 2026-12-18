@@ -1,16 +1,15 @@
+import { FlexRender, TableController } from '@tanstack/lit-table'
+import { VirtualizerController } from '@tanstack/lit-virtual'
 import { html } from 'lit'
 import { customElement, property } from 'lit/decorators.js'
-import { repeat } from 'lit/directives/repeat.js'
 import { createRef, ref } from 'lit/directives/ref.js'
-import { VirtualizerController } from '@tanstack/lit-virtual'
-import { FlexRender, TableController } from '@tanstack/lit-table'
+import { repeat } from 'lit/directives/repeat.js'
 import { startTableBenchmark } from '../benchmark/table-benchmark'
 import { ControllerElement } from '../shell/controller-element'
 import {
   createTradingColumns,
   readMeasuredRows,
 } from './table-config/trading-columns'
-import { tradingFeatures } from './trading-features'
 import {
   TradingGridPointerController,
   handleCellNavigation,
@@ -18,17 +17,18 @@ import {
   sortAriaValue,
   sortIndicator,
 } from './table-interactions'
+import { tradingFeatures } from './trading-features'
 import {
   TRADING_ROW_HEIGHT,
   TRADING_ROW_OVERSCAN,
   resolveVirtualScrollMode,
 } from './trading-row-virtualizer'
 import './table-config/quote-cells'
-import type { Ref } from 'lit/directives/ref.js'
 import type { LitTable } from '@tanstack/lit-table'
+import type { Ref } from 'lit/directives/ref.js'
+import type { TradingBenchmarkController } from '../benchmark/trading-benchmark-controller'
 import type { MarketQuote } from '../feed/market-data'
 import type { MarketFeedController } from '../feed/market-feed-controller'
-import type { TradingBenchmarkController } from '../benchmark/trading-benchmark-controller'
 
 interface SelectedTableState {
   sorting: unknown

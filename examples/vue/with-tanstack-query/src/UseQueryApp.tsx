@@ -1,7 +1,7 @@
-import { computed, defineComponent, ref } from 'vue'
 import { keepPreviousData, useQuery } from '@tanstack/vue-query'
 import { useTable } from '@tanstack/vue-table'
 import { useTanStackTableDevtools } from '@tanstack/vue-table-devtools'
+import { computed, defineComponent, ref } from 'vue'
 import { fetchData } from './fetchData'
 import { PageSizeSelect, PersonTable, columns, features } from './table'
 import type {

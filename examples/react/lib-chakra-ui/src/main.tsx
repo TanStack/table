@@ -1,5 +1,3 @@
-import * as React from 'react'
-import ReactDOM from 'react-dom/client'
 import {
   Box,
   Button,
@@ -34,6 +32,8 @@ import {
   tableFeatures,
   useTable,
 } from '@tanstack/react-table'
+import * as React from 'react'
+import ReactDOM from 'react-dom/client'
 import { makeData } from './makeData'
 import type { Person } from './makeData'
 import './index.css'

@@ -24,13 +24,13 @@ Load `intent load @tanstack/table-core#core` first for the headless model, stabl
 ## Setup
 
 ```ts
-import Alpine from 'alpinejs'
 import {
   FlexRender,
   createTable,
   tableFeatures,
   type ColumnDef,
 } from '@tanstack/alpine-table'
+import Alpine from 'alpinejs'
 
 type Person = { id: string; name: string }
 const features = tableFeatures({})

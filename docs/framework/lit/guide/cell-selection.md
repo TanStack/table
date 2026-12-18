@@ -13,12 +13,12 @@ Want to skip to the implementation? Check out these Lit examples:
 Here's how you set up your table to use cell selection features. Adding the cell selection feature enables the related APIs.
 
 ```ts
-import { LitElement, html } from 'lit'
 import {
   TableController,
   tableFeatures,
   cellSelectionFeature,
 } from '@tanstack/lit-table'
+import { LitElement, html } from 'lit'
 
 const features = tableFeatures({ cellSelectionFeature })
 
