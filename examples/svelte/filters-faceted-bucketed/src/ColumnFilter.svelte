@@ -1,10 +1,13 @@
 <script lang="ts">
   import type { Column, Table } from '@tanstack/svelte-table'
+  import type { FacetKey } from './buckets'
   import type { features } from './features'
   import type { Account } from './makeData'
-  import type { FacetKey } from './buckets'
 
-  let { column, table: _table }: {
+  let {
+    column,
+    table: _table,
+  }: {
     column: Column<typeof features, Account, unknown>
     table: Table<typeof features, Account>
   } = $props()
@@ -33,7 +36,9 @@
           onchange={() => toggleFacet(option.value)}
         />
         <span>{option.label}</span>
-        <span class="count">{(counts.get(option.value) ?? 0).toLocaleString()}</span>
+        <span class="count">
+          {(counts.get(option.value) ?? 0).toLocaleString()}
+        </span>
       </label>
     {/each}
   </fieldset>

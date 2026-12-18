@@ -25,14 +25,14 @@ jobs:
       pull-requests: write
     steps:
       - name: Checkout
-        uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
       - name: Start Nx Agents
         run: npx nx-cloud start-ci-run --distribute-on=".nx/workflows/dynamic-changesets.yaml"
       - name: Setup Tools
-        uses: tanstack/config/.github/setup@466151b2d479656b38942cd84a0a3dce29d48de3 # main
+        uses: tanstack/config/.github/setup@e3cc8e6ec57318842dd54ffba909c99357530f67 # v1.0.0
       - name: Run Tests
         run: pnpm run test:ci --parallel=4
       - name: Stop Nx Agents
@@ -40,7 +40,7 @@ jobs:
         run: npx nx-cloud stop-all-agents
       - name: Run Changesets (version or publish)
         id: changesets
-        uses: changesets/action@8488615a623b1b9c987934bb89eae8af6a946ac1 # v2.1.1
+        uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
           version-script: pnpm run changeset:version
           publish-script: pnpm run changeset:publish
@@ -49,7 +49,7 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Comment on PRs about release
         if: steps.changesets.outputs.published == 'true'
-        uses: TanStack/config/.github/comment-on-release@466151b2d479656b38942cd84a0a3dce29d48de3 # main
+        uses: TanStack/config/.github/comment-on-release@e3cc8e6ec57318842dd54ffba909c99357530f67 # v1.0.0
         with:
           published-packages: ${{ steps.changesets.outputs.published-packages }}
 
@@ -61,12 +61,12 @@ jobs:
     timeout-minutes: 120
     steps:
       - name: Checkout
-        uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
       - name: Setup Tools
-        uses: tanstack/config/.github/setup@466151b2d479656b38942cd84a0a3dce29d48de3 # main
+        uses: tanstack/config/.github/setup@e3cc8e6ec57318842dd54ffba909c99357530f67 # v1.0.0
       - name: Build Packages
         run: pnpm run build:all
       - name: Install Playwright Browsers
@@ -75,7 +75,7 @@ jobs:
         run: pnpm run test:e2e
       - name: Upload E2E failure artifacts
         if: ${{ failure() }}
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: e2e-failures
           path: test-results/

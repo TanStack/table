@@ -6,12 +6,12 @@ import {
   Popover,
   ProgressBar,
 } from 'react-aria-components'
-import type { Person } from '@/lib/make-data'
-import { useCellContext, useTableContext } from '@/hooks/table'
 import {
   SelectionCheckbox,
   toSentenceCase,
 } from '@/components/data-table/shared'
+import { useCellContext, useTableContext } from '@/hooks/table'
+import type { Person } from '@/lib/make-data'
 
 function EllipsisText({ children }: { children: React.ReactNode }) {
   return <span className="block min-w-0 truncate">{children}</span>

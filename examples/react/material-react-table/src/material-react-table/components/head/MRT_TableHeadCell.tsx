@@ -1,25 +1,25 @@
-import { useCallback, useMemo } from 'react'
 import Box from '@mui/material/Box'
 import TableCell from '@mui/material/TableCell'
 import { useTheme } from '@mui/material/styles'
+import { useCallback, useMemo } from 'react'
+import { useMRTContext } from '../../hooks/mrtTableHook'
+import { cellKeyboardShortcuts } from '../../utils/cell.utils'
 import { getCommonMRTCellStyles } from '../../utils/style.utils'
 import { parseFromValuesOrFunc } from '../../utils/utils'
-import { cellKeyboardShortcuts } from '../../utils/cell.utils'
-import { useMRTContext } from '../../hooks/mrtTableHook'
 import { MRT_TableHeadCellColumnActionsButton } from './MRT_TableHeadCellColumnActionsButton'
 import { MRT_TableHeadCellFilterContainer } from './MRT_TableHeadCellFilterContainer'
 import { MRT_TableHeadCellFilterLabel } from './MRT_TableHeadCellFilterLabel'
 import { MRT_TableHeadCellGrabHandle } from './MRT_TableHeadCellGrabHandle'
 import { MRT_TableHeadCellResizeHandle } from './MRT_TableHeadCellResizeHandle'
 import { MRT_TableHeadCellSortLabel } from './MRT_TableHeadCellSortLabel'
+import type { TableCellProps } from '@mui/material/TableCell'
+import type { Theme } from '@mui/material/styles'
+import type { DragEvent } from 'react'
 import type {
   MRT_ColumnVirtualizer,
   MRT_Header,
   MRT_RowData,
 } from '../../types'
-import type { Theme } from '@mui/material/styles'
-import type { DragEvent } from 'react'
-import type { TableCellProps } from '@mui/material/TableCell'
 
 export interface MRT_TableHeadCellProps<
   TData extends MRT_RowData,

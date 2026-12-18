@@ -1,5 +1,3 @@
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
-import { render } from 'preact'
 import {
   columnFilteringFeature,
   createColumnHelper,
@@ -19,10 +17,12 @@ import {
   tableFeatures,
   useTable,
 } from '@tanstack/preact-table'
+import { render } from 'preact'
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { makeData } from './makeData'
+import type { Column, Table } from '@tanstack/preact-table'
 import type { InputHTMLAttributes } from 'preact'
 import type { Person } from './makeData'
-import type { Column, Table } from '@tanstack/preact-table'
 import './index.css'
 
 const features = tableFeatures({

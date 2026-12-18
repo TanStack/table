@@ -1,5 +1,3 @@
-import { render } from 'preact'
-import { useMemo, useState } from 'preact/hooks'
 import {
   createColumnHelper,
   createSortedRowModel,
@@ -10,6 +8,8 @@ import {
   tableFeatures,
   useTable,
 } from '@tanstack/preact-table'
+import { render } from 'preact'
+import { useMemo, useState } from 'preact/hooks'
 import { makeData } from './makeData'
 import type { SortFn, SortingState } from '@tanstack/preact-table'
 import type { Person } from './makeData'

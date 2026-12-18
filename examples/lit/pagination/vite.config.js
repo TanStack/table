@@ -1,5 +1,5 @@
-import { defineConfig } from 'vite'
 import rollupReplace from '@rollup/plugin-replace'
+import { defineConfig } from 'vite'
 
 export default defineConfig({
   server: {

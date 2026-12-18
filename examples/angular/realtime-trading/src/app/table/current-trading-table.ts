@@ -11,17 +11,17 @@ import {
 import { FlexRender, injectTable } from '@tanstack/angular-table'
 import { TradingBenchmarkController } from '../benchmark/trading-benchmark.controller'
 import { createTradingColumns } from './table-config/trading-columns'
-import { tradingFeatures } from './trading-features'
 import { TradingTableInteractionController } from './table-interactions'
+import { tradingFeatures } from './trading-features'
+import {
+  TRADING_ROW_HEIGHT,
+  injectTradingRowVirtualizer,
+} from './trading-row-virtualizer'
 import { injectTradingTableInitialFit } from './trading-table-initial-fit'
 import { TradingGridCellDirective } from './view/trading-grid-cell.directive'
 import { TradingGridSelectionDirective } from './view/trading-grid-selection.directive'
 import { TradingHeaderCell } from './view/trading-header-cell'
 import { TradingTableBenchmarkDirective } from './view/trading-table-benchmark.directive'
-import {
-  TRADING_ROW_HEIGHT,
-  injectTradingRowVirtualizer,
-} from './trading-row-virtualizer'
 import type { ElementRef } from '@angular/core'
 import type { MarketQuote } from '../feed/market-data'
 import type { RendererMode } from './table-config/trading-column-types'

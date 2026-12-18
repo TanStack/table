@@ -207,8 +207,8 @@ This is especially useful for server-side data fetching. Pagination, sorting, or
 
 ```ts
 import { Component } from '@angular/core'
-import { createAtom, injectAtom } from '@tanstack/angular-store'
 import { injectQuery } from '@tanstack/angular-query-experimental'
+import { createAtom, injectAtom } from '@tanstack/angular-store'
 import {
   injectTable,
   rowPaginationFeature,

@@ -11,43 +11,41 @@
       <table>
         <thead>
           @for (headerGroup of basicTable.getHeaderGroups(); track headerGroup.id) {
-            <tr>
-              @for (header of headerGroup.headers; track header.id) {
-                <th [attr.colSpan]="header.colSpan">
-                  <ng-container *flexRenderHeader="header; let headerCell">{{
-                    headerCell
-                  }}</ng-container>
-                </th>
-              }
-            </tr>
+          <tr>
+            @for (header of headerGroup.headers; track header.id) {
+            <th [attr.colSpan]="header.colSpan">
+              <ng-container *flexRenderHeader="header; let headerCell"
+                >{{ headerCell }}</ng-container
+              >
+            </th>
+            }
+          </tr>
           }
         </thead>
         <tbody>
           @for (row of basicTable.getRowModel().rows; track row.id) {
-            <tr>
-              @for (cell of row.getAllCells(); track cell.id) {
-                <td>
-                  <ng-container *flexRenderCell="cell; let renderCell">{{
-                    renderCell
-                  }}</ng-container>
-                </td>
-              }
-            </tr>
+          <tr>
+            @for (cell of row.getAllCells(); track cell.id) {
+            <td>
+              <ng-container *flexRenderCell="cell; let renderCell">{{ renderCell }}</ng-container>
+            </td>
+            }
+          </tr>
           }
         </tbody>
         <tfoot>
           @for (footerGroup of basicFooterGroups(); track footerGroup.id) {
-            <tr>
-              @for (footer of footerGroup.headers; track footer.id) {
-                <th [attr.colSpan]="footer.colSpan">
-                  @if (!footer.isPlaceholder) {
-                    <ng-container *flexRenderFooter="footer; let footerCell">{{
-                      footerCell
-                    }}</ng-container>
-                  }
-                </th>
+          <tr>
+            @for (footer of footerGroup.headers; track footer.id) {
+            <th [attr.colSpan]="footer.colSpan">
+              @if (!footer.isPlaceholder) {
+              <ng-container *flexRenderFooter="footer; let footerCell"
+                >{{ footerCell }}</ng-container
+              >
               }
-            </tr>
+            </th>
+            }
+          </tr>
           }
         </tfoot>
       </table>
@@ -58,28 +56,26 @@
       <table>
         <thead>
           @for (headerGroup of nestedTable.getHeaderGroups(); track headerGroup.id) {
-            <tr>
-              @for (header of headerGroup.headers; track header.id) {
-                <th [attr.colSpan]="header.colSpan">
-                  <ng-container *flexRenderHeader="header; let headerCell">{{
-                    headerCell
-                  }}</ng-container>
-                </th>
-              }
-            </tr>
+          <tr>
+            @for (header of headerGroup.headers; track header.id) {
+            <th [attr.colSpan]="header.colSpan">
+              <ng-container *flexRenderHeader="header; let headerCell"
+                >{{ headerCell }}</ng-container
+              >
+            </th>
+            }
+          </tr>
           }
         </thead>
         <tbody>
           @for (row of nestedTable.getRowModel().rows; track row.id) {
-            <tr>
-              @for (cell of row.getAllCells(); track cell.id) {
-                <td>
-                  <ng-container *flexRenderCell="cell; let renderCell">{{
-                    renderCell
-                  }}</ng-container>
-                </td>
-              }
-            </tr>
+          <tr>
+            @for (cell of row.getAllCells(); track cell.id) {
+            <td>
+              <ng-container *flexRenderCell="cell; let renderCell">{{ renderCell }}</ng-container>
+            </td>
+            }
+          </tr>
           }
         </tbody>
       </table>
@@ -90,45 +86,43 @@
       <table>
         <thead>
           @for (headerGroup of table.getHeaderGroups(); track headerGroup.id) {
-            <tr>
-              @for (header of headerGroup.headers; track header.id) {
-                <th [attr.colSpan]="header.colSpan">
-                  @if (!header.isPlaceholder) {
-                    <ng-container *flexRenderHeader="header; let headerCell">{{
-                      headerCell
-                    }}</ng-container>
-                  }
-                </th>
+          <tr>
+            @for (header of headerGroup.headers; track header.id) {
+            <th [attr.colSpan]="header.colSpan">
+              @if (!header.isPlaceholder) {
+              <ng-container *flexRenderHeader="header; let headerCell"
+                >{{ headerCell }}</ng-container
+              >
               }
-            </tr>
+            </th>
+            }
+          </tr>
           }
         </thead>
         <tbody>
           @for (row of table.getRowModel().rows; track row.id) {
-            <tr>
-              @for (cell of row.getAllCells(); track cell.id) {
-                <td>
-                  <ng-container *flexRenderCell="cell; let renderCell">{{
-                    renderCell
-                  }}</ng-container>
-                </td>
-              }
-            </tr>
+          <tr>
+            @for (cell of row.getAllCells(); track cell.id) {
+            <td>
+              <ng-container *flexRenderCell="cell; let renderCell">{{ renderCell }}</ng-container>
+            </td>
+            }
+          </tr>
           }
         </tbody>
         <tfoot>
           @for (footerGroup of table.getFooterGroups(); track footerGroup.id) {
-            <tr>
-              @for (footer of footerGroup.headers; track footer.id) {
-                <th [attr.colSpan]="footer.colSpan">
-                  @if (!footer.isPlaceholder) {
-                    <ng-container *flexRenderFooter="footer; let footerCell">{{
-                      footerCell
-                    }}</ng-container>
-                  }
-                </th>
+          <tr>
+            @for (footer of footerGroup.headers; track footer.id) {
+            <th [attr.colSpan]="footer.colSpan">
+              @if (!footer.isPlaceholder) {
+              <ng-container *flexRenderFooter="footer; let footerCell"
+                >{{ footerCell }}</ng-container
+              >
               }
-            </tr>
+            </th>
+            }
+          </tr>
           }
         </tfoot>
       </table>
@@ -139,30 +133,26 @@
       <table>
         <thead>
           @for (headerGroup of unevenTable.getHeaderGroups(); track headerGroup.id) {
-            <tr>
-              @for (header of headerGroup.headers; track header.id) {
-                @if (header.rowSpan !== 0) {
-                  <th [attr.colSpan]="header.colSpan" [attr.rowSpan]="header.rowSpan">
-                    <ng-container *flexRenderHeader="header; let headerCell">{{
-                      headerCell
-                    }}</ng-container>
-                  </th>
-                }
-              }
-            </tr>
+          <tr>
+            @for (header of headerGroup.headers; track header.id) { @if (header.rowSpan !== 0) {
+            <th [attr.colSpan]="header.colSpan" [attr.rowSpan]="header.rowSpan">
+              <ng-container *flexRenderHeader="header; let headerCell"
+                >{{ headerCell }}</ng-container
+              >
+            </th>
+            } }
+          </tr>
           }
         </thead>
         <tbody>
           @for (row of unevenTable.getRowModel().rows; track row.id) {
-            <tr>
-              @for (cell of row.getAllCells(); track cell.id) {
-                <td>
-                  <ng-container *flexRenderCell="cell; let renderCell">{{
-                    renderCell
-                  }}</ng-container>
-                </td>
-              }
-            </tr>
+          <tr>
+            @for (cell of row.getAllCells(); track cell.id) {
+            <td>
+              <ng-container *flexRenderCell="cell; let renderCell">{{ renderCell }}</ng-container>
+            </td>
+            }
+          </tr>
           }
         </tbody>
       </table>

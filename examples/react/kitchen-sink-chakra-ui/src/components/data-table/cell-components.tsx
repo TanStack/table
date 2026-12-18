@@ -12,8 +12,6 @@ import {
   IconDotsVertical,
   IconUsersGroup,
 } from '@tabler/icons-react'
-import type { Person } from '@/lib/make-data'
-import { useCellContext, useTableContext } from '@/hooks/table'
 import {
   CheckboxField,
   DropdownMenu,
@@ -22,6 +20,8 @@ import {
   formatDate,
   toSentenceCase,
 } from '@/components/data-table/shared'
+import { useCellContext, useTableContext } from '@/hooks/table'
+import type { Person } from '@/lib/make-data'
 
 // ---------------------------------------------------------------------------
 // Department helpers

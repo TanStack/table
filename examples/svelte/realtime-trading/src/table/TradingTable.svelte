@@ -1,17 +1,35 @@
 <script lang="ts">
-  import { get } from 'svelte/store'
-  import { onMount, tick, untrack } from 'svelte'
   import { useSelector } from '@tanstack/svelte-store'
   import { FlexRender, createTable } from '@tanstack/svelte-table'
   import { createVirtualizer } from '@tanstack/svelte-virtual'
+  import { onMount, tick, untrack } from 'svelte'
+  import { get } from 'svelte/store'
   import { startTableBenchmark } from '../benchmark/table-benchmark'
-  import { useMarketFeedController, useTradingShellController } from '../shell/trading-shell-context'
-  import { TRADING_COLUMN_COUNT, readMeasuredRows, rowModelDiagnostics, tradingColumns } from './table-config/trading-columns'
+  import {
+    useMarketFeedController,
+    useTradingShellController,
+  } from '../shell/trading-shell-context'
+  import {
+    TRADING_COLUMN_COUNT,
+    readMeasuredRows,
+    rowModelDiagnostics,
+    tradingColumns,
+  } from './table-config/trading-columns'
+  import {
+    TradingGridPointerController,
+    handleCellNavigation,
+    reorderColumnIds,
+    sortAriaValue,
+    sortIndicator,
+  } from './table-interactions'
   import { tradingFeatures } from './trading-features'
-  import { TradingGridPointerController, handleCellNavigation, reorderColumnIds, sortAriaValue, sortIndicator } from './table-interactions'
-  import { TRADING_ROW_HEIGHT, TRADING_ROW_OVERSCAN, resolveVirtualScrollMode } from './trading-row-virtualizer'
-  import type { MarketQuote } from '../feed/market-data'
+  import {
+    TRADING_ROW_HEIGHT,
+    TRADING_ROW_OVERSCAN,
+    resolveVirtualScrollMode,
+  } from './trading-row-virtualizer'
   import type { VirtualItem } from '@tanstack/svelte-virtual'
+  import type { MarketQuote } from '../feed/market-data'
 
   export { TRADING_COLUMN_COUNT, rowModelDiagnostics }
 
@@ -25,7 +43,9 @@
     key: 'svelte-realtime-trading',
     features: tradingFeatures,
     columns: tradingColumns,
-    get data() { return quotes.current },
+    get data() {
+      return quotes.current
+    },
     getRowId: (row: MarketQuote) => row.id,
     columnResizeMode: 'onChange',
     defaultColumn: { minSize: 56, maxSize: 800 },
@@ -38,13 +58,21 @@
     rowSelection: state.rowSelection,
     cellSelection: state.cellSelection,
   }))
-  const virtualScrollMode = $derived(resolveVirtualScrollMode(benchmarkState.current.requestedVirtualScrollMode, instrumentCount.current))
+  const virtualScrollMode = $derived(
+    resolveVirtualScrollMode(
+      benchmarkState.current.requestedVirtualScrollMode,
+      instrumentCount.current,
+    ),
+  )
   const rows = $derived.by(() => {
     void quotes.current
     void tableState.current
     return readMeasuredRows(() => table.getRowModel().rows)
   })
-  const refs = $state<{ scroll: HTMLDivElement | null; table: HTMLTableElement | null }>({ scroll: null, table: null })
+  const refs = $state<{
+    scroll: HTMLDivElement | null
+    table: HTMLTableElement | null
+  }>({ scroll: null, table: null })
   const rowVirtualizer = createVirtualizer({
     count: 0,
     estimateSize: () => TRADING_ROW_HEIGHT,
@@ -56,13 +84,18 @@
   const virtualRows = $derived($rowVirtualizer.getVirtualItems())
   const visibleRange = $derived.by(() => {
     const range = $rowVirtualizer.range
-    if (virtualScrollMode !== 'tanstack' || rows.length === 0 || range === null) return null
+    if (virtualScrollMode !== 'tanstack' || rows.length === 0 || range === null)
+      return null
     const lastIndex = rows.length - 1
     const start = Math.min(range.startIndex, lastIndex)
     return { start, end: Math.min(Math.max(start, range.endIndex), lastIndex) }
   })
   const pointerInteractions = new TradingGridPointerController()
-  const drag = { columnId: null as string | null, sourceElement: null as HTMLTableCellElement | null, targetElement: null as HTMLTableCellElement | null }
+  const drag = {
+    columnId: null as string | null,
+    sourceElement: null as HTMLTableCellElement | null,
+    targetElement: null as HTMLTableCellElement | null,
+  }
   const layout = { manuallyResized: false }
   let lastVirtualizerCount = -1
   let lastVirtualizerEnabled = false
@@ -88,13 +121,23 @@
       virtualizer._willUpdate()
     })
   })
-  $effect(() => { controller.actions.setRenderedRowCount(virtualScrollMode === 'tanstack' ? virtualRows.length : rows.length) })
+  $effect(() => {
+    controller.actions.setRenderedRowCount(
+      virtualScrollMode === 'tanstack' ? virtualRows.length : rows.length,
+    )
+  })
 
   const writeColumnSizes = (): void => {
     if (!refs.table) return
     for (const header of table.getFlatHeaders()) {
-      refs.table.style.setProperty(`--header-${header.id}-size`, String(header.getSize()))
-      refs.table.style.setProperty(`--col-${header.column.id}-size`, String(header.column.getSize()))
+      refs.table.style.setProperty(
+        `--header-${header.id}-size`,
+        String(header.getSize()),
+      )
+      refs.table.style.setProperty(
+        `--col-${header.column.id}-size`,
+        String(header.column.getSize()),
+      )
     }
     refs.table.style.width = `${table.getTotalSize()}px`
   }
@@ -103,73 +146,251 @@
     const width = table.getTotalSize()
     if (refs.scroll.clientWidth <= width + 1 || width <= 0) return
     const ratio = refs.scroll.clientWidth / width
-    table.setColumnSizing(Object.fromEntries(table.getVisibleLeafColumns().map((column) => [column.id, column.getSize() * ratio])))
+    table.setColumnSizing(
+      Object.fromEntries(
+        table
+          .getVisibleLeafColumns()
+          .map((column) => [column.id, column.getSize() * ratio]),
+      ),
+    )
   }
   const clearColumnDrag = (): void => {
     drag.sourceElement?.classList.remove('is-column-dragging')
     drag.targetElement?.classList.remove('is-column-drop-target')
-    drag.columnId = null; drag.sourceElement = null; drag.targetElement = null
+    drag.columnId = null
+    drag.sourceElement = null
+    drag.targetElement = null
   }
-  const showColumnDropTarget = (columnId: string, element: HTMLTableCellElement | null): void => {
+  const showColumnDropTarget = (
+    columnId: string,
+    element: HTMLTableCellElement | null,
+  ): void => {
     drag.targetElement?.classList.remove('is-column-drop-target')
     drag.targetElement = null
     if (drag.columnId === columnId || !element) return
     element.classList.add('is-column-drop-target')
     drag.targetElement = element
   }
-  const isTextColumn = (columnId: string): boolean => columnId === 'market' || columnId === 'name' || columnId === 'symbol'
+  const isTextColumn = (columnId: string): boolean =>
+    columnId === 'market' || columnId === 'name' || columnId === 'symbol'
 
   onMount(() => {
     const resizeObserver = new ResizeObserver(fitAvailableWidth)
     const sizing = table.atoms.columnSizing.subscribe(writeColumnSizes)
     const order = table.atoms.columnOrder.subscribe(writeColumnSizes)
-    const resizing = table.atoms.columnResizing.subscribe((state) => { if (state.isResizingColumn !== false) layout.manuallyResized = true })
-    tick().then(() => { writeColumnSizes(); fitAvailableWidth(); if (refs.scroll) resizeObserver.observe(refs.scroll) })
+    const resizing = table.atoms.columnResizing.subscribe((state) => {
+      if (state.isResizingColumn !== false) layout.manuallyResized = true
+    })
+    tick().then(() => {
+      writeColumnSizes()
+      fitAvailableWidth()
+      if (refs.scroll) resizeObserver.observe(refs.scroll)
+    })
     const stopQuotes = feed.quotes.subscribe(() => {
       void tick().then(() => feed.completeRender())
     })
     const stopBenchmark = startTableBenchmark(controller)
     feed.completeRender()
-    return () => { sizing.unsubscribe(); order.unsubscribe(); resizing.unsubscribe(); stopQuotes.unsubscribe(); resizeObserver.disconnect(); stopBenchmark() }
+    return () => {
+      sizing.unsubscribe()
+      order.unsubscribe()
+      resizing.unsubscribe()
+      stopQuotes.unsubscribe()
+      resizeObserver.disconnect()
+      stopBenchmark()
+    }
   })
 </script>
 
 {#snippet renderRow(row: (typeof rows)[number], virtualRow?: VirtualItem)}
-  <tr class:virtual-table-row={Boolean(virtualRow)} style:transform={virtualRow ? `translateY(${virtualRow.start}px)` : undefined} data-virtual-index={virtualRow?.index} data-symbol={row.original.symbol} data-row-id={row.original.id} data-symbol-selected={selectedSymbol.current === row.original.symbol ? 'true' : undefined} title={row.original.company} aria-selected={row.getIsSelected()}>
-    {#each row.getVisibleCells() as cell (cell.id)}{@const edges = cell.getSelectionEdges()}<td style:width={`calc(var(--col-${cell.column.id}-size) * 1px)`} data-column-id={cell.column.id} data-cell-focused={cell.getIsFocused() || undefined} data-selection-top={edges.top || undefined} data-selection-right={edges.right || undefined} data-selection-bottom={edges.bottom || undefined} data-selection-left={edges.left || undefined} aria-selected={cell.getIsSelected()} tabindex={cell.getTabIndex()}><FlexRender {cell} /></td>{/each}
+  <tr
+    class:virtual-table-row={Boolean(virtualRow)}
+    style:transform={virtualRow
+      ? `translateY(${virtualRow.start}px)`
+      : undefined}
+    data-virtual-index={virtualRow?.index}
+    data-symbol={row.original.symbol}
+    data-row-id={row.original.id}
+    data-symbol-selected={selectedSymbol.current === row.original.symbol
+      ? 'true'
+      : undefined}
+    title={row.original.company}
+    aria-selected={row.getIsSelected()}
+  >
+    {#each row.getVisibleCells() as cell (cell.id)}{@const edges =
+        cell.getSelectionEdges()}<td
+        style:width={`calc(var(--col-${cell.column.id}-size) * 1px)`}
+        data-column-id={cell.column.id}
+        data-cell-focused={cell.getIsFocused() || undefined}
+        data-selection-top={edges.top || undefined}
+        data-selection-right={edges.right || undefined}
+        data-selection-bottom={edges.bottom || undefined}
+        data-selection-left={edges.left || undefined}
+        aria-selected={cell.getIsSelected()}
+        tabindex={cell.getTabIndex()}
+      >
+        <FlexRender {cell} />
+      </td>{/each}
   </tr>
 {/snippet}
 
-<div bind:this={refs.scroll} class:is-virtualized={virtualScrollMode === 'tanstack'} class="table-scroll" data-trading-table>
-  <table bind:this={refs.table} class:virtual-table={virtualScrollMode === 'tanstack'} class="trading-data-grid" data-testid="trading-table" role="grid" aria-multiselectable="true" tabindex="0" onkeydown={(event) => handleCellNavigation(table, event)}>
+<div
+  bind:this={refs.scroll}
+  class:is-virtualized={virtualScrollMode === 'tanstack'}
+  class="table-scroll"
+  data-trading-table
+>
+  <table
+    bind:this={refs.table}
+    class:virtual-table={virtualScrollMode === 'tanstack'}
+    class="trading-data-grid"
+    data-testid="trading-table"
+    role="grid"
+    aria-multiselectable="true"
+    tabindex="0"
+    onkeydown={(event) => handleCellNavigation(table, event)}
+  >
     <thead>
       {#each table.getHeaderGroups() as headerGroup (headerGroup.id)}<tr>
-        {#each headerGroup.headers as header (header.id)}
-          {@const isLeaf = header.subHeaders.length === 0}{@const sorted = header.column.getIsSorted()}
-          <th colspan={header.colSpan} style:width={`calc(var(--header-${header.id}-size) * 1px)`} aria-sort={isLeaf ? sortAriaValue(sorted) : undefined} class:column-group-header={!isLeaf} class:numeric-header={isLeaf && !isTextColumn(header.column.id)}>
-            {#if !header.isPlaceholder}
-              {#if isLeaf}
-                <div role="group" class="leaf-header-content" ondragover={(event) => { event.preventDefault(); showColumnDropTarget(header.column.id, (event.currentTarget as HTMLElement).closest('th')) }} ondrop={(event) => { event.preventDefault(); const sourceId = event.dataTransfer?.getData('text/plain') || drag.columnId; if (sourceId) table.setColumnOrder(reorderColumnIds(table.getVisibleLeafColumns().map((column) => column.id), sourceId, header.column.id)); clearColumnDrag() }}>
-                  <button type="button" class="column-drag-handle" draggable="true" aria-label={`Move ${header.column.id} column`} ondragstart={(event) => { drag.columnId = header.column.id; drag.sourceElement = (event.currentTarget as HTMLElement).closest('th'); drag.sourceElement?.classList.add('is-column-dragging'); if (event.dataTransfer) { event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', header.column.id) } }} ondragend={clearColumnDrag}>⋮⋮</button>
-                  <button type="button" class:is-sortable={header.column.getCanSort()} class="sort-header-button" disabled={!header.column.getCanSort()} onclick={header.column.getToggleSortingHandler()}><span class="header-label"><FlexRender {header} /></span>{#if header.column.getCanSort()}<span class:is-active={Boolean(sorted)} class="sort-indicator" aria-hidden="true">{sortIndicator(sorted)}</span>{/if}</button>
-                </div>
-                {#if header.column.getCanResize()}<!-- svelte-ignore a11y_no_noninteractive_element_interactions --><div class:is-resizing={header.column.getIsResizing()} class="column-resize-handle" role="separator" aria-orientation="vertical" tabindex="-1" ondblclick={() => header.column.resetSize()} onmousedown={header.getResizeHandler()} ontouchstart={header.getResizeHandler()}></div>{/if}
-              {:else}<FlexRender {header} />{/if}
-            {/if}
-          </th>
-        {/each}
-      </tr>{/each}
+          {#each headerGroup.headers as header (header.id)}
+            {@const isLeaf = header.subHeaders.length === 0}{@const sorted =
+              header.column.getIsSorted()}
+            <th
+              colspan={header.colSpan}
+              style:width={`calc(var(--header-${header.id}-size) * 1px)`}
+              aria-sort={isLeaf ? sortAriaValue(sorted) : undefined}
+              class:column-group-header={!isLeaf}
+              class:numeric-header={isLeaf && !isTextColumn(header.column.id)}
+            >
+              {#if !header.isPlaceholder}
+                {#if isLeaf}
+                  <div
+                    role="group"
+                    class="leaf-header-content"
+                    ondragover={(event) => {
+                      event.preventDefault()
+                      showColumnDropTarget(
+                        header.column.id,
+                        (event.currentTarget as HTMLElement).closest('th'),
+                      )
+                    }}
+                    ondrop={(event) => {
+                      event.preventDefault()
+                      const sourceId =
+                        event.dataTransfer?.getData('text/plain') ||
+                        drag.columnId
+                      if (sourceId)
+                        table.setColumnOrder(
+                          reorderColumnIds(
+                            table
+                              .getVisibleLeafColumns()
+                              .map((column) => column.id),
+                            sourceId,
+                            header.column.id,
+                          ),
+                        )
+                      clearColumnDrag()
+                    }}
+                  >
+                    <button
+                      type="button"
+                      class="column-drag-handle"
+                      draggable="true"
+                      aria-label={`Move ${header.column.id} column`}
+                      ondragstart={(event) => {
+                        drag.columnId = header.column.id
+                        drag.sourceElement = (
+                          event.currentTarget as HTMLElement
+                        ).closest('th')
+                        drag.sourceElement?.classList.add('is-column-dragging')
+                        if (event.dataTransfer) {
+                          event.dataTransfer.effectAllowed = 'move'
+                          event.dataTransfer.setData(
+                            'text/plain',
+                            header.column.id,
+                          )
+                        }
+                      }}
+                      ondragend={clearColumnDrag}
+                    >
+                      ⋮⋮
+                    </button>
+                    <button
+                      type="button"
+                      class:is-sortable={header.column.getCanSort()}
+                      class="sort-header-button"
+                      disabled={!header.column.getCanSort()}
+                      onclick={header.column.getToggleSortingHandler()}
+                    >
+                      <span class="header-label">
+                        <FlexRender {header} />
+                      </span>{#if header.column.getCanSort()}<span
+                          class:is-active={Boolean(sorted)}
+                          class="sort-indicator"
+                          aria-hidden="true"
+                        >
+                          {sortIndicator(sorted)}
+                        </span>{/if}
+                    </button>
+                  </div>
+                  {#if header.column.getCanResize()}<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+                    <div
+                      class:is-resizing={header.column.getIsResizing()}
+                      class="column-resize-handle"
+                      role="separator"
+                      aria-orientation="vertical"
+                      tabindex="-1"
+                      ondblclick={() => header.column.resetSize()}
+                      onmousedown={header.getResizeHandler()}
+                      ontouchstart={header.getResizeHandler()}
+                    ></div>{/if}
+                {:else}<FlexRender {header} />{/if}
+              {/if}
+            </th>
+          {/each}
+        </tr>{/each}
     </thead>
     <!-- Delegated table-grid pointer handling intentionally lives on one tbody. -->
     <!-- svelte-ignore a11y_click_events_have_key_events -->
     <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-    <tbody class:virtual-table-body={virtualScrollMode === 'tanstack'} style:height={virtualScrollMode === 'tanstack' ? `${rows.length * TRADING_ROW_HEIGHT}px` : undefined} data-source-row-count={quotes.current.length} onmousedown={(event) => pointerInteractions.handleMouseDown(table, event, controller.actions.selectSymbol)} onpointerover={(event) => pointerInteractions.handlePointerOver(table, event)} onmouseleave={() => pointerInteractions.resetPointerCell()} onclick={(event) => pointerInteractions.handleClick(table, event)}>
+    <tbody
+      class:virtual-table-body={virtualScrollMode === 'tanstack'}
+      style:height={virtualScrollMode === 'tanstack'
+        ? `${rows.length * TRADING_ROW_HEIGHT}px`
+        : undefined}
+      data-source-row-count={quotes.current.length}
+      onmousedown={(event) =>
+        pointerInteractions.handleMouseDown(
+          table,
+          event,
+          controller.actions.selectSymbol,
+        )}
+      onpointerover={(event) =>
+        pointerInteractions.handlePointerOver(table, event)}
+      onmouseleave={() => pointerInteractions.resetPointerCell()}
+      onclick={(event) => pointerInteractions.handleClick(table, event)}
+    >
       {#if virtualScrollMode === 'tanstack'}
-        {#each virtualRows as virtualRow (virtualRow.key)}{@render renderRow(rows[virtualRow.index], virtualRow)}{/each}
+        {#each virtualRows as virtualRow (virtualRow.key)}{@render renderRow(
+            rows[virtualRow.index],
+            virtualRow,
+          )}{/each}
       {:else}
         {#each rows as row (row.id)}{@render renderRow(row)}{/each}
       {/if}
     </tbody>
   </table>
 </div>
-{#if virtualScrollMode === 'tanstack'}<footer class="virtual-scroll-footer" data-testid="virtual-scroll-footer"><span>TanStack · Total · {rows.length} rows · {table.getVisibleLeafColumns().length} columns</span><span data-testid="visible-row-range">{visibleRange ? `Current · rows ${visibleRange.start}..${visibleRange.end}` : 'Current · rows —'}</span></footer>{/if}
+{#if virtualScrollMode === 'tanstack'}<footer
+    class="virtual-scroll-footer"
+    data-testid="virtual-scroll-footer"
+  >
+    <span>
+      TanStack · Total · {rows.length} rows · {table.getVisibleLeafColumns()
+        .length} columns
+    </span><span data-testid="visible-row-range">
+      {visibleRange
+        ? `Current · rows ${visibleRange.start}..${visibleRange.end}`
+        : 'Current · rows —'}
+    </span>
+  </footer>{/if}

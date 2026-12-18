@@ -1,14 +1,14 @@
 import { shallow } from '@tanstack/store'
-import { coreFeatures } from '../coreFeatures'
 import { cloneState, hasOwn } from '../../utils'
+import { coreFeatures } from '../coreFeatures'
 import { atomToStore } from '../reactivity/coreReactivityFeature.utils'
 import { table_syncExternalStateToBaseAtoms } from './coreTablesFeature.utils'
 import type { Atom } from '@tanstack/store'
-import type { RowData } from '../../types/type-utils'
-import type { TableFeature, TableFeatures } from '../../types/TableFeatures'
 import type { Table, Table_Internal } from '../../types/Table'
+import type { TableFeature, TableFeatures } from '../../types/TableFeatures'
 import type { TableOptions } from '../../types/TableOptions'
 import type { TableState, TableState_All } from '../../types/TableState'
+import type { RowData } from '../../types/type-utils'
 
 /**
  * Builds the initial table state from registered features and user initial state.
@@ -157,7 +157,8 @@ export function constructTable<
         }
 
         const controlledState = options.state as
-          Record<string, unknown> | undefined
+          | Record<string, unknown>
+          | undefined
 
         if (controlledState && hasOwn(controlledState, key)) {
           // An explicitly `undefined` controlled slice falls back to the

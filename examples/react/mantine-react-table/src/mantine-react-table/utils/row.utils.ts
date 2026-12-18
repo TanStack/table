@@ -1,7 +1,6 @@
 import { rankGlobalFuzzy } from '../fns/sortingFns'
 import { parseFromValuesOrFunc } from './utils'
 import type { ChangeEvent, MouseEvent } from 'react'
-
 import type { MRT_Row, MRT_RowData, MRT_TableInstance } from '../types'
 
 export const getMRT_Rows = <TData extends MRT_RowData>(

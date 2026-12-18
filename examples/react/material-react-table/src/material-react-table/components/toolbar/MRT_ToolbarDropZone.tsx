@@ -1,10 +1,10 @@
-import { useEffect } from 'react'
 import Box from '@mui/material/Box'
 import Fade from '@mui/material/Fade'
 import Typography from '@mui/material/Typography'
 import { alpha } from '@mui/material/styles'
-import { parseFromValuesOrFunc } from '../../utils/utils'
+import { useEffect } from 'react'
 import { useMRTContext } from '../../hooks/mrtTableHook'
+import { parseFromValuesOrFunc } from '../../utils/utils'
 import type { BoxProps } from '@mui/material/Box'
 import type { DragEvent } from 'react'
 

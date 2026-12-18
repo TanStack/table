@@ -14,8 +14,6 @@ Want to skip to the implementation? Check out these Lit examples:
 Here's how you set up your table to use sorting features. Adding the sorting feature enables the related APIs. If you use client-side sorting, also set up `sortedRowModel` after its feature, since row model slots are type-checked.
 
 ```ts
-import { LitElement, html } from 'lit'
-import { customElement, state } from 'lit/decorators.js'
 import {
   TableController,
   tableFeatures,
@@ -25,6 +23,8 @@ import {
   sortFn_text,
   sortFn_datetime,
 } from '@tanstack/lit-table'
+import { LitElement, html } from 'lit'
+import { customElement, state } from 'lit/decorators.js'
 
 const features = tableFeatures({
   rowSortingFeature,

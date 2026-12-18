@@ -16,8 +16,6 @@ Want to skip to the implementation? Check out these Lit examples:
 Here's how you set up your table to use column filtering features. Adding the column filtering feature enables the related APIs. If you use client-side filtering, also set up `filteredRowModel` after its feature, since row model slots are type-checked.
 
 ```ts
-import { LitElement, html } from 'lit'
-import { customElement, state } from 'lit/decorators.js'
 import {
   TableController,
   tableFeatures,
@@ -26,6 +24,8 @@ import {
   filterFn_includesString,
   filterFn_inNumberRange,
 } from '@tanstack/lit-table'
+import { LitElement, html } from 'lit'
+import { customElement, state } from 'lit/decorators.js'
 
 const features = tableFeatures({
   columnFilteringFeature,

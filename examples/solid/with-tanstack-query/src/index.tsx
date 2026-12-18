@@ -1,8 +1,8 @@
-import { render } from 'solid-js/web'
 import { TanStackDevtools } from '@tanstack/solid-devtools'
 import { QueryClient, QueryClientProvider } from '@tanstack/solid-query'
 import { SolidQueryDevtoolsPanel } from '@tanstack/solid-query-devtools'
 import { tableDevtoolsPlugin } from '@tanstack/solid-table-devtools'
+import { render } from 'solid-js/web'
 import './index.css'
 import App from './App'
 

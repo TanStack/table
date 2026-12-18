@@ -15,8 +15,7 @@
   import './index.css'
 
   // 1. New in V9! Tell the table which features and row models we want to use.
-  const { createAppTable, createAppColumnHelper
-  } = createTableHook({
+  const { createAppTable, createAppColumnHelper } = createTableHook({
     features: {
       rowSortingFeature,
       sortedRowModel: createSortedRowModel(),
@@ -62,8 +61,12 @@
 
   // 6. Store data with a $state rune for reactivity
   let data = $state(makeData(20))
-  const refreshData = () => { data = makeData(20) }
-  const stressTest = () => { data = makeData(1_000) }
+  const refreshData = () => {
+    data = makeData(20)
+  }
+  const stressTest = () => {
+    data = makeData(1_000)
+  }
 
   // 7. Create the table instance with the required columns and data.
   //    Features and row models are already defined in the createTableHook call above
@@ -79,22 +82,18 @@
 <!-- 8. Render your table markup from the table instance APIs -->
 <div class="demo-root">
   <div>
-    <button onclick={() => refreshData()
-    }>Regenerate Data</button>
+    <button onclick={() => refreshData()}>Regenerate Data</button>
     <button onclick={() => stressTest()}>Stress Test (1k rows)</button>
   </div>
   <table>
     <thead>
-      {#each table.getHeaderGroups() as headerGroup (headerGroup.id)
-      }
+      {#each table.getHeaderGroups() as headerGroup (headerGroup.id)}
         <tr>
           {#each headerGroup.headers as header (header.id)}
             <th>
               {#if !header.isPlaceholder}
                 <div
-                  class={header.column.getCanSort()
-                    ? 'sortable-header'
-                    : ''}
+                  class={header.column.getCanSort() ? 'sortable-header' : ''}
                   role="button"
                   tabindex="0"
                   onclick={header.column.getToggleSortingHandler()}
@@ -104,7 +103,7 @@
                     }
                   }}
                 >
-                  <FlexRender header={header} />
+                  <FlexRender {header} />
                   {#if header.column.getIsSorted() === 'asc'}
                     {' '}🔼
                   {:else if header.column.getIsSorted() === 'desc'}
@@ -122,7 +121,7 @@
         <tr>
           {#each row.getAllCells() as cell (cell.id)}
             <td>
-              <FlexRender cell={cell} />
+              <FlexRender {cell} />
             </td>
           {/each}
         </tr>
@@ -143,6 +142,9 @@
     </tfoot>
   </table>
   <div class="spacer-md"></div>
-  <pre data-testid="table-state">{JSON.stringify(table.store.get(), null, 2)
-  }</pre>
+  <pre data-testid="table-state">{JSON.stringify(
+      table.store.get(),
+      null,
+      2,
+    )}</pre>
 </div>

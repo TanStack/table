@@ -1,6 +1,6 @@
+import { CurrencyPipe } from '@angular/common'
 import { ChangeDetectionStrategy, Component, computed } from '@angular/core'
 import { injectFlexRenderContext } from '@tanstack/angular-table'
-import { CurrencyPipe } from '@angular/common'
 import { injectTableCellContext } from '../table'
 import type { CellContext, TableFeatures } from '@tanstack/angular-table'
 import type { Person } from '../makeData'

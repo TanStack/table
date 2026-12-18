@@ -20,13 +20,6 @@ import {
   sortFn_text,
   tableFeatures,
 } from '@tanstack/angular-table'
-
-// Import table-level components
-import {
-  PaginationControls,
-  RowCount,
-  TableToolbar,
-} from './components/table-components'
 // Import cell-level components
 import {
   CategoryCell,
@@ -46,6 +39,12 @@ import {
   SelectHeader,
   SortIndicator,
 } from './components/header-components'
+// Import table-level components
+import {
+  PaginationControls,
+  RowCount,
+  TableToolbar,
+} from './components/table-components'
 
 /**
  * Create the custom table hook with all pre-bound components.

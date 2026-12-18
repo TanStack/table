@@ -10,8 +10,8 @@ import {
   writeFile,
 } from 'node:fs/promises'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { test } from 'node:test'
+import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
 const playwright = path.join(root, 'node_modules/@playwright/test/cli.js')

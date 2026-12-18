@@ -1,11 +1,11 @@
-import { useState } from 'preact/hooks'
-import { render } from 'preact'
 import {
   columnVisibilityFeature,
   createColumnHelper,
   tableFeatures,
   useTable,
 } from '@tanstack/preact-table'
+import { render } from 'preact'
+import { useState } from 'preact/hooks'
 import { makeData } from './makeData'
 import type { Person } from './makeData'
 import './index.css'

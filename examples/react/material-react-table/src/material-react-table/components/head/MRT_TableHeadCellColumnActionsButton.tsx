@@ -1,13 +1,13 @@
-import { useState } from 'react'
 import IconButton from '@mui/material/IconButton'
 import Tooltip from '@mui/material/Tooltip'
+import { useState } from 'react'
+import { useMRTContext } from '../../hooks/mrtTableHook'
 import { getCommonTooltipProps } from '../../utils/style.utils'
 import { parseFromValuesOrFunc } from '../../utils/utils'
 import { MRT_ColumnActionMenu } from '../menus/MRT_ColumnActionMenu'
-import { useMRTContext } from '../../hooks/mrtTableHook'
-import type { MRT_Header, MRT_RowData } from '../../types'
 import type { IconButtonProps } from '@mui/material/IconButton'
 import type { MouseEvent } from 'react'
+import type { MRT_Header, MRT_RowData } from '../../types'
 
 export interface MRT_TableHeadCellColumnActionsButtonProps<
   TData extends MRT_RowData,

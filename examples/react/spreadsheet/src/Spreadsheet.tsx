@@ -1,4 +1,3 @@
-import React from 'react'
 import { useCreateAtom } from '@tanstack/react-store'
 import {
   constructFilterFn,
@@ -6,6 +5,7 @@ import {
   filterFn_includesString,
   useTable,
 } from '@tanstack/react-table'
+import React from 'react'
 import { SpreadsheetGrid } from './SpreadsheetGrid'
 import {
   DEFAULT_COLUMN_COUNT,

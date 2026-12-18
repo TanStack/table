@@ -1,12 +1,5 @@
 'use client'
 
-import * as React from 'react'
-import {
-  SortableContext,
-  useSortable,
-  verticalListSortingStrategy,
-} from '@dnd-kit/sortable'
-import { CSS } from '@dnd-kit/utilities'
 import {
   Box,
   Checkbox,
@@ -17,7 +10,14 @@ import {
   Portal,
   Text,
 } from '@chakra-ui/react'
+import {
+  SortableContext,
+  useSortable,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
 import { IconArrowDown, IconArrowUp, IconArrowsSort } from '@tabler/icons-react'
+import * as React from 'react'
 
 // ---------------------------------------------------------------------------
 // Types

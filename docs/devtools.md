@@ -86,14 +86,14 @@ If you register multiple tables, the Table panel shows a selector so you can swi
 # React
 
 ```tsx
-import React from 'react'
-import ReactDOM from 'react-dom/client'
-import { useTable } from '@tanstack/react-table'
 import { TanStackDevtools } from '@tanstack/react-devtools'
+import { useTable } from '@tanstack/react-table'
 import {
   tableDevtoolsPlugin,
   useTanStackTableDevtools,
 } from '@tanstack/react-table-devtools'
+import React from 'react'
+import ReactDOM from 'react-dom/client'
 
 function App() {
   const table = useTable({
@@ -119,13 +119,13 @@ See the [React row-selection example](./framework/react/examples/row-selection).
 # Preact
 
 ```tsx
-import { render } from 'preact'
-import { useTable } from '@tanstack/preact-table'
 import { TanStackDevtools } from '@tanstack/preact-devtools'
+import { useTable } from '@tanstack/preact-table'
 import {
   tableDevtoolsPlugin,
   useTanStackTableDevtools,
 } from '@tanstack/preact-table-devtools'
+import { render } from 'preact'
 
 function App() {
   const table = useTable({
@@ -156,10 +156,10 @@ See the [Preact row-selection example](./framework/preact/examples/row-selection
 # Vue
 
 ```ts
-// main.ts
-import { createApp, defineComponent, h } from 'vue'
 import { TanStackDevtools } from '@tanstack/vue-devtools'
 import { tableDevtoolsPlugin } from '@tanstack/vue-table-devtools'
+// main.ts
+import { createApp, defineComponent, h } from 'vue'
 import App from './App.vue'
 
 const Root = defineComponent({
@@ -195,13 +195,13 @@ See the [Vue row-selection example](./framework/vue/examples/row-selection).
 # Solid
 
 ```tsx
-import { render } from 'solid-js/web'
-import { createTable } from '@tanstack/solid-table'
 import { TanStackDevtools } from '@tanstack/solid-devtools'
+import { createTable } from '@tanstack/solid-table'
 import {
   tableDevtoolsPlugin,
   useTanStackTableDevtools,
 } from '@tanstack/solid-table-devtools'
+import { render } from 'solid-js/web'
 
 function App() {
   const table = createTable({

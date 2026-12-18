@@ -13,13 +13,13 @@ Want to skip to the implementation? Check out these Lit examples:
 Here's how you set up your table to use column ordering features. Adding the column ordering feature enables the related APIs.
 
 ```ts
-import { LitElement, html } from 'lit'
-import { customElement, state } from 'lit/decorators.js'
 import {
   TableController,
   tableFeatures,
   columnOrderingFeature,
 } from '@tanstack/lit-table'
+import { LitElement, html } from 'lit'
+import { customElement, state } from 'lit/decorators.js'
 
 const features = tableFeatures({ columnOrderingFeature })
 
@@ -88,12 +88,12 @@ If you need to dynamically change the column order, or set the column order afte
 In v9, the recommended way to own a state slice is with an external atom passed to the table's `atoms` option. External atoms give you fine-grained subscriptions anywhere in your app, and other code can read or write the column order without going through the component that owns the table.
 
 ```ts
-import { createAtom } from '@tanstack/store'
 import {
   TableController,
   tableFeatures,
   columnOrderingFeature,
 } from '@tanstack/lit-table'
+import { createAtom } from '@tanstack/store'
 import type { ColumnOrderState } from '@tanstack/lit-table'
 
 const features = tableFeatures({ columnOrderingFeature })

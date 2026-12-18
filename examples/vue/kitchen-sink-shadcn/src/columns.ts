@@ -1,12 +1,12 @@
 import { h } from 'vue'
-import type { Person } from '@/lib/make-data'
-import { createAppColumnHelper } from '@/hooks/table'
 import {
   AgeAggregatedCell,
   JoinDateAggregatedCell,
-} from '@/components/data-table/cell-components'
-import { toSentenceCase } from '@/lib/utils'
+} from '@/components/data-table/aggregated-cells'
+import { createAppColumnHelper } from '@/hooks/table'
 import { departments, statuses } from '@/lib/make-data'
+import { toSentenceCase } from '@/lib/utils'
+import type { Person } from '@/lib/make-data'
 
 const columnHelper = createAppColumnHelper<Person>()
 
@@ -43,7 +43,8 @@ export const columns = columnHelper.columns([
     header: ({ header }) => h(header.ColumnHeader),
     cell: ({ cell }) => h(cell.AgeCell),
     aggregationFn: 'mean',
-    aggregatedCell: () => h(AgeAggregatedCell),
+    aggregatedCell: ({ cell }) =>
+      h(AgeAggregatedCell, { value: cell.getValue() }),
     size: 80,
     meta: {
       label: 'Age',
@@ -93,7 +94,8 @@ export const columns = columnHelper.columns([
     header: ({ header }) => h(header.ColumnHeader),
     cell: ({ cell }) => h(cell.DateCell),
     aggregationFn: 'min',
-    aggregatedCell: () => h(JoinDateAggregatedCell),
+    aggregatedCell: ({ cell }) =>
+      h(JoinDateAggregatedCell, { value: cell.getValue() }),
     meta: {
       label: 'Join Date',
       variant: 'date',

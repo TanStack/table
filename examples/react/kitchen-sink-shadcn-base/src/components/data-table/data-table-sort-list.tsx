@@ -1,6 +1,5 @@
 'use client'
 
-import * as React from 'react'
 import {
   ArrowDownUp,
   Check,
@@ -8,9 +7,7 @@ import {
   GripVertical,
   Trash2,
 } from 'lucide-react'
-import type { ColumnSort, SortDirection } from '@tanstack/react-table'
-import { useTableContext } from '@/hooks/table'
-
+import * as React from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -40,7 +37,9 @@ import {
   SortableItemHandle,
   SortableOverlay,
 } from '@/components/ui/sortable'
+import { useTableContext } from '@/hooks/table'
 import { cn } from '@/lib/utils'
+import type { ColumnSort, SortDirection } from '@tanstack/react-table'
 
 export function DataTableSortList(): React.ReactNode {
   const table = useTableContext()

@@ -1,7 +1,7 @@
 import Menu from '@mui/material/Menu'
+import { useMRTContext } from '../../hooks/mrtTableHook'
 import { openEditingCell } from '../../utils/cell.utils'
 import { parseFromValuesOrFunc } from '../../utils/utils'
-import { useMRTContext } from '../../hooks/mrtTableHook'
 import { MRT_ActionMenuItem } from './MRT_ActionMenuItem'
 import type { MenuProps } from '@mui/material/Menu'
 import type { MRT_Cell, MRT_RowData } from '../../types'

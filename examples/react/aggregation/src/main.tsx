@@ -1,6 +1,3 @@
-import React from 'react'
-import ReactDOM from 'react-dom/client'
-import './index.css'
 import {
   aggregationFn_count,
   aggregationFn_extent,
@@ -17,6 +14,9 @@ import {
   rowSelectionFeature,
   useTable,
 } from '@tanstack/react-table'
+import React from 'react'
+import './index.css'
+import ReactDOM from 'react-dom/client'
 import { makeData } from './makeData'
 import type { Table } from '@tanstack/react-table'
 import type { Sale } from './makeData'

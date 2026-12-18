@@ -9,12 +9,12 @@ import {
   FORCED_VIRTUALIZATION_ROW_COUNT,
   resolveVirtualScrollMode,
 } from '../table/trading-row-virtualizer'
+import { configuratorOptions } from './configurator-options'
 import {
   useMarketFeedController,
   useTradingShellController,
   useTradingShellState,
 } from './trading-shell-context'
-import { configuratorOptions } from './configurator-options'
 import type { ReactNode } from 'react'
 import type { FeedMetrics } from '../benchmark/benchmark-monitor'
 

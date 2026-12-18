@@ -62,13 +62,13 @@ In Alpine, the table's state atoms are reactive. `table.atoms.rowSelection.get()
 If you need easy access to the selected row ids in other parts of your application (for example, to make API calls with them), you can own the row selection state slice yourself. The recommended way in v9 is an external atom passed through the `atoms` table option. `@tanstack/store` is already a dependency of `@tanstack/alpine-table`, so `createAtom` is available. Atoms preserve fine-grained subscriptions, and the selection value can be read anywhere in your app without making the table depend on component-local state.
 
 ```ts
-import { createAtom } from '@tanstack/store'
 import {
   createTable,
   tableFeatures,
   rowSelectionFeature,
   type RowSelectionState,
 } from '@tanstack/alpine-table'
+import { createAtom } from '@tanstack/store'
 
 const features = tableFeatures({ rowSelectionFeature })
 

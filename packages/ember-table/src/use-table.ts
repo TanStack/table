@@ -1,8 +1,9 @@
-import { constructTable } from '@tanstack/table-core'
 import { registerDestructor } from '@ember/destroyable'
 import { untrack } from '@glimmer/validator'
+import { constructTable } from '@tanstack/table-core'
 import { emberReactivity } from './reactivity.ts'
 import { computed, subscribeNoEffect } from './signal.ts'
+import type { Atom, ReadonlyAtom, ReadonlyStore } from '@tanstack/store'
 import type {
   RowData,
   Table,
@@ -10,7 +11,6 @@ import type {
   TableOptions,
   TableState,
 } from '@tanstack/table-core'
-import type { Atom, ReadonlyAtom, ReadonlyStore } from '@tanstack/store'
 
 // Internal table slots used by the pull-based options/state wiring below.
 // `Table_Internal` is not exported from the table-core build, so the shape is

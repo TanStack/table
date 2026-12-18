@@ -21,9 +21,9 @@ import {
   IconUsersGroup,
 } from '@tabler/icons-react'
 import { Subscribe } from '@tanstack/react-table'
-import type { Person } from '@/lib/make-data'
-import { useCellContext, useTableContext } from '@/hooks/table'
 import { formatDate, toSentenceCase } from '@/components/data-table/shared'
+import { useCellContext, useTableContext } from '@/hooks/table'
+import type { Person } from '@/lib/make-data'
 
 export function SelectCell(): React.ReactNode {
   const cell = useCellContext()

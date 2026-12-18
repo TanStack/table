@@ -1,4 +1,3 @@
-import Alpine from 'alpinejs'
 import { faker } from '@faker-js/faker'
 import { createHotkeysScope, hotkeysPlugin } from '@tanstack/alpine-hotkeys'
 import {
@@ -15,6 +14,7 @@ import {
   sortFn_text,
   tableFeatures,
 } from '@tanstack/alpine-table'
+import Alpine from 'alpinejs'
 import { makeData } from './makeData'
 import './index.css'
 import type { Cell, ColumnDef, Header } from '@tanstack/alpine-table'

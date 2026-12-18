@@ -1,6 +1,3 @@
-import * as React from 'react'
-import ReactDOM from 'react-dom/client'
-import './index.css'
 import {
   cellSelectionFeature,
   cellSpanningFeature,
@@ -18,6 +15,9 @@ import {
   tableFeatures,
   useTable,
 } from '@tanstack/react-table'
+import * as React from 'react'
+import './index.css'
+import ReactDOM from 'react-dom/client'
 import { makeData, makeSummaryData } from './makeData'
 import type { Shift, SummaryRow } from './makeData'
 
@@ -224,7 +224,8 @@ function App() {
           data-testid="status-filter"
           value={
             (table.getColumn('status')!.getFilterValue() as
-              string | undefined) ?? ''
+              | string
+              | undefined) ?? ''
           }
           onChange={(event) =>
             table
@@ -243,7 +244,8 @@ function App() {
           placeholder="Filter employees..."
           value={
             (table.getColumn('employee')!.getFilterValue() as
-              string | undefined) ?? ''
+              | string
+              | undefined) ?? ''
           }
           onChange={(event) =>
             table
