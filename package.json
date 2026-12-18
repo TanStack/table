@@ -90,6 +90,22 @@
       "path": "packages/table-core/dist/index.js",
       "import": "{ aggregationFn_sum }",
       "limit": "300 B"
+    },
+    {
+      "name": "@tanstack/spreadsheet-core (everything + builtins)",
+      "path": "packages/spreadsheet-core/dist/index.js",
+      "limit": "24 KB"
+    },
+    {
+      "name": "constructWorkbook (lean kernel, no builtins)",
+      "path": "packages/spreadsheet-core/dist/construct.js",
+      "import": "{ constructWorkbook }",
+      "limit": "14 KB"
+    },
+    {
+      "name": "@tanstack/react-spreadsheet (root hooks, no table adapter)",
+      "path": "packages/react-spreadsheet/dist/index.js",
+      "limit": "28 KB"
     }
   ],
   "devDependencies": {

@@ -1,0 +1,50 @@
+{
+  "name": "tanstack-react-table-example-spreadsheet-demo",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "eslint ./src",
+    "test:types": "tsc",
+    "test:lib": "vitest run"
+  },
+  "dependencies": {
+    "@tanstack/ai": "^1.1.0",
+    "@tanstack/ai-anthropic": "^1.1.0",
+    "@tanstack/ai-client": "^1.1.0",
+    "@tanstack/ai-code-mode": "^1.1.0",
+    "@tanstack/ai-isolate-quickjs": "^1.1.0",
+    "@tanstack/ai-react": "^1.0.2",
+    "@tanstack/react-router": "^1.170.46",
+    "@tanstack/react-spreadsheet": "workspace:*",
+    "@tanstack/react-start": "^1.169.5",
+    "@tanstack/spreadsheet-agent": "workspace:*",
+    "@tanstack/spreadsheet-codemode": "workspace:*",
+    "@tanstack/spreadsheet-core": "workspace:*",
+    "@tanstack/spreadsheet-packs": "workspace:*",
+    "@tanstack/spreadsheet-store": "workspace:*",
+    "@tanstack/spreadsheet-table": "workspace:*",
+    "@tanstack/spreadsheet-xlsx": "workspace:*",
+    "@tanstack/table-core": "workspace:*",
+    "fflate": "^0.8.3",
+    "quickjs-emscripten": "^0.32.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@rolldown/plugin-babel": "^0.3.1",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "babel-plugin-react-compiler": "^1.0.0",
+    "typescript": "6.0.3",
+    "vite": "^8.3.8",
+    "vitest": "^5.1.0"
+  }
+}

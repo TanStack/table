@@ -1631,6 +1631,28 @@
           ]
         }
       ]
+    },
+    {
+      "label": "TanStack Spreadsheet (Experimental)",
+      "children": [
+        { "label": "Overview", "to": "spreadsheet/overview" },
+        { "label": "Quick Start", "to": "spreadsheet/quick-start" },
+        { "label": "Installation", "to": "spreadsheet/installation" },
+        { "label": "Formula Language", "to": "spreadsheet/formula-language" },
+        { "label": "Workbook API", "to": "spreadsheet/workbook-api" },
+        {
+          "label": "Functions, Packs & the Registry",
+          "to": "spreadsheet/registry-and-packs"
+        },
+        {
+          "label": "Projecting into TanStack Table",
+          "to": "spreadsheet/projection-guide"
+        },
+        { "label": "React Bindings", "to": "spreadsheet/react-guide" },
+        { "label": "XLSX Fidelity", "to": "spreadsheet/xlsx-fidelity" },
+        { "label": "TanStack Store", "to": "spreadsheet/store-guide" },
+        { "label": "The Agent Surface", "to": "spreadsheet/agent-guide" }
+      ]
     }
   ]
 }

@@ -1,0 +1,6 @@
+export { importXlsx } from './importer'
+export type { ImportResult } from './importer'
+export { exportXlsx } from './exporter'
+export { BUILTIN_NUMFMTS } from './numfmt'
+export { DROPPED_FEATURES, DROPPED_FEATURES_SENTENCE } from './drops'
+export type { DroppedFeature } from './drops'

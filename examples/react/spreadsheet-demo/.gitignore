@@ -1,0 +1,10 @@
+# TanStack Start build output
+dist/
+.output/
+.nitro/
+.tanstack/
+
+# Local environment files (never commit real keys; see .env.example)
+.env
+.env.local
+.env.*.local

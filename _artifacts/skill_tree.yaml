@@ -925,3 +925,77 @@ skills:
       - TanStack/table:packages/match-sorter-utils/src/index.ts
       - TanStack/table:docs/framework/react/guide/fuzzy-filtering.md
       - TanStack/table:examples/react/filters-fuzzy
+  - name: Spreadsheet Core
+    slug: core
+    type: core
+    domain: spreadsheet
+    path: packages/spreadsheet-core/skills/core/SKILL.md
+    package: packages/spreadsheet-core
+    description:
+      Use the TanStack Spreadsheet workbook kernel and capability model. Route
+      cell input, patches, computed reads, errors and pending as values, region
+      subscriptions, and opt-in capabilities. Load before the react, table-v9,
+      or xlsx spreadsheet skills.
+    sources:
+      - TanStack/table:packages/spreadsheet-core/src/index.ts
+      - TanStack/table:packages/spreadsheet-core/src/types.ts
+      - TanStack/table:packages/spreadsheet-core/src/workbook.ts
+      - TanStack/table:packages/spreadsheet-core/src/kernel.ts
+      - TanStack/table:packages/spreadsheet-core/src/construct.ts
+      - TanStack/table:packages/spreadsheet-core/src/capability.ts
+      - TanStack/table:packages/spreadsheet-core/src/eval.ts
+      - TanStack/table:packages/spreadsheet-core/src/capabilities/index.ts
+  - name: React Spreadsheet Core
+    slug: core
+    type: framework
+    domain: spreadsheet
+    path: packages/react-spreadsheet/skills/core/SKILL.md
+    package: packages/react-spreadsheet
+    description:
+      Drive a TanStack Spreadsheet workbook from React. Route owned vs. provided
+      workbooks, revision-tracked cell and region reads, and the /table grid
+      entry. Use spreadsheet-core for the kernel and value model.
+    requires:
+      - '@tanstack/spreadsheet-core#core'
+    sources:
+      - TanStack/table:packages/react-spreadsheet/src/index.ts
+      - TanStack/table:packages/react-spreadsheet/src/hooks.ts
+      - TanStack/table:packages/react-spreadsheet/src/table.ts
+      - TanStack/table:packages/react-spreadsheet/src/useSpreadsheetTable.ts
+  - name: Spreadsheet Table
+    slug: core
+    type: framework
+    domain: spreadsheet
+    path: packages/spreadsheet-table/skills/core/SKILL.md
+    package: packages/spreadsheet-table
+    description:
+      Project a TanStack Spreadsheet workbook onto a TanStack Table v9 instance
+      with createSpreadsheetTable. Route the registered features, the
+      sheet-to-rows/columns projection, and the spreadsheet verbs. Use
+      spreadsheet-core for the kernel.
+    requires:
+      - '@tanstack/spreadsheet-core#core'
+    sources:
+      - TanStack/table:packages/spreadsheet-table/src/index.ts
+      - TanStack/table:packages/spreadsheet-table/src/controller.ts
+      - TanStack/table:packages/spreadsheet-table/src/features.ts
+      - TanStack/table:packages/spreadsheet-table/src/projection.ts
+      - TanStack/table:packages/spreadsheet-table/src/types.ts
+  - name: Spreadsheet XLSX
+    slug: core
+    type: integration
+    domain: spreadsheet
+    path: packages/spreadsheet-xlsx/skills/core/SKILL.md
+    package: packages/spreadsheet-xlsx
+    description:
+      Round-trip .xlsx bytes through a TanStack Spreadsheet workbook with
+      importXlsx and exportXlsx. Route the issues/degradation model and the
+      fixed dropped-feature list. Use spreadsheet-core for the workbook and
+      value model.
+    requires:
+      - '@tanstack/spreadsheet-core#core'
+    sources:
+      - TanStack/table:packages/spreadsheet-xlsx/src/index.ts
+      - TanStack/table:packages/spreadsheet-xlsx/src/importer.ts
+      - TanStack/table:packages/spreadsheet-xlsx/src/exporter.ts
+      - TanStack/table:packages/spreadsheet-xlsx/src/drops.ts
