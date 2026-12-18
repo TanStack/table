@@ -32,7 +32,7 @@ jobs:
       - name: Start Nx Agents
         run: npx nx-cloud start-ci-run --distribute-on=".nx/workflows/dynamic-changesets.yaml"
       - name: Setup Tools
-        uses: tanstack/config/.github/setup@a041f4eeb8e4d595aee89f8992b20c669288a741 # main
+        uses: tanstack/config/.github/setup@e3cc8e6ec57318842dd54ffba909c99357530f67 # v1.0.0
       - name: Get base and head commits for `nx affected`
         uses: nrwl/nx-set-shas@e602fada7ad5987b0f7b1905e7a99ea1c661514c # v5.1.0
         with:
@@ -51,7 +51,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Setup Tools
-        uses: tanstack/config/.github/setup@a041f4eeb8e4d595aee89f8992b20c669288a741 # main
+        uses: tanstack/config/.github/setup@e3cc8e6ec57318842dd54ffba909c99357530f67 # v1.0.0
       - name: Collect Coverage
         run: pnpm --filter "@tanstack/table-core" test:coverage
       - name: Write Coverage Summary
@@ -66,7 +66,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Setup Tools
-        uses: tanstack/config/.github/setup@a041f4eeb8e4d595aee89f8992b20c669288a741 # main
+        uses: tanstack/config/.github/setup@e3cc8e6ec57318842dd54ffba909c99357530f67 # v1.0.0
       - name: Build Packages
         run: pnpm run build:all
       - name: Publish Previews
@@ -83,6 +83,6 @@ jobs:
         with:
           persist-credentials: false
       - name: Setup Tools
-        uses: tanstack/config/.github/setup@a041f4eeb8e4d595aee89f8992b20c669288a741 # main
+        uses: tanstack/config/.github/setup@e3cc8e6ec57318842dd54ffba909c99357530f67 # v1.0.0
       - name: Changeset Preview
-        uses: TanStack/config/.github/changeset-preview@a041f4eeb8e4d595aee89f8992b20c669288a741 # main
+        uses: TanStack/config/.github/changeset-preview@e3cc8e6ec57318842dd54ffba909c99357530f67 # v1.0.0
