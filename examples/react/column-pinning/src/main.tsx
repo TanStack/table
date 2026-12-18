@@ -1,13 +1,13 @@
-import React from 'react'
-import ReactDOM from 'react-dom/client'
 import { faker } from '@faker-js/faker'
-import './index.css'
 import {
   columnOrderingFeature,
   columnPinningFeature,
   columnVisibilityFeature,
   createTableHook,
 } from '@tanstack/react-table'
+import React from 'react'
+import './index.css'
+import ReactDOM from 'react-dom/client'
 import { makeData } from './makeData'
 import type { Person } from './makeData'
 

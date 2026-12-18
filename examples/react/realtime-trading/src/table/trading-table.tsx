@@ -1,6 +1,6 @@
+import { useSelector } from '@tanstack/react-store'
 import { FlexRender, useTable } from '@tanstack/react-table'
 import { useVirtualizer } from '@tanstack/react-virtual'
-import { useSelector } from '@tanstack/react-store'
 import { useLayoutEffect, useRef } from 'react'
 import { useTableBenchmark } from '../benchmark/use-table-benchmark'
 import {
@@ -19,14 +19,13 @@ import {
   sortAriaValue,
   sortIndicator,
 } from './table-interactions'
-import { useTradingGridPointer } from './use-trading-grid-pointer'
 import { tradingFeatures } from './trading-features'
 import {
   TRADING_ROW_HEIGHT,
   TRADING_ROW_OVERSCAN,
   resolveVirtualScrollMode,
 } from './trading-row-virtualizer'
-import type { VirtualScrollMode } from './trading-row-virtualizer'
+import { useTradingGridPointer } from './use-trading-grid-pointer'
 import type {
   CellSelectionBounds,
   CellSelectionState,
@@ -34,6 +33,7 @@ import type {
 import type { VirtualItem } from '@tanstack/react-virtual'
 import type { MarketQuote } from '../feed/market-data'
 import type { CoreTableState } from './table-config/trading-table-config'
+import type { VirtualScrollMode } from './trading-row-virtualizer'
 
 export {
   TRADING_COLUMN_COUNT,

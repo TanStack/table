@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { computed } from 'vue'
 import { ChevronsUpDown } from '@lucide/vue'
-import type { HTMLAttributes } from 'vue'
+import { computed } from 'vue'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
 import { useFaceted } from '.'
+import type { HTMLAttributes } from 'vue'
 
 const props = withDefaults(
   defineProps<{

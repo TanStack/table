@@ -1,4 +1,5 @@
 import type { Table_CellSelection } from '../features/cell-selection/cellSelectionFeature.types'
+import type { FilterFn } from '../features/column-filtering/columnFilteringFeature.types'
 import type { Table_ColumnGrouping } from '../features/column-grouping/columnGroupingFeature.types'
 import type { Table_ColumnOrdering } from '../features/column-ordering/columnOrderingFeature.types'
 import type {
@@ -14,7 +15,6 @@ import type {
   Column_GlobalFiltering,
   Table_GlobalFiltering,
 } from '../features/global-filtering/globalFilteringFeature.types'
-import type { FilterFn } from '../features/column-filtering/columnFilteringFeature.types'
 import type { Table_RowAggregation } from '../features/row-aggregation/rowAggregationFeature.types'
 import type {
   Row_RowExpanding,

@@ -1,8 +1,8 @@
 'use client'
 
-import * as React from 'react'
-import * as ReactDOM from 'react-dom/client'
-import { useDebouncedCallback } from '@tanstack/react-pacer/debouncer'
+import DarkModeIcon from '@mui/icons-material/DarkMode'
+import LightModeIcon from '@mui/icons-material/LightMode'
+import SearchIcon from '@mui/icons-material/Search'
 import {
   Box,
   Button,
@@ -27,18 +27,18 @@ import {
   createTheme,
   useMediaQuery,
 } from '@mui/material'
-import DarkModeIcon from '@mui/icons-material/DarkMode'
-import LightModeIcon from '@mui/icons-material/LightMode'
-import SearchIcon from '@mui/icons-material/Search'
+import { useDebouncedCallback } from '@tanstack/react-pacer/debouncer'
 import { useTanStackTableDevtools } from '@tanstack/react-table-devtools'
-import type { Column } from '@tanstack/react-table'
-import type { ExtendedColumnFilter } from '@/types'
-import type { Person } from '@/lib/make-data'
-import type { features } from '@/hooks/features'
-import { makeData } from '@/lib/make-data'
-import { useAppTable } from '@/hooks/table'
+import * as React from 'react'
+import * as ReactDOM from 'react-dom/client'
 import { columns } from '@/columns'
 import { toSentenceCase } from '@/components/data-table/shared'
+import { useAppTable } from '@/hooks/table'
+import { makeData } from '@/lib/make-data'
+import type { Column } from '@tanstack/react-table'
+import type { features } from '@/hooks/features'
+import type { Person } from '@/lib/make-data'
+import type { ExtendedColumnFilter } from '@/types'
 import './styles/globals.css'
 
 function getAriaSort(

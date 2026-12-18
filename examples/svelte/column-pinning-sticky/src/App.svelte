@@ -48,8 +48,10 @@
         : isFirstRightPinnedColumn
           ? '4px 0 4px -4px gray inset'
           : undefined,
-      'inset-inline-start': isPinned === 'start' ? `${column.getStart('start')}px` : undefined,
-      'inset-inline-end': isPinned === 'end' ? `${column.getAfter('end')}px` : undefined,
+      'inset-inline-start':
+        isPinned === 'start' ? `${column.getStart('start')}px` : undefined,
+      'inset-inline-end':
+        isPinned === 'end' ? `${column.getAfter('end')}px` : undefined,
       opacity: isPinned ? 0.95 : 1,
       position: isPinned ? 'sticky' : 'relative',
       width: `${column.getSize()}px`,
@@ -105,27 +107,29 @@
   ]
 
   let data = $state(makeData(20))
-  const refreshData = () => { data = makeData(20) }
-  const stressTest = () => { data = makeData(1_000) }
+  const refreshData = () => {
+    data = makeData(20)
+  }
+  const stressTest = () => {
+    data = makeData(1_000)
+  }
 
-  const table = createTable(
-    {
-      features,
-      columns: defaultColumns,
-      get data() {
-        return data
-      },
-      columnResizeMode: 'onChange',
-      // initialState: { columnPinning: { start: ['firstName'], end: [] } }, // `start`/`end` follow layout direction
-      // atoms: { columnPinning: columnPinningAtom }, // preferred: own pinning state with an external atom
-      // state: { columnPinning }, // classic controlled state; pair with onColumnPinningChange
-      // onColumnPinningChange: setColumnPinning,
-      // enableColumnPinning: false, // disable pinning for every column; default true
-      debugTable: true,
-      debugHeaders: true,
-      debugColumns: true,
+  const table = createTable({
+    features,
+    columns: defaultColumns,
+    get data() {
+      return data
     },
-  )
+    columnResizeMode: 'onChange',
+    // initialState: { columnPinning: { start: ['firstName'], end: [] } }, // `start`/`end` follow layout direction
+    // atoms: { columnPinning: columnPinningAtom }, // preferred: own pinning state with an external atom
+    // state: { columnPinning }, // classic controlled state; pair with onColumnPinningChange
+    // onColumnPinningChange: setColumnPinning,
+    // enableColumnPinning: false, // disable pinning for every column; default true
+    debugTable: true,
+    debugHeaders: true,
+    debugColumns: true,
+  })
 
   const randomizeColumns = () => {
     table.setColumnOrder(
@@ -165,14 +169,16 @@
   </div>
   <div class="spacer-md"></div>
   <div class="button-row">
-    <button onclick={() => randomizeColumns()} class="demo-button demo-button-sm">
+    <button
+      onclick={() => randomizeColumns()}
+      class="demo-button demo-button-sm"
+    >
       Shuffle Columns
     </button>
   </div>
   <div class="spacer-md"></div>
   <div class="table-container">
-    <table style="width: {table.getTotalSize()
-    }px">
+    <table style="width: {table.getTotalSize()}px">
       <thead>
         {#each table.getHeaderGroups() as headerGroup (headerGroup.id)}
           <tr>
@@ -180,17 +186,19 @@
               {@const styles = getCommonPinningStyles(header.column)}
               <th
                 colSpan={header.colSpan}
-                style="box-shadow: {styles.boxShadow ?? 'none'}; inset-inline-start: {styles[
-                  'inset-inline-start'
-                ] ?? 'auto'}; inset-inline-end: {styles['inset-inline-end'] ??
+                style="box-shadow: {styles.boxShadow ??
+                  'none'}; inset-inline-start: {styles['inset-inline-start'] ??
+                  'auto'}; inset-inline-end: {styles['inset-inline-end'] ??
                   'auto'}; opacity: {styles.opacity}; position: {styles.position}; width: {styles.width}; z-index: {styles.zIndex}"
               >
                 <div class="nowrap">
                   {#if !header.isPlaceholder}
-                    <FlexRender header={header} />
+                    <FlexRender {header} />
                     {' '}
                   {/if}
-                  {header.column.getIndex(header.column.getIsPinned() || 'center')}
+                  {header.column.getIndex(
+                    header.column.getIsPinned() || 'center',
+                  )}
                 </div>
                 {#if !header.isPlaceholder && header.column.getCanPin()}
                   <div class="pin-actions">
@@ -225,7 +233,9 @@
                   ondblclick={() => header.column.resetSize()}
                   onmousedown={header.getResizeHandler()}
                   ontouchstart={header.getResizeHandler()}
-                  class="resizer {header.column.getIsResizing() ? 'isResizing' : ''}"
+                  class="resizer {header.column.getIsResizing()
+                    ? 'isResizing'
+                    : ''}"
                 ></div>
               </th>
             {/each}
@@ -238,12 +248,12 @@
             {#each row.getVisibleCells() as cell (cell.id)}
               {@const styles = getCommonPinningStyles(cell.column)}
               <td
-                style="box-shadow: {styles.boxShadow ?? 'none'}; inset-inline-start: {styles[
-                  'inset-inline-start'
-                ] ?? 'auto'}; inset-inline-end: {styles['inset-inline-end'] ??
+                style="box-shadow: {styles.boxShadow ??
+                  'none'}; inset-inline-start: {styles['inset-inline-start'] ??
+                  'auto'}; inset-inline-end: {styles['inset-inline-end'] ??
                   'auto'}; opacity: {styles.opacity}; position: {styles.position}; width: {styles.width}; z-index: {styles.zIndex}"
               >
-                <FlexRender cell={cell} />
+                <FlexRender {cell} />
               </td>
             {/each}
           </tr>
@@ -251,6 +261,9 @@
       </tbody>
     </table>
   </div>
-  <pre data-testid="table-state">{JSON.stringify(table.store.get(), null, 2)
-  }</pre>
+  <pre data-testid="table-state">{JSON.stringify(
+      table.store.get(),
+      null,
+      2,
+    )}</pre>
 </div>

@@ -1,17 +1,17 @@
 <script lang="ts">
-  import { onDestroy, untrack } from 'svelte'
-  import { FlexRender, renderComponent } from '@tanstack/svelte-table'
   import { TanStackDevtools } from '@tanstack/svelte-devtools'
+  import { FlexRender, renderComponent } from '@tanstack/svelte-table'
   import { createTableDevtoolsRegistrationManager } from '@tanstack/table-devtools'
-  import { createAppColumnHelper, createAppTable } from './table'
-  import { createAppForm } from './form'
-  import { formSchema, personSchema } from './schema'
-  import { makeData } from './makeData'
+  import { onDestroy, untrack } from 'svelte'
   import NumberFieldCell from './NumberFieldCell.svelte'
   import RowSubmitTableRow from './RowSubmitTableRow.svelte'
   import SelectFieldCell from './SelectFieldCell.svelte'
-  import TextFieldCell from './TextFieldCell.svelte'
   import TableDevtoolsPanel from './TableDevtoolsPanel.svelte'
+  import TextFieldCell from './TextFieldCell.svelte'
+  import { createAppForm } from './form'
+  import { makeData } from './makeData'
+  import { formSchema, personSchema } from './schema'
+  import { createAppColumnHelper, createAppTable } from './table'
   import type { TanStackDevtoolsSveltePlugin } from '@tanstack/svelte-devtools'
   import type { FormData, FormRow } from './schema'
   import './index.css'
@@ -226,7 +226,11 @@
             <form.SubmitButton label="Save All Changes" />
           {/snippet}
         </form.AppForm>
-        <button type="button" onclick={addRow} class="demo-button success-action">
+        <button
+          type="button"
+          onclick={addRow}
+          class="demo-button success-action"
+        >
           Add Row
         </button>
         <button
@@ -273,7 +277,7 @@
                                     : 'Clear sort'
                                 : undefined}
                             >
-                              <header.FlexRender header={header} />
+                              <header.FlexRender {header} />
                               <header.SortIndicator />
                               <header.ColumnFilter />
                             </div>
@@ -290,7 +294,7 @@
                 <tr>
                   {#each row.getAllCells() as cell (cell.id)}
                     <td>
-                      <FlexRender cell={cell} />
+                      <FlexRender {cell} />
                     </td>
                   {/each}
                 </tr>
@@ -346,7 +350,7 @@
                                   : 'Clear sort'
                               : undefined}
                           >
-                            <header.FlexRender header={header} />
+                            <header.FlexRender {header} />
                             <header.SortIndicator />
                             <header.ColumnFilter />
                           </div>
@@ -360,7 +364,7 @@
           </thead>
           <tbody>
             {#each rowRows as row (row.id)}
-              <RowSubmitTableRow row={row} onSave={saveRow} />
+              <RowSubmitTableRow {row} onSave={saveRow} />
             {/each}
           </tbody>
         </table>

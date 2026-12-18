@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { computed } from 'vue'
 import { Check } from '@lucide/vue'
-import type { HTMLAttributes } from 'vue'
+import { computed } from 'vue'
 import { CommandItem } from '@/components/ui/command'
 import { cn } from '@/lib/utils'
 import { useFaceted } from '.'
+import type { HTMLAttributes } from 'vue'
 
 const props = defineProps<{
   value: string

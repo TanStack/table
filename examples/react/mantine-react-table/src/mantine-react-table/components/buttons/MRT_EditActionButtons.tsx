@@ -1,9 +1,7 @@
-import clsx from 'clsx'
-
 import { ActionIcon, Box, Button, Tooltip } from '@mantine/core'
+import clsx from 'clsx'
 import classes from './MRT_EditActionButtons.module.css'
 import type { BoxProps } from '@mantine/core'
-
 import type { MRT_Row, MRT_RowData, MRT_TableInstance } from '../../types'
 
 interface Props<TData extends MRT_RowData> extends BoxProps {

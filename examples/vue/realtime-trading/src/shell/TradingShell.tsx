@@ -8,11 +8,11 @@ import {
   FORCED_VIRTUALIZATION_ROW_COUNT,
   resolveVirtualScrollMode,
 } from '../table/trading-row-virtualizer'
+import { configuratorOptions } from './configurator-options'
 import {
   useMarketFeedController,
   useTradingShellController,
 } from './trading-shell-context'
-import { configuratorOptions } from './configurator-options'
 import type { FeedMetrics } from '../benchmark/benchmark-monitor'
 
 const integerFormatter = new Intl.NumberFormat('en-US', {

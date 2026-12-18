@@ -1,6 +1,6 @@
-import type { OnChangeFn, RowData, Updater } from '../../types/type-utils'
-import type { TableFeatures } from '../../types/TableFeatures'
 import type { Column } from '../../types/Column'
+import type { TableFeatures } from '../../types/TableFeatures'
+import type { OnChangeFn, RowData, Updater } from '../../types/type-utils'
 import type { ColumnPinningPosition } from '../column-pinning/columnPinningFeature.types'
 
 export type ColumnOrderState = Array<string>

@@ -1,4 +1,12 @@
-import * as React from 'react'
+import CheckIcon from '@mui/icons-material/Check'
+import CodeIcon from '@mui/icons-material/Code'
+import CreditCardIcon from '@mui/icons-material/CreditCard'
+import ExpandLessIcon from '@mui/icons-material/ExpandLess'
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
+import GroupIcon from '@mui/icons-material/Group'
+import MoreVertIcon from '@mui/icons-material/MoreVert'
+import ShoppingCartIcon from '@mui/icons-material/ShoppingCart'
+import SystemUpdateAltIcon from '@mui/icons-material/SystemUpdateAlt'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Checkbox from '@mui/material/Checkbox'
@@ -9,23 +17,15 @@ import ListItemText from '@mui/material/ListItemText'
 import Menu from '@mui/material/Menu'
 import MenuItem from '@mui/material/MenuItem'
 import Typography from '@mui/material/Typography'
-import CheckIcon from '@mui/icons-material/Check'
-import CodeIcon from '@mui/icons-material/Code'
-import CreditCardIcon from '@mui/icons-material/CreditCard'
-import ExpandLessIcon from '@mui/icons-material/ExpandLess'
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
-import GroupIcon from '@mui/icons-material/Group'
-import MoreVertIcon from '@mui/icons-material/MoreVert'
-import ShoppingCartIcon from '@mui/icons-material/ShoppingCart'
-import SystemUpdateAltIcon from '@mui/icons-material/SystemUpdateAlt'
 import { Subscribe } from '@tanstack/react-table'
-import type { Person } from '@/lib/make-data'
-import { useCellContext, useTableContext } from '@/hooks/table'
+import * as React from 'react'
 import {
   EllipsisText,
   formatDate,
   toSentenceCase,
 } from '@/components/data-table/shared'
+import { useCellContext, useTableContext } from '@/hooks/table'
+import type { Person } from '@/lib/make-data'
 
 function DepartmentIcon({
   department,

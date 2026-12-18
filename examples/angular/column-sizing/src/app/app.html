@@ -8,17 +8,17 @@
     <div class="section-title">Initial Column Sizes</div>
     <br />
     @for (column of table.getAllColumns(); track column.id) {
-      <div>
-        <label>
-          {{ column.id }}
-          <input
-            type="number"
-            class="column-size-input"
-            [value]="column.getSize()"
-            (change)="setColumnSize(column.id, $event)"
-          />
-        </label>
-      </div>
+    <div>
+      <label>
+        {{ column.id }}
+        <input
+          type="number"
+          class="column-size-input"
+          [value]="column.getSize()"
+          (change)="setColumnSize(column.id, $event)"
+        />
+      </label>
+    </div>
     }
   </div>
   <div class="controls"></div>
@@ -28,31 +28,29 @@
     <table [style.width.px]="table.getCenterTotalSize()">
       <thead>
         @for (headerGroup of table.getHeaderGroups(); track headerGroup.id) {
-          <tr>
-            @for (header of headerGroup.headers; track header.id) {
-              <th [attr.colSpan]="header.colSpan" [style.width.px]="header.getSize()">
-                @if (!header.isPlaceholder) {
-                  <ng-container *flexRenderHeader="header; let headerCell">
-                    {{ headerCell }}
-                  </ng-container>
-                }
-                <div></div>
-              </th>
+        <tr>
+          @for (header of headerGroup.headers; track header.id) {
+          <th [attr.colSpan]="header.colSpan" [style.width.px]="header.getSize()">
+            @if (!header.isPlaceholder) {
+            <ng-container *flexRenderHeader="header; let headerCell">
+              {{ headerCell }}
+            </ng-container>
             }
-          </tr>
+            <div></div>
+          </th>
+          }
+        </tr>
         }
       </thead>
       <tbody>
         @for (row of table.getRowModel().rows; track row.id) {
-          <tr>
-            @for (cell of row.getAllCells(); track cell.id) {
-              <td [style.width.px]="cell.column.getSize()">
-                <ng-container *flexRenderCell="cell; let renderCell">
-                  {{ renderCell }}
-                </ng-container>
-              </td>
-            }
-          </tr>
+        <tr>
+          @for (cell of row.getAllCells(); track cell.id) {
+          <td [style.width.px]="cell.column.getSize()">
+            <ng-container *flexRenderCell="cell; let renderCell"> {{ renderCell }} </ng-container>
+          </td>
+          }
+        </tr>
         }
       </tbody>
     </table>
@@ -63,31 +61,29 @@
     <div class="divTable" [style.width.px]="table.getTotalSize()">
       <div class="thead">
         @for (headerGroup of table.getHeaderGroups(); track headerGroup.id) {
-          <div class="tr">
-            @for (header of headerGroup.headers; track header.id) {
-              <div class="th" [style.width.px]="header.getSize()">
-                @if (!header.isPlaceholder) {
-                  <ng-container *flexRenderHeader="header; let headerCell">
-                    {{ headerCell }}
-                  </ng-container>
-                }
-                <div></div>
-              </div>
+        <div class="tr">
+          @for (header of headerGroup.headers; track header.id) {
+          <div class="th" [style.width.px]="header.getSize()">
+            @if (!header.isPlaceholder) {
+            <ng-container *flexRenderHeader="header; let headerCell">
+              {{ headerCell }}
+            </ng-container>
             }
+            <div></div>
           </div>
+          }
+        </div>
         }
       </div>
       <div class="tbody">
         @for (row of table.getRowModel().rows; track row.id) {
-          <div class="tr">
-            @for (cell of row.getAllCells(); track cell.id) {
-              <div class="td" [style.width.px]="cell.column.getSize()">
-                <ng-container *flexRenderCell="cell; let renderCell">
-                  {{ renderCell }}
-                </ng-container>
-              </div>
-            }
+        <div class="tr">
+          @for (cell of row.getAllCells(); track cell.id) {
+          <div class="td" [style.width.px]="cell.column.getSize()">
+            <ng-container *flexRenderCell="cell; let renderCell"> {{ renderCell }} </ng-container>
           </div>
+          }
+        </div>
         }
       </div>
     </div>
@@ -98,41 +94,39 @@
     <div class="divTable" [style.width.px]="table.getTotalSize()">
       <div class="thead">
         @for (headerGroup of table.getHeaderGroups(); track headerGroup.id) {
-          <div class="tr" style="position: relative">
-            @for (header of headerGroup.headers; track header.id) {
-              <div
-                class="th"
-                style="position: absolute"
-                [style.left.px]="header.getStart()"
-                [style.width.px]="header.getSize()"
-              >
-                @if (!header.isPlaceholder) {
-                  <ng-container *flexRenderHeader="header; let headerCell">
-                    {{ headerCell }}
-                  </ng-container>
-                }
-                <div></div>
-              </div>
+        <div class="tr" style="position: relative">
+          @for (header of headerGroup.headers; track header.id) {
+          <div
+            class="th"
+            style="position: absolute"
+            [style.left.px]="header.getStart()"
+            [style.width.px]="header.getSize()"
+          >
+            @if (!header.isPlaceholder) {
+            <ng-container *flexRenderHeader="header; let headerCell">
+              {{ headerCell }}
+            </ng-container>
             }
+            <div></div>
           </div>
+          }
+        </div>
         }
       </div>
       <div class="tbody">
         @for (row of table.getRowModel().rows; track row.id) {
-          <div class="tr" style="position: relative">
-            @for (cell of row.getAllCells(); track cell.id) {
-              <div
-                class="td"
-                style="position: absolute"
-                [style.left.px]="cell.column.getStart()"
-                [style.width.px]="cell.column.getSize()"
-              >
-                <ng-container *flexRenderCell="cell; let renderCell">
-                  {{ renderCell }}
-                </ng-container>
-              </div>
-            }
+        <div class="tr" style="position: relative">
+          @for (cell of row.getAllCells(); track cell.id) {
+          <div
+            class="td"
+            style="position: absolute"
+            [style.left.px]="cell.column.getStart()"
+            [style.width.px]="cell.column.getSize()"
+          >
+            <ng-container *flexRenderCell="cell; let renderCell"> {{ renderCell }} </ng-container>
           </div>
+          }
+        </div>
         }
       </div>
     </div>

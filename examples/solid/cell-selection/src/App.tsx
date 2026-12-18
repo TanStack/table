@@ -1,5 +1,5 @@
-import { For, Show, createEffect, createSignal, on } from 'solid-js'
 import { faker } from '@faker-js/faker'
+import { createHotkeys } from '@tanstack/solid-hotkeys'
 import {
   FlexRender,
   cellSelectionFeature,
@@ -16,7 +16,7 @@ import {
   tableFeatures,
 } from '@tanstack/solid-table'
 import { useTanStackTableDevtools } from '@tanstack/solid-table-devtools'
-import { createHotkeys } from '@tanstack/solid-hotkeys'
+import { For, Show, createEffect, createSignal, on } from 'solid-js'
 import { makeData } from './makeData'
 import type { Cell } from '@tanstack/solid-table'
 import type { Person } from './makeData'

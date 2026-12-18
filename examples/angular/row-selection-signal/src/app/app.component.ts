@@ -27,9 +27,9 @@ import {
   TableHeadSelectionComponent,
   TableRowSelectionComponent,
 } from './selection-column.component'
-import type { Person } from './makeData'
-import type { ColumnDef, RowSelectionState } from '@tanstack/angular-table'
 import type { TemplateRef } from '@angular/core'
+import type { ColumnDef, RowSelectionState } from '@tanstack/angular-table'
+import type { Person } from './makeData'
 
 export const features = tableFeatures({
   columnFilteringFeature,

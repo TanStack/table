@@ -5,8 +5,8 @@ Use this reference when virtualizing Preact table rows or columns. Virtual consu
 ## Setup
 
 ```tsx
-import { useRef } from 'preact/hooks'
 import { useVirtualizer } from '@tanstack/react-virtual' // via preact/compat
+import { useRef } from 'preact/hooks'
 
 const scrollRef = useRef<HTMLDivElement>(null)
 const rows = table.getRowModel().rows

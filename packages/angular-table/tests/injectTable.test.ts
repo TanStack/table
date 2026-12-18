@@ -1,5 +1,4 @@
 import { isProxy } from 'node:util/types'
-import { describe, expect, test, vi } from 'vitest'
 import {
   ChangeDetectionStrategy,
   Component,
@@ -14,6 +13,7 @@ import {
   createPaginatedRowModel,
   stockFeatures,
 } from '@tanstack/table-core'
+import { describe, expect, test, vi } from 'vitest'
 import { injectTable } from '../src'
 import type { PaginationState } from '../src'
 

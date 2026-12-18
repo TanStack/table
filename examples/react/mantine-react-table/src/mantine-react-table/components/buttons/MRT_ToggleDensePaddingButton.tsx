@@ -1,6 +1,5 @@
 import { ActionIcon, Tooltip } from '@mantine/core'
 import type { ActionIconProps } from '@mantine/core'
-
 import type {
   HTMLPropsRef,
   MRT_DensityState,

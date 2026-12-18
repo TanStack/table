@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
+import { constructTable, rowPinningFeature } from '../../../../src'
 import {
   getDefaultRowPinningState,
   row_getCanPin,
@@ -12,10 +13,9 @@ import {
   table_resetRowPinning,
   table_setRowPinning,
 } from '../../../../src/static-functions'
-import { constructTable, rowPinningFeature } from '../../../../src'
-import { testFeatures } from '../../../fixtures/features'
 import { generateTestColumnDefs } from '../../../fixtures/data/generateTestColumnDefs'
 import { generateTestData } from '../../../fixtures/data/generateTestData'
+import { testFeatures } from '../../../fixtures/features'
 import { getUpdaterResult } from '../../../helpers/testUtils'
 import type { Table, TableOptions } from '../../../../src'
 import type { Person } from '../../../fixtures/data/types'

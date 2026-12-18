@@ -1,10 +1,10 @@
-import { useState } from 'react'
 import IconButton from '@mui/material/IconButton'
 import Tooltip from '@mui/material/Tooltip'
-import { MRT_ShowHideColumnsMenu } from '../menus/MRT_ShowHideColumnsMenu'
+import { useState } from 'react'
 import { useMRTContext } from '../../hooks/mrtTableHook'
-import type { MouseEvent } from 'react'
+import { MRT_ShowHideColumnsMenu } from '../menus/MRT_ShowHideColumnsMenu'
 import type { IconButtonProps } from '@mui/material/IconButton'
+import type { MouseEvent } from 'react'
 
 export interface MRT_ShowHideColumnsButtonProps extends IconButtonProps {}
 

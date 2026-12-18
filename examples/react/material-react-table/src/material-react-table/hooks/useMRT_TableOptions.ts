@@ -1,5 +1,5 @@
-import { useId, useMemo } from 'react'
 import { useTheme } from '@mui/material/styles'
+import { useId, useMemo } from 'react'
 import { MRT_Default_Icons } from '../icons'
 import { MRT_Localization_EN } from '../locales/en'
 import { getMRTTheme } from '../utils/style.utils'

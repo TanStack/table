@@ -3,6 +3,10 @@ packages:
   - packages/*
 
 overrides:
+  # Glint 1.14.6 patches @volar/typescript source and fails on 2.4.34.
+  '@glint/ember-tsc>@volar/typescript': '2.4.33'
+  # octane pins csstype exactly; one copy keeps React and MUI CSS types compatible.
+  csstype: '3.2.4'
   '@internationalized/date': '3.12.4'
   '@tanstack/alpine-table': 'workspace:*'
   '@tanstack/angular-table-devtools': 'workspace:*'

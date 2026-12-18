@@ -1,6 +1,3 @@
-import { useState } from 'preact/hooks'
-import { Fragment, render } from 'preact'
-import './index.css'
 import {
   createColumnHelper,
   createExpandedRowModel,
@@ -8,6 +5,9 @@ import {
   tableFeatures,
   useTable,
 } from '@tanstack/preact-table'
+import { Fragment, render } from 'preact'
+import './index.css'
+import { useState } from 'preact/hooks'
 import { makeData } from './makeData'
 import type {
   ColumnDef,
@@ -15,8 +15,8 @@ import type {
   RowData,
   TableFeatures,
 } from '@tanstack/preact-table'
-import type { Person } from './makeData'
 import type { JSX } from 'preact'
+import type { Person } from './makeData'
 
 const features = tableFeatures({
   rowExpandingFeature,

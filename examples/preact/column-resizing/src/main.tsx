@@ -1,5 +1,3 @@
-import { useState } from 'preact/hooks'
-import { render } from 'preact'
 import {
   columnResizingFeature,
   columnSizingFeature,
@@ -7,12 +5,14 @@ import {
   tableFeatures,
   useTable,
 } from '@tanstack/preact-table'
+import { render } from 'preact'
+import { useState } from 'preact/hooks'
 import { makeData } from './makeData'
-import type { Person } from './makeData'
 import type {
   ColumnResizeDirection,
   ColumnResizeMode,
 } from '@tanstack/preact-table'
+import type { Person } from './makeData'
 import './index.css'
 
 const features = tableFeatures({ columnResizingFeature, columnSizingFeature })

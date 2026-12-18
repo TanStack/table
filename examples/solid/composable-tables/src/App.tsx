@@ -1,7 +1,7 @@
-import { For, createSignal } from 'solid-js'
 import { useTanStackTableDevtools } from '@tanstack/solid-table-devtools'
-import { createAppColumnHelper, createAppTable } from './hooks/table'
+import { For, createSignal } from 'solid-js'
 import { IndeterminateCheckbox } from './components/indeterminate-checkbox'
+import { createAppColumnHelper, createAppTable } from './hooks/table'
 import { makeData, makeProductData } from './makeData'
 import type { Person, Product } from './makeData'
 // Import cell components directly - they use useCellContext internally

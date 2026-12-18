@@ -1,8 +1,8 @@
-import { createApp, defineComponent, h } from 'vue'
 import { TanStackDevtools } from '@tanstack/vue-devtools'
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { VueQueryDevtoolsPanel } from '@tanstack/vue-query-devtools'
 import { tableDevtoolsPlugin } from '@tanstack/vue-table-devtools'
+import { createApp, defineComponent, h } from 'vue'
 import App from './App.vue'
 import './index.css'
 

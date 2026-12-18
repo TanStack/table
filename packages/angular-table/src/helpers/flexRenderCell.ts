@@ -16,8 +16,8 @@ import {
   TableFeatures,
 } from '@tanstack/table-core'
 import { FlexViewRenderer } from '../flex-render/renderer'
-import type { FlexRenderInputContent } from '../flex-render/renderer'
 import type { CellContext, HeaderContext } from '@tanstack/table-core'
+import type { FlexRenderInputContent } from '../flex-render/renderer'
 
 /**
  * Simplified directive wrapper of `*flexRender`.

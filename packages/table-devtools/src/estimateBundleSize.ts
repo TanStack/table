@@ -1,7 +1,11 @@
 import { bundleSizes } from './bundleSizes'
 
 type BundleSizeGroup =
-  'features' | 'rowModels' | 'filterFns' | 'sortFns' | 'aggregationFns'
+  | 'features'
+  | 'rowModels'
+  | 'filterFns'
+  | 'sortFns'
+  | 'aggregationFns'
 
 export type BundleSizeSelection = Partial<
   Record<BundleSizeGroup, Iterable<string>>

@@ -8,27 +8,27 @@ import {
   outputBinding,
   signal,
 } from '@angular/core'
+import { TestBed } from '@angular/core/testing'
+import { By } from '@angular/platform-browser'
 import {
   ColumnDef,
   createCoreRowModel,
   stockFeatures,
 } from '@tanstack/table-core'
-import { TestBed } from '@angular/core/testing'
 import { describe, expect, test, vi } from 'vitest'
-import { By } from '@angular/platform-browser'
 import {
   FlexRender,
   flexRenderComponent,
   injectFlexRenderContext,
   injectTable,
 } from '../../src'
-import type { FlexRenderContent } from '../../src'
+import type { TemplateRef } from '@angular/core'
 import type {
   CellContext,
   ExpandedState,
   TableOptions,
 } from '@tanstack/table-core'
-import type { TemplateRef } from '@angular/core'
+import type { FlexRenderContent } from '../../src'
 
 const defaultData: Array<TestData> = [
   { id: '1', title: 'My title' },
@@ -513,7 +513,7 @@ export function createTestTable(
         </tbody>
       </table>
 
-      <button (click)="(0)">Trigger CD</button>
+      <button (click)="0">Trigger CD</button>
 
       <button (click)="count.set(count() + 1)">Trigger CD 2</button>
 
