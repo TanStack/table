@@ -1,9 +1,9 @@
+import { createAtom } from '@tanstack/store'
+import { stockFeatures } from '@tanstack/table-core'
+import { screen } from '@testing-library/dom'
 // @vitest-environment jsdom
 import Alpine from 'alpinejs'
 import { afterEach, describe, expect, test, vi } from 'vitest'
-import { screen } from '@testing-library/dom'
-import { createAtom } from '@tanstack/store'
-import { stockFeatures } from '@tanstack/table-core'
 import { createTable } from '../../src/createTable'
 import { createTableHook } from '../../src/createTableHook'
 import type { Cell, ColumnDef, RowSelectionState } from '@tanstack/table-core'

@@ -1,6 +1,3 @@
-import { render } from 'preact'
-import { useMemo, useState } from 'preact/hooks'
-import './index.css'
 import {
   aggregationFn_count,
   aggregationFn_extent,
@@ -18,6 +15,9 @@ import {
   tableFeatures,
   useTable,
 } from '@tanstack/preact-table'
+import { render } from 'preact'
+import './index.css'
+import { useMemo, useState } from 'preact/hooks'
 import { makeData } from './makeData'
 import type { Table } from '@tanstack/preact-table'
 import type { Sale } from './makeData'

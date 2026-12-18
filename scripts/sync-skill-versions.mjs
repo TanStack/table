@@ -1,7 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { glob } from 'tinyglobby'
-
 import { packages, rootDir } from './config.js'
 
 const write = process.argv.includes('--write')
@@ -20,7 +19,7 @@ for (const pkg of packages) {
 
   for (const skillPath of skillPaths) {
     const source = await readFile(skillPath, 'utf8')
-    // Prettier may render the frontmatter metadata mapping in block style
+    // The formatter may render the frontmatter metadata mapping in block style
     // (one key per line) or collapse it into a single-line flow mapping, so
     // match keys anywhere within the frontmatter rather than line-anchored.
     const frontmatter = source.match(/^---\n([\s\S]*?)\n---/)?.[1] ?? ''

@@ -1,5 +1,5 @@
-import { describe, expect, test } from 'vitest'
 import { columnSizingFeature, rowSortingFeature } from '@tanstack/table-core'
+import { describe, expect, test } from 'vitest'
 import { TableController } from '../../src/TableController'
 
 function createHost() {

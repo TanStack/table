@@ -1,7 +1,7 @@
+import { columnSizingFeature } from '@tanstack/table-core'
 // @vitest-environment jsdom
 import Alpine from 'alpinejs'
 import { describe, expect, test } from 'vitest'
-import { columnSizingFeature } from '@tanstack/table-core'
 import { createTable } from '../../src/createTable'
 
 // Alpine batches effect re-runs; flush before asserting

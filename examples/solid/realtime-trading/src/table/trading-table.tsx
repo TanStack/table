@@ -8,12 +8,12 @@ import {
   createTradingGridProps,
   createTradingTableElementProps,
 } from './trading-grid-props'
+import { createTradingRowVirtualization } from './trading-row-virtualizer'
+import { TradingTableBody } from './trading-table-body'
 import {
   createFeedCommitTracking,
   createTableAutoFit,
 } from './trading-table-effects'
-import { createTradingRowVirtualization } from './trading-row-virtualizer'
-import { TradingTableBody } from './trading-table-body'
 import { TradingTableFooter } from './trading-table-footer'
 import { TradingTableHeader } from './trading-table-header'
 

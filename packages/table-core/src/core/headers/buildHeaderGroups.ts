@@ -1,11 +1,11 @@
 import { getIsColumnVisible } from '../featureStubs'
 import { constructHeader } from './constructHeader'
-import type { Table_Internal } from '../../types/Table'
-import type { CellData, RowData } from '../../types/type-utils'
-import type { TableFeatures } from '../../types/TableFeatures'
+import type { Column } from '../../types/Column'
 import type { Header } from '../../types/Header'
 import type { HeaderGroup } from '../../types/HeaderGroup'
-import type { Column } from '../../types/Column'
+import type { Table_Internal } from '../../types/Table'
+import type { TableFeatures } from '../../types/TableFeatures'
+import type { CellData, RowData } from '../../types/type-utils'
 
 type HeaderFamily = 'center' | 'start' | 'end' | undefined
 
@@ -135,7 +135,7 @@ function constructHeaderGroup<
       pendingParentHeaders.push(header)
     }
 
-    headerGroup.headers.push(headerToGroup as Header<TFeatures, TData, unknown>)
+    headerGroup.headers.push(headerToGroup)
     headerToGroup.headerGroup = headerGroup
   }
 

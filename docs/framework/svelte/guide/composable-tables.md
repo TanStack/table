@@ -164,21 +164,20 @@ import {
   sortFns,
   tableFeatures,
 } from '@tanstack/svelte-table'
-
-import PaginationControls from '../components/PaginationControls.svelte'
-import RowCount from '../components/RowCount.svelte'
-import TableToolbar from '../components/TableToolbar.svelte'
 import CategoryCell from '../components/CategoryCell.svelte'
-import NumberCell from '../components/NumberCell.svelte'
-import PriceCell from '../components/PriceCell.svelte'
-import ProgressCell from '../components/ProgressCell.svelte'
-import RowActionsCell from '../components/RowActionsCell.svelte'
-import StatusCell from '../components/StatusCell.svelte'
-import TextCell from '../components/TextCell.svelte'
 import ColumnFilter from '../components/ColumnFilter.svelte'
 import FooterColumnId from '../components/FooterColumnId.svelte'
 import FooterSum from '../components/FooterSum.svelte'
+import NumberCell from '../components/NumberCell.svelte'
+import PaginationControls from '../components/PaginationControls.svelte'
+import PriceCell from '../components/PriceCell.svelte'
+import ProgressCell from '../components/ProgressCell.svelte'
+import RowActionsCell from '../components/RowActionsCell.svelte'
+import RowCount from '../components/RowCount.svelte'
 import SortIndicator from '../components/SortIndicator.svelte'
+import StatusCell from '../components/StatusCell.svelte'
+import TableToolbar from '../components/TableToolbar.svelte'
+import TextCell from '../components/TextCell.svelte'
 
 const features = tableFeatures({
   columnFilteringFeature,

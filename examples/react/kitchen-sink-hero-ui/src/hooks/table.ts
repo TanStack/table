@@ -1,12 +1,4 @@
 import { createTableHook } from '@tanstack/react-table'
-import { features } from '@/hooks/features'
-import { dynamicFilterFn } from '@/lib/data-table'
-
-import { DataTablePagination } from '@/components/data-table/data-table-pagination'
-import { DataTableFilterList } from '@/components/data-table/data-table-filter-list'
-import { DataTableSortList } from '@/components/data-table/data-table-sort-list'
-import { DataTableViewOptions } from '@/components/data-table/data-table-view-options'
-
 import {
   ActionsCell,
   AgeCell,
@@ -18,12 +10,17 @@ import {
   StatusCell,
   TextCell,
 } from '@/components/data-table/cell-components'
-
 import { ColumnHeader } from '@/components/data-table/data-table-column-header'
+import { DataTableFilterList } from '@/components/data-table/data-table-filter-list'
+import { DataTablePagination } from '@/components/data-table/data-table-pagination'
+import { DataTableSortList } from '@/components/data-table/data-table-sort-list'
+import { DataTableViewOptions } from '@/components/data-table/data-table-view-options'
 import {
   ResizeHandle,
   SelectAllHeader,
 } from '@/components/data-table/header-components'
+import { features } from '@/hooks/features'
+import { dynamicFilterFn } from '@/lib/data-table'
 
 export const {
   createAppColumnHelper,

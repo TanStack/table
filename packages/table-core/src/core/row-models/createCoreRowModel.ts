@@ -1,4 +1,3 @@
-import { constructRow } from '../rows/constructRow'
 import { makeObjectMap, skipFirstRun, tableMemo } from '../../utils'
 import {
   autoResetCellSelection,
@@ -6,11 +5,12 @@ import {
   autoResetPageIndex,
   autoResetSorting,
 } from '../featureStubs'
-import type { Table_Internal } from '../../types/Table'
-import type { RowModel } from './coreRowModelsFeature.types'
-import type { TableFeatures } from '../../types/TableFeatures'
+import { constructRow } from '../rows/constructRow'
 import type { Row } from '../../types/Row'
+import type { Table_Internal } from '../../types/Table'
+import type { TableFeatures } from '../../types/TableFeatures'
 import type { RowData } from '../../types/type-utils'
+import type { RowModel } from './coreRowModelsFeature.types'
 
 /**
  * Creates a memoized core row model factory.

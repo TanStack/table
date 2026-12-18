@@ -1,5 +1,3 @@
-import { useMemo, useState } from 'preact/hooks'
-import { render } from 'preact'
 import {
   columnFilteringFeature,
   columnSizingFeature,
@@ -15,8 +13,9 @@ import {
   tableFeatures,
   useTable,
 } from '@tanstack/preact-table'
+import { render } from 'preact'
+import { useMemo, useState } from 'preact/hooks'
 import { makeData } from './makeData'
-import type { Person } from './makeData'
 import type {
   Column,
   ExpandedState,
@@ -24,6 +23,7 @@ import type {
   Row,
   RowPinningState,
 } from '@tanstack/preact-table'
+import type { Person } from './makeData'
 import './index.css'
 
 const features = tableFeatures({

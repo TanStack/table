@@ -29,12 +29,12 @@ Before starting, run `intent load @tanstack/table-core#core` for the shared head
 ## Setup
 
 ```tsx
-import { useState } from 'preact/hooks'
 import {
   createColumnHelper,
   tableFeatures,
   useTable,
 } from '@tanstack/preact-table'
+import { useState } from 'preact/hooks'
 
 type Person = { name: string }
 const features = tableFeatures({})

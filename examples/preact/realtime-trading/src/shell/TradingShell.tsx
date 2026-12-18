@@ -5,12 +5,12 @@ import {
   feedSampleRateIndex,
   feedSampleRateOptions,
 } from '../feed/feed-sample-rates'
+import { configuratorOptions } from './configurator-options'
 import {
   useMarketFeedController,
   useTradingShellController,
   useTradingShellState,
 } from './trading-shell-context'
-import { configuratorOptions } from './configurator-options'
 import type { ComponentChildren } from 'preact'
 import type { FeedMetrics } from '../benchmark/benchmark-monitor'
 

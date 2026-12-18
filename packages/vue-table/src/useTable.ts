@@ -1,5 +1,5 @@
-import { getCurrentScope, onScopeDispose, unref, watch } from 'vue'
 import { constructTable } from '@tanstack/table-core'
+import { getCurrentScope, onScopeDispose, unref, watch } from 'vue'
 import { flatMerge, mergeProxy } from './merge-proxy'
 import { vueReactivity } from './reactivity'
 import type {
@@ -134,9 +134,11 @@ export function useTable<
   watch(
     () => {
       const controlledState = unref(tableOptions.state) as
-        Record<string, unknown> | undefined
+        | Record<string, unknown>
+        | undefined
       const controlledAtoms = unref(tableOptions.atoms) as
-        Record<string, unknown> | undefined
+        | Record<string, unknown>
+        | undefined
 
       if (!controlledState) {
         return []

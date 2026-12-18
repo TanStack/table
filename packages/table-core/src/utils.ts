@@ -1,7 +1,7 @@
 import type { Table_Internal } from './types/Table'
-import type { NoInfer, RowData, Updater } from './types/type-utils'
 import type { TableFeatures } from './types/TableFeatures'
 import type { TableState, TableState_All } from './types/TableState'
+import type { NoInfer, RowData, Updater } from './types/type-utils'
 
 /**
  * Applies a TanStack updater to a value.

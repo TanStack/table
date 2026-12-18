@@ -1,5 +1,5 @@
-import Alpine from 'alpinejs'
 import { createTableHook, tableFeatures } from '@tanstack/alpine-table'
+import Alpine from 'alpinejs'
 import './index.css'
 
 // This example uses the new `createTableHook` method to create a re-usable table hook factory instead of independently using the standalone `createTable` function and `createColumnHelper` method. You can choose to use either way.

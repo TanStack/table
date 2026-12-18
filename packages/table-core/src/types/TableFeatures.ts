@@ -1,5 +1,9 @@
 import type { CoreFeatures } from '../core/coreFeatures'
-import type { CellData, RowData, UnionToIntersection } from './type-utils'
+import type { RowModel } from '../core/row-models/coreRowModelsFeature.types'
+import type { FilterFn } from '../features/column-filtering/columnFilteringFeature.types'
+import type { AggregationFnDef } from '../features/row-aggregation/rowAggregationFeature.types'
+import type { SortFn } from '../features/row-sorting/rowSortingFeature.types'
+import type { StockFeatures } from '../features/stockFeatures'
 import type { Cell } from './Cell'
 import type { Column } from './Column'
 import type { ColumnDefBase_All } from './ColumnDef'
@@ -9,11 +13,7 @@ import type { Row } from './Row'
 import type { Table_Internal } from './Table'
 import type { TableOptions_All } from './TableOptions'
 import type { TableState_All } from './TableState'
-import type { StockFeatures } from '../features/stockFeatures'
-import type { RowModel } from '../core/row-models/coreRowModelsFeature.types'
-import type { FilterFn } from '../features/column-filtering/columnFilteringFeature.types'
-import type { SortFn } from '../features/row-sorting/rowSortingFeature.types'
-import type { AggregationFnDef } from '../features/row-aggregation/rowAggregationFeature.types'
+import type { CellData, RowData, UnionToIntersection } from './type-utils'
 
 /**
  * Detects whether a type is `any`.

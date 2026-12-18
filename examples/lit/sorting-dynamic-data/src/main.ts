@@ -1,7 +1,3 @@
-import { customElement } from 'lit/decorators.js'
-import { LitElement, PropertyValueMap, html } from 'lit'
-import { repeat } from 'lit/directives/repeat.js'
-import { state } from 'lit/decorators/state.js'
 import {
   ColumnDef,
   FlexRender,
@@ -13,6 +9,10 @@ import {
   sortFn_text,
   tableFeatures,
 } from '@tanstack/lit-table'
+import { LitElement, PropertyValueMap, html } from 'lit'
+import { customElement } from 'lit/decorators.js'
+import { state } from 'lit/decorators/state.js'
+import { repeat } from 'lit/directives/repeat.js'
 import { Person, makeData } from './makeData'
 import type { SortFn } from '@tanstack/lit-table'
 
@@ -150,7 +150,8 @@ class LitTableExample extends LitElement {
         id="multiplier"
         @change="${(e: Event) => {
           const inputElement = (e as CustomEvent).target as
-            HTMLInputElement | undefined
+            | HTMLInputElement
+            | undefined
           if (inputElement) {
             this._multiplier = +inputElement.value
             this.requestUpdate('_multiplier')

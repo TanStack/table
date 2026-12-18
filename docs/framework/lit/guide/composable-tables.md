@@ -167,7 +167,6 @@ import {
   sortFns,
   tableFeatures,
 } from '@tanstack/lit-table'
-
 import {
   CategoryCell,
   NumberCell,

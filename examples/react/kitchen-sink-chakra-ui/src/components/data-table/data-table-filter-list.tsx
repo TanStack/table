@@ -1,6 +1,5 @@
 'use client'
 
-import * as React from 'react'
 import {
   Badge,
   Box,
@@ -11,15 +10,7 @@ import {
   Text,
 } from '@chakra-ui/react'
 import { IconFilter, IconTrash } from '@tabler/icons-react'
-import type { Column, RowData } from '@tanstack/react-table'
-import type {
-  ExtendedColumnFilter,
-  FilterOperator,
-  JoinOperator,
-} from '@/types'
-import type { features } from '@/hooks/features'
-import { getFilterOperators } from '@/lib/data-table'
-import { useTableContext } from '@/hooks/table'
+import * as React from 'react'
 import {
   FloatingPanel,
   MultiSelectField,
@@ -27,6 +18,15 @@ import {
   TextInput,
   toDateInputValue,
 } from '@/components/data-table/shared'
+import { useTableContext } from '@/hooks/table'
+import { getFilterOperators } from '@/lib/data-table'
+import type { Column, RowData } from '@tanstack/react-table'
+import type { features } from '@/hooks/features'
+import type {
+  ExtendedColumnFilter,
+  FilterOperator,
+  JoinOperator,
+} from '@/types'
 
 // ---------------------------------------------------------------------------
 // Filter Value Input

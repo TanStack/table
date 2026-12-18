@@ -6,6 +6,7 @@ import {
   linkedSignal,
   signal,
 } from '@angular/core'
+import { rxResource } from '@angular/core/rxjs-interop'
 import { ReactiveFormsModule } from '@angular/forms'
 import {
   FlexRender,
@@ -18,13 +19,12 @@ import {
   tableFeatures,
 } from '@tanstack/angular-table'
 import { map } from 'rxjs'
-import { rxResource } from '@angular/core/rxjs-interop'
+import type { WritableSignal } from '@angular/core'
 import type {
   ColumnDef,
   PaginationState,
   SortingState,
 } from '@tanstack/angular-table'
-import type { WritableSignal } from '@angular/core'
 
 export type Todo = {
   userId: number

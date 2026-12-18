@@ -1,7 +1,7 @@
 <script lang="ts">
-  import type { ComponentProps } from 'svelte'
   import { PopoverTrigger } from '@/lib/components/ui/popover'
   import { cn } from '@/lib/utils'
+  import type { ComponentProps } from 'svelte'
 
   let {
     class: className,

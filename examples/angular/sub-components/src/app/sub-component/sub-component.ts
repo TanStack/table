@@ -1,5 +1,5 @@
-import { Component, input } from '@angular/core'
 import { JsonPipe } from '@angular/common'
+import { Component, input } from '@angular/core'
 import type { Row } from '@tanstack/angular-table'
 import type { features } from '../app'
 import type { Person } from '../makeData'

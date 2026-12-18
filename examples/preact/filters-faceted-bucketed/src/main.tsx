@@ -1,6 +1,3 @@
-import { render } from 'preact'
-import { useState } from 'preact/hooks'
-
 import {
   columnFacetingFeature,
   columnFilteringFeature,
@@ -16,6 +13,8 @@ import {
   tableFeatures,
   useTable,
 } from '@tanstack/preact-table'
+import { render } from 'preact'
+import { useState } from 'preact/hooks'
 import './index.css'
 import { dataReferenceDate, makeData } from './makeData'
 import type { Column, PreactTable } from '@tanstack/preact-table'

@@ -4,13 +4,13 @@
  * registered component maps are attached to the instances handed to children.
  */
 import { describe, it, expect, beforeEach } from 'vitest'
-import { mount, nextPaint } from '../_helpers'
 import {
   AppTableFixture,
   AppTableWithSelector,
   OrphanTableConsumer,
   captured,
 } from '../_fixtures/app-table.tsrx'
+import { mount, nextPaint } from '../_helpers'
 
 async function flush() {
   for (let i = 0; i < 4; i++) {

@@ -1,3 +1,4 @@
+import { NgComponentOutlet } from '@angular/common'
 import {
   ChangeDetectionStrategy,
   Component,
@@ -5,7 +6,6 @@ import {
   inject,
   signal,
 } from '@angular/core'
-import { NgComponentOutlet } from '@angular/common'
 import {
   FlexRender,
   TanStackTable,

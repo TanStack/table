@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { compareItems, rankItem } from '@tanstack/match-sorter-utils'
 import {
   FlexRender,
   columnFilteringFeature,
@@ -19,11 +20,9 @@ import {
   useTable,
 } from '@tanstack/vue-table'
 import { ref, watch } from 'vue'
-import { compareItems, rankItem } from '@tanstack/match-sorter-utils'
 import DebouncedInput from './DebouncedInput.vue'
 import { makeData } from './makeData'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
-import type { Person } from './makeData'
 import type {
   Column,
   ColumnFiltersState,
@@ -31,6 +30,7 @@ import type {
   SortFn,
   TableFeatures,
 } from '@tanstack/vue-table'
+import type { Person } from './makeData'
 
 // The filter meta that the fuzzy filter attaches to rows, declared per-table
 // via the `filterMeta` slot below. No declaration merging needed!

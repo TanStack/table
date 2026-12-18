@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core'
 import { TradingBenchmarkController } from './benchmark/trading-benchmark.controller'
-import { CurrentTradingTable } from './table/current-trading-table'
 import { TradingShell } from './shell/trading-shell'
+import { CurrentTradingTable } from './table/current-trading-table'
 import { WorkerTradingTable } from './table/worker/worker-trading-table'
 
 @Component({

@@ -29,13 +29,13 @@ The adapter backs table atoms with Solid signals and memos. Read `table.atoms.<s
 Keep features and columns stable. Expose changing data and controlled state through getters. Solid setters already accept Table's raw values and updater functions:
 
 ```tsx
-import { createMemo, createSignal } from 'solid-js'
 import {
   createTable,
   rowPaginationFeature,
   tableFeatures,
   type PaginationState,
 } from '@tanstack/solid-table'
+import { createMemo, createSignal } from 'solid-js'
 
 const features = tableFeatures({ rowPaginationFeature })
 const columns = [{ accessorKey: 'name' }]
