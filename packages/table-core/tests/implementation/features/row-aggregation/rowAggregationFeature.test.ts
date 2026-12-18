@@ -83,6 +83,126 @@ describe('rowAggregationFeature', () => {
     expect(table.getColumn('amount')!.getAggregationValue()).toBe(5)
   })
 
+  it('infers auto aggregation for nullable columns when the first value is nullish', () => {
+    type NullableSale = {
+      status: string
+      amount: number | null
+      soldAt?: Date
+    }
+    const features = testFeatures({
+      rowAggregationFeature,
+      columnGroupingFeature,
+      groupedRowModel: createGroupedRowModel(),
+      aggregationFns,
+    })
+    const first = new Date('2024-01-01')
+    const last = new Date('2024-02-01')
+    const columns: Array<ColumnDef<typeof features, NullableSale, any>> = [
+      { accessorKey: 'status' },
+      { accessorKey: 'amount' },
+      { accessorKey: 'soldAt' },
+    ]
+    const table = constructTable({
+      features,
+      data: [
+        { status: 'a', amount: null },
+        { status: 'a', amount: 10, soldAt: last },
+        { status: 'a', amount: 20, soldAt: first },
+      ],
+      columns,
+      initialState: { grouping: ['status'] },
+    })
+
+    const groupRow = table.getGroupedRowModel().rows[0]!
+    expect(groupRow.getValue('amount')).toBe(30)
+    expect(groupRow.getValue('soldAt')).toEqual([first, last])
+    expect(table.getColumn('amount')!.getAggregationValue()).toBe(30)
+  })
+
+  it('does not leave stale cached values when an all-nullish column accessor is replaced', () => {
+    const data = [
+      { a: null as number | null, b: 1 },
+      { a: null as number | null, b: 3 },
+    ]
+    const features = testFeatures({ rowAggregationFeature, aggregationFns })
+    const table = constructTable({
+      features,
+      data,
+      columns: [{ id: 'metric', accessorFn: (row) => row.a }],
+    })
+
+    expect(table.getColumn('metric')!.getAutoAggregationFn()).toBeUndefined()
+
+    table.setOptions((old) => ({
+      ...old,
+      columns: [
+        {
+          id: 'metric',
+          accessorFn: (row) => row.b,
+          aggregationFn: 'sum',
+        },
+      ],
+    }))
+
+    expect(table.getCoreRowModel().rows[0]!.getValue('metric')).toBe(1)
+    expect(table.getCoreRowModel().rows[1]!.getValue('metric')).toBe(3)
+    expect(table.getColumn('metric')!.getAggregationValue()).toBe(4)
+  })
+
+  it('infers auto aggregation from custom coreRowModel rows without an accessorFn', () => {
+    const row = {
+      id: '0',
+      index: 0,
+      depth: 0,
+      original: {},
+      subRows: [],
+      getValue: () => 7,
+    } as any
+    const features = testFeatures({
+      rowAggregationFeature,
+      aggregationFns,
+      coreRowModel: () => () => ({
+        rows: [row],
+        flatRows: [row],
+        rowsById: { '0': row },
+      }),
+    })
+    const table = constructTable({
+      features,
+      data: [{}],
+      columns: [{ id: 'computed' }],
+    })
+
+    expect(table.getColumn('computed')!.getAutoAggregationFn()).toBe(
+      aggregationFns.sum,
+    )
+    expect(table.getColumn('computed')!.getAggregationValue()).toBe(7)
+  })
+
+  it('infers auto aggregation from custom row.getValue overrides without an accessorFn', () => {
+    const features = testFeatures({
+      rowAggregationFeature,
+      aggregationFns,
+    })
+    const table = constructTable({
+      features: {
+        ...features,
+        customReaderFeature: {
+          assignRowPrototype: (prototype: Record<string, any>) => {
+            prototype.getValue = () => 7
+          },
+        },
+      } as typeof features,
+      data: [{}],
+      columns: [{ id: 'computed' }],
+    })
+
+    expect(table.getColumn('computed')!.getAutoAggregationFn()).toBe(
+      aggregationFns.sum,
+    )
+    expect(table.getColumn('computed')!.getAggregationValue()).toBe(7)
+  })
+
   it('caches the default rows, invalidates with data, and recomputes explicit rows', () => {
     const aggregate = vi.fn(({ rows }) => rows.length)
     const sized = constructAggregationFn<any, any, unknown, number>({
