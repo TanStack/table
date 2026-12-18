@@ -129,7 +129,7 @@ const table = useTable({
   features,
   getRowCanExpand: (row) => true, // Add your logic to determine if a row can be expanded. True means all rows include expanded data
   // other options...
-})
+});
 //...
 <tbody>
   {table.getRowModel().rows.map((row) => (
