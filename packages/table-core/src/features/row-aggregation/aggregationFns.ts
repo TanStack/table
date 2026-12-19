@@ -289,7 +289,7 @@ export const aggregationFn_median = /* @__PURE__ */ constructAggregationFn<
     const values: Array<number> = []
     for (let i = 0; i < rows.length; i++) {
       const value = context.getValue(rows[i]!)
-      if (typeof value === 'number') values.push(value)
+      if (typeof value === 'number' && !Number.isNaN(value)) values.push(value)
     }
     if (!values.length) return undefined
     values.sort((a, b) => a - b)
