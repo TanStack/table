@@ -679,4 +679,84 @@ describe('table_getDefaultColumnDef', () => {
     expect(table.store.state.pagination.pageIndex).toBe(0)
     expect(table.getRowModel().rows).toHaveLength(1)
   })
+
+  it('preserves pagination when reusing an earlier defaultColumn ref and resets on unmarked undefined transitions', async () => {
+    const flushAutoResets = () =>
+      new Promise((resolve) => setTimeout(resolve, 0))
+    const rowFeatures = testFeatures({
+      columnFilteringFeature,
+      columnGroupingFeature,
+      rowSortingFeature,
+      rowPaginationFeature,
+      filteredRowModel: createFilteredRowModel(),
+      groupedRowModel: createGroupedRowModel(),
+      sortedRowModel: createSortedRowModel(),
+      paginatedRowModel: createPaginatedRowModel(),
+    })
+    const rowsData: Array<Item> = [
+      { a: 'g1', b: 'keep', c: '1' },
+      { a: 'g1', b: 'keep', c: '2' },
+      { a: 'g1', b: 'drop', c: '3' },
+    ]
+    const defaultA = {
+      filterFn: () => true,
+    }
+    const defaultB = {
+      filterFn: (row: any, columnId: string, value: unknown) =>
+        row.getValue(columnId) === value,
+    }
+    const cols: Array<ColumnDef<typeof rowFeatures, Item, any>> = [
+      { accessorKey: 'a', id: 'a' },
+      { accessorKey: 'b', id: 'b' },
+    ]
+    const table = constructTable<typeof rowFeatures, Item>({
+      features: rowFeatures,
+      columns: cols,
+      data: rowsData,
+      initialState: {
+        columnFilters: [{ id: 'b', value: 'keep' }],
+        pagination: { pageIndex: 1, pageSize: 1 },
+      },
+      defaultColumn: defaultA,
+    })
+
+    expect(table.getRowModel().rows).toHaveLength(1)
+    await flushAutoResets()
+
+    // Change defaultColumn to B and read only filtered model, then restore ref A and read getRowModel.
+    table.setOptions((prev) => ({
+      ...prev,
+      defaultColumn: defaultB,
+    }))
+    expect(table.getFilteredRowModel().rows).toHaveLength(2)
+
+    table.setOptions((prev) => ({
+      ...prev,
+      defaultColumn: defaultA,
+    }))
+    expect(table.getSortedRowModel().rows).toHaveLength(3)
+    await flushAutoResets()
+    expect(table.store.state.pagination.pageIndex).toBe(1)
+
+    // Removing defaultColumn + turning manualGrouping off marks nothing and must reset pageIndex.
+    table.setOptions((prev) => ({
+      ...prev,
+      manualGrouping: true,
+      defaultColumn: defaultA,
+    }))
+    table.setGrouping(['a'])
+    table.getRowModel()
+    await flushAutoResets()
+    table.setPageIndex(1)
+    expect(table.store.state.pagination.pageIndex).toBe(1)
+
+    table.setOptions((prev) => ({
+      ...prev,
+      manualGrouping: false,
+      defaultColumn: undefined,
+    }))
+    expect(table.getSortedRowModel().rows).toHaveLength(1)
+    await flushAutoResets()
+    expect(table.store.state.pagination.pageIndex).toBe(0)
+  })
 })

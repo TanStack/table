@@ -5,7 +5,8 @@ import {
   getGlobalFilterFn,
 } from '../../core/featureStubs'
 import {
-  isDefaultColumnOnlyRowModel,
+  getDefaultColumnOnlyRowModelBuildId,
+  isNewDefaultColumnOnlyRowModel,
   markDefaultColumnOnlyRowModel,
 } from '../../core/row-models/coreRowModelsFeature.utils'
 import { makeObjectMap, tableMemo } from '../../utils'
@@ -44,7 +45,7 @@ export function createFilteredRowModel<
     let previousColumnFilters: unknown
     let previousGlobalFilter: unknown
     let previousColumns: unknown
-    let previousDefaultColumn: unknown
+    let lastConsumedDefaultOnlyBuildId = 0
     let pendingAutoReset = false
 
     return tableMemo({
@@ -63,7 +64,8 @@ export function createFilteredRowModel<
         const columnFilters = table.atoms.columnFilters?.get()
         const globalFilter = table.atoms.globalFilter?.get()
         const columns = table.options.columns
-        const defaultColumn = table.options.defaultColumn
+        const preFilteredDefaultBuildId =
+          getDefaultColumnOnlyRowModelBuildId(preFilteredRowModel)
         const hasGlobalFilter =
           globalFilter !== undefined &&
           globalFilter !== null &&
@@ -72,10 +74,9 @@ export function createFilteredRowModel<
         const nonDefaultChanged =
           !hasRun ||
           (preFilteredRowModel !== previousPreFilteredRowModel &&
-            !isDefaultColumnOnlyRowModel(
+            !isNewDefaultColumnOnlyRowModel(
               preFilteredRowModel,
-              defaultColumn,
-              previousDefaultColumn,
+              lastConsumedDefaultOnlyBuildId,
             )) ||
           columnFilters !== previousColumnFilters ||
           globalFilter !== previousGlobalFilter ||
@@ -87,12 +88,17 @@ export function createFilteredRowModel<
         previousColumnFilters = columnFilters
         previousGlobalFilter = globalFilter
         previousColumns = columns
-        previousDefaultColumn = defaultColumn
+        if (
+          preFilteredDefaultBuildId !== undefined &&
+          preFilteredDefaultBuildId > lastConsumedDefaultOnlyBuildId
+        ) {
+          lastConsumedDefaultOnlyBuildId = preFilteredDefaultBuildId
+        }
 
         if (hasRun && nonDefaultChanged) {
           pendingAutoReset = true
         } else if (hasRun && nextRowModel !== preFilteredRowModel) {
-          markDefaultColumnOnlyRowModel(nextRowModel, defaultColumn)
+          markDefaultColumnOnlyRowModel(nextRowModel)
         }
         hasRun = true
         return nextRowModel

@@ -225,6 +225,9 @@ function syncTableColumnCacheState<
   nextDefs.forEach((nextDef, id) => {
     const prevDef = existing.defs.get(id)
     if (!prevDef) {
+      if (nextDef.accessorSource !== undefined) {
+        anyAccessorChanged = true
+      }
       return
     }
     if (prevDef.accessorSource !== nextDef.accessorSource) {

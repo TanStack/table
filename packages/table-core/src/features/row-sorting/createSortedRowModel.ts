@@ -1,6 +1,7 @@
 import { autoResetPageIndex } from '../../core/featureStubs'
 import {
-  isDefaultColumnOnlyRowModel,
+  getDefaultColumnOnlyRowModelBuildId,
+  isNewDefaultColumnOnlyRowModel,
   markDefaultColumnOnlyRowModel,
 } from '../../core/row-models/coreRowModelsFeature.utils'
 import { copyInstancePropertiesWithoutMemos, tableMemo } from '../../utils'
@@ -35,7 +36,7 @@ export function createSortedRowModel<
     let previousSorting: unknown
     let previousPreSortedRowModel: RowModel<TFeatures, TData> | undefined
     let previousColumns: unknown
-    let previousDefaultColumn: unknown
+    let lastConsumedDefaultOnlyBuildId = 0
     let pendingAutoReset = false
 
     return tableMemo({
@@ -52,15 +53,15 @@ export function createSortedRowModel<
         const sorting = table.atoms.sorting?.get()
         const preSortedRowModel = table.getPreSortedRowModel()
         const columns = table.options.columns
-        const defaultColumn = table.options.defaultColumn
+        const preSortedDefaultBuildId =
+          getDefaultColumnOnlyRowModelBuildId(preSortedRowModel)
         const nonDefaultChanged =
           !hasRun ||
           sorting !== previousSorting ||
           (preSortedRowModel !== previousPreSortedRowModel &&
-            !isDefaultColumnOnlyRowModel(
+            !isNewDefaultColumnOnlyRowModel(
               preSortedRowModel,
-              defaultColumn,
-              previousDefaultColumn,
+              lastConsumedDefaultOnlyBuildId,
             )) ||
           (Boolean(sorting?.length) && columns !== previousColumns)
 
@@ -69,12 +70,17 @@ export function createSortedRowModel<
         previousSorting = sorting
         previousPreSortedRowModel = preSortedRowModel
         previousColumns = columns
-        previousDefaultColumn = defaultColumn
+        if (
+          preSortedDefaultBuildId !== undefined &&
+          preSortedDefaultBuildId > lastConsumedDefaultOnlyBuildId
+        ) {
+          lastConsumedDefaultOnlyBuildId = preSortedDefaultBuildId
+        }
 
         if (hasRun && nonDefaultChanged) {
           pendingAutoReset = true
         } else if (hasRun && nextRowModel !== preSortedRowModel) {
-          markDefaultColumnOnlyRowModel(nextRowModel, defaultColumn)
+          markDefaultColumnOnlyRowModel(nextRowModel)
         }
         hasRun = true
         return nextRowModel

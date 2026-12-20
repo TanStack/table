@@ -271,26 +271,35 @@ export function table_getRowModel<
   return table.getPaginatedRowModel()
 }
 
-const defaultColumnOnlyRowModels = new WeakMap<RowModel<any, any>, unknown>()
+let nextDefaultColumnBuildId = 0
+const defaultColumnOnlyRowModels = new WeakMap<RowModel<any, any>, number>()
 
 export function markDefaultColumnOnlyRowModel<
   TFeatures extends TableFeatures,
   TData extends RowData,
->(rowModel: RowModel<TFeatures, TData>, defaultColumn: unknown): void {
-  defaultColumnOnlyRowModels.set(rowModel, defaultColumn)
+>(rowModel: RowModel<TFeatures, TData>): number {
+  const buildId = ++nextDefaultColumnBuildId
+  defaultColumnOnlyRowModels.set(rowModel, buildId)
+  return buildId
 }
 
-export function isDefaultColumnOnlyRowModel<
+export function getDefaultColumnOnlyRowModelBuildId<
+  TFeatures extends TableFeatures,
+  TData extends RowData,
+>(rowModel: RowModel<TFeatures, TData> | undefined): number | undefined {
+  if (!rowModel || !defaultColumnOnlyRowModels.has(rowModel)) {
+    return undefined
+  }
+  return defaultColumnOnlyRowModels.get(rowModel)
+}
+
+export function isNewDefaultColumnOnlyRowModel<
   TFeatures extends TableFeatures,
   TData extends RowData,
 >(
   rowModel: RowModel<TFeatures, TData> | undefined,
-  defaultColumn: unknown,
-  previousDefaultColumn: unknown,
+  lastConsumedBuildId: number,
 ): boolean {
-  return (
-    !!rowModel &&
-    defaultColumn !== previousDefaultColumn &&
-    defaultColumnOnlyRowModels.get(rowModel) === defaultColumn
-  )
+  const buildId = getDefaultColumnOnlyRowModelBuildId(rowModel)
+  return buildId !== undefined && buildId > lastConsumedBuildId
 }

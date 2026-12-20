@@ -9,7 +9,8 @@ import {
   getAggregateColumnValue,
 } from '../../core/featureStubs'
 import {
-  isDefaultColumnOnlyRowModel,
+  getDefaultColumnOnlyRowModelBuildId,
+  isNewDefaultColumnOnlyRowModel,
   markDefaultColumnOnlyRowModel,
 } from '../../core/row-models/coreRowModelsFeature.utils'
 import { constructRow } from '../../core/rows/constructRow'
@@ -41,7 +42,7 @@ export function createGroupedRowModel<
     let previousGrouping: unknown
     let previousPreGroupedRowModel: RowModel<TFeatures, TData> | undefined
     let previousColumns: unknown
-    let previousDefaultColumn: unknown
+    let lastConsumedDefaultOnlyBuildId = 0
     let pendingAutoReset = false
 
     return tableMemo({
@@ -58,7 +59,8 @@ export function createGroupedRowModel<
         const grouping = table.atoms.grouping?.get()
         const preGroupedRowModel = table.getPreGroupedRowModel()
         const columns = table.options.columns
-        const defaultColumn = table.options.defaultColumn
+        const preGroupedDefaultBuildId =
+          getDefaultColumnOnlyRowModelBuildId(preGroupedRowModel)
         // Definition-only changes (such as defaultColumn or inactive columns
         // references) still rebuild the grouped model when needed, but must not
         // trigger auto-reset here or in downstream sorted row models.
@@ -66,10 +68,9 @@ export function createGroupedRowModel<
           !hasRun ||
           grouping !== previousGrouping ||
           (preGroupedRowModel !== previousPreGroupedRowModel &&
-            !isDefaultColumnOnlyRowModel(
+            !isNewDefaultColumnOnlyRowModel(
               preGroupedRowModel,
-              defaultColumn,
-              previousDefaultColumn,
+              lastConsumedDefaultOnlyBuildId,
             )) ||
           (Boolean(grouping?.length) && columns !== previousColumns)
 
@@ -78,12 +79,17 @@ export function createGroupedRowModel<
         previousGrouping = grouping
         previousPreGroupedRowModel = preGroupedRowModel
         previousColumns = columns
-        previousDefaultColumn = defaultColumn
+        if (
+          preGroupedDefaultBuildId !== undefined &&
+          preGroupedDefaultBuildId > lastConsumedDefaultOnlyBuildId
+        ) {
+          lastConsumedDefaultOnlyBuildId = preGroupedDefaultBuildId
+        }
 
         if (hasRun && nonDefaultChanged) {
           pendingAutoReset = true
         } else if (hasRun && nextRowModel !== preGroupedRowModel) {
-          markDefaultColumnOnlyRowModel(nextRowModel, defaultColumn)
+          markDefaultColumnOnlyRowModel(nextRowModel)
         }
         hasRun = true
         return nextRowModel
