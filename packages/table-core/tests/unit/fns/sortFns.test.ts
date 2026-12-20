@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   constructSortFn,
   reSplitAlphaNumeric,
@@ -23,6 +23,41 @@ const cmp = (
   // Normalize to -1 / 0 / 1 for stable assertions across sign-only comparators
   return result < 0 ? -1 : result > 0 ? 1 : 0
 }
+
+// The implementation before the scanner-based rewrite, kept as an oracle.
+const referenceAlphanumeric = (aStr: string, bStr: string): number => {
+  const a = aStr.split(/([0-9]+)/gm).filter(Boolean)
+  const b = bStr.split(/([0-9]+)/gm).filter(Boolean)
+  let i = 0
+  for (; i < a.length && i < b.length; i++) {
+    const aa = a[i]!
+    const bb = b[i]!
+    const an = parseInt(aa, 10)
+    const bn = parseInt(bb, 10)
+    if (isNaN(an) !== isNaN(bn)) return isNaN(an) ? -1 : 1
+    if (isNaN(an)) {
+      if (aa !== bb) return aa > bb ? 1 : -1
+    } else if (an !== bn) {
+      return an > bn ? 1 : -1
+    }
+  }
+  return a.length - i - (b.length - i)
+}
+
+const referenceToString = (value: unknown) =>
+  typeof value === 'string'
+    ? value
+    : typeof value === 'number' && Number.isFinite(value)
+      ? String(value)
+      : ''
+
+const referenceBasic = (a: any, b: any) => (a === b ? 0 : a > b ? 1 : -1)
+
+const compareRaw = (
+  fn: (a: any, b: any, c: string) => number,
+  a: unknown,
+  b: unknown,
+) => fn(makeRow(a), makeRow(b), 'col')
 
 describe('sortFn_alphanumeric (compareAlphanumeric)', () => {
   it('returns 0 for equal strings', () => {
@@ -176,34 +211,6 @@ describe('compareAlphanumeric boundary chunks (filter-removal regression)', () =
   })
 
   it('matches the previous filter-based implementation across all vocab pairs', () => {
-    // Reference: the implementation before the allocation refactor, verbatim
-    const reference = (aStr: string, bStr: string): number => {
-      const a = aStr.split(/([0-9]+)/gm).filter(Boolean)
-      const b = bStr.split(/([0-9]+)/gm).filter(Boolean)
-      let ai = 0
-      let bi = 0
-      const aLen = a.length
-      const bLen = b.length
-      while (ai < aLen && bi < bLen) {
-        const aa = a[ai++]!
-        const bb = b[bi++]!
-        const an = parseInt(aa, 10)
-        const bn = parseInt(bb, 10)
-        const combo = [an, bn].sort()
-        if (isNaN(combo[0]!)) {
-          if (aa > bb) return 1
-          if (bb > aa) return -1
-          continue
-        }
-        if (isNaN(combo[1]!)) {
-          return isNaN(an) ? -1 : 1
-        }
-        if (an > bn) return 1
-        if (bn > an) return -1
-      }
-      return aLen - ai - (bLen - bi)
-    }
-
     const vocab = [
       '',
       'a',
@@ -240,7 +247,9 @@ describe('compareAlphanumeric boundary chunks (filter-removal regression)', () =
           makeRow(b),
           'col',
         )
-        expect(actual, `compare("${a}", "${b}")`).toBe(reference(a, b))
+        expect(actual, `compare("${a}", "${b}")`).toBe(
+          referenceAlphanumeric(a, b),
+        )
       }
     }
   })
@@ -354,41 +363,6 @@ describe('constructSortFn', () => {
   })
 })
 
-// The implementation before the scanner-based rewrite, kept as an oracle.
-const referenceAlphanumeric = (aStr: string, bStr: string): number => {
-  const a = aStr.split(/([0-9]+)/gm).filter(Boolean)
-  const b = bStr.split(/([0-9]+)/gm).filter(Boolean)
-  let i = 0
-  for (; i < a.length && i < b.length; i++) {
-    const aa = a[i]!
-    const bb = b[i]!
-    const an = parseInt(aa, 10)
-    const bn = parseInt(bb, 10)
-    if (isNaN(an) !== isNaN(bn)) return isNaN(an) ? -1 : 1
-    if (isNaN(an)) {
-      if (aa !== bb) return aa > bb ? 1 : -1
-    } else if (an !== bn) {
-      return an > bn ? 1 : -1
-    }
-  }
-  return a.length - i - (b.length - i)
-}
-
-const referenceToString = (value: unknown) =>
-  typeof value === 'string'
-    ? value
-    : typeof value === 'number' && Number.isFinite(value)
-      ? String(value)
-      : ''
-
-const referenceBasic = (a: any, b: any) => (a === b ? 0 : a > b ? 1 : -1)
-
-const compareRaw = (
-  fn: (a: any, b: any, c: string) => number,
-  a: unknown,
-  b: unknown,
-) => fn(makeRow(a), makeRow(b), 'col')
-
 describe('built-in sort fns match their reference semantics', () => {
   const longDigits = '9'.repeat(320)
   const values: Array<unknown> = [
@@ -440,6 +414,9 @@ describe('built-in sort fns match their reference semantics', () => {
     '9007199254740993',
     'x9007199254740993b',
     'x9007199254740992a',
+    // Adding these up digit by digit rounds differently than parseInt
+    '90071992547409930',
+    '90071992547409909',
     longDigits,
     `${longDigits}1`,
     'a\nb1',
@@ -461,6 +438,12 @@ describe('built-in sort fns match their reference semantics', () => {
     '\u{1F600}1',
     '\uFFFD',
     '\uD83D',
+    // The same shared sigma lowercases differently in each of these
+    'a\u03A3.b',
+    'a\u03A3.~',
+    // A cased letter outside the Basic Multilingual Plane
+    '\u{10400}1',
+    '\u{10428}1',
   ]
 
   const cases: Array<
@@ -628,6 +611,19 @@ describe('sort fn definition contract', () => {
     expect(compareRaw(byLength, 12345, 'abc')).toBe(2)
   })
 
+  it('does not throw when a resolver leaves values that are not strings', () => {
+    for (const base of [
+      sortFn_alphanumeric,
+      sortFn_alphanumericCaseSensitive,
+    ]) {
+      const variant = constructSortFn({ ...base, resolveDataValue: undefined })
+      // Non-strings have no chunks, so they compare as empty strings
+      expect(compareRaw(variant, 2, 10)).toBe(0)
+      expect(compareRaw(variant, 2, 'a2')).toBe(-2)
+      expect(compareRaw(variant, 'a2', 2)).toBe(2)
+    }
+  })
+
   it('reads the current row value on every comparison', () => {
     let value: unknown = 'a1'
     const rowA: any = { getValue: () => value }
@@ -645,5 +641,59 @@ describe('sort fn definition contract', () => {
     expect(sortFn_datetime(dateRow, makeRow(5), 'col')).toBe(-1)
     date.setTime(9)
     expect(sortFn_datetime(dateRow, makeRow(5), 'col')).toBe(1)
+  })
+})
+
+// `sortFn_alphanumeric` has its own copy of the `constructSortFn` dispatch, so
+// its members need the same checks on the built-in itself.
+describe('sortFn_alphanumeric with reassigned members', () => {
+  const { resolveDataValue, sort } = sortFn_alphanumeric
+
+  afterEach(() => {
+    Object.assign(sortFn_alphanumeric, { resolveDataValue, sort })
+  })
+
+  it('honors a replaced or removed resolveDataValue', () => {
+    expect(compareRaw(sortFn_alphanumeric, 'B', 'a')).toBe(1)
+
+    sortFn_alphanumeric.resolveDataValue = (value) => value
+    expect(compareRaw(sortFn_alphanumeric, 'B', 'a')).toBe(-1)
+
+    sortFn_alphanumeric.resolveDataValue = undefined
+    expect(compareRaw(sortFn_alphanumeric, 'B', 'a')).toBe(-1)
+    expect(compareRaw(sortFn_alphanumeric, 2, 10)).toBe(0)
+  })
+
+  it('calls a replaced sort as a method, with resolved values', () => {
+    const replacement = vi.fn(function (this: unknown) {
+      return this === sortFn_alphanumeric ? 42 : 0
+    })
+    sortFn_alphanumeric.sort = replacement
+
+    expect(compareRaw(sortFn_alphanumeric, 'B', 7)).toBe(42)
+    expect(replacement.mock.lastCall?.slice(0, 2)).toEqual(['b', '7'])
+  })
+
+  it('honors a sort that the resolver replaces during the comparison', () => {
+    sortFn_alphanumeric.resolveDataValue = (value) => {
+      sortFn_alphanumeric.sort = () => 42
+      return value
+    }
+    expect(compareRaw(sortFn_alphanumeric, 'a', 'b')).toBe(42)
+  })
+})
+
+describe('alphanumeric sort fns with many equal number chunks', () => {
+  it.each([
+    ['leading zeros', '01a', '1a'],
+    ['lost precision', '9007199254740992a', '9007199254740993a'],
+  ])('compares past thousands of chunks equal by %s', (_name, a, b) => {
+    const repeat = 20_000
+    for (const fn of [sortFn_alphanumeric, sortFn_alphanumericCaseSensitive]) {
+      expect(
+        compareRaw(fn, `${a.repeat(repeat)}x`, `${b.repeat(repeat)}y`),
+      ).toBe(-1)
+      expect(compareRaw(fn, a.repeat(repeat), b.repeat(repeat))).toBe(0)
+    }
   })
 })

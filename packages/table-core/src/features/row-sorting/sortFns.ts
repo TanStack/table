@@ -82,14 +82,24 @@ export const sortFn_alphanumeric: CreatedSortFn<any, any> =
     ): number => {
       let dataValueA: any = rowA.getValue(columnId)
       let dataValueB: any = rowB.getValue(columnId)
-      const { resolveDataValue, sort } = sortFn_alphanumeric
-      // Same as `constructSortFn`, unless a member was reassigned
-      if (resolveDataValue !== toLowerCase || sort !== compareAlphanumeric) {
+      const resolveDataValue = sortFn_alphanumeric.resolveDataValue
+      // A member was reassigned. Keep this in sync with `constructSortFn`: a
+      // resolver may replace `sort`, so read it after resolving.
+      if (
+        resolveDataValue !== toLowerCase ||
+        sortFn_alphanumeric.sort !== compareAlphanumeric
+      ) {
         if (resolveDataValue) {
           dataValueA = resolveDataValue(dataValueA)
           dataValueB = resolveDataValue(dataValueB)
         }
-        return sort(dataValueA, dataValueB, rowA as any, rowB as any, columnId)
+        return sortFn_alphanumeric.sort(
+          dataValueA,
+          dataValueB,
+          rowA as any,
+          rowB as any,
+          columnId,
+        )
       }
       // The definition's result, without lowercasing two strings up front.
       // `toString` turns these integers into one run of digits each, and those
@@ -187,9 +197,8 @@ function isDigit(charCode: number) {
   return (charCode ^ 48) <= 9
 }
 
-// Mixed sorting is slow, but very inclusive of many edge cases.
-// It handles numbers, mixed alphanumeric combinations, and even
-// null, undefined, and Infinity
+// The `sort` member of the alphanumeric fns. It drops the row arguments, which
+// would otherwise land in `ignoreCase`.
 function compareAlphanumeric(a: string, b: string) {
   return compareChunks(a, b)
 }
