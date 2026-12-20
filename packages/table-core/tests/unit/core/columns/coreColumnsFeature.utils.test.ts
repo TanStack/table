@@ -8,7 +8,9 @@ import {
   constructTable,
   createFilteredRowModel,
   createGroupedRowModel,
+  createPaginatedRowModel,
   createSortedRowModel,
+  rowPaginationFeature,
   rowSortingFeature,
 } from '../../../../src'
 import {
@@ -486,5 +488,195 @@ describe('table_getDefaultColumnDef', () => {
       'a',
       'z',
     ])
+  })
+
+  it('invalidates grouping caches when accessor source changes even if getGroupingValue stays the same', () => {
+    const rowFeatures = testFeatures({
+      columnGroupingFeature,
+      groupedRowModel: createGroupedRowModel(),
+    })
+    const rowsData: Array<Item> = [
+      { a: 'A1', b: 'B1', c: 'C1' },
+      { a: 'A2', b: 'B2', c: 'C2' },
+    ]
+    const stableGetGroupingValue = (
+      _row: Item,
+      _index: number,
+      tableRow: { getValue: (id: string) => unknown },
+    ) => `grp:${String(tableRow.getValue('dyn'))}`
+    const cols: Array<ColumnDef<typeof rowFeatures, Item, any>> = [
+      { id: 'dyn' },
+      { id: 'grp', getGroupingValue: stableGetGroupingValue },
+    ]
+    const table = constructTable<typeof rowFeatures, Item>({
+      features: rowFeatures,
+      columns: cols,
+      data: rowsData,
+      initialState: { grouping: ['dyn'] },
+      defaultColumn: {
+        accessorFn: (row) => row.a,
+        getGroupingValue: stableGetGroupingValue,
+      },
+    })
+
+    const rows = table.getCoreRowModel().rows
+    expect(rows[0]?.getGroupingValue('dyn')).toBe('grp:A1')
+    expect(rows[0]?.getGroupingValue('grp')).toBe('grp:A1')
+    expect(table.getGroupedRowModel().rows.map((r) => r.groupingValue)).toEqual(
+      ['grp:A1', 'grp:A2'],
+    )
+
+    table.setOptions((prev) => ({
+      ...prev,
+      defaultColumn: {
+        accessorFn: (row) => row.b,
+        getGroupingValue: stableGetGroupingValue,
+      },
+    }))
+
+    expect(rows[0]?.getGroupingValue('dyn')).toBe('grp:B1')
+    expect(rows[0]?.getGroupingValue('grp')).toBe('grp:B1')
+    expect(table.getGroupedRowModel().rows.map((r) => r.groupingValue)).toEqual(
+      ['grp:B1', 'grp:B2'],
+    )
+  })
+
+  it('preserves pageIndex on defaultColumn changes with grouping and sorting, and still resets when manualFiltering re-enables', async () => {
+    const flushAutoResets = () =>
+      new Promise((resolve) => setTimeout(resolve, 0))
+    const rowFeatures = testFeatures({
+      columnFilteringFeature,
+      columnGroupingFeature,
+      columnSizingFeature,
+      rowSortingFeature,
+      rowPaginationFeature,
+      filteredRowModel: createFilteredRowModel(),
+      groupedRowModel: createGroupedRowModel(),
+      sortedRowModel: createSortedRowModel(),
+      paginatedRowModel: createPaginatedRowModel(),
+    })
+    const rowsData: Array<Item> = [
+      { a: 'g1', b: 'keep', c: '1' },
+      { a: 'g2', b: 'drop', c: '2' },
+      { a: 'g3', b: 'drop', c: '3' },
+    ]
+    const cols: Array<ColumnDef<typeof rowFeatures, Item, any>> = [
+      { accessorKey: 'a', id: 'a' },
+      { accessorKey: 'b', id: 'b' },
+    ]
+    const table = constructTable<typeof rowFeatures, Item>({
+      features: rowFeatures,
+      columns: cols,
+      data: rowsData,
+      initialState: {
+        grouping: ['a'],
+        sorting: [{ id: 'a', desc: false }],
+        columnFilters: [{ id: 'b', value: 'keep' }],
+        pagination: { pageIndex: 1, pageSize: 1 },
+      },
+      defaultColumn: { size: 100, filterFn: () => true },
+    })
+
+    expect(
+      table.getRowModel().rows.map((r) => r.original?.a ?? r.groupingValue),
+    ).toEqual(['g2'])
+
+    // Definition-only defaultColumn change rebuilds grouped/sorted models without resetting pageIndex.
+    table.setOptions((prev) => ({
+      ...prev,
+      defaultColumn: { size: 150, filterFn: () => true },
+    }))
+    expect(table.getGroupedRowModel().rows).toHaveLength(3)
+    expect(table.getSortedRowModel().rows).toHaveLength(3)
+    await flushAutoResets()
+    expect(table.store.state.pagination.pageIndex).toBe(1)
+
+    // Filter down to 1 row via defaultColumn.filterFn (marks filtered model as default-only),
+    // then toggle manualFiltering on -> off and verify pageIndex still resets when client filtering resumes.
+    table.setOptions((prev) => ({
+      ...prev,
+      defaultColumn: {
+        size: 200,
+        filterFn: (row, columnId, value) => row.getValue(columnId) === value,
+      },
+    }))
+    expect(table.getSortedRowModel().rows).toHaveLength(1)
+    await flushAutoResets()
+    expect(table.store.state.pagination.pageIndex).toBe(1)
+
+    table.setOptions((prev) => ({
+      ...prev,
+      manualFiltering: true,
+    }))
+    expect(table.getSortedRowModel().rows).toHaveLength(3)
+    await flushAutoResets()
+    table.setPageIndex(1)
+    expect(table.store.state.pagination.pageIndex).toBe(1)
+
+    table.setOptions((prev) => ({
+      ...prev,
+      manualFiltering: false,
+    }))
+    expect(table.getSortedRowModel().rows).toHaveLength(1)
+    await flushAutoResets()
+    expect(table.store.state.pagination.pageIndex).toBe(0)
+    expect(table.getRowModel().rows).toHaveLength(1)
+  })
+
+  it('retains pending filter and sort state for page reset when computation throws and recovers', async () => {
+    const flushAutoResets = () =>
+      new Promise((resolve) => setTimeout(resolve, 0))
+    const rowFeatures = testFeatures({
+      columnFilteringFeature,
+      rowSortingFeature,
+      rowPaginationFeature,
+      filteredRowModel: createFilteredRowModel(),
+      sortedRowModel: createSortedRowModel(),
+      paginatedRowModel: createPaginatedRowModel(),
+    })
+    const rowsData: Array<Item> = [
+      { a: 'z', b: 'b1', c: '1' },
+      { a: 'a', b: 'b2', c: '2' },
+    ]
+    const cols: Array<ColumnDef<typeof rowFeatures, Item, any>> = [
+      { accessorKey: 'a', id: 'a' },
+    ]
+    let shouldThrowFilter = false
+    const table = constructTable<typeof rowFeatures, Item>({
+      features: rowFeatures,
+      columns: cols,
+      data: rowsData,
+      initialState: { pagination: { pageIndex: 1, pageSize: 1 } },
+      defaultColumn: {
+        filterFn: () => {
+          if (shouldThrowFilter) {
+            throw new Error('boom')
+          }
+          return true
+        },
+      },
+    })
+
+    expect(table.getRowModel().rows).toHaveLength(1)
+    await flushAutoResets()
+
+    shouldThrowFilter = true
+    table.setColumnFilters([{ id: 'a', value: 'a' }])
+    expect(() => table.getFilteredRowModel()).toThrow('boom')
+    await flushAutoResets()
+    expect(table.store.state.pagination.pageIndex).toBe(1)
+
+    // Recover by updating defaultColumn.filterFn; the pending filter change must still reset pageIndex.
+    shouldThrowFilter = false
+    table.setOptions((prev) => ({
+      ...prev,
+      defaultColumn: {
+        filterFn: (row, columnId, value) => row.getValue(columnId) === value,
+      },
+    }))
+    expect(table.getFilteredRowModel().rows).toHaveLength(1)
+    await flushAutoResets()
+    expect(table.store.state.pagination.pageIndex).toBe(0)
+    expect(table.getRowModel().rows).toHaveLength(1)
   })
 })

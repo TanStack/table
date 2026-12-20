@@ -35,6 +35,7 @@ export function createSortedRowModel<
     let previousSorting: unknown
     let previousPreSortedRowModel: RowModel<TFeatures, TData> | undefined
     let previousColumns: unknown
+    let previousDefaultColumn: unknown
     let pendingAutoReset = false
 
     return tableMemo({
@@ -51,22 +52,29 @@ export function createSortedRowModel<
         const sorting = table.atoms.sorting?.get()
         const preSortedRowModel = table.getPreSortedRowModel()
         const columns = table.options.columns
+        const defaultColumn = table.options.defaultColumn
         const nonDefaultChanged =
           !hasRun ||
           sorting !== previousSorting ||
           (preSortedRowModel !== previousPreSortedRowModel &&
-            !isDefaultColumnOnlyRowModel(preSortedRowModel)) ||
+            !isDefaultColumnOnlyRowModel(
+              preSortedRowModel,
+              defaultColumn,
+              previousDefaultColumn,
+            )) ||
           (Boolean(sorting?.length) && columns !== previousColumns)
+
+        const nextRowModel = _createSortedRowModel(table)
 
         previousSorting = sorting
         previousPreSortedRowModel = preSortedRowModel
         previousColumns = columns
+        previousDefaultColumn = defaultColumn
 
-        const nextRowModel = _createSortedRowModel(table)
         if (hasRun && nonDefaultChanged) {
           pendingAutoReset = true
         } else if (hasRun && nextRowModel !== preSortedRowModel) {
-          markDefaultColumnOnlyRowModel(nextRowModel)
+          markDefaultColumnOnlyRowModel(nextRowModel, defaultColumn)
         }
         hasRun = true
         return nextRowModel

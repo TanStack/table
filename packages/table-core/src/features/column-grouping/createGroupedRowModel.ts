@@ -41,6 +41,7 @@ export function createGroupedRowModel<
     let previousGrouping: unknown
     let previousPreGroupedRowModel: RowModel<TFeatures, TData> | undefined
     let previousColumns: unknown
+    let previousDefaultColumn: unknown
     let pendingAutoReset = false
 
     return tableMemo({
@@ -57,6 +58,7 @@ export function createGroupedRowModel<
         const grouping = table.atoms.grouping?.get()
         const preGroupedRowModel = table.getPreGroupedRowModel()
         const columns = table.options.columns
+        const defaultColumn = table.options.defaultColumn
         // Definition-only changes (such as defaultColumn or inactive columns
         // references) still rebuild the grouped model when needed, but must not
         // trigger auto-reset here or in downstream sorted row models.
@@ -64,18 +66,24 @@ export function createGroupedRowModel<
           !hasRun ||
           grouping !== previousGrouping ||
           (preGroupedRowModel !== previousPreGroupedRowModel &&
-            !isDefaultColumnOnlyRowModel(preGroupedRowModel)) ||
+            !isDefaultColumnOnlyRowModel(
+              preGroupedRowModel,
+              defaultColumn,
+              previousDefaultColumn,
+            )) ||
           (Boolean(grouping?.length) && columns !== previousColumns)
+
+        const nextRowModel = _createGroupedRowModel(table)
 
         previousGrouping = grouping
         previousPreGroupedRowModel = preGroupedRowModel
         previousColumns = columns
+        previousDefaultColumn = defaultColumn
 
-        const nextRowModel = _createGroupedRowModel(table)
         if (hasRun && nonDefaultChanged) {
           pendingAutoReset = true
         } else if (hasRun && nextRowModel !== preGroupedRowModel) {
-          markDefaultColumnOnlyRowModel(nextRowModel)
+          markDefaultColumnOnlyRowModel(nextRowModel, defaultColumn)
         }
         hasRun = true
         return nextRowModel

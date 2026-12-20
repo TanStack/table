@@ -44,6 +44,7 @@ export function createFilteredRowModel<
     let previousColumnFilters: unknown
     let previousGlobalFilter: unknown
     let previousColumns: unknown
+    let previousDefaultColumn: unknown
     let pendingAutoReset = false
 
     return tableMemo({
@@ -62,6 +63,7 @@ export function createFilteredRowModel<
         const columnFilters = table.atoms.columnFilters?.get()
         const globalFilter = table.atoms.globalFilter?.get()
         const columns = table.options.columns
+        const defaultColumn = table.options.defaultColumn
         const hasGlobalFilter =
           globalFilter !== undefined &&
           globalFilter !== null &&
@@ -70,21 +72,27 @@ export function createFilteredRowModel<
         const nonDefaultChanged =
           !hasRun ||
           (preFilteredRowModel !== previousPreFilteredRowModel &&
-            !isDefaultColumnOnlyRowModel(preFilteredRowModel)) ||
+            !isDefaultColumnOnlyRowModel(
+              preFilteredRowModel,
+              defaultColumn,
+              previousDefaultColumn,
+            )) ||
           columnFilters !== previousColumnFilters ||
           globalFilter !== previousGlobalFilter ||
           (isFilterActive && columns !== previousColumns)
+
+        const nextRowModel = _createFilteredRowModel(table)
 
         previousPreFilteredRowModel = preFilteredRowModel
         previousColumnFilters = columnFilters
         previousGlobalFilter = globalFilter
         previousColumns = columns
+        previousDefaultColumn = defaultColumn
 
-        const nextRowModel = _createFilteredRowModel(table)
         if (hasRun && nonDefaultChanged) {
           pendingAutoReset = true
         } else if (hasRun && nextRowModel !== preFilteredRowModel) {
-          markDefaultColumnOnlyRowModel(nextRowModel)
+          markDefaultColumnOnlyRowModel(nextRowModel, defaultColumn)
         }
         hasRun = true
         return nextRowModel

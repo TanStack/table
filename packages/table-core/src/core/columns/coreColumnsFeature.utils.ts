@@ -219,6 +219,9 @@ function syncTableColumnCacheState<
   existing.columns = table.options.columns
   existing.defaultColumn = table.options.defaultColumn
 
+  let anyAccessorChanged = false
+  const bumpedGroupingIds = new Set<string>()
+
   nextDefs.forEach((nextDef, id) => {
     const prevDef = existing.defs.get(id)
     if (!prevDef) {
@@ -227,11 +230,17 @@ function syncTableColumnCacheState<
     if (prevDef.accessorSource !== nextDef.accessorSource) {
       bumpCacheVersion(existing.versions.value, id)
       bumpCacheVersion(existing.versions.uniqueValue, id)
+      bumpCacheVersion(existing.versions.grouping, id)
+      bumpedGroupingIds.add(id)
+      anyAccessorChanged = true
     } else if (prevDef.getUniqueValues !== nextDef.getUniqueValues) {
       bumpCacheVersion(existing.versions.uniqueValue, id)
     }
     if (prevDef.getGroupingValue !== nextDef.getGroupingValue) {
-      bumpCacheVersion(existing.versions.grouping, id)
+      if (!bumpedGroupingIds.has(id)) {
+        bumpCacheVersion(existing.versions.grouping, id)
+        bumpedGroupingIds.add(id)
+      }
     }
   })
 
@@ -240,8 +249,20 @@ function syncTableColumnCacheState<
       bumpCacheVersion(existing.versions.value, id)
       bumpCacheVersion(existing.versions.uniqueValue, id)
       bumpCacheVersion(existing.versions.grouping, id)
+      bumpedGroupingIds.add(id)
+      anyAccessorChanged = true
     }
   })
+
+  // Custom getGroupingValue hooks can read other columns via row.getValue(...),
+  // so refresh their grouping caches whenever any column's accessor changes.
+  if (anyAccessorChanged) {
+    nextDefs.forEach((nextDef, id) => {
+      if (nextDef.getGroupingValue && !bumpedGroupingIds.has(id)) {
+        bumpCacheVersion(existing.versions.grouping, id)
+      }
+    })
+  }
 
   existing.defs = nextDefs
 }

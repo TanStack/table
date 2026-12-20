@@ -271,18 +271,26 @@ export function table_getRowModel<
   return table.getPaginatedRowModel()
 }
 
-const defaultColumnOnlyRowModels = new WeakSet<RowModel<any, any>>()
+const defaultColumnOnlyRowModels = new WeakMap<RowModel<any, any>, unknown>()
 
 export function markDefaultColumnOnlyRowModel<
   TFeatures extends TableFeatures,
   TData extends RowData,
->(rowModel: RowModel<TFeatures, TData>): void {
-  defaultColumnOnlyRowModels.add(rowModel)
+>(rowModel: RowModel<TFeatures, TData>, defaultColumn: unknown): void {
+  defaultColumnOnlyRowModels.set(rowModel, defaultColumn)
 }
 
 export function isDefaultColumnOnlyRowModel<
   TFeatures extends TableFeatures,
   TData extends RowData,
->(rowModel: RowModel<TFeatures, TData> | undefined): boolean {
-  return !!rowModel && defaultColumnOnlyRowModels.has(rowModel)
+>(
+  rowModel: RowModel<TFeatures, TData> | undefined,
+  defaultColumn: unknown,
+  previousDefaultColumn: unknown,
+): boolean {
+  return (
+    !!rowModel &&
+    defaultColumn !== previousDefaultColumn &&
+    defaultColumnOnlyRowModels.get(rowModel) === defaultColumn
+  )
 }
