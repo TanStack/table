@@ -20,7 +20,7 @@
   },
   "dependencies": {
     "@tanstack/octane-store": "^0.13.1",
-    "@tanstack/octane-table": "^9.3.1",
+    "@tanstack/octane-table": "^9.3.3",
     "octane": "0.39.1"
   },
   "devDependencies": {
