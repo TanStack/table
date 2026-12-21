@@ -5,7 +5,7 @@ metadata:
   type: framework
   library: '@tanstack/svelte-table'
   framework: svelte
-  library_version: '9.3.3'
+  library_version: '9.3.4'
 requires:
   - '@tanstack/table-core#table-state'
 sources:

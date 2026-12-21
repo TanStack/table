@@ -25,7 +25,7 @@
     "@tanstack/form-core": "^1.33.6",
     "@tanstack/svelte-devtools": "^0.1.11",
     "@tanstack/svelte-form": "^1.33.6",
-    "@tanstack/svelte-table": "^9.3.3",
+    "@tanstack/svelte-table": "^9.3.4",
     "@tanstack/table-devtools": "^9.3.3",
     "zod": "^4.6.7"
   }

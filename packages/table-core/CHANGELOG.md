@@ -1,5 +1,11 @@
 # @tanstack/table-core
 
+## 9.3.4
+
+### Patch Changes
+
+- [#6708](https://github.com/TanStack/table/pull/6708) [`51d3ba9`](https://github.com/TanStack/table/commit/51d3ba9bdfc09cb5970b8852136be84d09fb79d9) - Speed up grouped aggregations and column totals by reusing resolved columns and selecting the median without sorting every value.
+
 ## 9.3.3
 
 ### Patch Changes

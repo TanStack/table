@@ -15,7 +15,7 @@
     "@tanstack/vue-devtools": "^0.2.31",
     "@tanstack/vue-query": "^5.108.9",
     "@tanstack/vue-query-devtools": "^6.4.12",
-    "@tanstack/vue-table": "^9.3.3",
+    "@tanstack/vue-table": "^9.3.4",
     "@tanstack/vue-table-devtools": "^9.3.3",
     "vue": "^3.5.48"
   },
