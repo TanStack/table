@@ -130,7 +130,9 @@ export const aggregationFn_extent = /* @__PURE__ */ constructAggregationFn<
     let min: RangeValue | undefined
     let max: RangeValue | undefined
     for (let i = 0; i < subRowResults.length; i++) {
-      const [low, high] = subRowResults[i]!
+      const extent = subRowResults[i]!
+      const low = extent[0]
+      const high = extent[1]
       if (low === undefined || high === undefined) continue
       if (
         typeof low !== 'number' &&

@@ -104,10 +104,6 @@ function _createGroupedRowModel<
   // order to preserve named key order and last-write-wins for duplicate ids.
   let indexed = true
 
-  // Keep the column lookup local to this model. Retained groups must still
-  // see a replacement of the column definitions on their first read.
-  const columns = table.options.columns
-  const columnsById = table.getAllFlatColumnsById()
   const aggregate = getAggregateColumnValue(table)
 
   // Copy the original tree below a group, preserving separate arrays for
@@ -147,7 +143,6 @@ function _createGroupedRowModel<
       string,
       { id: string; rows: Array<Row<TFeatures, TData>>; hasSubRows: boolean }
     >()
-    const parents = last && indexed ? new Array<string>(rows.length) : undefined
 
     const sourceIndex = rowModel.rowsById
     for (let i = 0; i < rows.length; i++) {
@@ -173,19 +168,9 @@ function _createGroupedRowModel<
         group.hasSubRows = true
         indexed = false
       }
-      if (parents) parents[i] = group.id
     }
 
-    // Finish the callbacks at this level before changing relationships.
-    // Write in source order so a flat partition needn't fetch scattered
-    // row objects again while emitting its groups.
-    if (parents && indexed) {
-      for (let i = 0; i < rows.length; i++) {
-        rows[i]!.depth = depth + 1
-        rows[i]!.parentId = parents[i]
-      }
-    }
-
+    // The callbacks at this level are done, so relationships can change.
     const aggregatedGroupedRows: Array<Row<TFeatures, TData>> = []
     for (const [
       groupingValue,
@@ -207,7 +192,10 @@ function _createGroupedRowModel<
       } else if (indexed) {
         subRows = groupedRows.slice()
         for (let i = 0; i < groupedRows.length; i++) {
-          groupedFlatRows.push(groupedRows[i]!)
+          const row = groupedRows[i]!
+          row.depth = depth + 1
+          row.parentId = id
+          groupedFlatRows.push(row)
         }
       } else {
         const leaves: Array<Row<TFeatures, TData>> | undefined = hasSubRows
@@ -259,9 +247,7 @@ function _createGroupedRowModel<
 
         // rowAggregationFeature provides the executor, so grouping
         // without aggregation never bundles it
-        const column = ((table.options.columns === columns
-          ? columnsById[colId]
-          : undefined) ?? table.getColumn(colId)) as any
+        const column = table.getColumn(colId) as any
         if (!aggregate || typeof column.getAggregationFns !== 'function') {
           return undefined as TValue
         }

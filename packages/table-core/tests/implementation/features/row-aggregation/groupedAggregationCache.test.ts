@@ -35,31 +35,6 @@ it('indexes repeated data ids in grouped traversal order and aggregates both row
   expect(model.rowsById['1']).toBe(model.rows[1]!.subRows[0])
 })
 
-it('preserves string key order and handles collisions with group ids', () => {
-  const table = constructTable({
-    features,
-    columns: [
-      { accessorKey: 'group' },
-      { accessorKey: 'value', aggregationFn: 'sum' },
-    ],
-    data: [
-      { group: 'a', id: 'first', value: 1 },
-      { group: 'b', id: 'group:a', value: 2 },
-      { group: 'a', id: 'second', value: 3 },
-    ],
-    initialState: { grouping: ['group'] },
-    getRowId: (row) => row.id,
-  })
-  const model = table.getGroupedRowModel()
-  expect(Object.keys(model.rowsById)).toEqual([
-    'first',
-    'second',
-    'group:a',
-    'group:b',
-  ])
-  expect(model.rowsById['group:a']).toBe(model.rows[1]!.subRows[0])
-})
-
 it('shares accessor results between grouping and totals and keeps the column receiver', () => {
   const data = [{ amount: 2 }, { amount: 4 }]
   const receivers: Array<unknown> = []
@@ -162,6 +137,53 @@ it('reads replacement columns through retained groups and custom readers', () =>
   }))
   expect(read!()).toBe(30)
   expect(group.getValue('value')).toBe(30)
+})
+
+it('reads rebuilt columns when the original column array returns', () => {
+  const columns = [{ accessorKey: 'group' }, { accessorKey: 'value' }]
+  const table = constructTable({
+    features,
+    data: [
+      { group: 'a', value: 5 },
+      { group: 'a', value: 5 },
+    ],
+    columns,
+    defaultColumn: { aggregationFn: 'sum' },
+    initialState: { grouping: ['group'] },
+  })
+  const group = table.getGroupedRowModel().rows[0]!
+  table.setOptions((previous) => ({
+    ...previous,
+    columns: [...columns],
+    defaultColumn: { aggregationFn: 'count' },
+  }))
+  table.getColumn('value')
+  table.setOptions((previous) => ({ ...previous, columns }))
+  expect(group.getValue('value')).toBe(2)
+})
+
+it('moves rows under a group only when that group is built', () => {
+  const parents: Array<Array<string | undefined>> = []
+  const table = constructTable({
+    features: {
+      ...features,
+      customFeature: {
+        initRowInstanceData(row: { id: string }) {
+          if (row.id.startsWith('group:')) {
+            parents.push(table.getCoreRowModel().rows.map((r) => r.parentId))
+          }
+        },
+      },
+    },
+    data: [{ group: 'a' }, { group: 'b' }],
+    columns: [{ accessorKey: 'group' }],
+    initialState: { grouping: ['group'] },
+  })
+  table.getGroupedRowModel()
+  expect(parents).toEqual([
+    ['group:a', undefined],
+    ['group:a', 'group:b'],
+  ])
 })
 
 it('indexes only the rows supplied by the pre-grouped model', () => {

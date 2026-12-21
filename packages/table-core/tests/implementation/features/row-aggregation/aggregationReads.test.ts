@@ -15,7 +15,7 @@ const features = testFeatures({
   rowAggregationFeature,
 })
 
-it('resolves columns per group and shares cached values with regular row reads', () => {
+it('shares cached values with regular row reads', () => {
   const data = Array.from({ length: 100 }, (_, index) => ({
     group: index % 2,
     value: index % 2 ? 1 : undefined,
@@ -39,13 +39,11 @@ it('resolves columns per group and shares cached values with regular row reads',
     initialState: { grouping: ['group'] },
   })
   const rows = table.getCoreRowModel().rows
-  const lookups = vi.spyOn(table, 'getColumn')
   const groups = table.getGroupedRowModel().rows
   expect(groups.map((group) => group.getValue('value'))).toEqual([
     { sum: 0, mean: undefined },
     { sum: 50, mean: 1 },
   ])
-  expect(lookups.mock.calls.length).toBeLessThan(data.length)
   expect(rows.map((row) => row.getValue('value'))).toEqual(
     data.map((row) => row.value),
   )
