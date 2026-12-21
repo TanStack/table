@@ -34,8 +34,8 @@ export interface FilterPass extends FilterFlags {
   parent: FilterPass | undefined
   row: RowFilterState | undefined
   rowMaps: FilterMaps | undefined
-  /** The running filter assigned `row.columnFilters`, so its result is lost. */
-  replaced: boolean
+  /** The flags the running filter replaced. Its own result still goes there. */
+  replaced: Record<string, any> | undefined
   states: Array<FilterFlags | undefined>
   token: CleanToken
 }
@@ -128,9 +128,9 @@ export function assignRowFilterState(prototype: object): void {
           : maps.flags
       },
       set(this: RowFilterState, flags: Record<string, any>) {
-        const maps = getMaps(this)
         const active = findLivePass(this)
-        if (active && flags !== maps.flags) active.replaced = true
+        if (active) active.replaced ??= this.columnFilters
+        const maps = getMaps(this)
         markDirty(maps.state?.token)
         setMaps(this, flags, this.columnFiltersMeta, maps.state)
       },

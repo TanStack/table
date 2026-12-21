@@ -200,7 +200,7 @@ function _createFilteredRowModel<
     parent: undefined,
     row: undefined,
     rowMaps: undefined,
-    replaced: false,
+    replaced: undefined,
     states: [],
     token,
   }
@@ -424,15 +424,16 @@ function runPass<TFeatures extends TableFeatures, TData extends RowData>(
       for (let j = 0; j < colLen; j++) {
         const run = columnRuns[j]!
         const res = evalRun(run, run.col, row, coreGetValue, allBuiltIn)
-        const flags = isNative
-          ? pass.rowMaps
-            ? pass.rowMaps.flags
-            : UNSET
-          : row.columnFilters
-        if (pass.replaced) {
-          pass.replaced = false
-        } else if (flags !== UNSET) {
+        const flags =
+          pass.replaced ??
+          (isNative
+            ? pass.rowMaps
+              ? pass.rowMaps.flags
+              : UNSET
+            : row.columnFilters)
+        if (flags !== UNSET) {
           flags[run.col.id] = res
+          pass.replaced = undefined
         } else if (res !== true && res !== false) {
           row.columnFilters[run.col.id] = res
         } else {
@@ -471,7 +472,7 @@ function runPass<TFeatures extends TableFeatures, TData extends RowData>(
       }
 
       if (isNative) {
-        pass.replaced = false
+        pass.replaced = undefined
         commitRowState(pass, row)
         if (rows && (pass.bits & mask) === mask) {
           rows.push(row)
@@ -481,7 +482,12 @@ function runPass<TFeatures extends TableFeatures, TData extends RowData>(
     }
     pass.row = undefined
   } finally {
-    if (pass.row) commitRowState(pass, pass.row)
+    if (pass.row) {
+      // A filter threw. Later filters have no bits, which would read as failed,
+      // so turn the flags so far into a dictionary.
+      void pass.row.columnFilters
+      commitRowState(pass, pass.row)
+    }
     pass.row = pass.rowMaps = undefined
     setFilterPass(undefined)
   }

@@ -184,50 +184,61 @@ describe('flags during a filter pass', () => {
     expect(filteredIds(table)).toEqual(['0', '1'])
   })
 
-  it('writes later flags to a dictionary assigned during the pass', () => {
-    const replacement: Record<string, boolean> = { a: true }
-    const table = filterBoth(
-      [{ a: 1 }],
-      (row) => {
-        row.columnFilters = replacement
-        return true
-      },
-      () => false,
-    )
-    expect(filteredIds(table)).toEqual([])
-    expect(coreRows(table)[0].columnFilters).toBe(replacement)
-    expect(replacement).toEqual({ a: true, b: false })
-  })
-
   it('ignores the result of a filter that replaces the dictionary', () => {
+    const replacement: Record<string, boolean> = { a: true }
     const table = filterBoth(
       [{ a: 1 }, { a: 1 }],
       (row) => {
-        if (row.id === '0') row.columnFilters = { a: true }
+        if (row.id === '0') row.columnFilters = replacement
         return false
       },
       () => true,
     )
     expect(filteredIds(table)).toEqual(['0'])
-    expect(flags(coreRows(table)[0])).toEqual({ a: true, b: true })
+    expect(coreRows(table)[0].columnFilters).toBe(replacement)
+    expect(replacement).toEqual({ a: true, b: true })
     expect(flags(coreRows(table)[1])).toEqual({ a: false, b: true })
   })
 
-  it('keeps the result of a filter that assigns the same dictionary back', () => {
+  it.each([
+    [
+      'wraps',
+      (row: any) => (row.columnFilters = new Proxy(row.columnFilters, {})),
+    ],
+    [
+      'swaps and restores',
+      (row: any) => {
+        const original = row.columnFilters
+        row.columnFilters = {}
+        row.columnFilters = original
+      },
+    ],
+  ])('keeps the result of a filter that %s the dictionary', (_name, change) => {
     const table = filterBoth(
       [{ a: 1 }],
       (row) => {
-        row.columnFilters = Object.assign(row.columnFilters, { extra: true })
+        change(row)
         return false
       },
       () => true,
     )
     expect(filteredIds(table)).toEqual([])
-    expect(flags(coreRows(table)[0])).toEqual({
-      extra: true,
-      a: false,
-      b: true,
-    })
+    expect(flags(coreRows(table)[0])).toEqual({ a: false, b: true })
+  })
+
+  it('facets a row that a filter threw on by the flags it already has', () => {
+    let fail = true
+    const table = filterBoth(
+      [{ a: 1, b: 1 }],
+      () => {
+        if (fail) throw new Error('once')
+        return true
+      },
+      () => true,
+    )
+    expect(() => table.getFilteredRowModel()).toThrow('once')
+    fail = false
+    expect(ids(table.getColumn('a').getFacetedRowModel().rows)).toEqual(['0'])
   })
 
   it('hides the previous flags from an accessor that reads its own row', () => {
