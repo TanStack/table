@@ -19,7 +19,7 @@
     "@faker-js/faker": "^10.6.0",
     "@mantine/core": "^9.9.1",
     "@mantine/hooks": "^9.9.1",
-    "@tabler/icons-react": "^3.59.0",
+    "@tabler/icons-react": "^3.60.0",
     "@tanstack/match-sorter-utils": "^9.2.6",
     "@tanstack/react-devtools": "^0.10.17",
     "@tanstack/react-pacer": "^0.24.1",

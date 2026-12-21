@@ -14,7 +14,7 @@
     "@faker-js/faker": "^10.6.0",
     "@tanstack/match-sorter-utils": "^9.2.6",
     "@tanstack/octane-table": "^9.3.4",
-    "octane": "0.39.1"
+    "octane": "0.42.0"
   },
   "devDependencies": {
     "@rolldown/binding-wasm32-wasi": "~1.5.1",
