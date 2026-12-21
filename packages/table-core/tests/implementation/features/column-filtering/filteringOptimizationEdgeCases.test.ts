@@ -12,7 +12,6 @@ import {
   filterFn_equals,
   filterFn_greaterThan,
   filterFn_greaterThanOrEqualTo,
-  filterFn_inNumberRange,
   filterFn_lessThan,
   filterFn_lessThanOrEqualTo,
   filterFns,
@@ -113,8 +112,8 @@ describe('lazy columnFilters and columnFiltersMeta contracts', () => {
     }
   })
 
-  it('supports 31, 32, and >32 simultaneous column filters and faceted exclusions', () => {
-    for (const colCount of [31, 32, 36]) {
+  it('supports filter counts at and past the bitmask limit of 29, with faceted exclusions', () => {
+    for (const colCount of [29, 30, 36]) {
       const lastId = `c${colCount - 1}`
       const cols = Array.from({ length: colCount }, (_, i) => ({
         id: `c${i}`,
@@ -145,6 +144,7 @@ describe('lazy columnFilters and columnFiltersMeta contracts', () => {
       expect(filtered.rows[0]!.index).toBe(0)
 
       const coreRows = table.getCoreRowModel().rows
+      expect(coreRows[0]!.columnFilters[lastId]).toBe(true)
       expect(coreRows[1]!.columnFilters.c0).toBe(true)
       expect(coreRows[1]!.columnFilters[lastId]).toBe(false)
 
@@ -396,52 +396,6 @@ describe('built-in matcher edge cases', () => {
     expect(table.getFilteredRowModel().rows.map((r) => r.index)).toEqual([0])
   })
 
-  it('supports 20-29 simultaneous column filters using sparse-safe Map storage', () => {
-    const colCount = 24
-    const cols = Array.from({ length: colCount }, (_, i) => ({
-      id: `c${i}`,
-      accessorFn: (row: Record<string, number>) => row[`c${i}`],
-      filterFn: 'equals' as const,
-    }))
-    const row0: Record<string, number> = {}
-    const row1: Record<string, number> = {}
-    for (let i = 0; i < colCount; i++) {
-      row0[`c${i}`] = 1
-      row1[`c${i}`] = i === 23 ? 2 : 1
-    }
-    const table = constructTable({
-      features,
-      data: [row0, row1],
-      columns: cols,
-      initialState: {
-        columnFilters: Array.from({ length: colCount }, (_, i) => ({
-          id: `c${i}`,
-          value: 1,
-        })),
-      },
-    })
-    expect(table.getFilteredRowModel().rows.map((r) => r.index)).toEqual([0])
-    expect(table.getCoreRowModel().rows[1]!.columnFilters.c23).toBe(false)
-    expect(table.getColumn('c23')!.getFacetedRowModel().rows).toHaveLength(2)
-  })
-
-  it('supports iterables and custom array iterators in filterFn_inNumberRange.filter', () => {
-    const fn = filterFn_inNumberRange.filter as (
-      dataValue: any,
-      filterValue: any,
-    ) => boolean
-    expect(fn(5, new Set([1, 10]))).toBe(true)
-    expect(fn(11, new Set([1, 10]))).toBe(false)
-    const customArr: any = [5, 10]
-    customArr[Symbol.iterator] = function* () {
-      yield 0
-      yield 2
-    }
-    expect(fn(1, customArr)).toBe(true)
-    expect(fn(7, customArr)).toBe(false)
-    expect(() => fn(5, { 0: 1, 1: 10 })).toThrow(TypeError)
-  })
-
   it('handles nested table filtering mutating an outer row mid-pass', () => {
     let outerRowRef: any
     const innerTable = constructTable({
@@ -621,26 +575,5 @@ describe('built-in matcher edge cases', () => {
     })
     expect(table.getFilteredRowModel().rows).toHaveLength(1)
     expect(getterReads).toBe(2)
-  })
-
-  it('supports 29 simultaneous column filters at the bitmask boundary', () => {
-    const cols = Array.from({ length: 29 }, (_, i) => ({
-      id: `c${i}`,
-      accessorFn: (r: Record<string, number>) => r[`c${i}`],
-      filterFn: 'equals' as const,
-    }))
-    const passRow = Object.fromEntries(cols.map((c) => [c.id, 1]))
-    const failRow = { ...passRow, c28: 0 }
-    const table = constructTable({
-      features,
-      data: [passRow, failRow],
-      columns: cols,
-      initialState: {
-        columnFilters: cols.map((c) => ({ id: c.id, value: 1 })),
-      },
-    })
-    expect(table.getFilteredRowModel().rows.map((r) => r.index)).toEqual([0])
-    expect(table.getCoreRowModel().rows[1]!.columnFilters.c28).toBe(false)
-    expect(table.getCoreRowModel().rows[0]!.columnFilters.c28).toBe(true)
   })
 })

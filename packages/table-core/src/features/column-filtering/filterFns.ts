@@ -472,16 +472,8 @@ function testValueEmpty(v: any): boolean {
 }
 
 function testInRange(dataValue: number, filterValue: [number, number]) {
-  if (
-    Array.isArray(filterValue) &&
-    filterValue[Symbol.iterator] === Array.prototype.values
-  ) {
-    const min = filterValue[0]
-    const max = filterValue[1]
-    return dataValue >= min && dataValue <= max
-  }
-  const [min, max] = filterValue as Iterable<number>
-  return dataValue >= min! && dataValue <= max!
+  const [min, max] = filterValue
+  return dataValue >= min && dataValue <= max
 }
 
 function toDateTimestamp(value: any): number {

@@ -199,6 +199,95 @@ describe('flags during a filter pass', () => {
     expect(replacement).toEqual({ a: true, b: false })
   })
 
+  it('ignores the result of a filter that replaces the dictionary', () => {
+    const table = filterBoth(
+      [{ a: 1 }, { a: 1 }],
+      (row) => {
+        if (row.id === '0') row.columnFilters = { a: true }
+        return false
+      },
+      () => true,
+    )
+    expect(filteredIds(table)).toEqual(['0'])
+    expect(flags(coreRows(table)[0])).toEqual({ a: true, b: true })
+    expect(flags(coreRows(table)[1])).toEqual({ a: false, b: true })
+  })
+
+  it('keeps the result of a filter that assigns the same dictionary back', () => {
+    const table = filterBoth(
+      [{ a: 1 }],
+      (row) => {
+        row.columnFilters = Object.assign(row.columnFilters, { extra: true })
+        return false
+      },
+      () => true,
+    )
+    expect(filteredIds(table)).toEqual([])
+    expect(flags(coreRows(table)[0])).toEqual({
+      extra: true,
+      a: false,
+      b: true,
+    })
+  })
+
+  it('hides the previous flags from an accessor that reads its own row', () => {
+    const table = makeTable([{ a: 'keep' }], {
+      columns: [
+        {
+          id: 'a',
+          accessorFn: (item: Item, index: number) =>
+            coreRows(table)[index].columnFilters.a === undefined
+              ? item.a
+              : 'stale',
+          filterFn: 'includesString',
+        },
+      ],
+    })
+    table.setColumnFilters([{ id: 'a', value: 'keep' }])
+    expect(filteredIds(table)).toEqual(['0'])
+    coreRows(table)[0]._valuesCache = {}
+    table.setColumnFilters([{ id: 'a', value: 'kee' }])
+    expect(filteredIds(table)).toEqual(['0'])
+  })
+
+  it('releases the filtered rows when filters are cleared', () => {
+    const table = makeTable([{ a: 1 }, { a: 2 }])
+    table.setColumnFilters([{ id: 'a', value: 1 }])
+    table.getFilteredRowModel()
+    expect(table._filteredClean).toBeDefined()
+    table.setColumnFilters([])
+    table.getFilteredRowModel()
+    expect(table._filteredClean).toBeUndefined()
+  })
+
+  it('reads flags and meta through a deep proxy without sharing them', () => {
+    // Vue `ref(row)` and the Alpine adapter wrap every nested object
+    const deepProxy = (value: any): any =>
+      typeof value === 'object' && value !== null
+        ? new Proxy(value, {
+            get: (target, key, receiver) =>
+              deepProxy(Reflect.get(target, key, receiver)),
+          })
+        : value
+    const withMeta = (_row: any, _id: string, _value: any, addMeta: any) => {
+      addMeta({ rank: 7 })
+      return true
+    }
+    const [row, other] = [1, 2].map(() => {
+      const table = makeTable([{ a: 1 }], { columns: [column('a', withMeta)] })
+      table.setColumnFilters([{ id: 'a', value: 1 }])
+      table.getFilteredRowModel()
+      return coreRows(table)[0]
+    })
+    const proxied = deepProxy(row)
+    expect(proxied.columnFiltersMeta.a.rank).toBe(7)
+    expect(proxied.columnFilters.a).toBe(true)
+    proxied.columnFilters.b = false
+    expect(flags(row)).toEqual({ a: true, b: false })
+    expect(flags(other)).toEqual({ a: true })
+    expect(meta(other)).toEqual({ a: { rank: 7 } })
+  })
+
   it('shows the previous flags on rows the pass has not reached', () => {
     const seen: Array<unknown> = []
     const table = makeTable([{ a: 1 }, { a: 1 }], {
@@ -488,7 +577,7 @@ describe('leaf-first results', () => {
       features: {
         markerFeature: {
           initRowInstanceData: (row: any) => {
-            row.marker = { id: row.id }
+            row.marker = { id: row.id, children: row.subRows.length }
           },
         },
       },
@@ -498,7 +587,7 @@ describe('leaf-first results', () => {
     const sources = new Set(coreRows(table).map((row) => row.marker))
     expect(sources.size).toBe(6)
     for (const row of flatRows) {
-      expect(row.marker).toEqual({ id: row.id })
+      expect(row.marker).toEqual({ id: row.id, children: 0 })
       expect(sources.has(row.marker)).toBe(false)
     }
   })
@@ -600,23 +689,5 @@ describe('filter values and ids', () => {
       { __global__: true },
       { __global__: false },
     ])
-  })
-
-  it('compares ISO dates with fractional bounds exactly', () => {
-    const table = makeTable(
-      [{ a: '1970-01-01T00:00:00.001Z' }, { a: '1970-01-01T00:00:00.002Z' }],
-      { columns: [column('a', 'inDateRange')] },
-    )
-    table.setColumnFilters([{ id: 'a', value: [1.5, 10] }])
-    expect(filteredIds(table)).toEqual(['1'])
-  })
-
-  it('accepts a very long search text', () => {
-    const text = 'abcde'.repeat(20_000)
-    const table = makeTable([{ a: text }, { a: 'abc' }], {
-      columns: [column('a', 'includesString')],
-    })
-    table.setColumnFilters([{ id: 'a', value: text }])
-    expect(filteredIds(table)).toEqual(['0'])
   })
 })

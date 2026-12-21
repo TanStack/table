@@ -85,13 +85,7 @@ function _createFacetedRowModel<
   const clean = (table as any)._filteredClean as
     | [{ dirty: boolean }, object]
     | undefined
-  if (
-    allFilters &&
-    !table.options.manualFiltering &&
-    clean &&
-    !clean[0].dirty &&
-    clean[1] === filteredRowModel
-  ) {
+  if (allFilters && clean && !clean[0].dirty && clean[1] === filteredRowModel) {
     return filteredRowModel
   }
 

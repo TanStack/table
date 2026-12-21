@@ -1,6 +1,8 @@
 import { makeObjectMap } from '../../utils'
 
-export const UNSET: any = {}
+// A primitive, because an object read through a proxy (Vue `ref(row)`, the
+// Alpine adapter) is no longer identical to itself. Must survive structuredClone.
+export const UNSET: any = 0
 
 export interface CleanToken {
   dirty: boolean
@@ -32,6 +34,8 @@ export interface FilterPass extends FilterFlags {
   parent: FilterPass | undefined
   row: RowFilterState | undefined
   rowMaps: FilterMaps | undefined
+  /** The running filter assigned `row.columnFilters`, so its result is lost. */
+  replaced: boolean
   states: Array<FilterFlags | undefined>
   token: CleanToken
 }
@@ -125,6 +129,8 @@ export function assignRowFilterState(prototype: object): void {
       },
       set(this: RowFilterState, flags: Record<string, any>) {
         const maps = getMaps(this)
+        const active = findLivePass(this)
+        if (active && flags !== maps.flags) active.replaced = true
         markDirty(maps.state?.token)
         setMaps(this, flags, this.columnFiltersMeta, maps.state)
       },

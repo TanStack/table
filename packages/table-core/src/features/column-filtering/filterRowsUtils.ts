@@ -15,6 +15,7 @@ import type { RowFilterState } from './rowFilterState'
  * Filters a row model with the supplied row predicate.
  *
  * The helper supports both filtering from leaf rows upward and filtering parents before descendants, depending on table options.
+ * Skips cloning dropped rows when filtering from leaf rows.
  */
 export function filterRows<
   TFeatures extends TableFeatures,
@@ -23,7 +24,6 @@ export function filterRows<
   rows: Array<Row<TFeatures, TData>>,
   filterRowImpl: (row: Row<TFeatures, TData>) => any,
   table: Table_Internal<TFeatures, TData>,
-  pruneFirst = false,
 ): RowModel<TFeatures, TData> {
   const flatRows: Array<Row<TFeatures, TData>> = []
   const rowsById = makeObjectMap<Row<TFeatures, TData>>()
@@ -51,7 +51,7 @@ export function filterRows<
       if (!fromLeafs && !filterRowImpl(row)) continue
 
       let children: Array<Row<TFeatures, TData>> | undefined
-      if (fromLeafs && pruneFirst) {
+      if (fromLeafs) {
         if (descend) children = visit(row.subRows, depth + 1)
         if (!children?.length && !filterRowImpl(row)) continue
       }
@@ -64,7 +64,7 @@ export function filterRows<
           row.original,
           row.index,
           row.depth,
-          children,
+          undefined,
           row.parentId,
         )
         shareRowFilterState(
@@ -74,15 +74,7 @@ export function filterRows<
       }
 
       if (fromLeafs) {
-        if (pruneFirst) {
-          if (!children) result.subRows = row.subRows
-        } else if (descend) {
-          result.subRows = visit(row.subRows, depth + 1)
-          if (!result.subRows.length && !filterRowImpl(result)) continue
-        } else {
-          if (!filterRowImpl(result)) continue
-          result.subRows = row.subRows
-        }
+        result.subRows = children ?? row.subRows
       } else {
         flatRows.push(result)
         rowsById[result.id] = result
@@ -103,7 +95,7 @@ export function filterRows<
 
 /**
  * Filters a row model down to the rows that none of the given filters flagged
- * `false`. Skips cloning dropped rows when filtering from leaf rows.
+ * `false`.
  */
 export function filterRowsByFlags<
   TFeatures extends TableFeatures,
@@ -119,6 +111,5 @@ export function filterRowsByFlags<
       row: Row<TFeatures, TData>,
     ) => boolean,
     table,
-    true,
   )
 }

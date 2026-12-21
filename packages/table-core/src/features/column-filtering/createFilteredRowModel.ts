@@ -121,6 +121,7 @@ function _createFilteredRowModel<
   const hasGlobalFilter =
     globalFilter !== undefined && globalFilter !== null && globalFilter !== ''
   const t = table as any
+  t._filteredClean = undefined
   const coreGetValue = t._coreGetValue
   const flatRows = rowModel.flatRows as Array<
     Row<TFeatures, TData> & RowFilterState
@@ -199,6 +200,7 @@ function _createFilteredRowModel<
     parent: undefined,
     row: undefined,
     rowMaps: undefined,
+    replaced: false,
     states: [],
     token,
   }
@@ -253,7 +255,7 @@ function _createFilteredRowModel<
     directResult && !token.dirty
       ? directResult
       : filterRowsByFlags(rowModel.rows, filterableIds, table)
-  t._filteredClean = !token.dirty ? [token, result] : undefined
+  if (!token.dirty) t._filteredClean = [token, result]
   return result
 }
 
@@ -288,6 +290,7 @@ function runSingleBuiltInFlat<
       if (hasOwn(cache, id)) {
         val = cache[id]
       } else {
+        row._filterState = undefined
         val = col.accessorFn
           ? (cache[id] = col.accessorFn(row.original, row.index))
           : undefined
@@ -426,7 +429,9 @@ function runPass<TFeatures extends TableFeatures, TData extends RowData>(
             ? pass.rowMaps.flags
             : UNSET
           : row.columnFilters
-        if (flags !== UNSET) {
+        if (pass.replaced) {
+          pass.replaced = false
+        } else if (flags !== UNSET) {
           flags[run.col.id] = res
         } else if (res !== true && res !== false) {
           row.columnFilters[run.col.id] = res
@@ -466,6 +471,7 @@ function runPass<TFeatures extends TableFeatures, TData extends RowData>(
       }
 
       if (isNative) {
+        pass.replaced = false
         commitRowState(pass, row)
         if (rows && (pass.bits & mask) === mask) {
           rows.push(row)
