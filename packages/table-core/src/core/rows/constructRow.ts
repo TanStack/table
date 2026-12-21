@@ -1,18 +1,26 @@
-import { makeObjectMap } from '../../utils'
+import { createRowValueCache } from './rowValue'
 import type { Row } from '../../types/Row'
 import type { Table_Internal } from '../../types/Table'
 import type { TableFeatures } from '../../types/TableFeatures'
 import type { RowData } from '../../types/type-utils'
 import type { Row_CoreProperties } from './coreRowsFeature.types'
 
+interface RowConstructor {
+  new (): object
+  prototype: object
+}
+
 /**
- * Creates or retrieves the row prototype for a table.
- * The prototype is cached on the table and shared by all row instances.
+ * Caches one constructor per table so that all its rows share a prototype.
  */
-function getRowPrototype<
+function getRowConstructor<
   TFeatures extends TableFeatures,
   TData extends RowData,
->(table: Table_Internal<TFeatures, TData>): object {
+>(
+  table: Table_Internal<TFeatures, TData> & {
+    _rowConstructor?: RowConstructor
+  },
+) {
   if (!table._rowPrototype) {
     table._rowPrototype = { table }
     const features = Object.values(table._features)
@@ -20,7 +28,14 @@ function getRowPrototype<
       features[i]!.assignRowPrototype?.(table._rowPrototype, table)
     }
   }
-  return table._rowPrototype
+  // A constructor lets engines store the hot fields together on the row.
+  // Assigning the fields below still invokes setters installed by features.
+  if (table._rowConstructor?.prototype !== table._rowPrototype) {
+    const RowConstructor = function () {} as unknown as RowConstructor
+    RowConstructor.prototype = table._rowPrototype
+    table._rowConstructor = RowConstructor
+  }
+  return table._rowConstructor
 }
 
 /**
@@ -40,17 +55,11 @@ export const constructRow = <
   subRows?: Array<Row<TFeatures, TData>>,
   parentId?: string,
 ): Row<TFeatures, TData> => {
-  // Create row with shared prototype for memory efficiency
-  const rowPrototype = getRowPrototype(table)
-  const row = Object.create(rowPrototype) as Row_CoreProperties<
-    TFeatures,
-    TData
-  >
-
-  // Only assign instance-specific properties
+  const RowConstructor = getRowConstructor(table)
+  const row = new RowConstructor() as Row_CoreProperties<TFeatures, TData>
   row._displayIndexCache = -1
-  row._uniqueValuesCache = makeObjectMap()
-  row._valuesCache = makeObjectMap()
+  row._uniqueValuesCache = createRowValueCache()
+  row._valuesCache = createRowValueCache()
   row.depth = depth
   row.id = id
   row.index = rowIndex
