@@ -122,6 +122,33 @@ describe('row values during a filter pass', () => {
     return filteredIds(table)
   }
 
+  it('uses a part that an accessor replaces when values are cached', () => {
+    const original = filterFn_equals.filter
+    const table = makeTable([{ a: 1, b: 1 }], {
+      columns: [
+        {
+          id: 'a',
+          accessorFn: (item: Item) => {
+            ;(filterFn_equals as any).filter = () => false
+            return item.a
+          },
+          filterFn: 'includesString',
+        },
+        column('b'),
+      ],
+    })
+    coreRows(table)[0].getValue('b')
+    table.setColumnFilters([
+      { id: 'a', value: '1' },
+      { id: 'b', value: 1 },
+    ])
+    try {
+      expect(filteredIds(table)).toEqual([])
+    } finally {
+      ;(filterFn_equals as any).filter = original
+    }
+  })
+
   it('honors getValue replaced by an earlier filter', () => {
     expect(run((row) => (row.getValue = () => 9))).toEqual(['0'])
   })

@@ -243,7 +243,6 @@ function _createFilteredRowModel<
       globalColumns,
       globalRun,
       coreGetValue,
-      allBuiltIn,
       lazyFlags,
       canDirect,
       mask,
@@ -338,17 +337,14 @@ function evalRun<TFeatures extends TableFeatures, TData extends RowData>(
   col: Column<TFeatures, TData, unknown>,
   row: Row<TFeatures, TData> & RowFilterState,
   coreGetValue: unknown,
-  allBuiltIn: boolean,
 ): any {
   const { fn, matcher, meta, val } = run
   const id = col.id
   if (!meta) return fn(row, id, val, createAddMeta(row, id))
   const getValue = row.getValue
   let raw: any
-  let userRan = false
   if (getValue !== coreGetValue) {
     raw = getValue.call(row, id)
-    userRan = true
   } else {
     const cache = row._valuesCache
     if (hasOwn(cache, id)) {
@@ -357,11 +353,10 @@ function evalRun<TFeatures extends TableFeatures, TData extends RowData>(
       raw = col.accessorFn
         ? (cache[id] = col.accessorFn(row.original, row.index))
         : undefined
-      userRan = true
     }
   }
   if (matcher) {
-    if ((!userRan && allBuiltIn) || partsIntact(fn, meta[1])) {
+    if (partsIntact(fn, meta[1])) {
       return matcher(raw)
     }
     run.matcher = null
@@ -384,7 +379,6 @@ function runPass<TFeatures extends TableFeatures, TData extends RowData>(
   globalColumns: Array<Column<TFeatures, TData, unknown>>,
   globalRun: BaseRun<TFeatures, TData> | undefined,
   coreGetValue: unknown,
-  allBuiltIn: boolean,
   lazyFlags: boolean,
   isFlat: boolean,
   mask: number,
@@ -425,7 +419,7 @@ function runPass<TFeatures extends TableFeatures, TData extends RowData>(
         const run = columnRuns[j]!
         // Read first, because the filter may replace a plain row's flags
         const plainFlags = isNative ? undefined : row.columnFilters
-        const res = evalRun(run, run.col, row, coreGetValue, allBuiltIn)
+        const res = evalRun(run, run.col, row, coreGetValue)
         const flags =
           plainFlags ??
           pass.replaced ??
@@ -443,15 +437,7 @@ function runPass<TFeatures extends TableFeatures, TData extends RowData>(
       if (gLen) {
         let matched = false
         for (let c = 0; c < gLen; c++) {
-          if (
-            evalRun(
-              globalRun!,
-              globalColumns[c]!,
-              row,
-              coreGetValue,
-              allBuiltIn,
-            )
-          ) {
+          if (evalRun(globalRun!, globalColumns[c]!, row, coreGetValue)) {
             matched = true
             break
           }
