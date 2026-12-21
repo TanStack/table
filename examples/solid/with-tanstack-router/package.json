@@ -24,11 +24,11 @@
     "@tanstack/solid-devtools": "^0.9.2",
     "@tanstack/solid-pacer": "^0.24.0",
     "@tanstack/solid-pacer-devtools": "0.8.1",
-    "@tanstack/solid-query": "^5.108.7",
+    "@tanstack/solid-query": "^5.108.9",
     "@tanstack/solid-query-devtools": "5.108.1",
     "@tanstack/solid-router": "^1.170.44",
     "@tanstack/solid-router-devtools": "1.167.3",
-    "@tanstack/solid-table": "^9.3.3",
+    "@tanstack/solid-table": "^9.3.4",
     "@tanstack/solid-table-devtools": "^9.3.3",
     "solid-js": "^1.9.21"
   }

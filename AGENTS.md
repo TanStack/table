@@ -37,18 +37,21 @@ intentionally deferred or need a manual version choice that `ncu` gets wrong.
     `1.x`, peer on `solid-js@^2`. The other Hotkeys adapters can take `1.x`.
 - **Solid devtools panels** — keep `@tanstack/solid-query-devtools` at
   `5.108.1` and `@tanstack/solid-router-devtools` at `1.167.3` in the Solid
-  examples. `@tanstack/query-devtools` 5.108.2 through at least 5.108.8 and
+  examples. `@tanstack/query-devtools` 5.108.2 through at least 5.108.9 and
   `@tanstack/router-devtools-core` 1.168.4 and later adopt a constructed
   stylesheet that the browser rejects when the panel renders inside TanStack
   Devtools ("Sharing constructed stylesheets in multiple documents is not
   allowed"), which fails the Solid Query and Router E2E suites.
-- **`pnpm-workspace.yaml` overrides** — `@glint/ember-tsc>@volar/typescript`
-  stays on `2.4.33` because Glint 1.14.6 patches Volar's source and fails on
-  2.4.34. `csstype` is overridden to one version because Octane pins it
-  exactly, and a second copy makes `React.CSSProperties` incompatible with MUI
-  `sx` types. Recheck both when Glint or Octane updates.
-- **`rollup`** — keep `^4` in ember-table. `@embroider/addon-dev` and
-  `@rollup/pluginutils` don't accept Rollup 5 yet.
+- **`@tanstack/angular-virtual`** — keep `6.2.3` in the Angular examples.
+  `6.2.4` pulls in `@tanstack/virtual-core` 3.22.2, which ignores every scroll
+  element resize when `useCachedMeasurements` is on. The Angular realtime
+  trading example then renders no rows and fails its E2E suite. The other
+  Virtual adapters can take the newer release.
+- **`pnpm-workspace.yaml` overrides** — `csstype` is overridden to one version
+  because Octane pins it exactly, and a second copy makes `React.CSSProperties`
+  incompatible with MUI `sx` types. Recheck it when Octane updates.
+- **`rollup`** — keep `^4` in ember-table. `@embroider/addon-dev` doesn't
+  accept Rollup 5 yet.
 - **`@testing-library/jest-dom`** — keep `^7`. `vite-plugin-solid` 2.x peers
   on `^7` at most.
 - **Babel 8 peer warnings** — `@rollup/plugin-babel` and some transitive Babel 7

@@ -13,23 +13,23 @@
   "private": true,
   "packageManager": "pnpm@12.30.1",
   "dependencies": {
-    "@angular/common": "^22.3.3",
-    "@angular/compiler": "^22.3.3",
-    "@angular/core": "^22.3.3",
-    "@angular/forms": "^22.3.3",
-    "@angular/platform-browser": "^22.3.3",
+    "@angular/common": "^22.3.4",
+    "@angular/compiler": "^22.3.4",
+    "@angular/core": "^22.3.4",
+    "@angular/forms": "^22.3.4",
+    "@angular/platform-browser": "^22.3.4",
     "@faker-js/faker": "^10.6.0",
     "@tanstack/angular-devtools": "^0.0.16",
     "@tanstack/angular-store": "^0.11.3",
-    "@tanstack/angular-table": "^9.3.3",
-    "@tanstack/angular-table-devtools": "^9.3.3",
+    "@tanstack/angular-table": "^9.3.4",
+    "@tanstack/angular-table-devtools": "^9.3.4",
     "rxjs": "~7.8.2",
     "tslib": "^2.9.1"
   },
   "devDependencies": {
     "@angular/build": "^22.3.2",
     "@angular/cli": "^22.3.2",
-    "@angular/compiler-cli": "^22.3.3",
+    "@angular/compiler-cli": "^22.3.4",
     "typescript": "6.0.3"
   }
 }
