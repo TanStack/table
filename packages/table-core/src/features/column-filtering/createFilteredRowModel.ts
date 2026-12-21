@@ -423,14 +423,13 @@ function runPass<TFeatures extends TableFeatures, TData extends RowData>(
 
       for (let j = 0; j < colLen; j++) {
         const run = columnRuns[j]!
+        // Read first, because the filter may replace a plain row's flags
+        const plainFlags = isNative ? undefined : row.columnFilters
         const res = evalRun(run, run.col, row, coreGetValue, allBuiltIn)
         const flags =
+          plainFlags ??
           pass.replaced ??
-          (isNative
-            ? pass.rowMaps
-              ? pass.rowMaps.flags
-              : UNSET
-            : row.columnFilters)
+          (pass.rowMaps ? pass.rowMaps.flags : UNSET)
         if (flags !== UNSET) {
           flags[run.col.id] = res
           pass.replaced = undefined
