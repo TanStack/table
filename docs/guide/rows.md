@@ -42,7 +42,7 @@ Every row object contains row data and many APIs to either interact with the tab
 
 ### Row IDs
 
-Every row object has an `id` property that makes it unique within the table instance. By default, a top-level row uses its index as a string (for example, `'1'`). A sub-row appends `.` and its own index to its parent row's ID, so the first child of `'1'` has the ID `'1.0'`. However, it can be useful to override each row's `id` with a unique identifier from the row's data. You can use the `getRowId` table option to do this.
+Every row object has an `id` property that makes it unique within the table instance. By default, the core row model uses top-level indexes as strings (for example, `'1'`) and joins a nested data row's parent ID and its own index with `.` (for example, `'1.0'`). Grouping can move data rows under group rows without changing the data rows' IDs. Use the `getRowId` option to assign your own unique IDs from the row data.
 
 ```js
 const table = useTable({
