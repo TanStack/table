@@ -1,0 +1,200 @@
+import { makeObjectMap } from '../../utils'
+
+export const UNSET: any = {}
+
+export interface CleanToken {
+  dirty: boolean
+}
+
+export interface RowFilterState {
+  _hasFilterAccessors?: boolean
+  _filterState?: FilterFlags | FilterMaps
+  columnFilters: Record<string, any>
+  columnFiltersMeta: Record<string, any>
+}
+
+export interface FilterFlags {
+  bits: number
+  ids: Array<string>
+  token?: CleanToken
+}
+
+export interface FilterMaps {
+  bits?: undefined
+  flags: any
+  meta: any
+  state: FilterFlags | undefined
+  mId?: string
+  mVal?: any
+}
+
+export interface FilterPass extends FilterFlags {
+  parent: FilterPass | undefined
+  row: RowFilterState | undefined
+  rowMaps: FilterMaps | undefined
+  states: Array<FilterFlags | undefined>
+  token: CleanToken
+}
+
+export const maxFilterBits = 29
+
+let livePass: FilterPass | undefined
+
+export function setFilterPass(pass: FilterPass | undefined): void {
+  if (pass) {
+    pass.parent = livePass
+    livePass = pass
+  } else if (livePass) {
+    const prev = livePass.parent
+    livePass.parent = undefined
+    livePass = prev
+  }
+}
+
+export function findLivePass(row: RowFilterState): FilterPass | undefined {
+  for (let p = livePass; p; p = p.parent) {
+    if (p.row === row) return p
+  }
+  return undefined
+}
+
+function markDirty(token: CleanToken | undefined): void {
+  if (token) token.dirty = true
+  for (let p = livePass; p; p = p.parent) {
+    p.token.dirty = true
+  }
+}
+
+export function getPassState(pass: FilterPass, bits: number): FilterFlags {
+  return (pass.states[bits] ??= { bits, ids: pass.ids, token: pass.token })
+}
+
+function setMaps(
+  row: RowFilterState,
+  flags: any,
+  meta: any,
+  state: FilterFlags | undefined,
+): FilterMaps {
+  const maps: FilterMaps = { flags, meta, state }
+  const active = findLivePass(row)
+  if (active) active.rowMaps = maps
+  return (row._filterState = maps)
+}
+
+function getMaps(row: RowFilterState): FilterMaps {
+  const active = findLivePass(row)
+  const state = active ? (active.rowMaps ?? active) : row._filterState
+  return state && state.bits === undefined
+    ? state
+    : setMaps(row, UNSET, UNSET, state)
+}
+
+function readFlags(maps: FilterMaps): Record<string, any> {
+  const flags = makeObjectMap<boolean>()
+  const { state } = maps
+  if (state) {
+    const { bits, ids } = state
+    for (let i = 0; bits >> i > 1; i++) {
+      flags[ids[i]!] = ((bits >> i) & 1) === 1
+    }
+  }
+  markDirty(state?.token)
+  return flags
+}
+
+function readMeta(maps: FilterMaps): Record<string, any> {
+  const m = makeObjectMap()
+  if (maps.mId !== undefined) {
+    m[maps.mId] = maps.mVal
+    maps.mId = maps.mVal = undefined
+  }
+  return m
+}
+
+export function assignRowFilterState(prototype: object): void {
+  Object.defineProperties(prototype, {
+    _hasFilterAccessors: { value: true },
+    columnFilters: {
+      configurable: true,
+      enumerable: true,
+      get(this: RowFilterState) {
+        const maps = getMaps(this)
+        return maps.flags === UNSET
+          ? (maps.flags = readFlags(maps))
+          : maps.flags
+      },
+      set(this: RowFilterState, flags: Record<string, any>) {
+        const maps = getMaps(this)
+        markDirty(maps.state?.token)
+        setMaps(this, flags, this.columnFiltersMeta, maps.state)
+      },
+    },
+    columnFiltersMeta: {
+      configurable: true,
+      enumerable: true,
+      get(this: RowFilterState) {
+        const maps = getMaps(this)
+        return maps.meta === UNSET ? (maps.meta = readMeta(maps)) : maps.meta
+      },
+      set(this: RowFilterState, meta: Record<string, any>) {
+        setMaps(this, this.columnFilters, meta, getMaps(this).state)
+      },
+    },
+  })
+}
+
+export function initRowFilterState(row: RowFilterState): void {
+  row._filterState = undefined
+}
+
+export function shareRowFilterState(
+  clone: RowFilterState,
+  source: RowFilterState,
+): void {
+  if (source._hasFilterAccessors) {
+    clone._filterState = getMaps(source)
+  } else {
+    clone.columnFilters = source.columnFilters
+    clone.columnFiltersMeta = source.columnFiltersMeta
+  }
+}
+
+export function getFilterFlagsMask(
+  ids: Array<string>,
+  filterIds: Array<string>,
+): number {
+  let mask = 0
+  for (let i = 0; i < filterIds.length; i++) {
+    const bit = ids.lastIndexOf(filterIds[i]!)
+    if (bit >= 0) mask |= 1 << bit
+  }
+  return mask
+}
+
+function checkFlagsMap(
+  flags: Record<string, any> | null | undefined,
+  filterIds: Array<string>,
+): boolean {
+  if (!flags) return true
+  for (let i = 0; i < filterIds.length; i++) {
+    if (flags[filterIds[i]!] === false) return false
+  }
+  return true
+}
+
+export function createFilterFlagsPredicate(filterIds: Array<string>) {
+  let maskIds: Array<string> | undefined
+  let mask = 0
+  return (row: RowFilterState) => {
+    let state = row._filterState
+    if (state && state.bits === undefined) {
+      if (state.flags !== UNSET) return checkFlagsMap(state.flags, filterIds)
+      state = state.state
+    }
+    if (!state) return checkFlagsMap(row.columnFilters, filterIds)
+    if (state.ids !== maskIds) {
+      mask = getFilterFlagsMask((maskIds = state.ids), filterIds)
+    }
+    return (state.bits & mask) === mask
+  }
+}

@@ -1,7 +1,6 @@
 import {
   assignPrototypeAPIs,
   assignTableAPIs,
-  makeObjectMap,
   makeStateUpdater,
 } from '../../utils'
 import {
@@ -16,6 +15,7 @@ import {
   table_resetColumnFilters,
   table_setColumnFilters,
 } from './columnFilteringFeature.utils'
+import { assignRowFilterState, initRowFilterState } from './rowFilterState'
 import type { TableFeature } from '../../types/TableFeatures'
 
 /**
@@ -69,10 +69,10 @@ export const columnFilteringFeature: TableFeature = {
     })
   },
 
-  initRowInstanceData: (row) => {
-    ;(row as any).columnFilters = makeObjectMap()
-    ;(row as any).columnFiltersMeta = makeObjectMap()
-  },
+  assignRowPrototype: assignRowFilterState,
+
+  initRowInstanceData:
+    initRowFilterState as TableFeature['initRowInstanceData'],
 
   constructTableAPIs: (table) => {
     assignTableAPIs('columnFilteringFeature', table, {
