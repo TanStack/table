@@ -12,16 +12,16 @@
   "dependencies": {
     "@faker-js/faker": "^10.6.0",
     "@tanstack/vue-devtools": "^0.2.31",
-    "@tanstack/vue-hotkeys": "^1.0.0",
+    "@tanstack/vue-hotkeys": "^1.0.1",
     "@tanstack/vue-table": "^9.3.3",
     "@tanstack/vue-table-devtools": "^9.3.3",
-    "vue": "^3.5.47"
+    "vue": "^3.5.48"
   },
   "devDependencies": {
     "@rolldown/binding-wasm32-wasi": "~1.5.1",
     "@types/node": "^26.6.12",
-    "@vitejs/plugin-vue": "^6.1.1",
-    "@vitejs/plugin-vue-jsx": "^5.1.7",
+    "@vitejs/plugin-vue": "^6.1.2",
+    "@vitejs/plugin-vue-jsx": "^5.1.8",
     "typescript": "6.0.3",
     "vite": "^8.4.4",
     "vue-tsc": "^3.4.3"

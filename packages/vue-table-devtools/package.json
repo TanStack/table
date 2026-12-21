@@ -53,8 +53,8 @@
   },
   "devDependencies": {
     "@tanstack/table-core": "workspace:*",
-    "@vitejs/plugin-vue": "^6.1.1",
-    "vue": "^3.5.47"
+    "@vitejs/plugin-vue": "^6.1.2",
+    "vue": "^3.5.48"
   },
   "peerDependencies": {
     "@tanstack/table-core": "^9.0.0",

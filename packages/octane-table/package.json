@@ -62,7 +62,7 @@
   "devDependencies": {
     "@tsrx/oxc": "0.24.0",
     "@tsrx/typescript-plugin": "^0.7.28",
-    "octane": "0.39.1",
+    "octane": "0.42.0",
     "typescript": "6.0.3"
   },
   "peerDependencies": {

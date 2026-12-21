@@ -12,7 +12,7 @@
     "test:types": "tsc"
   },
   "dependencies": {
-    "@base-ui/react": "^1.9.0",
+    "@base-ui/react": "^1.10.0",
     "@faker-js/faker": "^10.6.0",
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/react-pacer": "^0.24.1",
