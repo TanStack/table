@@ -19,7 +19,7 @@
     "@tanstack/match-sorter-utils": "^9.2.6",
     "@tanstack/pacer": "^0.23.1",
     "@tanstack/vue-devtools": "^0.2.31",
-    "@tanstack/vue-table": "^9.3.3",
+    "@tanstack/vue-table": "^9.3.4",
     "@tanstack/vue-table-devtools": "^9.3.3",
     "@vueuse/core": "^15.1.0",
     "class-variance-authority": "^0.7.1",

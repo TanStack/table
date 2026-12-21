@@ -16,7 +16,7 @@
     "@tanstack/preact-devtools": "^0.10.18",
     "@tanstack/preact-query": "^5.108.7",
     "@tanstack/preact-query-devtools": "^5.108.7",
-    "@tanstack/preact-table": "^9.3.3",
+    "@tanstack/preact-table": "^9.3.4",
     "@tanstack/preact-table-devtools": "^9.3.3",
     "preact": "^11.3.0"
   },

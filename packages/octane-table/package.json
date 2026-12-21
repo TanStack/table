@@ -1,6 +1,6 @@
 {
   "name": "@tanstack/octane-table",
-  "version": "9.3.3",
+  "version": "9.3.4",
   "description": "Headless UI for building powerful tables & datagrids for Octane.",
   "author": "Tanner Linsley",
   "license": "MIT",
