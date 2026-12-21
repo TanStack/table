@@ -283,8 +283,12 @@ describe('sortFn_datetime', () => {
     expect(cmp(sortFn_datetime, '2026-01-01', '2026-02-01')).toBe(-1)
   })
 
-  it('keeps invalid dates equal-like under relational comparison', () => {
-    expect(cmp(sortFn_datetime, new Date(Number.NaN), 1000)).toBe(0)
+  it('orders invalid dates after valid ones, in both directions', () => {
+    const invalid = new Date(Number.NaN)
+
+    expect(cmp(sortFn_datetime, invalid, 1000)).toBe(1)
+    expect(cmp(sortFn_datetime, 1000, invalid)).toBe(-1)
+    expect(cmp(sortFn_datetime, invalid, new Date(Number.NaN))).toBe(0)
   })
 })
 
@@ -546,7 +550,7 @@ describe('sortFn_basic and sortFn_datetime with mixed values', () => {
     expect(compareRaw(sortFn_datetime, date, undefined)).toBe(0)
     expect(compareRaw(sortFn_datetime, null, date)).toBe(-1)
     expect(compareRaw(sortFn_datetime, date, null)).toBe(1)
-    expect(compareRaw(sortFn_datetime, NaN, 1)).toBe(0)
+    expect(compareRaw(sortFn_datetime, NaN, 1)).toBe(1)
     expect(compareRaw(sortFn_datetime, '2000', 1000)).toBe(1)
   })
 })

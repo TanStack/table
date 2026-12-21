@@ -153,6 +153,8 @@ export const sortFn_textCaseSensitive = /* @__PURE__ */ constructSortFn({
 /**
  * Sorts rows with the built-in datetime strategy.
  *
+ * Invalid dates are ordered after valid ones.
+ *
  * This comparator returns ascending-order results; descending order is applied by the sorting row model.
  */
 export const sortFn_datetime = /* @__PURE__ */ constructSortFn({
@@ -161,8 +163,15 @@ export const sortFn_datetime = /* @__PURE__ */ constructSortFn({
   // Can handle nullish values
   // Use > and < because == (and ===) doesn't work with
   // Date objects (would require calling getTime()).
+  // An invalid date resolves to NaN, which is neither > nor < any other date.
+  // Order it after the valid ones: if it tied with all of them, the comparator
+  // would be inconsistent and the valid dates could end up out of order.
   sort: (dataValueA, dataValueB) =>
-    dataValueA > dataValueB ? 1 : dataValueA < dataValueB ? -1 : 0,
+    dataValueA > dataValueB
+      ? 1
+      : dataValueA < dataValueB
+        ? -1
+        : Number(Number.isNaN(dataValueA)) - Number(Number.isNaN(dataValueB)),
 })
 
 /**
