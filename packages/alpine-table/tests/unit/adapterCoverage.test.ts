@@ -96,10 +96,10 @@ describe('Alpine adapter row filter state', () => {
     })
 
     table.setColumnFilters([{ id: 'id', value: '1' }])
-    expect(table.getFilteredRowModel().rows[0].columnFilters.id).toBe(true)
+    expect(table.getFilteredRowModel().rows[0]!.columnFilters.id).toBe(true)
 
     table.setColumnFilters([{ id: 'title', value: 'x' }])
-    const row = table.getFilteredRowModel().rows[0]
+    const row = table.getFilteredRowModel().rows[0]!
     expect(row.columnFiltersMeta.title).toEqual({ rank: 7 })
     expect(row.columnFilters.title).toBe(true)
   })
