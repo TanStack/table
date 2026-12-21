@@ -80,8 +80,8 @@ it('keeps special column ids as own cache keys on groups and original rows', () 
   expect(group.getValue('__proto__')).toBe(5)
   expect(group.getValue('hasOwnProperty')).toBe(3)
   expect(group.subRows[0]!.getValue('__proto__')).toBe(2)
-  expect(Object.getPrototypeOf(group.subRows[0]!._valuesCache)).toBeNull()
-  expect(Object.getPrototypeOf(group._aggregationValuesCache!)).toBeNull()
+  expect(Object.keys(group.subRows[0]!._valuesCache)).toContain('__proto__')
+  expect('toString' in group._aggregationValuesCache!).toBe(false)
 })
 
 it('uses the originating table for explicit rows from another instance', () => {

@@ -4,10 +4,17 @@ import type { Row } from '../../types/Row'
 import type { TableFeatures } from '../../types/TableFeatures'
 import type { RowData } from '../../types/type-utils'
 
-// Grouping and aggregation populate the same column keys across many rows.
-// Keep a null prototype while allowing V8 to share property layouts.
+// Inherits nothing, so column ids such as `__proto__` stay plain keys.
+const emptyPrototype: object = /* @__PURE__ */ Object.freeze(
+  /* @__PURE__ */ Object.create(null),
+)
+
+// Every row creates these caches, and grouping fills in the same column keys
+// across many rows. V8 stores `Object.create(null)` as a hash table, and
+// `Object.setPrototypeOf` is slow per call. A shared empty prototype avoids
+// both and lets rows share property layouts.
 export function createRowValueCache(): Record<string, unknown> {
-  return Object.setPrototypeOf({}, null)
+  return Object.create(emptyPrototype)
 }
 
 /** Reuse one accessor for the entire aggregation without bypassing row overrides. */
