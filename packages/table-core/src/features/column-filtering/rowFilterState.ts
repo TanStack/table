@@ -21,7 +21,7 @@ export interface FilterFlags {
   token?: CleanToken
 }
 
-export interface FilterMaps {
+interface FilterMaps {
   bits?: undefined
   flags: any
   meta: any
