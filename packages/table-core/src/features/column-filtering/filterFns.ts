@@ -5,7 +5,6 @@ import {
   FILTER_TAG_EQUALS_STRING,
   FILTER_TAG_GT,
   FILTER_TAG_INCLUDES_STRING,
-  FILTER_TAG_IN_DATE_RANGE,
   FILTER_TAG_STARTS_WITH,
   createdFilterFns,
 } from './builtInFilterFns'
@@ -344,16 +343,13 @@ export const filterFn_inNumberRange = /* @__PURE__ */ buildFilterFn({
  * parseable date strings. Blank or invalid endpoints become open-ended and
  * reversed endpoints are swapped. Rows without a valid date never match.
  */
-export const filterFn_inDateRange = /* @__PURE__ */ buildFilterFn(
-  {
-    filter: testInRange,
-    resolveFilterValue: ([unsafeMin, unsafeMax]: [any, any]) =>
-      normalizeRange(toDateTimestamp(unsafeMin), toDateTimestamp(unsafeMax)),
-    resolveDataValue: toDateTimestamp,
-    autoRemove: autoRemoveRange,
-  },
-  FILTER_TAG_IN_DATE_RANGE,
-)
+export const filterFn_inDateRange = /* @__PURE__ */ buildFilterFn({
+  filter: testInRange,
+  resolveFilterValue: ([unsafeMin, unsafeMax]: [any, any]) =>
+    normalizeRange(toDateTimestamp(unsafeMin), toDateTimestamp(unsafeMax)),
+  resolveDataValue: toDateTimestamp,
+  autoRemove: autoRemoveRange,
+})
 
 // Array filters
 

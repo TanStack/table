@@ -10,7 +10,6 @@ import {
   FILTER_TAG_CUSTOM,
   FILTER_TAG_GT,
   FILTER_TAG_INCLUDES_STRING,
-  FILTER_TAG_IN_DATE_RANGE,
   createdFilterFns,
 } from './builtInFilterFns'
 import { column_getFilterFn } from './columnFilteringFeature.utils'
@@ -493,8 +492,6 @@ function runPass<TFeatures extends TableFeatures, TData extends RowData>(
 // eslint-disable-next-line no-control-regex
 const RE_LOWER_ASCII = /^[\x00-\x40\x5b-\x7f]{1,256}$/
 const RE_FINITE_NUM = /^[0-9.+\-e]*$/
-const RE_ISO_UTC =
-  /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|1\d|2[0-8])T([01]\d|2[0-3]):[0-5]\d:[0-5]\d\.\d{3}Z$/
 
 function compileRunMatcher(
   run: BaseRun<any, any>,
@@ -547,26 +544,6 @@ function compileRunMatcher(
           .trim() > (strF ??= String(val).toLowerCase().trim())
       )
     }
-  }
-
-  if (tag === FILTER_TAG_IN_DATE_RANGE) {
-    if (!Array.isArray(val)) return fallback
-    const toIso = (t: any, ceil: boolean, inf: number, infIso: string) => {
-      if (t === inf) return infIso
-      if (typeof t !== 'number') return null
-      const n = ceil ? Math.ceil(t) : Math.floor(t)
-      return n >= -621672192e5 && n <= 253402300799999
-        ? new Date(n).toISOString()
-        : null
-    }
-    const minIso = toIso(val[0], true, -Infinity, '')
-    const maxIso = toIso(val[1], false, Infinity, '\uffff')
-    return minIso !== null && maxIso !== null
-      ? (v) =>
-          typeof v === 'string' && v.length === 24 && RE_ISO_UTC.test(v)
-            ? v >= minIso && v <= maxIso
-            : fallback(v)
-      : fallback
   }
 
   if (
