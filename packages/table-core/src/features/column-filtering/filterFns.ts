@@ -472,8 +472,8 @@ function testValueEmpty(v: any): boolean {
 }
 
 function testInRange(dataValue: number, filterValue: [number, number]) {
-  const [min, max] = filterValue
-  return dataValue >= min && dataValue <= max
+  // Indexing is about twice as fast as destructuring here
+  return dataValue >= filterValue[0] && dataValue <= filterValue[1]
 }
 
 function toDateTimestamp(value: any): number {
