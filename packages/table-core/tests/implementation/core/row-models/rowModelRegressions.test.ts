@@ -336,7 +336,11 @@ it('counts unique values that an earlier column cached during global faceting', 
     { getColumnCanGlobalFilter: () => true },
   )
 
-  expect([...table.getGlobalFacetedUniqueValues().keys()]).toEqual([1, 2, 3])
+  expect([...table.getGlobalFacetedUniqueValues()]).toEqual([
+    [1, 1],
+    [2, 1],
+    [3, 1],
+  ])
 })
 
 it('uses the previous stage when a row model factory turns on its manual option', () => {
