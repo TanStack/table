@@ -15,10 +15,10 @@
     "@rolldown/binding-wasm32-wasi": "~1.5.1",
     "@rollup/plugin-replace": "^6.1.0",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
-    "@tanstack/svelte-hotkeys": "^1.0.0",
-    "@tanstack/svelte-table": "^9.3.2",
+    "@tanstack/svelte-hotkeys": "^1.0.1",
+    "@tanstack/svelte-table": "^9.3.5",
     "@tsconfig/svelte": "^5.0.9",
-    "svelte": "^5.61.1",
+    "svelte": "^5.62.0",
     "svelte-check": "^4.8.1",
     "typescript": "6.0.3",
     "vite": "^8.4.4"
