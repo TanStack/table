@@ -1,6 +1,6 @@
 import { Button } from 'react-aria-components'
-import { useTableContext } from '@/hooks/table'
 import { AriaSelect, cx } from '@/components/data-table/shared'
+import { useTableContext } from '@/hooks/table'
 
 function getPageItems(pageIndex: number, pageCount: number) {
   const currentPage = pageIndex + 1

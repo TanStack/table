@@ -5,10 +5,6 @@ import {
   ChevronsLeft,
   ChevronsRight,
 } from '@lucide/vue'
-import { useTableContext } from '@/hooks/table'
-import type { RowData, VueTable } from '@tanstack/vue-table'
-import type { features } from '@/hooks/features'
-
 import { Button } from '@/components/ui/button'
 import {
   Select,
@@ -17,6 +13,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { useTableContext } from '@/hooks/table'
+import type { RowData, VueTable } from '@tanstack/vue-table'
+import type { features } from '@/hooks/features'
 
 const props = withDefaults(defineProps<{ pageSizeOptions?: Array<number> }>(), {
   pageSizeOptions: () => [10, 20, 30, 40, 50, Infinity],

@@ -7,7 +7,6 @@
  * grouping/aggregation.
  */
 import { describe, it, expect, beforeEach } from 'vitest'
-import { mount, nextPaint } from '../_helpers'
 import {
   FilterTable,
   PaginationTable,
@@ -17,6 +16,7 @@ import {
   GroupTable,
   captured,
 } from '../_fixtures/features.tsrx'
+import { mount, nextPaint } from '../_helpers'
 
 async function flush() {
   for (let i = 0; i < 4; i++) {

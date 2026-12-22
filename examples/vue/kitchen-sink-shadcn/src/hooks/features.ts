@@ -1,3 +1,4 @@
+import { rankItem } from '@tanstack/match-sorter-utils'
 import {
   aggregationFn_mean,
   aggregationFn_min,
@@ -28,7 +29,6 @@ import {
   sortFn_text,
   tableFeatures,
 } from '@tanstack/vue-table'
-import { rankItem } from '@tanstack/match-sorter-utils'
 
 export interface MyColumnMeta {
   label?: string

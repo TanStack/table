@@ -21,8 +21,8 @@ import {
 import { injectVirtualizer } from '@tanstack/angular-virtual'
 import { makeData } from './makeData'
 import type { ElementRef } from '@angular/core'
-import type { Person } from './makeData'
 import type { Row } from '@tanstack/angular-table'
+import type { Person } from './makeData'
 
 const features = tableFeatures({
   columnSizingFeature,

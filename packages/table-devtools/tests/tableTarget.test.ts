@@ -1,6 +1,6 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
 import { constructTable, coreFeatures } from '@tanstack/table-core'
 import { storeReactivityBindings } from '@tanstack/table-core/store-reactivity-bindings'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   createTableDevtoolsRegistrationManager,
   getTableDevtoolsTargets,

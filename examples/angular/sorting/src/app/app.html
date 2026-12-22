@@ -7,52 +7,48 @@
   <table>
     <thead>
       @for (headerGroup of table.getHeaderGroups(); track headerGroup.id) {
-        <tr>
-          @for (header of headerGroup.headers; track header.id) {
-            <th [attr.colSpan]="header.colSpan">
-              @if (!header.isPlaceholder) {
-                <div
-                  [class.sortable-header]="header.column.getCanSort()"
-                  (click)="header.column.getToggleSortingHandler()?.($event)"
-                  [title]="
+      <tr>
+        @for (header of headerGroup.headers; track header.id) {
+        <th [attr.colSpan]="header.colSpan">
+          @if (!header.isPlaceholder) {
+          <div
+            [class.sortable-header]="header.column.getCanSort()"
+            (click)="header.column.getToggleSortingHandler()?.($event)"
+            [title]="
                     getSortTitle(header.column.getCanSort(), header.column.getNextSortingOrder())
                   "
-                >
-                  <ng-container *flexRenderHeader="header; let headerCell">{{
-                    headerCell
-                  }}</ng-container>
-                  {{ sortIndicator(header.column.getIsSorted()) }}
-                </div>
-              }
-            </th>
+          >
+            <ng-container *flexRenderHeader="header; let headerCell">{{ headerCell }}</ng-container>
+            {{ sortIndicator(header.column.getIsSorted()) }}
+          </div>
           }
-        </tr>
+        </th>
+        }
+      </tr>
       }
     </thead>
     <tbody>
       @for (row of table.getRowModel().rows.slice(0, 10); track row.id) {
-        <tr>
-          @for (cell of row.getAllCells(); track cell.id) {
-            <td>
-              <ng-container *flexRenderCell="cell; let renderCell">{{ renderCell }}</ng-container>
-            </td>
-          }
-        </tr>
+      <tr>
+        @for (cell of row.getAllCells(); track cell.id) {
+        <td>
+          <ng-container *flexRenderCell="cell; let renderCell">{{ renderCell }}</ng-container>
+        </td>
+        }
+      </tr>
       }
     </tbody>
     <tfoot>
       @for (footerGroup of table.getFooterGroups(); track footerGroup.id) {
-        <tr>
-          @for (footer of footerGroup.headers; track footer.id) {
-            <th [attr.colSpan]="footer.colSpan">
-              @if (!footer.isPlaceholder) {
-                <ng-container *flexRenderFooter="footer; let footerCell">{{
-                  footerCell
-                }}</ng-container>
-              }
-            </th>
+      <tr>
+        @for (footer of footerGroup.headers; track footer.id) {
+        <th [attr.colSpan]="footer.colSpan">
+          @if (!footer.isPlaceholder) {
+          <ng-container *flexRenderFooter="footer; let footerCell">{{ footerCell }}</ng-container>
           }
-        </tr>
+        </th>
+        }
+      </tr>
       }
     </tfoot>
   </table>

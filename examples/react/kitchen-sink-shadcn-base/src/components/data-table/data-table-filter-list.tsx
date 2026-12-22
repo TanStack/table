@@ -1,6 +1,5 @@
 'use client'
 
-import * as React from 'react'
 import { format } from 'date-fns'
 import {
   CalendarIcon,
@@ -9,12 +8,29 @@ import {
   ListFilter,
   Trash2,
 } from 'lucide-react'
-import type { ExtendedColumnFilter, FilterOperator } from '@/types'
-import type { Column, RowData } from '@tanstack/react-table'
-import type { features } from '@/hooks/features'
-
+import * as React from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Calendar } from '@/components/ui/calendar'
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from '@/components/ui/command'
+import {
+  Faceted,
+  FacetedBadgeList,
+  FacetedContent,
+  FacetedEmpty,
+  FacetedGroup,
+  FacetedInput,
+  FacetedItem,
+  FacetedList,
+  FacetedTrigger,
+} from '@/components/ui/faceted'
 import { Input } from '@/components/ui/input'
 import {
   Popover,
@@ -28,29 +44,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { Calendar } from '@/components/ui/calendar'
+import { useTableContext } from '@/hooks/table'
 import { getFilterOperators } from '@/lib/data-table'
 import { cn } from '@/lib/utils'
-import {
-  Faceted,
-  FacetedBadgeList,
-  FacetedContent,
-  FacetedEmpty,
-  FacetedGroup,
-  FacetedInput,
-  FacetedItem,
-  FacetedList,
-  FacetedTrigger,
-} from '@/components/ui/faceted'
-import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from '@/components/ui/command'
-import { useTableContext } from '@/hooks/table'
+import type { Column, RowData } from '@tanstack/react-table'
+import type { features } from '@/hooks/features'
+import type { ExtendedColumnFilter, FilterOperator } from '@/types'
 
 function getColumnOptions({
   column,

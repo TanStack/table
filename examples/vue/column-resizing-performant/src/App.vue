@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { h, onMounted, onUnmounted, ref, useTemplateRef } from 'vue'
 import {
   FlexRender,
   columnResizingFeature,
@@ -8,9 +7,10 @@ import {
   tableFeatures,
   useTable,
 } from '@tanstack/vue-table'
+import { h, onMounted, onUnmounted, ref, useTemplateRef } from 'vue'
 import { makeData } from './makeData'
-import type { FunctionalComponent } from 'vue'
 import type { Header } from '@tanstack/vue-table'
+import type { FunctionalComponent } from 'vue'
 import type { Person } from './makeData'
 
 /**

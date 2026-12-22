@@ -1,3 +1,4 @@
+import { compareItems, rankItem } from '@tanstack/match-sorter-utils'
 import {
   columnFilteringFeature,
   createFilteredRowModel,
@@ -14,7 +15,6 @@ import {
   sortFn_text,
   tableFeatures,
 } from '@tanstack/svelte-table'
-import { compareItems, rankItem } from '@tanstack/match-sorter-utils'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
 import type { FilterFn, SortFn, TableFeatures } from '@tanstack/svelte-table'
 import type { Person } from './makeData'

@@ -23,17 +23,17 @@ import {
 import { TradingBenchmarkController } from '../../benchmark/trading-benchmark.controller'
 import { createTradingColumns } from '../table-config/trading-columns'
 import { TradingTableInteractionController } from '../table-interactions'
+import {
+  TRADING_ROW_HEIGHT,
+  injectTradingRowVirtualizer,
+} from '../trading-row-virtualizer'
 import { injectTradingTableInitialFit } from '../trading-table-initial-fit'
 import { TradingGridCellDirective } from '../view/trading-grid-cell.directive'
 import { TradingGridSelectionDirective } from '../view/trading-grid-selection.directive'
 import { TradingHeaderCell } from '../view/trading-header-cell'
 import { TradingTableBenchmarkDirective } from '../view/trading-table-benchmark.directive'
-import {
-  TRADING_ROW_HEIGHT,
-  injectTradingRowVirtualizer,
-} from '../trading-row-virtualizer'
-import type { ColumnDef } from '@tanstack/angular-table'
 import type { ElementRef } from '@angular/core'
+import type { ColumnDef } from '@tanstack/angular-table'
 import type { MarketQuote } from '../../feed/market-data'
 import type { RendererMode } from '../table-config/trading-column-types'
 import type { VirtualScrollMode } from '../trading-row-virtualizer'

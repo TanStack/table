@@ -1,17 +1,18 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
 import { Check, ChevronsUpDown, ListFilter, Trash2 } from '@lucide/vue'
 import { useId } from 'reka-ui'
-import type {
-  ExtendedColumnFilter,
-  FilterOperator,
-  JoinOperator,
-} from '@/types'
-import type { Column, RowData, VueTable } from '@tanstack/vue-table'
-import type { features } from '@/hooks/features'
-
+import { computed, ref } from 'vue'
+import DataTableFilterValueInput from '@/components/data-table/DataTableFilterValueInput.vue'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from '@/components/ui/command'
 import {
   Popover,
   PopoverContent,
@@ -24,18 +25,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from '@/components/ui/command'
+import { useTableContext } from '@/hooks/table'
 import { getFilterOperators } from '@/lib/data-table'
 import { cn } from '@/lib/utils'
-import { useTableContext } from '@/hooks/table'
-import DataTableFilterValueInput from '@/components/data-table/DataTableFilterValueInput.vue'
+import type { Column, RowData, VueTable } from '@tanstack/vue-table'
+import type { features } from '@/hooks/features'
+import type {
+  ExtendedColumnFilter,
+  FilterOperator,
+  JoinOperator,
+} from '@/types'
 
 const table: VueTable<typeof features, RowData> = useTableContext()
 const columnFilters = computed(

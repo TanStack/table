@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 
+import { stockFeatures } from '@tanstack/table-core'
+import { cleanup, fireEvent, render, screen } from '@testing-library/vue'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
-import { cleanup, fireEvent, render, screen } from '@testing-library/vue'
-import { stockFeatures } from '@tanstack/table-core'
 import { FlexRender } from '../../src/FlexRender'
 import { createTableHook } from '../../src/createTableHook'
 import { useTable } from '../../src/useTable'

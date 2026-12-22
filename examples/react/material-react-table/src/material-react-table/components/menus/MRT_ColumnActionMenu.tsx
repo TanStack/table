@@ -1,11 +1,11 @@
-import { useState } from 'react'
 import Menu from '@mui/material/Menu'
+import { useState } from 'react'
 import { useMRTContext } from '../../hooks/mrtTableHook'
 import { MRT_ActionMenuItem } from './MRT_ActionMenuItem'
 import { MRT_FilterOptionMenu } from './MRT_FilterOptionMenu'
-import type { MRT_Header, MRT_RowData } from '../../types'
 import type { MenuProps } from '@mui/material/Menu'
 import type { MouseEvent } from 'react'
+import type { MRT_Header, MRT_RowData } from '../../types'
 
 export interface MRT_ColumnActionMenuProps<
   TData extends MRT_RowData,

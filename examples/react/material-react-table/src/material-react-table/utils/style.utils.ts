@@ -1,9 +1,9 @@
 import { alpha, darken, lighten } from '@mui/material/styles'
 import { parseFromValuesOrFunc } from './utils'
-import type { CSSProperties } from 'react'
 import type { TableCellProps } from '@mui/material/TableCell'
 import type { TooltipProps } from '@mui/material/Tooltip'
 import type { Theme } from '@mui/material/styles'
+import type { CSSProperties } from 'react'
 import type {
   MRT_Column,
   MRT_Header,

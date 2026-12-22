@@ -476,6 +476,7 @@ The `filterMeta` slot lets you declare the shape of arbitrary metadata that a cu
 The pattern mirrors `tableMeta` and `columnMeta`: declare your meta interface, register it with `metaHelper`, and then intersect `TableFeatures` with your meta type when annotating your filter and sort functions.
 
 ```ts
+import { rankItem, type RankingInfo } from '@tanstack/match-sorter-utils'
 import {
   metaHelper,
   tableFeatures,
@@ -494,7 +495,6 @@ import type {
   RowData,
   TableFeatures,
 } from '@tanstack/react-table'
-import { rankItem, type RankingInfo } from '@tanstack/match-sorter-utils'
 
 // 1. Define the metadata shape your filter function will attach
 interface FuzzyFilterMeta {

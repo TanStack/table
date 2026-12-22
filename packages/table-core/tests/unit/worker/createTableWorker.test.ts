@@ -4,12 +4,12 @@ import {
   constructTable,
   rowSortingFeature,
 } from '../../../src'
-import { testFeatures } from '../../fixtures/features'
 import {
   createTableWorker,
   createWorkerRowModel,
   workerRowModelsFeature,
 } from '../../../src/experimental-worker-plugin'
+import { testFeatures } from '../../fixtures/features'
 import type { ColumnDef } from '../../../src'
 
 type Person = { firstName: string; age: number }

@@ -17,8 +17,8 @@ import {
 } from '@tanstack/angular-table'
 import { EditableCell } from './editable-cell/editable-cell'
 import { makeData } from './makeData'
-import type { Person } from './makeData'
 import type { ColumnDef } from '@tanstack/angular-table'
+import type { Person } from './makeData'
 
 interface MyTableMeta {
   updateData: (rowIndex: number, columnId: string, value: unknown) => void

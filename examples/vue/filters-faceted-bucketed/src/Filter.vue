@@ -1,13 +1,13 @@
 <script lang="ts" setup>
 import { computed } from 'vue'
+import type { Column } from '@tanstack/vue-table'
+import type { PropType } from 'vue'
 import type {
   Account,
   FacetOption,
   MyColumnMeta,
   appFeatures,
 } from './tableHelper'
-import type { PropType } from 'vue'
-import type { Column } from '@tanstack/vue-table'
 
 const props = defineProps({
   column: {

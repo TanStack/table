@@ -1,5 +1,3 @@
-import React from 'react'
-import ReactDOM from 'react-dom/client'
 import { TanStackDevtools } from '@tanstack/react-devtools'
 import {
   QueryClient,
@@ -22,6 +20,8 @@ import {
   tableDevtoolsPlugin,
   useTanStackTableDevtools,
 } from '@tanstack/react-table-devtools'
+import React from 'react'
+import ReactDOM from 'react-dom/client'
 import { fetchData, fetchInfiniteData } from './fetchData'
 import './index.css'
 import type {

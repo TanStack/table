@@ -15,10 +15,10 @@ import {
   rowSortingFeature,
   sortFns,
 } from '../../../src'
-import { testFeatures } from '../../fixtures/features'
-import { serializeRowModel } from '../../../src/worker/serializeRowModel'
-import { rebuildRowModel } from '../../../src/worker/rebuildRowModel'
 import { makeObjectMap } from '../../../src/utils'
+import { rebuildRowModel } from '../../../src/worker/rebuildRowModel'
+import { serializeRowModel } from '../../../src/worker/serializeRowModel'
+import { testFeatures } from '../../fixtures/features'
 import type { ColumnDef, RowModel, Table } from '../../../src'
 import type { TableWorkerStage } from '../../../src/worker/tableWorkerProtocol'
 

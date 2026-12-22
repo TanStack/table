@@ -18,8 +18,8 @@ import {
   tableFeatures,
 } from '@tanstack/solid-table'
 import { For, Show, createMemo, createSignal } from 'solid-js'
-import { makeData } from './makeData'
 import ColumnFilter from './ColumnFilter'
+import { makeData } from './makeData'
 import type {
   ColumnDef,
   FilterFn,

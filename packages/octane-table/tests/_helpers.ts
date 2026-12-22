@@ -1,12 +1,5 @@
-import {
-  createRoot,
-  delegateEvents,
-  drainPassiveEffects,
-  flushSync,
-} from 'octane'
+import { act, createRoot, flushSync } from 'octane'
 import type { ComponentBody, Root } from 'octane'
-
-delegateEvents(['click', 'input', 'change'])
 
 interface MountResult {
   container: HTMLElement
@@ -69,6 +62,7 @@ export function mount<TProps = undefined>(
 }
 
 export function nextPaint(): Promise<void> {
-  drainPassiveEffects()
-  return Promise.resolve()
+  // A synchronous act() callback flushes pending renders and passive effects
+  // before act() returns.
+  return act(() => {})
 }

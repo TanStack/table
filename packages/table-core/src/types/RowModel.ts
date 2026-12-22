@@ -1,12 +1,12 @@
-import type { CachedRowModel_Faceted } from '../features/column-faceting/columnFacetingFeature.types'
-import type { CachedRowModel_Grouped } from '../features/column-grouping/columnGroupingFeature.types'
-import type { CachedRowModel_Filtered } from '../features/column-filtering/columnFilteringFeature.types'
 import type { CachedRowModel_Core } from '../core/row-models/coreRowModelsFeature.types'
+import type { CachedRowModel_Faceted } from '../features/column-faceting/columnFacetingFeature.types'
+import type { CachedRowModel_Filtered } from '../features/column-filtering/columnFilteringFeature.types'
+import type { CachedRowModel_Grouped } from '../features/column-grouping/columnGroupingFeature.types'
 import type { CachedRowModel_Expanded } from '../features/row-expanding/rowExpandingFeature.types'
 import type { CachedRowModel_Paginated } from '../features/row-pagination/rowPaginationFeature.types'
 import type { CachedRowModel_Sorted } from '../features/row-sorting/rowSortingFeature.types'
-import type { RowData } from './type-utils'
 import type { ExtractFeatureMapTypes, TableFeatures } from './TableFeatures'
+import type { RowData } from './type-utils'
 
 export interface CachedRowModels_FeatureMap<
   in out TFeatures extends TableFeatures,

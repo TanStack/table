@@ -1,11 +1,11 @@
 import { constructRow } from '../../core/rows/constructRow'
 import { makeObjectMap } from '../../utils'
-import type { Row_ColumnFiltering } from './columnFilteringFeature.types'
 import type { RowModel } from '../../core/row-models/coreRowModelsFeature.types'
 import type { Row } from '../../types/Row'
 import type { Table_Internal } from '../../types/Table'
 import type { TableFeatures } from '../../types/TableFeatures'
 import type { RowData } from '../../types/type-utils'
+import type { Row_ColumnFiltering } from './columnFilteringFeature.types'
 
 /**
  * Filters a row model with the supplied row predicate.

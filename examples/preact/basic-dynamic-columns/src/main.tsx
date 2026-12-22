@@ -1,6 +1,5 @@
-import { render } from 'preact'
-import { useEffect, useMemo, useState } from 'preact/hooks'
 import { TanStackDevtools } from '@tanstack/preact-devtools'
+import { useDebouncedCallback } from '@tanstack/preact-pacer/debouncer'
 import {
   columnFacetingFeature,
   columnFilteringFeature,
@@ -23,7 +22,8 @@ import {
   tableDevtoolsPlugin,
   useTanStackTableDevtools,
 } from '@tanstack/preact-table-devtools'
-import { useDebouncedCallback } from '@tanstack/preact-pacer/debouncer'
+import { render } from 'preact'
+import { useEffect, useMemo, useState } from 'preact/hooks'
 import { makeData } from './makeData'
 import type {
   Column,

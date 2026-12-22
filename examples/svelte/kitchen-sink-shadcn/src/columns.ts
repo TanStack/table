@@ -1,10 +1,10 @@
 import { renderComponent } from '@tanstack/svelte-table'
-import type { Person } from '@/lib/make-data'
-import { createAppColumnHelper } from '@/hooks/table.svelte'
 import AgeAggregatedCell from '@/components/data-table/AgeAggregatedCell.svelte'
 import JoinDateAggregatedCell from '@/components/data-table/JoinDateAggregatedCell.svelte'
-import { toSentenceCase } from '@/lib/utils'
+import { createAppColumnHelper } from '@/hooks/table.svelte'
 import { departments, statuses } from '@/lib/make-data'
+import { toSentenceCase } from '@/lib/utils'
+import type { Person } from '@/lib/make-data'
 
 const columnHelper = createAppColumnHelper<Person>()
 

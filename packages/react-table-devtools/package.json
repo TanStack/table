@@ -1,6 +1,6 @@
 {
   "name": "@tanstack/react-table-devtools",
-  "version": "9.3.2",
+  "version": "9.3.3",
   "description": "React devtools for TanStack Table.",
   "author": "Tanner Linsley",
   "license": "MIT",
@@ -23,9 +23,9 @@
   ],
   "scripts": {
     "clean": "rimraf ./build && rimraf ./dist",
-    "lint": "eslint ./src",
-    "lint:fix": "eslint ./src --fix",
-    "test:eslint": "eslint ./src",
+    "lint": "oxlint ./src",
+    "lint:fix": "oxlint ./src --fix",
+    "test:oxlint": "oxlint ./src",
     "test:lib": "vitest --passWithNoTests",
     "test:lib:dev": "pnpm test:lib --watch",
     "test:types": "tsc",
@@ -52,12 +52,9 @@
     "@tanstack/table-devtools": "workspace:*"
   },
   "devDependencies": {
-    "@eslint-react/eslint-plugin": "^5.30.2",
     "@tanstack/table-core": "workspace:*",
-    "@types/react": "^19.3.0",
-    "@vitejs/plugin-react": "^6.3.0",
-    "eslint-plugin-react-compiler": "19.1.0-rc.2",
-    "eslint-plugin-react-hooks": "^7.1.1",
+    "@types/react": "^19.3.4",
+    "@vitejs/plugin-react": "^6.3.1",
     "react": "^19.3.1"
   },
   "peerDependencies": {

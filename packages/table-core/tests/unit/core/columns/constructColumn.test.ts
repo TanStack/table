@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { constructColumn } from '../../../../src/core/columns/constructColumn'
 import { constructTable } from '../../../../src'
+import { constructColumn } from '../../../../src/core/columns/constructColumn'
 import { testFeatures } from '../../../fixtures/features'
 import type { ColumnDef } from '../../../../src/types/ColumnDef'
 import type { TableFeature } from '../../../../src/types/TableFeatures'

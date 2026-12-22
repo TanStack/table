@@ -1,7 +1,6 @@
 import { MRT_TableBodyRowGrabHandle } from '../../components/body/MRT_TableBodyRowGrabHandle'
 import { defaultDisplayColumnProps } from '../../utils/displayColumn.utils'
 import type { RefObject } from 'react'
-
 import type {
   MRT_ColumnDef,
   MRT_RowData,

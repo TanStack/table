@@ -1,5 +1,5 @@
-import { callMemoOrStaticFn, tableMemo } from '../../utils'
 import { getCanGlobalFilter } from '../../core/featureStubs'
+import { callMemoOrStaticFn, tableMemo } from '../../utils'
 import {
   column_getFacetedRowModel,
   table_getGlobalFacetedRowModel,
