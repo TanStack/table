@@ -304,6 +304,7 @@ export const filterFn_lessThanOrEqualTo = /* @__PURE__ */ buildFilterFn({
 export const filterFn_between = /* @__PURE__ */ buildFilterFn({
   filter: (dataValue, filterValues: [unknown, unknown]) =>
     compareBetween(dataValue, filterValues, false),
+  resolveFilterValue: (val: [any, any]) => toRange(val, 'between'),
   autoRemove: autoRemoveRange,
 })
 
@@ -315,6 +316,7 @@ export const filterFn_between = /* @__PURE__ */ buildFilterFn({
 export const filterFn_betweenInclusive = /* @__PURE__ */ buildFilterFn({
   filter: (dataValue, filterValues: [unknown, unknown]) =>
     compareBetween(dataValue, filterValues, true),
+  resolveFilterValue: (val: [any, any]) => toRange(val, 'betweenInclusive'),
   autoRemove: autoRemoveRange,
 })
 
@@ -324,13 +326,17 @@ export const filterFn_betweenInclusive = /* @__PURE__ */ buildFilterFn({
  * Filter values are normalized so blank endpoints become open-ended and
  * reversed endpoints are swapped. Only real numbers can fall inside the
  * range: non-numeric row values (`null`, `undefined`, strings, booleans)
- * never match.
+ * never match. A filter value that is not an array leaves the range fully
+ * open and warns in development, instead of being split per character or
+ * throwing.
  */
 export const filterFn_inNumberRange = /* @__PURE__ */ buildFilterFn({
   filter: (dataValue: number, filterValue: [number, number]) =>
     typeof dataValue === 'number' && testInRange(dataValue, filterValue),
-  resolveFilterValue: ([unsafeMin, unsafeMax]: [any, any]) =>
-    normalizeRange(parseRangeNumber(unsafeMin), parseRangeNumber(unsafeMax)),
+  resolveFilterValue: (val: [any, any]) => {
+    const [min, max] = toRange(val, 'inNumberRange')
+    return normalizeRange(parseRangeNumber(min), parseRangeNumber(max))
+  },
   autoRemove: autoRemoveRange,
 })
 
@@ -341,12 +347,16 @@ export const filterFn_inNumberRange = /* @__PURE__ */ buildFilterFn({
  *
  * Row values and range endpoints may be `Date` objects, timestamps, or
  * parseable date strings. Blank or invalid endpoints become open-ended and
- * reversed endpoints are swapped. Rows without a valid date never match.
+ * reversed endpoints are swapped. Rows without a valid date never match. A
+ * filter value that is not an array leaves the range fully open and warns in
+ * development, instead of being split per character or throwing.
  */
 export const filterFn_inDateRange = /* @__PURE__ */ buildFilterFn({
   filter: testInRange,
-  resolveFilterValue: ([unsafeMin, unsafeMax]: [any, any]) =>
-    normalizeRange(toDateTimestamp(unsafeMin), toDateTimestamp(unsafeMax)),
+  resolveFilterValue: (val: [any, any]) => {
+    const [min, max] = toRange(val, 'inDateRange')
+    return normalizeRange(toDateTimestamp(min), toDateTimestamp(max))
+  },
   resolveDataValue: toDateTimestamp,
   autoRemove: autoRemoveRange,
 })
@@ -459,6 +469,27 @@ export type BuiltInFilterFn = keyof typeof filterFns
 
 function parseRangeNumber(val: any): number {
   return typeof val !== 'number' ? parseFloat(val) : val
+}
+
+/**
+ * Reads a `[min, max]` filter value. `setFilterValue()` accepts anything at
+ * runtime, and destructuring a string would split it per character (`'30'`
+ * becomes `'3'` and `'0'`), while a number, boolean or `Date` would throw. A
+ * value that is not an array becomes an open range instead.
+ */
+function toRange(val: any, filterFnName: string): [any, any] {
+  if (Array.isArray(val)) {
+    return val as [any, any]
+  }
+
+  if (process.env.NODE_ENV === 'development') {
+    console.warn(
+      `filterFn '${filterFnName}' expects a [min, max] tuple, received:`,
+      val,
+    )
+  }
+
+  return [undefined, undefined]
 }
 
 function normalizeRange(parsedMin: number, parsedMax: number) {
