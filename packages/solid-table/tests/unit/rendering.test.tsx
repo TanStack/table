@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 
-import { afterEach, describe, expect, test, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@solidjs/testing-library'
-import { createSignal } from 'solid-js'
 import { stockFeatures } from '@tanstack/table-core'
+import { createSignal } from 'solid-js'
+import { afterEach, describe, expect, test, vi } from 'vitest'
 import { FlexRender } from '../../src/FlexRender'
 import { createTable } from '../../src/createTable'
 import { createTableHook } from '../../src/createTableHook'

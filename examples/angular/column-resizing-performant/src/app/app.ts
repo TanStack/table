@@ -13,8 +13,8 @@ import {
   tableFeatures,
 } from '@tanstack/angular-table'
 import { makeData } from './makeData'
-import type { Person } from './makeData'
 import type { ColumnDef } from '@tanstack/angular-table'
+import type { Person } from './makeData'
 
 /**
  * This example implements column resizing with fine-grained signals!

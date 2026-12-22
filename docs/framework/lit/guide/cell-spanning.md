@@ -13,12 +13,12 @@ Want to skip to the implementation? Check out these Lit examples:
 Here's how you set up your table to use cell spanning features. Adding the cell spanning feature enables the related APIs.
 
 ```ts
-import { LitElement, html } from 'lit'
 import {
   TableController,
   tableFeatures,
   cellSpanningFeature,
 } from '@tanstack/lit-table'
+import { LitElement, html } from 'lit'
 
 const features = tableFeatures({ cellSpanningFeature })
 

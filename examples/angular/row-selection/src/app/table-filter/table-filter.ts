@@ -1,8 +1,8 @@
 import { Component, computed, input } from '@angular/core'
 import { injectTableContext } from '../table'
 import type { Column } from '@tanstack/angular-table'
-import type { features } from '../table'
 import type { Person } from '../makeData'
+import type { features } from '../table'
 
 @Component({
   selector: 'app-table-filter',
@@ -53,14 +53,16 @@ export class TableFilter {
 
   getMinValue() {
     const minValue = this.column().getFilterValue() as
-      [string | undefined, string | undefined] | undefined
+      | [string | undefined, string | undefined]
+      | undefined
 
     return minValue?.[0] ?? ''
   }
 
   getMaxValue() {
     const maxValue = this.column().getFilterValue() as
-      [string | undefined, string | undefined] | undefined
+      | [string | undefined, string | undefined]
+      | undefined
 
     return maxValue?.[1] ?? ''
   }

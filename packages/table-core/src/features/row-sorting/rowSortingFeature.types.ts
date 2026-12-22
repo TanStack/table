@@ -1,13 +1,13 @@
 import type { RowModel } from '../../core/row-models/coreRowModelsFeature.types'
-import type { BuiltInSortFn } from './sortFns'
+import type { Row } from '../../types/Row'
+import type { IsAny, TableFeatures } from '../../types/TableFeatures'
 import type {
   OnChangeFn,
   RowData,
   TransformDataValueFn,
   Updater,
 } from '../../types/type-utils'
-import type { IsAny, TableFeatures } from '../../types/TableFeatures'
-import type { Row } from '../../types/Row'
+import type { BuiltInSortFn } from './sortFns'
 
 export type SortDirection = 'asc' | 'desc'
 
@@ -267,6 +267,14 @@ export interface Table_RowSorting<
   in out _TFeatures extends TableFeatures,
   in out _TData extends RowData,
 > {
+  /**
+   * Resets sorting after the table data changes when explicitly enabled.
+   *
+   * Honors `autoResetAll` and `autoResetSorting`; sorting is preserved by
+   * default. Called by the core row model; you rarely need to invoke it
+   * yourself.
+   */
+  autoResetSorting: () => void
   /**
    * Resets `sorting` to `initialState.sorting`.
    *

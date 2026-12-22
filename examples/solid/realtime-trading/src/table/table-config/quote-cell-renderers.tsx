@@ -1,5 +1,6 @@
 import { Show } from 'solid-js'
 import { useTradingRowData } from '../trading-row-data-context'
+import { getDayChange, getDayChangePercent } from './market-quote-values'
 import {
   DownMoveCell,
   PercentChangeCell,
@@ -9,7 +10,6 @@ import {
   UpMoveCell,
   recordCellRender,
 } from './quote-cells'
-import { getDayChange, getDayChangePercent } from './market-quote-values'
 
 const compactFormatter = new Intl.NumberFormat('en-US', {
   notation: 'compact',

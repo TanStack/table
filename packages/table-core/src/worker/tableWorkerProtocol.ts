@@ -59,7 +59,9 @@ export interface TableWorkerGroupNode {
 }
 
 export type TableWorkerRowNode =
-  number | TableWorkerDataNode | TableWorkerGroupNode
+  | number
+  | TableWorkerDataNode
+  | TableWorkerGroupNode
 
 /**
  * A stage result. Flat models (every row is a data row) travel as a

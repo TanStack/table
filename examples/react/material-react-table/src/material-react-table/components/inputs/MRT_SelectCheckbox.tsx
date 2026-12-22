@@ -1,6 +1,7 @@
 import Checkbox from '@mui/material/Checkbox'
 import Radio from '@mui/material/Radio'
 import Tooltip from '@mui/material/Tooltip'
+import { useMRTContext } from '../../hooks/mrtTableHook'
 import {
   getIsRowSelected,
   getMRT_RowSelectionHandler,
@@ -8,12 +9,11 @@ import {
 } from '../../utils/row.utils'
 import { getCommonTooltipProps } from '../../utils/style.utils'
 import { parseFromValuesOrFunc } from '../../utils/utils'
-import { useMRTContext } from '../../hooks/mrtTableHook'
-import type { MRT_Row, MRT_RowData } from '../../types'
-import type { Theme } from '@mui/material/styles'
-import type { RadioProps } from '@mui/material/Radio'
 import type { CheckboxProps } from '@mui/material/Checkbox'
+import type { RadioProps } from '@mui/material/Radio'
+import type { Theme } from '@mui/material/styles'
 import type { MouseEvent } from 'react'
+import type { MRT_Row, MRT_RowData } from '../../types'
 
 export interface MRT_SelectCheckboxProps<
   TData extends MRT_RowData,

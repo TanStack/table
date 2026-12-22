@@ -1,5 +1,57 @@
 # @tanstack/table-core
 
+## 9.3.5
+
+### Patch Changes
+
+- [#6713](https://github.com/TanStack/table/pull/6713) [`a946de1`](https://github.com/TanStack/table/commit/a946de1b3d3af7e569d321fcb5127ca089193302) - Speed up column and global filtering, and use less memory per filtered row, by storing filter flags compactly and building `row.columnFilters` and `row.columnFiltersMeta` when they are first read.
+
+## 9.3.4
+
+### Patch Changes
+
+- [#6708](https://github.com/TanStack/table/pull/6708) [`51d3ba9`](https://github.com/TanStack/table/commit/51d3ba9bdfc09cb5970b8852136be84d09fb79d9) - Speed up grouped aggregations and column totals by reusing resolved columns and selecting the median without sorting every value.
+
+## 9.3.3
+
+### Patch Changes
+
+- [#6707](https://github.com/TanStack/table/pull/6707) [`359601b`](https://github.com/TanStack/table/commit/359601b43fa499184ecb01ace2a712e4252b771b) - Speed up `sortFn_alphanumeric` and `sortFn_alphanumericCaseSensitive`. Sort order is unchanged, and sorting now allocates far less memory.
+
+- [#6703](https://github.com/TanStack/table/pull/6703) [`58b1e09`](https://github.com/TanStack/table/commit/58b1e09dfb5c28f8a0b207fa39942fb37459b683) - Raise minimum versions of runtime dependencies: `@tanstack/store` ^0.11.3 and each adapter's TanStack Store package to its latest patch, plus `goober` ^2.2.0 and `solid-js` ^1.9.21 in the devtools panel
+
+## 9.3.1
+
+### Patch Changes
+
+- [#6620](https://github.com/TanStack/table/pull/6620) [`2d5f5b6`](https://github.com/TanStack/table/commit/2d5f5b65a98350949ac9ce7397a29ee9bbe2fd5e) - Keep private declarations out of the emitted `.d.ts` files, so consumers emitting declarations no longer fail with TS2883 (e.g. on `RangeValue`)
+
+- [#6626](https://github.com/TanStack/table/pull/6626) [`87c6bcc`](https://github.com/TanStack/table/commit/87c6bcc52a5cd614d83d698c76048b4c1c2bb8f7) - Improve tree-shaking further. The core no longer bundles the column ordering, column pinning, or row expanding code it used for leaf column order, pinned header order, and row display order, so a minimal table is about 0.27 kB (brotli) smaller. Features no longer bundle code from other features a table doesn't register: column sizing, column ordering, and cell selection without column pinning or column visibility, column pinning without column visibility, row pinning without row expanding, the paginated row model without row expanding, and the faceted unique and min/max values without global filtering. Without `globalFilteringFeature`, global facets now include no columns, the same as the filtered row model. Memoized row, column, header, and cell APIs also allocate less: each memo no longer creates an `onAfterUpdate` wrapper it doesn't need. `table.getOrderColumnsFn()`, which column ordering already assigned, is now declared on its table type.
+
+  The devtools Features panel sizes are regenerated for these changes.
+
+## 9.2.8
+
+### Patch Changes
+
+- [#6623](https://github.com/TanStack/table/pull/6623) [`f1c3409`](https://github.com/TanStack/table/commit/f1c3409bb4aae6c07ebb1cb0a0723372ed64223e) - Improve tree-shaking. Importing one built-in `filterFn_*`, `sortFn_*`, or `aggregationFn_*` now bundles only that function instead of its whole module. The core row model, header building, and the filtered, sorted, and grouped row models no longer import code from features a table doesn't register, so a minimal table is about 0.6 kB (brotli) smaller and grouping without `rowAggregationFeature` no longer bundles the aggregation executor. Add `table.autoResetSorting()`, and fix the `Table_RowPagination` type to declare the `autoResetPageIndex` method the table actually has (it was typed as `_autoResetPageIndex`).
+
+  The devtools Features panel now shows measured minified + brotli sizes for every feature, row model, and built-in function, and its total accounts for code that features share.
+
+## 9.2.6
+
+### Patch Changes
+
+- [#6611](https://github.com/TanStack/table/pull/6611) [`b9b007f`](https://github.com/TanStack/table/commit/b9b007fa038328a795d1f3b5e8f80cea8a55a3b4) - Refactor bundled Intent skills into smaller entry points with references loaded for the current task. Keep core feature architecture and shared state directly discoverable, and move individual features, adapter compositions, and detailed migration guidance into references.
+
+  Consumers with individual skill permissions or explicit agent mappings must replace retired feature/composition IDs with their owning entry points and refresh Intent mappings. See the Agent Skills guide for the replacement paths.
+
+## 9.2.5
+
+### Patch Changes
+
+- [#6609](https://github.com/TanStack/table/pull/6609) [`e9158e7`](https://github.com/TanStack/table/commit/e9158e7be837525ab99abd78550266d7cdcc58b2) - Update TanStack Store dependencies to the latest compatible patch releases.
+
 ## 9.2.4
 
 ### Patch Changes

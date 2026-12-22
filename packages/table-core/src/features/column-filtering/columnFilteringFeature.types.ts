@@ -1,4 +1,7 @@
-import type { BuiltInFilterFn } from './filterFns'
+import type { RowModel } from '../../core/row-models/coreRowModelsFeature.types'
+import type { Column } from '../../types/Column'
+import type { Row } from '../../types/Row'
+import type { IsAny, TableFeatures } from '../../types/TableFeatures'
 import type {
   CellData,
   OnChangeFn,
@@ -6,10 +9,7 @@ import type {
   TransformDataValueFn,
   Updater,
 } from '../../types/type-utils'
-import type { IsAny, TableFeatures } from '../../types/TableFeatures'
-import type { RowModel } from '../../core/row-models/coreRowModelsFeature.types'
-import type { Row } from '../../types/Row'
-import type { Column } from '../../types/Column'
+import type { BuiltInFilterFn } from './filterFns'
 
 export interface FilterMeta {}
 

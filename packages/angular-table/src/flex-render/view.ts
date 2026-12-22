@@ -1,9 +1,9 @@
 import { TemplateRef, Type } from '@angular/core'
 import { FlexRenderComponentInstance } from './flexRenderComponent'
-import type { FlexRenderComponent } from './flexRenderComponent'
-import type { FlexRenderContent } from './renderer'
 import type { EmbeddedViewRef } from '@angular/core'
+import type { FlexRenderComponent } from './flexRenderComponent'
 import type { FlexRenderComponentRef } from './flexRenderComponentFactory'
+import type { FlexRenderContent } from './renderer'
 
 export type FlexRenderTypedContent =
   | { kind: 'null' }
@@ -43,7 +43,9 @@ export function mapToFlexRenderTypedContent(
 }
 
 export type FlexRenderViewAllowedType =
-  FlexRenderComponentRef<any> | EmbeddedViewRef<unknown> | null
+  | FlexRenderComponentRef<any>
+  | EmbeddedViewRef<unknown>
+  | null
 
 export abstract class FlexRenderView<
   TView extends FlexRenderViewAllowedType,

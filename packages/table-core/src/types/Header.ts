@@ -1,8 +1,8 @@
-import type { Header_ColumnSizing } from '../features/column-sizing/columnSizingFeature.types'
-import type { CellData, RowData } from './type-utils'
-import type { ExtractFeatureMapTypes, TableFeatures } from './TableFeatures'
 import type { Header_Header } from '../core/headers/coreHeadersFeature.types'
 import type { Header_ColumnResizing } from '../features/column-resizing/columnResizingFeature.types'
+import type { Header_ColumnSizing } from '../features/column-sizing/columnSizingFeature.types'
+import type { ExtractFeatureMapTypes, TableFeatures } from './TableFeatures'
+import type { CellData, RowData } from './type-utils'
 
 export interface Header_Core<
   in out TFeatures extends TableFeatures,

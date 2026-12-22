@@ -1,13 +1,13 @@
 import { isDevMode, provideBrowserGlobalErrorListeners } from '@angular/core'
+import { provideRouter } from '@angular/router'
 import { provideTanStackDevtools } from '@tanstack/angular-devtools/provider'
-import { TableDevtoolsPanel } from '@tanstack/angular-table-devtools'
 import {
   QueryClient,
   provideTanStackQuery,
 } from '@tanstack/angular-query-experimental'
-import { provideRouter } from '@angular/router'
-import { queryDevtoolsPanel } from './query-devtools-panel'
+import { TableDevtoolsPanel } from '@tanstack/angular-table-devtools'
 import { routes } from './app.routes'
+import { queryDevtoolsPanel } from './query-devtools-panel'
 import type { ApplicationConfig } from '@angular/core'
 
 export const appConfig: ApplicationConfig = {

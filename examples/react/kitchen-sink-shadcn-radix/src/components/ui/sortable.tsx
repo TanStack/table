@@ -1,7 +1,5 @@
 'use client'
 
-import * as React from 'react'
-import * as ReactDOM from 'react-dom'
 import {
   DndContext,
   DragOverlay,
@@ -29,6 +27,10 @@ import {
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { Slot } from 'radix-ui'
+import * as React from 'react'
+import * as ReactDOM from 'react-dom'
+import { composeEventHandlers, useComposedRefs } from '@/lib/composition'
+import { cn } from '@/lib/utils'
 import type {
   Announcements,
   DndContextProps,
@@ -39,9 +41,6 @@ import type {
   UniqueIdentifier,
 } from '@dnd-kit/core'
 import type { SortableContextProps } from '@dnd-kit/sortable'
-
-import { composeEventHandlers, useComposedRefs } from '@/lib/composition'
-import { cn } from '@/lib/utils'
 
 const orientationConfig = {
   vertical: {
@@ -501,7 +500,8 @@ interface SortableOverlayProps extends Omit<
 > {
   container?: HTMLElement | DocumentFragment | null
   children?:
-    ((params: { value: UniqueIdentifier }) => React.ReactNode) | React.ReactNode
+    | ((params: { value: UniqueIdentifier }) => React.ReactNode)
+    | React.ReactNode
 }
 
 function SortableOverlay(props: SortableOverlayProps) {

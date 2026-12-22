@@ -1,5 +1,4 @@
-import { useMemo } from 'react'
-
+import { useDirection } from '@mantine/core'
 import {
   createExpandedRowModel,
   createFacetedMinMaxValues,
@@ -11,9 +10,7 @@ import {
   createSortedRowModel,
   stockFeatures,
 } from '@tanstack/react-table'
-
-import { useDirection } from '@mantine/core'
-
+import { useMemo } from 'react'
 import { MRT_RowAggregationFns } from '../fns/aggregationFns'
 import { MRT_FilterFns } from '../fns/filterFns'
 import { MRT_SortFns } from '../fns/sortingFns'

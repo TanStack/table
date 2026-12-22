@@ -1,5 +1,4 @@
-import { useState } from 'preact/hooks'
-import { render } from 'preact'
+import { faker } from '@faker-js/faker'
 import {
   columnOrderingFeature,
   columnPinningFeature,
@@ -10,7 +9,8 @@ import {
   tableFeatures,
   useTable,
 } from '@tanstack/preact-table'
-import { faker } from '@faker-js/faker'
+import { render } from 'preact'
+import { useState } from 'preact/hooks'
 import { makeData } from './makeData'
 import type { Column } from '@tanstack/preact-table'
 import type { CSSProperties } from 'preact/compat'
@@ -50,7 +50,7 @@ const getCommonPinningStyles = (
       isPinned === 'end' ? `${column.getAfter('end')}px` : undefined,
     opacity: isPinned ? 0.95 : 1,
     position: isPinned ? 'sticky' : 'relative',
-    width: column.getSize(),
+    width: `${column.getSize()}px`,
     zIndex: isPinned ? 1 : 0,
   }
 }
@@ -180,7 +180,7 @@ function App() {
       <div className="table-container">
         <table
           style={{
-            width: table.getTotalSize(),
+            width: `${table.getTotalSize()}px`,
           }}
         >
           <thead>

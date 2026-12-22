@@ -1,14 +1,14 @@
-import { useEffect, useLayoutEffect, useMemo, useState } from 'preact/hooks'
+import { shallow, useSelector } from '@tanstack/preact-store'
 import { constructTable } from '@tanstack/table-core'
 import { createRenderPhaseSource } from '@tanstack/table-core/reactivity'
 import {
   table_publishExternalState,
   table_setOptions,
 } from '@tanstack/table-core/static-functions'
-import { shallow, useSelector } from '@tanstack/preact-store'
-import { preactReactivity } from './reactivity'
+import { useEffect, useLayoutEffect, useMemo, useState } from 'preact/hooks'
 import { FlexRender } from './FlexRender'
 import { Subscribe } from './Subscribe'
+import { preactReactivity } from './reactivity'
 import type {
   CellData,
   RowData,

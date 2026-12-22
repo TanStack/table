@@ -148,7 +148,8 @@ export class App {
   statusFilter() {
     return (
       (this.table.getColumn('status')!.getFilterValue() as
-        string | undefined) ?? ''
+        | string
+        | undefined) ?? ''
     )
   }
 
@@ -160,7 +161,8 @@ export class App {
   employeeFilter() {
     return (
       (this.table.getColumn('employee')!.getFilterValue() as
-        string | undefined) ?? ''
+        | string
+        | undefined) ?? ''
     )
   }
 

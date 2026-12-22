@@ -1,4 +1,5 @@
-import { describe, expect, test, vi } from 'vitest'
+import { createAtom } from '@tanstack/store'
+import { stockFeatures } from '@tanstack/table-core'
 import {
   createEffect,
   createMemo,
@@ -7,8 +8,7 @@ import {
   getOwner,
   onCleanup,
 } from 'solid-js'
-import { createAtom } from '@tanstack/store'
-import { stockFeatures } from '@tanstack/table-core'
+import { describe, expect, test, vi } from 'vitest'
 import { createTable } from '../../src/createTable'
 import { solidReactivity } from '../../src/reactivity'
 import type { ColumnDef, RowSelectionState } from '@tanstack/table-core'

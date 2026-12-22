@@ -1,5 +1,5 @@
-import { Show, createMemo } from 'solid-js'
 import { ThemeContextProvider } from '@tanstack/devtools-ui'
+import { Show, createMemo } from 'solid-js'
 import { TableContextProvider } from './TableContextProvider'
 import { Shell } from './components/Shell'
 import { resolveDevtoolsPanelProps, seedDevtoolsFontStyle } from './panelProps'

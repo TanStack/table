@@ -2,8 +2,6 @@
 import { FlexRender, createColumnHelper, useTable } from '@tanstack/vue-table'
 import { ref } from 'vue'
 import Filter from './Filter.vue'
-import { appFeatures } from './tableHelper'
-import { makeData } from './makeData'
 import {
   createBucketFilter,
   formatBytes,
@@ -11,6 +9,8 @@ import {
   lastLoginBuckets,
   storageBuckets,
 } from './buckets'
+import { makeData } from './makeData'
+import { appFeatures } from './tableHelper'
 import type { Account } from './makeData'
 
 const columnHelper = createColumnHelper<typeof appFeatures, Account>()

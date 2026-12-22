@@ -1,7 +1,8 @@
-import { useMemo } from 'react'
 import Menu from '@mui/material/Menu'
+import { useMemo } from 'react'
 import { useMRTContext } from '../../hooks/mrtTableHook'
 import { MRT_ActionMenuItem } from './MRT_ActionMenuItem'
+import type { MenuProps } from '@mui/material/Menu'
 import type {
   MRT_FilterOption,
   MRT_Header,
@@ -9,7 +10,6 @@ import type {
   MRT_Localization,
   MRT_RowData,
 } from '../../types'
-import type { MenuProps } from '@mui/material/Menu'
 
 export const mrtFilterOptions = (
   localization: MRT_Localization,

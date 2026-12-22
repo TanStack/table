@@ -7,17 +7,15 @@
   <table>
     <thead>
       @for (headerGroup of table.getHeaderGroups(); track headerGroup.id) {
-        <tr>
-          @for (header of headerGroup.headers; track header.id) {
-            @if (!header.isPlaceholder) {
-              <th>
-                <ng-container *flexRenderHeader="header; let header">
-                  <div [innerHTML]="header"></div>
-                </ng-container>
-              </th>
-            }
-          }
-        </tr>
+      <tr>
+        @for (header of headerGroup.headers; track header.id) { @if (!header.isPlaceholder) {
+        <th>
+          <ng-container *flexRenderHeader="header; let header">
+            <div [innerHTML]="header"></div>
+          </ng-container>
+        </th>
+        } }
+      </tr>
       }
     </thead>
     <tbody
@@ -27,15 +25,15 @@
       (cdkDropListDropped)="drop($event)"
     >
       @for (row of table.getRowModel().rows; track row.id) {
-        <tr cdkDrag [cdkDragData]="row.original" [cdkDragBoundary]="boundaryElement">
-          @for (cell of row.getVisibleCells(); track cell.id) {
-            <td [style.width.px]="cell.column.getSize()">
-              <ng-container *flexRenderCell="cell; let cell">
-                <div [innerHTML]="cell"></div>
-              </ng-container>
-            </td>
-          }
-        </tr>
+      <tr cdkDrag [cdkDragData]="row.original" [cdkDragBoundary]="boundaryElement">
+        @for (cell of row.getVisibleCells(); track cell.id) {
+        <td [style.width.px]="cell.column.getSize()">
+          <ng-container *flexRenderCell="cell; let cell">
+            <div [innerHTML]="cell"></div>
+          </ng-container>
+        </td>
+        }
+      </tr>
       }
     </tbody>
   </table>

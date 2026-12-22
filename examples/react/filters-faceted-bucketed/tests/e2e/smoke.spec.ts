@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test'
 import path from 'node:path'
+import { expect, test } from '@playwright/test'
 import { startExampleServer } from '../../../../../tests/e2e/helpers/startExampleServer'
 
 const exampleDir = path.resolve()

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { keepPreviousData, useInfiniteQuery } from '@tanstack/vue-query'
+import { createAtom, useSelector } from '@tanstack/vue-store'
 import {
   FlexRender,
   columnSizingFeature,
@@ -9,9 +10,8 @@ import {
   tableFeatures,
   useTable,
 } from '@tanstack/vue-table'
-import { keepPreviousData, useInfiniteQuery } from '@tanstack/vue-query'
-import { createAtom, useSelector } from '@tanstack/vue-store'
 import { useVirtualizer } from '@tanstack/vue-virtual'
+import { computed, onMounted, ref } from 'vue'
 import { fetchData } from './makeData'
 import type { ComponentPublicInstance } from 'vue'
 import type { Person, PersonApiResponse } from './makeData'

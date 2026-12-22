@@ -22,9 +22,9 @@ import {
   filterFn_weakEquals,
   filterFns,
 } from '../../../src'
-import { testFeatures } from '../../fixtures/features'
 import { generateTestColumnDefs } from '../../fixtures/data/generateTestColumnDefs'
 import { getStaticTestData } from '../../fixtures/data/generateTestData'
+import { testFeatures } from '../../fixtures/features'
 import type { ColumnDef } from '../../../src'
 
 const features = testFeatures({
@@ -1195,6 +1195,19 @@ describe('filterFn_inDateRange', () => {
     expect(warn.mock.calls[0]![0]).toContain('inDateRange')
     // A fresh tuple each time, as for `inNumberRange`.
     expect(resolve('2026' as any)).not.toBe(resolve('2027' as any))
+  })
+
+  it('leaves between and betweenInclusive open for filter values that are not arrays', () => {
+    for (const filterFn of [filterFns.between, filterFns.betweenInclusive]) {
+      for (const value of ['30', 30, true, new Date('2026-01-01')]) {
+        expect(filterFn.resolveFilterValue!(value)).toEqual([
+          undefined,
+          undefined,
+        ])
+      }
+      const range = [1, 5]
+      expect(filterFn.resolveFilterValue!(range)).toBe(range)
+    }
   })
 
   it('treats blank or invalid endpoints as open-ended and swaps reversed ranges', () => {

@@ -1,10 +1,10 @@
+import { expandRowModel } from '../../core/featureStubs'
 import { tableMemo } from '../../utils'
-import { expandRows } from '../row-expanding/createExpandedRowModel'
 import { getDefaultPaginationState } from './rowPaginationFeature.utils'
-import type { TableFeatures } from '../../types/TableFeatures'
 import type { RowModel } from '../../core/row-models/coreRowModelsFeature.types'
-import type { Table, Table_Internal } from '../../types/Table'
 import type { Row } from '../../types/Row'
+import type { Table, Table_Internal } from '../../types/Table'
+import type { TableFeatures } from '../../types/TableFeatures'
 import type { RowData } from '../../types/type-utils'
 
 /**
@@ -59,7 +59,7 @@ function _createPaginatedRowModel<
   let paginatedRowModel: RowModel<TFeatures, TData>
 
   if (!table.options.paginateExpandedRows) {
-    paginatedRowModel = expandRows({
+    paginatedRowModel = expandRowModel(table, {
       rows: paginatedRows,
       flatRows,
       rowsById,

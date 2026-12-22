@@ -3,6 +3,8 @@ packages:
   - packages/*
 
 overrides:
+  # octane pins csstype exactly; one copy keeps React and MUI CSS types compatible.
+  csstype: '3.2.4'
   '@internationalized/date': '3.12.4'
   '@tanstack/alpine-table': 'workspace:*'
   '@tanstack/angular-table-devtools': 'workspace:*'

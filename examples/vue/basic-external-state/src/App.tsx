@@ -1,4 +1,3 @@
-import { defineComponent, ref } from 'vue'
 import {
   FlexRender,
   createColumnHelper,
@@ -11,6 +10,7 @@ import {
   useTable,
 } from '@tanstack/vue-table'
 import { useTanStackTableDevtools } from '@tanstack/vue-table-devtools'
+import { defineComponent, ref } from 'vue'
 import { makeData } from './makeData'
 import type {
   Cell,

@@ -1,11 +1,10 @@
+import { untrack } from '@glimmer/validator'
+import { computed, signal } from './signal.ts'
 import type { Subscription } from '@tanstack/store'
 import type {
   TableAtomOptions,
   TableReactivityBindings,
 } from '@tanstack/table-core/reactivity'
-
-import { untrack } from '@glimmer/validator'
-import { computed, signal } from './signal.ts'
 
 export function emberReactivity(): TableReactivityBindings {
   const subscriptions = new Set<Subscription>()

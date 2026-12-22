@@ -1,3 +1,4 @@
+import { flexRender } from '@tanstack/octane-table'
 /**
  * flexRender conformance — every renderer shape a columnDef can carry, through
  * octane's value-position rendering: string, render-fn, component (props
@@ -6,9 +7,8 @@
  * for), and the upstream falsy quirk pinned as-is.
  */
 import { describe, it, expect, beforeEach } from 'vitest'
-import { flexRender } from '@tanstack/octane-table'
-import { mount, nextPaint } from '../_helpers'
 import { FlexTable, cellProps } from '../_fixtures/flex-render.tsrx'
+import { mount, nextPaint } from '../_helpers'
 
 async function flush() {
   for (let i = 0; i < 4; i++) {

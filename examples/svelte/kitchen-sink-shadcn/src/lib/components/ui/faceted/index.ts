@@ -1,8 +1,3 @@
-import Root from './faceted.svelte'
-import Trigger from './faceted-trigger.svelte'
-import BadgeList from './faceted-badge-list.svelte'
-import Content from './faceted-content.svelte'
-import Item from './faceted-item.svelte'
 import {
   CommandEmpty as Empty,
   CommandGroup as Group,
@@ -10,6 +5,11 @@ import {
   CommandList as List,
   CommandSeparator as Separator,
 } from '@/lib/components/ui/command'
+import BadgeList from './faceted-badge-list.svelte'
+import Content from './faceted-content.svelte'
+import Item from './faceted-item.svelte'
+import Trigger from './faceted-trigger.svelte'
+import Root from './faceted.svelte'
 
 export {
   Root,

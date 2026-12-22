@@ -1,4 +1,6 @@
 import { createColumnHelper } from '@tanstack/solid-table'
+import { tradingTableFeatures } from '../trading-table-features'
+import { getDayChange, getDayChangePercent } from './market-quote-values'
 import {
   AskCellRenderer,
   AskVolumeCellRenderer,
@@ -16,8 +18,6 @@ import {
   SymbolCellRenderer,
   createPriceCellRenderer,
 } from './quote-cell-renderers'
-import { getDayChange, getDayChangePercent } from './market-quote-values'
-import { tradingTableFeatures } from '../trading-table-features'
 import type { MarketQuote } from '../../feed/market-data'
 
 export type RendererMode = 'stable' | 'swap'

@@ -1,7 +1,7 @@
+import { act } from 'octane'
 import { afterEach } from 'vitest'
-import { drainPassiveEffects } from 'octane'
 
 afterEach(() => {
-  drainPassiveEffects()
+  void act(() => {})
   document.body.replaceChildren()
 })
