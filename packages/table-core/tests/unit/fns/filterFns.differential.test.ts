@@ -38,8 +38,7 @@ const greaterThanOrEqual = (data: any, filter: any) =>
   greaterThan(data, filter) ||
   (!isBlankCell(data) && isEqual(data, filter))
 
-const isBlankCell = (data: any) =>
-  data == null || (typeof data === 'string' && data.trim() === '')
+const isBlankCell = (data: any) => String(data ?? '').trim() === ''
 
 function isEqual(data: any, filter: any) {
   if (!Number.isNaN(+data) && !Number.isNaN(Number(filter))) {

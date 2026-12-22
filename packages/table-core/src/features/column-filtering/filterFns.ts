@@ -529,9 +529,13 @@ function compareValues(
   const numericFilterValue = Number(filterValue)
 
   if (!Number.isNaN(numericFilterValue) && !Number.isNaN(numericDataValue)) {
-    return orEqual
-      ? numericDataValue >= numericFilterValue
-      : numericDataValue > numericFilterValue
+    // An empty value compares as 0, but `>= 0` must not keep rows without a value
+    return (
+      numericDataValue > numericFilterValue ||
+      (orEqual &&
+        numericDataValue === numericFilterValue &&
+        !testValueEmpty(dataValue))
+    )
   }
 
   const stringDataValue = String(dataValue ?? '')
@@ -548,12 +552,8 @@ function compareGreaterThan(dataValue: any, filterValue: any): boolean {
 }
 
 function compareGreaterThanOrEqualTo(dataValue: any, filterValue: any) {
-  // A blank value compares as 0, but `>= 0` must not keep rows without a value
-  const isBlank =
-    dataValue == null ||
-    (typeof dataValue === 'string' && dataValue.trim() === '')
   return (
-    dataValue === filterValue || compareValues(dataValue, filterValue, !isBlank)
+    dataValue === filterValue || compareValues(dataValue, filterValue, true)
   )
 }
 
