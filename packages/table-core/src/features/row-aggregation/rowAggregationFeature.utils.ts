@@ -141,7 +141,10 @@ export function column_getAutoAggregationFn<
   TValue extends CellData = CellData,
 >(column: Column_Internal<TFeatures, TData, TValue>) {
   const rows = column.table.getCoreRowModel().flatRows
-  const readValue = createValueReader<TFeatures, TData>(column as any)
+  // A retained column can outlive a replacement of the column definitions.
+  const current = column.table.getColumn(column.id)
+  if (!current) return undefined
+  const readValue = createValueReader(current)
   let value: unknown
   for (let i = 0; value == null && i < rows.length; i++) {
     value = readValue(rows[i]!)

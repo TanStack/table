@@ -119,6 +119,24 @@ describe('rowAggregationFeature', () => {
     expect(table.getColumn('amount')!.getAggregationValue()).toBe(30)
   })
 
+  it('infers auto aggregation through the current accessor of a retained column', () => {
+    const features = testFeatures({ rowAggregationFeature, aggregationFns })
+    const table = constructTable({
+      features,
+      data: [{ name: 'a', amount: 1 }],
+      columns: [{ id: 'value', accessorFn: (row) => row.name }],
+    })
+    const retained = table.getColumn('value')!
+
+    table.setOptions((old) => ({
+      ...old,
+      columns: [{ id: 'value', accessorFn: (row) => row.amount }],
+    }))
+
+    expect(retained.getAutoAggregationFn()).toBe(aggregationFns.sum)
+    expect(table.getCoreRowModel().rows[0]!.getValue('value')).toBe(1)
+  })
+
   it('infers auto aggregation from custom row.getValue overrides without an accessorFn', () => {
     const features = testFeatures({
       rowAggregationFeature,
