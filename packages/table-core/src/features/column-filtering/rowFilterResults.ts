@@ -1,5 +1,9 @@
 import { makeObjectMap } from '../../utils'
 
+// Internal results of the last filter pass, read through `row.columnFilters` and
+// `row.columnFiltersMeta`. This is not a general row state API. Rows with the
+// same results can share one object, so other per-row data cannot go in it.
+
 // A primitive, because an object read through a proxy (Vue `ref(row)`, the
 // Alpine adapter) is no longer identical to itself. Must survive structuredClone.
 export const UNSET: any = 0
@@ -8,9 +12,9 @@ export interface CleanToken {
   dirty: boolean
 }
 
-export interface RowFilterState {
+export interface RowFilterResults {
   _hasFilterAccessors?: boolean
-  _filterState?: FilterFlags | FilterMaps
+  _filterResults?: FilterFlags | FilterMaps
   columnFilters: Record<string, any>
   columnFiltersMeta: Record<string, any>
 }
@@ -32,7 +36,7 @@ interface FilterMaps {
 
 export interface FilterPass extends FilterFlags {
   parent: FilterPass | undefined
-  row: RowFilterState | undefined
+  row: RowFilterResults | undefined
   rowMaps: FilterMaps | undefined
   /** The flags the running filter replaced. Its own result still goes there. */
   replaced: Record<string, any> | undefined
@@ -55,7 +59,7 @@ export function setFilterPass(pass: FilterPass | undefined): void {
   }
 }
 
-export function findLivePass(row: RowFilterState): FilterPass | undefined {
+export function findLivePass(row: RowFilterResults): FilterPass | undefined {
   for (let p = livePass; p; p = p.parent) {
     if (p.row === row) return p
   }
@@ -69,12 +73,12 @@ function markDirty(token: CleanToken | undefined): void {
   }
 }
 
-export function getPassState(pass: FilterPass, bits: number): FilterFlags {
+export function getPassResults(pass: FilterPass, bits: number): FilterFlags {
   return (pass.states[bits] ??= { bits, ids: pass.ids, token: pass.token })
 }
 
 function setMaps(
-  row: RowFilterState,
+  row: RowFilterResults,
   flags: any,
   meta: any,
   state: FilterFlags | undefined,
@@ -82,12 +86,12 @@ function setMaps(
   const maps: FilterMaps = { flags, meta, state }
   const active = findLivePass(row)
   if (active) active.rowMaps = maps
-  return (row._filterState = maps)
+  return (row._filterResults = maps)
 }
 
-function getMaps(row: RowFilterState): FilterMaps {
+function getMaps(row: RowFilterResults): FilterMaps {
   const active = findLivePass(row)
-  const state = active ? (active.rowMaps ?? active) : row._filterState
+  const state = active ? (active.rowMaps ?? active) : row._filterResults
   return state && state.bits === undefined
     ? state
     : setMaps(row, UNSET, UNSET, state)
@@ -115,19 +119,19 @@ function readMeta(maps: FilterMaps): Record<string, any> {
   return m
 }
 
-export function assignRowFilterState(prototype: object): void {
+export function assignRowFilterResults(prototype: object): void {
   Object.defineProperties(prototype, {
     _hasFilterAccessors: { value: true },
     columnFilters: {
       configurable: true,
       enumerable: true,
-      get(this: RowFilterState) {
+      get(this: RowFilterResults) {
         const maps = getMaps(this)
         return maps.flags === UNSET
           ? (maps.flags = readFlags(maps))
           : maps.flags
       },
-      set(this: RowFilterState, flags: Record<string, any>) {
+      set(this: RowFilterResults, flags: Record<string, any>) {
         const active = findLivePass(this)
         if (active) active.replaced ??= this.columnFilters
         const maps = getMaps(this)
@@ -138,27 +142,27 @@ export function assignRowFilterState(prototype: object): void {
     columnFiltersMeta: {
       configurable: true,
       enumerable: true,
-      get(this: RowFilterState) {
+      get(this: RowFilterResults) {
         const maps = getMaps(this)
         return maps.meta === UNSET ? (maps.meta = readMeta(maps)) : maps.meta
       },
-      set(this: RowFilterState, meta: Record<string, any>) {
+      set(this: RowFilterResults, meta: Record<string, any>) {
         setMaps(this, this.columnFilters, meta, getMaps(this).state)
       },
     },
   })
 }
 
-export function initRowFilterState(row: RowFilterState): void {
-  row._filterState = undefined
+export function initRowFilterResults(row: RowFilterResults): void {
+  row._filterResults = undefined
 }
 
-export function shareRowFilterState(
-  clone: RowFilterState,
-  source: RowFilterState,
+export function shareRowFilterResults(
+  clone: RowFilterResults,
+  source: RowFilterResults,
 ): void {
   if (source._hasFilterAccessors) {
-    clone._filterState = getMaps(source)
+    clone._filterResults = getMaps(source)
   } else {
     clone.columnFilters = source.columnFilters
     clone.columnFiltersMeta = source.columnFiltersMeta
@@ -191,8 +195,8 @@ function checkFlagsMap(
 export function createFilterFlagsPredicate(filterIds: Array<string>) {
   let maskIds: Array<string> | undefined
   let mask = 0
-  return (row: RowFilterState) => {
-    let state = row._filterState
+  return (row: RowFilterResults) => {
+    let state = row._filterResults
     if (state && state.bits === undefined) {
       if (state.flags !== UNSET) return checkFlagsMap(state.flags, filterIds)
       state = state.state

@@ -2,14 +2,14 @@ import { constructRow } from '../../core/rows/constructRow'
 import { makeObjectMap } from '../../utils'
 import {
   createFilterFlagsPredicate,
-  shareRowFilterState,
-} from './rowFilterState'
+  shareRowFilterResults,
+} from './rowFilterResults'
 import type { RowModel } from '../../core/row-models/coreRowModelsFeature.types'
 import type { Row } from '../../types/Row'
 import type { Table_Internal } from '../../types/Table'
 import type { TableFeatures } from '../../types/TableFeatures'
 import type { RowData } from '../../types/type-utils'
-import type { RowFilterState } from './rowFilterState'
+import type { RowFilterResults } from './rowFilterResults'
 
 /**
  * Filters a row model with the supplied row predicate.
@@ -67,9 +67,9 @@ export function filterRows<
           undefined,
           row.parentId,
         )
-        shareRowFilterState(
-          result as unknown as RowFilterState,
-          row as unknown as RowFilterState,
+        shareRowFilterResults(
+          result as unknown as RowFilterResults,
+          row as unknown as RowFilterResults,
         )
       }
 

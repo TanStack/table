@@ -15,7 +15,10 @@ import {
   table_resetColumnFilters,
   table_setColumnFilters,
 } from './columnFilteringFeature.utils'
-import { assignRowFilterState, initRowFilterState } from './rowFilterState'
+import {
+  assignRowFilterResults,
+  initRowFilterResults,
+} from './rowFilterResults'
 import type { TableFeature } from '../../types/TableFeatures'
 
 /**
@@ -69,10 +72,10 @@ export const columnFilteringFeature: TableFeature = {
     })
   },
 
-  assignRowPrototype: assignRowFilterState,
+  assignRowPrototype: assignRowFilterResults,
 
   initRowInstanceData:
-    initRowFilterState as TableFeature['initRowInstanceData'],
+    initRowFilterResults as TableFeature['initRowInstanceData'],
 
   constructTableAPIs: (table) => {
     assignTableAPIs('columnFilteringFeature', table, {

@@ -16,13 +16,13 @@ import { column_getFilterFn } from './columnFilteringFeature.utils'
 import { filterRowsByFlags } from './filterRowsUtils'
 import {
   UNSET,
-  assignRowFilterState,
+  assignRowFilterResults,
   findLivePass,
   getFilterFlagsMask,
-  getPassState,
+  getPassResults,
   maxFilterBits,
   setFilterPass,
-} from './rowFilterState'
+} from './rowFilterResults'
 import type { RowModel } from '../../core/row-models/coreRowModelsFeature.types'
 import type { Column } from '../../types/Column'
 import type { Row } from '../../types/Row'
@@ -31,7 +31,11 @@ import type { TableFeatures } from '../../types/TableFeatures'
 import type { RowData } from '../../types/type-utils'
 import type { CreatedFilterFnMeta } from './builtInFilterFns'
 import type { FilterFn, FilterFnDef } from './columnFilteringFeature.types'
-import type { CleanToken, FilterPass, RowFilterState } from './rowFilterState'
+import type {
+  CleanToken,
+  FilterPass,
+  RowFilterResults,
+} from './rowFilterResults'
 
 type ValueMatcher = (dataValue: any) => boolean
 
@@ -124,21 +128,21 @@ function _createFilteredRowModel<
   t._filteredClean = undefined
   const coreGetValue = t._coreGetValue
   const flatRows = rowModel.flatRows as Array<
-    Row<TFeatures, TData> & RowFilterState
+    Row<TFeatures, TData> & RowFilterResults
   >
 
   // Install lazy accessors when createFilteredRowModel is used without
   // columnFilteringFeature (e.g. global-only filtering in JS).
-  const rowProto = table._rowPrototype as RowFilterState | undefined
+  const rowProto = table._rowPrototype as RowFilterResults | undefined
   if (rowProto && !rowProto._hasFilterAccessors) {
-    assignRowFilterState(rowProto)
+    assignRowFilterResults(rowProto)
   }
 
   if (!rowModel.rows.length || (!columnFilters?.length && !hasGlobalFilter)) {
     for (let i = 0; i < flatRows.length; i++) {
       const row = flatRows[i]!
       if (row._hasFilterAccessors) {
-        if (row._filterState !== undefined) row._filterState = undefined
+        if (row._filterResults !== undefined) row._filterResults = undefined
       } else {
         row.columnFilters = makeObjectMap()
         row.columnFiltersMeta = makeObjectMap()
@@ -263,7 +267,7 @@ function runSingleBuiltInFlat<
   TData extends RowData,
 >(
   pass: FilterPass,
-  flatRows: Array<Row<TFeatures, TData> & RowFilterState>,
+  flatRows: Array<Row<TFeatures, TData> & RowFilterResults>,
   rootRows: Array<Row<TFeatures, TData>>,
   run: ColumnRun<TFeatures, TData>,
   coreGetValue: unknown,
@@ -271,8 +275,8 @@ function runSingleBuiltInFlat<
   const { col, fn } = run
   const matcher = run.matcher!
   const origDef = run.meta![1]
-  const passState = getPassState(pass, 3)
-  const failState = getPassState(pass, 2)
+  const passState = getPassResults(pass, 3)
+  const failState = getPassResults(pass, 2)
   const id = col.id
   const len = flatRows.length
   const rows: Array<Row<TFeatures, TData>> = []
@@ -289,7 +293,7 @@ function runSingleBuiltInFlat<
       if (hasOwn(cache, id)) {
         val = cache[id]
       } else {
-        row._filterState = undefined
+        row._filterResults = undefined
         val = col.accessorFn
           ? (cache[id] = col.accessorFn(row.original, row.index))
           : undefined
@@ -299,24 +303,24 @@ function runSingleBuiltInFlat<
         }
       }
       const keep = matcher(val)
-      row._filterState = keep ? passState : failState
+      row._filterResults = keep ? passState : failState
       if (keep) {
         rows.push(row)
         rowsById[row.id] = row
       }
     }
   } catch (err) {
-    flatRows[i]!._filterState = getPassState(pass, 1)
+    flatRows[i]!._filterResults = getPassResults(pass, 1)
     throw err
   }
   return { rows, flatRows: rows.slice(), rowsById }
 }
 
-function createAddMeta(row: RowFilterState, id: string) {
+function createAddMeta(row: RowFilterResults, id: string) {
   return (filterMeta: unknown) => {
     const active = findLivePass(row)
     if (active && !active.rowMaps) {
-      active.rowMaps = row._filterState = {
+      active.rowMaps = row._filterResults = {
         flags: UNSET,
         meta: UNSET,
         state: active,
@@ -335,7 +339,7 @@ function createAddMeta(row: RowFilterState, id: string) {
 function evalRun<TFeatures extends TableFeatures, TData extends RowData>(
   run: BaseRun<TFeatures, TData>,
   col: Column<TFeatures, TData, unknown>,
-  row: Row<TFeatures, TData> & RowFilterState,
+  row: Row<TFeatures, TData> & RowFilterResults,
   coreGetValue: unknown,
 ): any {
   const { fn, matcher, meta, val } = run
@@ -365,15 +369,15 @@ function evalRun<TFeatures extends TableFeatures, TData extends RowData>(
   return (fn as any).filter(data, val, row, id, createAddMeta(row, id))
 }
 
-function commitRowState(pass: FilterPass, row: RowFilterState): void {
-  const state = getPassState(pass, pass.bits)
+function commitRowResults(pass: FilterPass, row: RowFilterResults): void {
+  const state = getPassResults(pass, pass.bits)
   if (pass.rowMaps) pass.rowMaps.state = state
-  else row._filterState = state
+  else row._filterResults = state
 }
 
 function runPass<TFeatures extends TableFeatures, TData extends RowData>(
   pass: FilterPass,
-  flatRows: Array<Row<TFeatures, TData> & RowFilterState>,
+  flatRows: Array<Row<TFeatures, TData> & RowFilterResults>,
   rootRows: Array<Row<TFeatures, TData>>,
   columnRuns: Array<ColumnRun<TFeatures, TData>>,
   globalColumns: Array<Column<TFeatures, TData, unknown>>,
@@ -407,7 +411,7 @@ function runPass<TFeatures extends TableFeatures, TData extends RowData>(
         pass.bits = 1
         pass.rowMaps = undefined
         if (!lazyFlags) {
-          pass.rowMaps = row._filterState = {
+          pass.rowMaps = row._filterResults = {
             flags: makeObjectMap(),
             meta: UNSET,
             state: pass,
@@ -458,7 +462,7 @@ function runPass<TFeatures extends TableFeatures, TData extends RowData>(
 
       if (isNative) {
         pass.replaced = undefined
-        commitRowState(pass, row)
+        commitRowResults(pass, row)
         if (rows && (pass.bits & mask) === mask) {
           rows.push(row)
           rowsById![row.id] = row
@@ -471,7 +475,7 @@ function runPass<TFeatures extends TableFeatures, TData extends RowData>(
       // A filter threw. Later filters have no bits, which would read as failed,
       // so turn the flags so far into a dictionary.
       void pass.row.columnFilters
-      commitRowState(pass, pass.row)
+      commitRowResults(pass, pass.row)
     }
     pass.row = pass.rowMaps = undefined
     setFilterPass(undefined)
