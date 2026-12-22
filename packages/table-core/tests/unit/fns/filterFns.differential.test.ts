@@ -36,7 +36,10 @@ function greaterThan(data: any, filter: any) {
 const greaterThanOrEqual = (data: any, filter: any) =>
   data === filter ||
   greaterThan(data, filter) ||
-  (data != null && data !== '' && isEqual(data, filter))
+  (!isBlank(data) && isEqual(data, filter))
+
+const isBlank = (data: any) =>
+  data == null || (typeof data === 'string' && data.trim() === '')
 
 function isEqual(data: any, filter: any) {
   if (!Number.isNaN(+data) && !Number.isNaN(Number(filter))) {

@@ -549,9 +549,11 @@ function compareGreaterThan(dataValue: any, filterValue: any): boolean {
 
 function compareGreaterThanOrEqualTo(dataValue: any, filterValue: any) {
   // A blank value compares as 0, but `>= 0` must not keep rows without a value
+  const isBlank =
+    dataValue == null ||
+    (typeof dataValue === 'string' && dataValue.trim() === '')
   return (
-    dataValue === filterValue ||
-    compareValues(dataValue, filterValue, !testFalsy(dataValue))
+    dataValue === filterValue || compareValues(dataValue, filterValue, !isBlank)
   )
 }
 

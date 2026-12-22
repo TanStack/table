@@ -141,26 +141,10 @@ export function column_getAutoAggregationFn<
   TValue extends CellData = CellData,
 >(column: Column_Internal<TFeatures, TData, TValue>) {
   const rows = column.table.getCoreRowModel().flatRows
+  const readValue = createValueReader<TFeatures, TData>(column as any)
   let value: unknown
-
-  // Nullable columns should be inferred from their first available value,
-  // rather than losing aggregation based on which row happens to lead.
-  for (let i = 0; i < rows.length; i++) {
-    const row = rows[i]!
-    const valuesCache = row._valuesCache as Record<string, unknown> | undefined
-    const hadCachedValue = valuesCache ? hasOwn(valuesCache, column.id) : false
-    const rowValue = row.getValue(column.id)
-
-    // Avoid leaving probe entries in _valuesCache, which would serve stale
-    // values if a column accessor is replaced with the same id and data.
-    if (valuesCache && !hadCachedValue && hasOwn(valuesCache, column.id)) {
-      delete valuesCache[column.id]
-    }
-
-    if (rowValue !== null && rowValue !== undefined) {
-      value = rowValue
-      break
-    }
+  for (let i = 0; value == null && i < rows.length; i++) {
+    value = readValue(rows[i]!)
   }
 
   const name = getAutoAggregationFnName(value)

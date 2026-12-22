@@ -180,17 +180,20 @@ export const sortFn_datetime = /* @__PURE__ */ constructSortFn({
  * This comparator returns ascending-order results; descending order is applied by the sorting row model.
  */
 export const sortFn_basic = /* @__PURE__ */ constructSortFn({
-  sort: compareBasic,
+  sort: (dataValueA, dataValueB) => {
+    if (dataValueA === dataValueB) return 0
+    if (dataValueA > dataValueB) return 1
+    // Without this, NaN would sort before every other value and every other
+    // value before it, which leaves the rest of the rows unsorted.
+    if (Number.isNaN(dataValueA)) return Number.isNaN(dataValueB) ? 0 : 1
+    return -1
+  },
 })
 
 // Utils
 
 function compareBasic(a: any, b: any) {
-  if (a === b) return 0
-  if (a > b) return 1
-  // NaN sorts last. Without this, it would sort before every other value and
-  // every other value before it, which leaves the rest of the rows unsorted.
-  return Number.isNaN(a) ? (Number.isNaN(b) ? 0 : 1) : -1
+  return a === b ? 0 : a > b ? 1 : -1
 }
 
 function toString(a: any) {

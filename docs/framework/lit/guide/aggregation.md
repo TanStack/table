@@ -249,11 +249,11 @@ for guidance on choosing where the full data pipeline should run.
 
 - `sum`: sums numeric values; non-numbers contribute zero.
 - `count`: counts rows.
-- `min` / `max`: find numeric or Date bounds.
-- `extent`: returns `[min, max]`; an empty input returns
+- `min` / `max`: find numeric or Date bounds, ignoring `NaN`.
+- `extent`: returns `[min, max]`, ignoring `NaN`; an empty input returns
   `[undefined, undefined]`.
 - `mean`: averages numeric and number-like non-null values.
-- `median`: requires every row value to be a number.
+- `median`: ignores `NaN` and values that are not numbers.
 - `unique` / `uniqueCount`: use JavaScript `Set` semantics.
 - `first` / `last`: return the positional value, including a nullish value.
 
