@@ -1,5 +1,11 @@
 # @tanstack/table-core
 
+## 9.3.7
+
+### Patch Changes
+
+- [#6717](https://github.com/TanStack/table/pull/6717) [`3527daa`](https://github.com/TanStack/table/commit/3527daa5cc784bb6963f7aae346ed6055b3b1dbb) - Speed up the core, filtered, faceted, sorted, expanded, and paginated row models and row selection, and use less memory per row. Sorting by a function made with `constructSortFn` no longer calls its `resolveDataValue` again for every comparison. It keeps each result for the rest of the sort, unless that result is an object, a function, `null`, or `undefined`.
+
 ## 9.3.6
 
 ### Patch Changes

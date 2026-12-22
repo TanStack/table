@@ -11,7 +11,7 @@
     "test:types": "tsrx-tsc --noEmit"
   },
   "dependencies": {
-    "@tanstack/octane-table": "^9.3.6",
+    "@tanstack/octane-table": "^9.3.7",
     "octane": "0.42.0"
   },
   "devDependencies": {

@@ -1,6 +1,6 @@
 {
   "name": "@tanstack/angular-table-devtools",
-  "version": "9.3.6",
+  "version": "9.3.7",
   "description": "Angular devtools for TanStack Table.",
   "license": "MIT",
   "repository": {

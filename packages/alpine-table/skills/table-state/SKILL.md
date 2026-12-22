@@ -7,7 +7,7 @@ metadata:
   type: framework
   library: '@tanstack/alpine-table'
   framework: alpine
-  library_version: '9.3.6'
+  library_version: '9.3.7'
 requires:
   - '@tanstack/table-core#table-state'
 sources:

@@ -21,7 +21,7 @@
   "dependencies": {
     "@tanstack/store": "^0.11.3",
     "@tanstack/svelte-store": "^0.12.4",
-    "@tanstack/svelte-table": "^9.3.6",
+    "@tanstack/svelte-table": "^9.3.7",
     "@tanstack/svelte-virtual": "^3.14.4",
     "svelte": "^5.62.0"
   },

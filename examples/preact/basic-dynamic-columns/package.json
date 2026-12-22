@@ -15,7 +15,7 @@
     "@faker-js/faker": "^10.6.0",
     "@tanstack/preact-devtools": "^0.10.18",
     "@tanstack/preact-pacer": "^0.24.2",
-    "@tanstack/preact-table": "^9.3.6",
+    "@tanstack/preact-table": "^9.3.7",
     "@tanstack/preact-table-devtools": "^9.3.3",
     "preact": "^11.3.0"
   },
