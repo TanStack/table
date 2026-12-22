@@ -8,7 +8,9 @@ import {
   createFacetedUniqueValues,
   createPaginatedRowModel,
   createSortedRowModel,
+  expandRows,
   globalFilteringFeature,
+  rowExpandingFeature,
   rowPaginationFeature,
   rowSelectionFeature,
   rowSortingFeature,
@@ -36,6 +38,7 @@ const features = testFeatures({
   columnFacetingFeature,
   columnFilteringFeature,
   globalFilteringFeature,
+  rowExpandingFeature,
   rowPaginationFeature,
   rowSelectionFeature,
   rowSortingFeature,
@@ -313,9 +316,37 @@ describe('row selection', () => {
 it('lists a row once in flatRows when a page repeats it', () => {
   const table = makeTable(numbers(3), [{ accessorKey: 'a', id: 'a' }])
   const { rows } = table.getCoreRowModel()
+  rows[2] = rows[1]!
   rows[1] = rows[0]!
+  rows[0] = rows[2]
+  const page = table.getPaginatedRowModel()
 
-  expect(ids(table.getPaginatedRowModel().flatRows)).toEqual(['0', '2'])
+  expect(ids(page.rows)).toEqual(['1', '0', '1'])
+  expect(ids(page.flatRows)).toEqual(['1', '0'])
+})
+
+it('applies the options and state of the table that a row belongs to', () => {
+  const columns = [{ accessorKey: 'a' as const, id: 'a' }]
+  const parent = (id: string) => [
+    { id, a: 1, subRows: [{ id: `${id}.0`, a: 2 }] },
+  ]
+  const table = makeTable(parent('x'), columns, {
+    getIsRowExpanded: () => true,
+  })
+  const other = makeTable(parent('y'), columns, {
+    enableRowSelection: false,
+    getIsRowExpanded: () => false,
+  })
+  const otherRow = other.getRow('y')
+  const { rows, ...model } = table.getCoreRowModel()
+
+  expect(ids(expandRows({ ...model, rows: [...rows, otherRow] }).rows)).toEqual(
+    ['x', 'x.0', 'y'],
+  )
+
+  table.getRow = () => otherRow
+  rows[0]!.toggleSelected(true, { selectChildren: false })
+  expect(table.atoms.rowSelection.get()).toEqual({})
 })
 
 it('counts unique values that an earlier column cached during global faceting', () => {

@@ -131,7 +131,7 @@ export function table_toggleAllRowsSelected<
     // We don't use `createRowSelector` here for performance reasons.
     // All of the rows are flat already, so it wouldn't be worth it
     const isSelectable = value
-      ? createSelectAllPredicate(table)
+      ? createSelectAllPredicate<TFeatures, TData>()
       : row_getCanSelect
     table.getPreGroupedRowModel().flatRows.forEach((row) => {
       if (isSelectable(row)) {
@@ -318,7 +318,7 @@ export function table_getIsAllRowsSelected<
 >(table: Table_Internal<TFeatures, TData>) {
   const { flatRows } = table.getFilteredRowModel()
   const rowSelection = table.atoms.rowSelection?.get() ?? {}
-  const isSelectable = createSelectAllPredicate(table)
+  const isSelectable = createSelectAllPredicate<TFeatures, TData>()
 
   // The cheap map lookup runs first so already-selected rows skip the
   // capability checks entirely
@@ -348,7 +348,7 @@ export function table_getIsAllPageRowsSelected<
 >(table: Table_Internal<TFeatures, TData>) {
   const paginationFlatRows = table.getPaginatedRowModel().flatRows
   const rowSelection = table.atoms.rowSelection?.get() ?? {}
-  const isSelectable = createSelectAllPredicate(table)
+  const isSelectable = createSelectAllPredicate<TFeatures, TData>()
 
   // Single pass, cheap map lookup first: an unselected row only matters if
   // select-all could have reached it, and once one selected eligible row is
@@ -398,13 +398,12 @@ export function table_getIsSomePageRowsSelected<
   TFeatures extends TableFeatures,
   TData extends RowData,
 >(table: Table_Internal<TFeatures, TData>) {
-  const { options } = table
   const rowSelection = table.atoms.rowSelection?.get() ?? {}
   return table
     .getPaginatedRowModel()
     .flatRows.some(
       (row) =>
-        isRowAllowed(options, 'enableRowSelection', row) &&
+        isRowAllowed('enableRowSelection', row) &&
         (isRowSelected(row, rowSelection) ||
           callMemoOrStaticFn(row, 'getIsSomeSelected', row_getIsSomeSelected)),
     )
@@ -568,7 +567,7 @@ export function row_getCanSelect<
   TFeatures extends TableFeatures,
   TData extends RowData,
 >(row: Row<TFeatures, TData>) {
-  return isRowAllowed(row.table.options, 'enableRowSelection', row)
+  return isRowAllowed('enableRowSelection', row)
 }
 
 /**
@@ -586,7 +585,7 @@ export function row_getCanSelectSubRows<
   TFeatures extends TableFeatures,
   TData extends RowData,
 >(row: Row<TFeatures, TData>) {
-  return isRowAllowed(row.table.options, 'enableSubRowSelection', row)
+  return isRowAllowed('enableSubRowSelection', row)
 }
 
 /**
@@ -604,7 +603,7 @@ export function row_getCanMultiSelect<
   TFeatures extends TableFeatures,
   TData extends RowData,
 >(row: Row<TFeatures, TData>) {
-  return isRowAllowed(row.table.options, 'enableMultiRowSelection', row)
+  return isRowAllowed('enableMultiRowSelection', row)
 }
 
 /**
@@ -728,13 +727,13 @@ function selectRowRange<TFeatures extends TableFeatures, TData extends RowData>(
  * to `true`.
  */
 function isRowAllowed<TFeatures extends TableFeatures, TData extends RowData>(
-  options: Table_Internal<TFeatures, TData>['options'],
   key:
     | 'enableMultiRowSelection'
     | 'enableRowSelection'
     | 'enableSubRowSelection',
   row: Row<TFeatures, TData>,
 ): boolean {
+  const { options } = row.table
   return typeof options[key] === 'function'
     ? options[key](row)
     : (options[key] ?? true)
@@ -768,7 +767,6 @@ function createRowSelector<
 ): (rowId: string) => void {
   // Resolving these once keeps a selection of many rows from checking the
   // whole row model pipeline for every row.
-  const { options } = table
   const rowsById =
     table.getRow === (table as any)._coreGetRow
       ? table.getPrePaginatedRowModel().rowsById
@@ -778,15 +776,15 @@ function createRowSelector<
     const row = rowsById?.[rowId] ?? table.getRow(rowId, true)
 
     if (value) {
-      if (!isRowAllowed(options, 'enableMultiRowSelection', row)) {
+      if (!isRowAllowed('enableMultiRowSelection', row)) {
         Object.keys(rowSelection).forEach((key) => delete rowSelection[key])
       }
-      if (isRowAllowed(options, 'enableRowSelection', row)) {
+      if (isRowAllowed('enableRowSelection', row)) {
         rowSelection[rowId] = true
       }
     } else if (
       !respectCanSelectOnDeselect ||
-      isRowAllowed(options, 'enableRowSelection', row)
+      isRowAllowed('enableRowSelection', row)
     ) {
       delete rowSelection[rowId]
     }
@@ -794,7 +792,7 @@ function createRowSelector<
     if (
       includeChildren &&
       row.subRows.length &&
-      isRowAllowed(options, 'enableSubRowSelection', row)
+      isRowAllowed('enableSubRowSelection', row)
     ) {
       row.subRows.forEach((subRow) => selectRow(subRow.id))
     }
@@ -814,32 +812,30 @@ function createRowSelector<
 function createSelectAllPredicate<
   TFeatures extends TableFeatures,
   TData extends RowData,
->(
-  table: Table_Internal<TFeatures, TData>,
-): (row: Row<TFeatures, TData>) => boolean {
-  const { options } = table
+>(): (row: Row<TFeatures, TData>) => boolean {
   const subtreeCache = new Map<string, boolean>()
 
-  const canSelectSubRowsOf = (rowId: string | undefined): boolean => {
+  const isReachable = ({ parentId, table }: Row<TFeatures, TData>): boolean => {
     // Fast path: the default `true` means every selectable row is reachable
-    if (rowId === undefined || options.enableSubRowSelection === true) {
+    if (
+      parentId === undefined ||
+      table.options.enableSubRowSelection === true
+    ) {
       return true
     }
-    let selectable = subtreeCache.get(rowId)
+    let selectable = subtreeCache.get(parentId)
     if (selectable === undefined) {
-      const row: Row<TFeatures, TData> =
-        table.getCoreRowModel().rowsById[rowId] ?? table.getRow(rowId, true)
+      const parent: Row<TFeatures, TData> =
+        table.getCoreRowModel().rowsById[parentId] ??
+        table.getRow(parentId, true)
       selectable =
-        isRowAllowed(options, 'enableSubRowSelection', row) &&
-        canSelectSubRowsOf(row.parentId)
-      subtreeCache.set(rowId, selectable)
+        isRowAllowed('enableSubRowSelection', parent) && isReachable(parent)
+      subtreeCache.set(parentId, selectable)
     }
     return selectable
   }
 
-  return (row) =>
-    isRowAllowed(options, 'enableRowSelection', row) &&
-    canSelectSubRowsOf(row.parentId)
+  return (row) => isRowAllowed('enableRowSelection', row) && isReachable(row)
 }
 
 function pruneAncestorRowIds<
@@ -964,11 +960,9 @@ export function isSubRowSelected<
   TFeatures extends TableFeatures,
   TData extends RowData,
 >(row: Row<TFeatures, TData>): boolean | 'some' | 'all' {
-  const { atoms, options } = row.table
   return getSubRowSelection(
     row.subRows,
-    atoms.rowSelection?.get() ?? {},
-    options,
+    row.table.atoms.rowSelection?.get() ?? {},
   )
 }
 
@@ -978,7 +972,6 @@ function getSubRowSelection<
 >(
   subRows: Array<Row<TFeatures, TData>>,
   rowSelection: RowSelectionState,
-  options: Table_Internal<TFeatures, TData>['options'],
 ): false | 'some' | 'all' {
   let someSelected = false
   let allSelected = true
@@ -987,7 +980,7 @@ function getSubRowSelection<
   for (let i = 0; i < subRows.length; i++) {
     const subRow = subRows[i]!
 
-    if (isRowAllowed(options, 'enableRowSelection', subRow)) {
+    if (isRowAllowed('enableRowSelection', subRow)) {
       someSelectable = true
       if (isRowSelected(subRow, rowSelection)) {
         someSelected = true
@@ -998,7 +991,7 @@ function getSubRowSelection<
 
     // Check row selection of nested subrows
     if (subRow.subRows.length) {
-      const nested = getSubRowSelection(subRow.subRows, rowSelection, options)
+      const nested = getSubRowSelection(subRow.subRows, rowSelection)
       if (nested) someSelected = someSelectable = true
       if (nested !== 'all') allSelected = false
     }

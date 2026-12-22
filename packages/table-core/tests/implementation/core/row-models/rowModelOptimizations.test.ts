@@ -5,11 +5,10 @@ import {
   columnGroupingFeature,
   constructSortFn,
   constructTable,
-  createCoreRowModel,
+  createExpandedRowModel,
   createFacetedRowModel,
   createFacetedUniqueValues,
   createFilteredRowModel,
-  createExpandedRowModel,
   createGroupedRowModel,
   createPaginatedRowModel,
   createSortedRowModel,
@@ -304,28 +303,6 @@ describe('paginated flat rows', () => {
 
     expect(flatRows).toEqual([1, 2, 3])
     expect(model.flatRows).not.toBe(model.rows)
-  })
-
-  it('lists a row once when a page in descending order repeats it', () => {
-    const table = constructTable<typeof pageFeatures, Item>({
-      features: {
-        ...pageFeatures,
-        coreRowModel: (coreTable: any) => {
-          const getRowModel = createCoreRowModel<any, Item>()(coreTable)
-          return () => {
-            const model = getRowModel()
-            const [a, b] = model.rows
-            return { ...model, rows: [b!, a!, b!] }
-          }
-        },
-      } as any,
-      columns: [],
-      data: items([1, 2]),
-    })
-    const { rows, flatRows } = table.getPaginatedRowModel()
-
-    expect(rows.map((row) => row.id)).toEqual(['1', '0', '1'])
-    expect(flatRows.map((row) => row.id)).toEqual(['1', '0'])
   })
 
   it('lists expanded sub-rows once', () => {

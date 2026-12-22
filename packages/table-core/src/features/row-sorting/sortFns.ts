@@ -21,6 +21,9 @@ export const reSplitAlphaNumeric = /([0-9]+)/gm
  * resolver means a variant of an existing sorting function only has to swap
  * the resolver, not re-implement the comparison.
  *
+ * Make `resolveDataValue` depend only on the value it receives. The sorted row
+ * model can reuse a primitive result for the rest of the sort.
+ *
  * The definition is attached to the returned function, so a variant can be
  * created by spreading a built-in sorting function and overriding what
  * differs:
