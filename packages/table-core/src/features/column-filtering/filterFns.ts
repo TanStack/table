@@ -265,7 +265,9 @@ export const filterFn_greaterThan = /* @__PURE__ */ buildFilterFn(
 /**
  * Keeps rows whose value is greater than or equal to the filter value.
  *
- * Delegates to the built-in greater-than and strict-equality comparisons.
+ * Equality uses the same normalization as greater-than, so `30` equals `'30'`
+ * and two `Date`s with the same time are equal. A blank row value is not
+ * equal to `0`.
  */
 export const filterFn_greaterThanOrEqualTo = /* @__PURE__ */ buildFilterFn({
   filter: compareGreaterThanOrEqualTo,
@@ -518,23 +520,39 @@ function toDateTimestamp(value: any): number {
     : new Date(value).getTime()
 }
 
-function compareGreaterThan(dataValue: any, filterValue: any): boolean {
+function compareValues(
+  dataValue: any,
+  filterValue: any,
+  orEqual: boolean,
+): boolean {
   const numericDataValue = dataValue == null ? 0 : Number(dataValue)
   const numericFilterValue = Number(filterValue)
 
   if (!Number.isNaN(numericFilterValue) && !Number.isNaN(numericDataValue)) {
-    return numericDataValue > numericFilterValue
+    return orEqual
+      ? numericDataValue >= numericFilterValue
+      : numericDataValue > numericFilterValue
   }
 
   const stringDataValue = String(dataValue ?? '')
     .toLowerCase()
     .trim()
   const stringFilterValue = String(filterValue).toLowerCase().trim()
-  return stringDataValue > stringFilterValue
+  return orEqual
+    ? stringDataValue >= stringFilterValue
+    : stringDataValue > stringFilterValue
+}
+
+function compareGreaterThan(dataValue: any, filterValue: any): boolean {
+  return compareValues(dataValue, filterValue, false)
 }
 
 function compareGreaterThanOrEqualTo(dataValue: any, filterValue: any) {
-  return dataValue === filterValue || compareGreaterThan(dataValue, filterValue)
+  // A blank value compares as 0, but `>= 0` must not keep rows without a value
+  return (
+    dataValue === filterValue ||
+    compareValues(dataValue, filterValue, !testFalsy(dataValue))
+  )
 }
 
 function compareBetween(

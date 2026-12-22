@@ -32,8 +32,20 @@ function greaterThan(data: any, filter: any) {
   )
 }
 
+// Equal when neither side is greater, except that a blank cell is not 0
 const greaterThanOrEqual = (data: any, filter: any) =>
-  data === filter || greaterThan(data, filter)
+  data === filter ||
+  greaterThan(data, filter) ||
+  (data != null && data !== '' && isEqual(data, filter))
+
+function isEqual(data: any, filter: any) {
+  if (!Number.isNaN(+data) && !Number.isNaN(Number(filter))) {
+    return +data === Number(filter)
+  }
+  return (
+    String(data).toLowerCase().trim() === String(filter).toLowerCase().trim()
+  )
+}
 
 function between(data: any, [min, max]: [any, any], inclusive: boolean) {
   const aboveMin = inclusive ? greaterThanOrEqual : greaterThan
