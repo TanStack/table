@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import {
   columnFacetingFeature,
+  columnFilteringFeature,
   constructSortFn,
   constructTable,
   createFacetedRowModel,
   createFacetedUniqueValues,
   createPaginatedRowModel,
   createSortedRowModel,
+  globalFilteringFeature,
   rowPaginationFeature,
   rowSelectionFeature,
   rowSortingFeature,
@@ -32,6 +34,8 @@ interface Item {
 
 const features = testFeatures({
   columnFacetingFeature,
+  columnFilteringFeature,
+  globalFilteringFeature,
   rowPaginationFeature,
   rowSelectionFeature,
   rowSortingFeature,
@@ -123,6 +127,57 @@ describe.each([3, 40])('sorting %i rows', (count) => {
     )
 
     expect(ids(table.getSortedRowModel().rows).at(-1)).toBe('0')
+  })
+
+  it('resolves functions again for every comparison', () => {
+    const sortFn = constructSortFn({
+      resolveDataValue: (value: number) => {
+        let isRead = false
+        return () => {
+          if (isRead) throw new Error('read twice')
+          isRead = true
+          return value
+        }
+      },
+      sort: (a: () => number, b: () => number) => b() - a(),
+    })
+    const table = makeTable(
+      numbers(count),
+      [{ accessorKey: 'a', id: 'a', sortFn }],
+      { initialState: { sorting: [{ id: 'a', desc: false }] } },
+    )
+
+    expect(ids(table.getSortedRowModel().rows)).toEqual(
+      ids(numbers(count)).reverse(),
+    )
+  })
+
+  it('calls a custom sort function as a method of its sort entry', () => {
+    const entries: Array<any> = []
+    const table = makeTable(
+      numbers(count),
+      [
+        {
+          accessorKey: 'a',
+          id: 'a',
+          invertSorting: true,
+          sortUndefined: 'last',
+          sortFn(this: any, rowA: TestRow, rowB: TestRow) {
+            entries.push(this)
+            return rowA.original.a! - rowB.original.a!
+          },
+        },
+      ],
+      { initialState: { sorting: [{ id: 'a', desc: true }] } },
+    )
+    table.getSortedRowModel()
+
+    expect(entries[0]).toMatchObject({
+      id: 'a',
+      desc: true,
+      invertSorting: true,
+      sortUndefined: 'last',
+    })
   })
 })
 
@@ -261,4 +316,46 @@ it('lists a row once in flatRows when a page repeats it', () => {
   rows[1] = rows[0]!
 
   expect(ids(table.getPaginatedRowModel().flatRows)).toEqual(['0', '2'])
+})
+
+it('counts unique values that an earlier column cached during global faceting', () => {
+  const table = makeTable(
+    [{ id: '0', a: 1, b: { value: 2 } }],
+    [
+      {
+        accessorKey: 'a',
+        id: 'a',
+        getUniqueValues: () => {
+          const row = table.getCoreRowModel().rows[0]!
+          row.getUniqueValues<number>('b').push(3)
+          return [1]
+        },
+      },
+      { accessorFn: (row) => row.b!.value, id: 'b' },
+    ],
+    { getColumnCanGlobalFilter: () => true },
+  )
+
+  expect([...table.getGlobalFacetedUniqueValues().keys()]).toEqual([1, 2, 3])
+})
+
+it('uses the previous stage when a row model factory turns on its manual option', () => {
+  const calls: Array<string> = []
+  const table = constructTable<any, Item>({
+    features: {
+      ...features,
+      sortedRowModel: (_table: any) => {
+        _table.setOptions((old: any) => ({ ...old, manualSorting: true }))
+        return () => {
+          calls.push('sorted')
+          return _table.getPreSortedRowModel()
+        }
+      },
+    },
+    columns: [{ accessorKey: 'a', id: 'a' }],
+    data: numbers(3),
+  })
+
+  expect(table.getSortedRowModel()).toBe(table.getPreSortedRowModel())
+  expect(calls).toEqual([])
 })

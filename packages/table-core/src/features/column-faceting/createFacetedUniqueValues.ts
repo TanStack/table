@@ -60,13 +60,15 @@ function _createFacetedUniqueValues<
     const isCoreRow =
       row.getUniqueValues === (table as any)._coreGetUniqueValues &&
       row.getValue === (table as any)._coreGetValue
-    const cachedValues =
-      isCoreRow && (row._valuesCache as Record<symbol, any>)[uniqueValuesKey]
 
     for (let c = 0; c < columnIds.length; c++) {
       const id = columnIds[c]!
       const readValue = isCoreRow && singleValueReaders[c]
-      if (readValue && !cachedValues?.[id]) {
+      // Another column's `getUniqueValues` can fill this cache during the loop
+      if (
+        readValue &&
+        !(row._valuesCache as Record<symbol, any>)[uniqueValuesKey]?.[id]
+      ) {
         countValue(readValue(row))
         continue
       }

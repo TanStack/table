@@ -9,7 +9,11 @@ import type { Table_Internal } from '../../types/Table'
 import type { TableFeatures } from '../../types/TableFeatures'
 import type { RowData } from '../../types/type-utils'
 
-/** The rows whose values a column's (or the global) facets are built from. */
+/**
+ * The rows whose values a column's (or the global) facets are built from.
+ *
+ * This is a memo dependency, so it must return the row model's own array.
+ */
 export function getFacetedFlatRows<
   TFeatures extends TableFeatures,
   TData extends RowData,

@@ -32,10 +32,11 @@ function getStageRowModel<
     | 'getPreExpandedRowModel'
     | 'getPrePaginatedRowModel',
 ): RowModel<TFeatures, TData> {
-  const { options, _rowModels } = table
-  _rowModels[key] ??= options.features[key]?.(table)
+  const { _rowModels } = table
+  _rowModels[key] ??= table.options.features[key]?.(table)
 
-  return options[manualKey] || !_rowModels[key]
+  // The factory can replace `table.options`, so read them again
+  return table.options[manualKey] || !_rowModels[key]
     ? table[previousKey]()
     : _rowModels[key]()
 }

@@ -45,16 +45,21 @@ export function createSortedRowModel<
 
 interface ResolvedSort<TFeatures extends TableFeatures, TData extends RowData> {
   id: string
+  desc?: boolean
   sortUndefined?: false | -1 | 1 | 'first' | 'last'
-  direction: 1 | -1
+  invertSorting?: boolean
   sortFn: SortFn<TFeatures, TData> & Partial<SortFnDef<TFeatures, TData>>
   /** Whether `sortFn` does nothing but compare with its own definition */
   isConstructed: boolean
   /** The values read during this sort, by row position */
   values: Array<unknown>
-  /** What `sortFn.resolveDataValue` returned for them, except for objects */
+  /** What `sortFn.resolveDataValue` returned for them, except for objects and functions */
   resolvedValues: Array<unknown>
 }
+
+/** Whether `sort` cannot change what a resolved value holds. */
+const isReusable = (value: unknown) =>
+  typeof value !== 'object' && typeof value !== 'function'
 
 function _createSortedRowModel<
   TFeatures extends TableFeatures,
@@ -78,9 +83,9 @@ function _createSortedRowModel<
       const sortFn = column_getSortFn(column)
       resolvedSorting.push({
         id,
+        desc,
         sortUndefined,
-        // All sort functions return ascending order
-        direction: !desc === !invertSorting ? 1 : -1,
+        invertSorting,
         sortFn,
         isConstructed: isConstructedSortFn(sortFn),
         values: [],
@@ -148,17 +153,21 @@ function _createSortedRowModel<
               valueA = resolvedValues[a] ?? resolveDataValue(valueA)
               valueB = resolvedValues[b] ?? resolveDataValue(valueB)
               // `sort` may consume an object, such as an array it shifts, so
-              // objects are resolved again for every comparison
-              if (typeof valueA !== 'object') resolvedValues[a] = valueA
-              if (typeof valueB !== 'object') resolvedValues[b] = valueB
+              // objects and functions are resolved for every comparison
+              if (isReusable(valueA)) resolvedValues[a] = valueA
+              if (isReusable(valueB)) resolvedValues[b] = valueB
             }
             sortInt = sortFn.sort!(valueA, valueB, rowA, rowB, id)
           } else {
-            sortInt = sortFn(rowA, rowB, id)
+            // Called on `sort`, which custom sort functions can read as `this`
+            sortInt = sort.sortFn(rowA, rowB, id)
           }
         }
 
-        if (sortInt !== 0) return sortInt * sort.direction
+        // All sort functions return ascending order
+        if (sortInt !== 0) {
+          return !sort.desc === !sort.invertSorting ? sortInt : -sortInt
+        }
       }
 
       return rowA.index - rowB.index
