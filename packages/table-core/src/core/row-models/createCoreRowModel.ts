@@ -108,8 +108,8 @@ function _createCoreRowModel<
   }
 
   rowModel.rows = accessRows(table, rowModel, data)
-  if (!table.options.getSubRows) {
-    // Every row is a root row
+  if (!rowModel.flatRows.length) {
+    // Without `getSubRows`, every row is a root row
     rowModel.flatRows = rowModel.rows.slice()
   }
 

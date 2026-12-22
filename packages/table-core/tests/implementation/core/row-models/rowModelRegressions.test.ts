@@ -237,6 +237,8 @@ describe('row selection', () => {
     table.getRow('1').toggleSelected(true)
 
     expect(selection).toEqual({ 1: true })
+    table.toggleAllRowsSelected(true)
+    expect(selection).toEqual({ 0: true, 1: true })
   })
 
   it('does not check which rows can be selected while nothing is selected', () => {

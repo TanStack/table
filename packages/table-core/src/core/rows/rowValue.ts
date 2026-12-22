@@ -61,6 +61,8 @@ export function createValueReader<
     const cache = row._valuesCache
     if (hasOwn(cache, id)) return cache[id]
     if (!column.accessorFn) return undefined
-    return (cache[id] = column.accessorFn(row.original, row.index))
+    cache[id] = column.accessorFn(row.original, row.index)
+    // Read it back, because a reactive row returns its own version of an object
+    return cache[id]
   }
 }

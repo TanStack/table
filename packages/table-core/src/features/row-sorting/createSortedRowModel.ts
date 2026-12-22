@@ -52,7 +52,7 @@ interface ResolvedSort<TFeatures extends TableFeatures, TData extends RowData> {
   isConstructed: boolean
   /** The values read during this sort, by row position */
   values: Array<unknown>
-  /** The same values after `sortFn.resolveDataValue` */
+  /** The primitives that `sortFn.resolveDataValue` returned for them */
   resolvedValues: Array<unknown>
 }
 
@@ -113,6 +113,8 @@ function _createSortedRowModel<
   const sortRows = (
     rows: Array<Row<TFeatures, TData>>,
   ): Array<Row<TFeatures, TData>> => {
+    if (rows.length < 2) return rows.slice()
+
     // A sort compares each row many times. Remember what it reads, by position.
     for (let i = 0; i < resolvedSorting.length; i++) {
       const sort = resolvedSorting[i]!
@@ -158,8 +160,12 @@ function _createSortedRowModel<
           if (isConstructed) {
             const { resolveDataValue } = sortFn
             if (resolveDataValue) {
-              valueA = resolvedValues[a] ??= resolveDataValue(valueA)
-              valueB = resolvedValues[b] ??= resolveDataValue(valueB)
+              valueA = resolvedValues[a] ?? resolveDataValue(valueA)
+              valueB = resolvedValues[b] ?? resolveDataValue(valueB)
+              // `sort` may consume an object, such as an array it shifts, so
+              // only primitives are safe to use again
+              if (typeof valueA !== 'object') resolvedValues[a] = valueA
+              if (typeof valueB !== 'object') resolvedValues[b] = valueB
             }
             sortInt = sortFn.sort!(valueA, valueB, rowA, rowB, id)
           } else {

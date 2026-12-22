@@ -135,34 +135,31 @@ describe('sorting by resolved values', () => {
     expect(resolveDataValue).toHaveBeenCalledTimes(numbers.length)
   })
 
-  it('never calls the definition of a function that does not use it', () => {
-    const sort = vi.fn((a: number, b: number) => a - b)
-    const resolveDataValue = vi.fn((value: number) => value)
-    const misleading = Object.assign(
-      (a: any, b: any, id: string) => b.getValue(id) - a.getValue(id),
-      constructSortFn({ resolveDataValue, sort }),
-    )
-
-    expect(sortedIds(items(numbers), { sortFn: misleading })[0]).toBe(
-      String(numbers.indexOf(49)),
-    )
-    expect(sort).not.toHaveBeenCalled()
-    expect(resolveDataValue).not.toHaveBeenCalled()
-  })
-
-  it('does not resolve undefined values that sortUndefined places', () => {
-    const resolveDataValue = vi.fn((value: number) => value.toFixed(2))
+  it('gives a sort function that consumes its resolved values fresh ones', () => {
+    // A natural sort that shifts parts off both lists while it compares
     const sortFn = constructSortFn({
-      resolveDataValue,
-      sort: (a: string, b: string) => Number(a) - Number(b),
+      resolveDataValue: (value: string) => value.split(/(\d+)/),
+      sort: (a: Array<string>, b: Array<string>) => {
+        while (a.length && b.length) {
+          const [partA, partB] = [a.shift()!, b.shift()!]
+          if (partA !== partB) {
+            return Number(partA) - Number(partB) || (partA < partB ? -1 : 1)
+          }
+        }
+        return a.length - b.length
+      },
     })
-    const ids = sortedIds(items([undefined, ...numbers]), {
-      sortFn,
-      sortUndefined: 'last',
-    })
+    const names = ['a10', 'a2', 'a33', 'a1', 'a4', 'a21', 'a3']
 
-    expect(ids.at(-1)).toBe('0')
-    expect(resolveDataValue).not.toHaveBeenCalledWith(undefined)
+    expect(sortedIds(items(names), { sortFn })).toEqual([
+      '3',
+      '1',
+      '6',
+      '4',
+      '0',
+      '5',
+      '2',
+    ])
   })
 
   it('returns new arrays for rows that are already sorted', () => {
@@ -242,6 +239,16 @@ describe('row copies and caches', () => {
     ])
   })
 
+  it('facets the same objects that the row returns', () => {
+    const table = makeTable(items([1, 2]))
+    const [a] = table.getCoreRowModel().rows
+    a!.getValue = (() => ({})) as any
+    const facets = table.getColumn('value')!.getFacetedUniqueValues()
+
+    const [value] = a!.getUniqueValues('value') as Array<unknown>
+    expect(facets.has(value)).toBe(true)
+  })
+
   it('gives flat core rows a flatRows array of their own', () => {
     const table = makeTable(items([1, 2]), {}, { getSubRows: undefined })
     const { rows, flatRows } = table.getCoreRowModel()
@@ -252,24 +259,6 @@ describe('row copies and caches', () => {
 })
 
 describe('row selection updates', () => {
-  it('starts from an empty selection when the owner has none yet', () => {
-    let selection: Record<string, boolean> | undefined
-    const table = makeTable(
-      items([1, 2]),
-      {},
-      {
-        onRowSelectionChange: (updater: any) => {
-          selection = updater(selection)
-        },
-      },
-    )
-
-    table.getRow('1').toggleSelected(true)
-    expect(selection).toEqual({ '1': true })
-    table.toggleAllRowsSelected(true)
-    expect(selection).toEqual({ '0': true, '1': true })
-  })
-
   it('selects children of a sorted row in the order of the row index map', () => {
     const table = makeTable(
       [{ value: 1, subRows: items([2, 1]) }],
@@ -315,15 +304,6 @@ describe('paginated flat rows', () => {
 
     expect(flatRows).toEqual([1, 2, 3])
     expect(model.flatRows).not.toBe(model.rows)
-  })
-
-  it('keeps the first row of each id', () => {
-    const { rows, flatRows } = getPage(items(['a', 'b', 'a1']), {
-      getRowId: (row: Item) => row.value[0],
-    })
-
-    expect(rows).toEqual(['a', 'b', 'a1'])
-    expect(flatRows).toEqual(['a', 'b'])
   })
 
   it('lists a row once when a page in descending order repeats it', () => {

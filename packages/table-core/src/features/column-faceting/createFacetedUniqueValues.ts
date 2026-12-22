@@ -58,10 +58,10 @@ function _createFacetedUniqueValues<
   for (let i = 0; i < flatRows.length; i++) {
     const row = flatRows[i]!
     const isCoreRow =
-      row.getUniqueValues === (table as any)._coreGetUniqueValues
-    const cachedValues = (row._valuesCache as Record<symbol, any>)[
-      uniqueValuesKey
-    ]
+      row.getUniqueValues === (table as any)._coreGetUniqueValues &&
+      row.getValue === (table as any)._coreGetValue
+    const cachedValues =
+      isCoreRow && (row._valuesCache as Record<symbol, any>)[uniqueValuesKey]
 
     for (let c = 0; c < columnIds.length; c++) {
       const id = columnIds[c]!
