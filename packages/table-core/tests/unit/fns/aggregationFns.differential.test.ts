@@ -105,7 +105,8 @@ const reference = {
   },
   median: (values: ReadonlyArray<unknown>) => {
     const numbers = values.filter(
-      (value): value is number => typeof value === 'number',
+      (value): value is number =>
+        typeof value === 'number' && !Number.isNaN(value),
     )
     if (!numbers.length) return undefined
     numbers.sort((a, b) => a - b)

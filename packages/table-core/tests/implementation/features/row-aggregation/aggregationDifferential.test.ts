@@ -177,7 +177,9 @@ const aggregationReference: Record<
     return count ? sum / count : undefined
   },
   median: (values) => {
-    const numbers = values.filter((v): v is number => typeof v === 'number')
+    const numbers = values.filter(
+      (v): v is number => typeof v === 'number' && !Number.isNaN(v),
+    )
     if (!numbers.length) return undefined
     numbers.sort((a, b) => a - b)
     const mid = Math.floor(numbers.length / 2)
