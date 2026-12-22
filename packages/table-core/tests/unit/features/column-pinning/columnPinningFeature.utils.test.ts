@@ -44,7 +44,7 @@ import { generateTestColumnDefs } from '../../../fixtures/data/generateTestColum
 import { generateTestData } from '../../../fixtures/data/generateTestData'
 import { testFeatures } from '../../../fixtures/features'
 import { getUpdaterResult } from '../../../helpers/testUtils'
-import type { ColumnDef, Table, TableOptions } from '../../../../src'
+import type { ColumnDef, ColumnPinningState, Table, TableOptions } from '../../../../src'
 import type { Person } from '../../../fixtures/data/types'
 
 const features = testFeatures({
@@ -86,7 +86,8 @@ describe('partial initialState.columnPinning', () => {
     {},
   ])('keeps the missing side as an empty list for %j', (columnPinning) => {
     const table = makeTable(1, {
-      initialState: { columnPinning },
+      // Runtime inputs are intentionally partial (JS callers, saved settings).
+      initialState: { columnPinning: columnPinning as ColumnPinningState },
     })
 
     expect(table.atoms.columnPinning.get()).toEqual({
