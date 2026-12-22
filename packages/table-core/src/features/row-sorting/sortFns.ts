@@ -178,10 +178,10 @@ export const sortFn_basic = /* @__PURE__ */ constructSortFn({
 
 function compareBasic(a: any, b: any) {
   if (a === b) return 0
-  const aNaN = typeof a === 'number' && Number.isNaN(a)
-  const bNaN = typeof b === 'number' && Number.isNaN(b)
-  if (aNaN || bNaN) return aNaN === bNaN ? 0 : aNaN ? 1 : -1
-  return a > b ? 1 : -1
+  if (a > b) return 1
+  // NaN sorts last. Without this, it would sort before every other value and
+  // every other value before it, which leaves the rest of the rows unsorted.
+  return Number.isNaN(a) ? (Number.isNaN(b) ? 0 : 1) : -1
 }
 
 function toString(a: any) {
