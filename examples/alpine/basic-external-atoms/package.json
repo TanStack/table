@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "@faker-js/faker": "^10.6.0",
-    "@tanstack/alpine-table": "^9.3.5",
+    "@tanstack/alpine-table": "^9.3.6",
     "@tanstack/store": "^0.11.3",
     "alpinejs": "^3.17.6"
   },

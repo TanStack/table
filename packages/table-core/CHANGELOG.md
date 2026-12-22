@@ -1,5 +1,25 @@
 # @tanstack/table-core
 
+## 9.3.6
+
+### Patch Changes
+
+- [#6715](https://github.com/TanStack/table/pull/6715) [`968b7db`](https://github.com/TanStack/table/commit/968b7db8d27521b135d8638377f4d7b8cf67ca41) - Infer `aggregationFn: 'auto'` from the first non-nullish value in a column. Previously only the first row was checked, so a leading `null` or `undefined` turned off automatic aggregation for the whole column.
+
+- [#6715](https://github.com/TanStack/table/pull/6715) [`968b7db`](https://github.com/TanStack/table/commit/968b7db8d27521b135d8638377f4d7b8cf67ca41) - Sort `NaN` last in the `basic` sort function. A `NaN` in the column could previously leave the other rows out of order.
+
+- [#6715](https://github.com/TanStack/table/pull/6715) [`968b7db`](https://github.com/TanStack/table/commit/968b7db8d27521b135d8638377f4d7b8cf67ca41) - Make `greaterThanOrEqualTo`, `lessThan`, `between` and `betweenInclusive` compare equal values the same way `greaterThan` does. `30` now equals `'30'`, two `Date`s with the same time are equal, and strings that differ only in case are equal.
+
+- [#6715](https://github.com/TanStack/table/pull/6715) [`968b7db`](https://github.com/TanStack/table/commit/968b7db8d27521b135d8638377f4d7b8cf67ca41) - Guard the `between`, `betweenInclusive`, `inNumberRange` and `inDateRange` filter functions against filter values that are not arrays. A string was split per character, so `'30'` became the range `[0, 3]`, and a number, boolean or `Date` threw. These values now leave the range open and warn in development.
+
+- [#6715](https://github.com/TanStack/table/pull/6715) [`968b7db`](https://github.com/TanStack/table/commit/968b7db8d27521b135d8638377f4d7b8cf67ca41) - Sort invalid dates last in the `datetime` sort function. An invalid date in the column could previously leave the valid dates out of order.
+
+- [#6715](https://github.com/TanStack/table/pull/6715) [`968b7db`](https://github.com/TanStack/table/commit/968b7db8d27521b135d8638377f4d7b8cf67ca41) - Sort digit runs longer than 15 digits, such as snowflake IDs, by value in `sortFn_alphanumeric` and `sortFn_alphanumericCaseSensitive`. They previously compared as equal once `parseInt` lost precision.
+
+- [#6715](https://github.com/TanStack/table/pull/6715) [`968b7db`](https://github.com/TanStack/table/commit/968b7db8d27521b135d8638377f4d7b8cf67ca41) - Skip `NaN` in the `median` aggregation, so the result no longer depends on row order.
+
+- [#6715](https://github.com/TanStack/table/pull/6715) [`968b7db`](https://github.com/TanStack/table/commit/968b7db8d27521b135d8638377f4d7b8cf67ca41) - Skip `NaN` in the `min`, `max` and `extent` aggregations, as v8 did. A group whose first value was `NaN` previously aggregated to `NaN`.
+
 ## 9.3.5
 
 ### Patch Changes
