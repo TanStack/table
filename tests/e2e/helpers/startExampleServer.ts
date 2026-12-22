@@ -1,10 +1,10 @@
+import { spawn } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import nodeProcess from 'node:process'
-import { spawn } from 'node:child_process'
-import type { ChildProcess } from 'node:child_process'
 import { test } from '@playwright/test'
 import { createServer } from 'vite'
+import type { ChildProcess } from 'node:child_process'
 
 // Browser examples declare a minimal global process, which also narrows the
 // node:process export. This helper runs exclusively in a Node test worker.

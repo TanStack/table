@@ -13,7 +13,10 @@
   onMount(() => {
     const stopFeed = feed.start()
     const stopBenchmark = benchmark.start()
-    return () => { stopBenchmark(); stopFeed() }
+    return () => {
+      stopBenchmark()
+      stopFeed()
+    }
   })
 </script>
 

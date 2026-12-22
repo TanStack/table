@@ -1,4 +1,3 @@
-import { defineComponent } from 'vue'
 import {
   ArrowDown,
   ArrowUp,
@@ -9,9 +8,7 @@ import {
   PinOff,
   Ungroup,
 } from '@lucide/vue'
-import type { Component } from 'vue'
-import { useHeaderContext, useTableContext } from '@/hooks/table'
-
+import { defineComponent } from 'vue'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -20,7 +17,9 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { useHeaderContext, useTableContext } from '@/hooks/table'
 import { cn } from '@/lib/utils'
+import type { Component } from 'vue'
 
 export const ColumnHeader: Component = defineComponent({
   name: 'ColumnHeader',

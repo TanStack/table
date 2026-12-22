@@ -1,6 +1,4 @@
-import { customElement, state } from 'lit/decorators.js'
-import { LitElement, html } from 'lit'
-import { repeat } from 'lit/directives/repeat.js'
+import { createAtom } from '@tanstack/lit-store'
 import {
   FlexRender,
   TableController,
@@ -16,7 +14,9 @@ import {
   subscribe,
   tableFeatures,
 } from '@tanstack/lit-table'
-import { createAtom } from '@tanstack/lit-store'
+import { LitElement, html } from 'lit'
+import { customElement, state } from 'lit/decorators.js'
+import { repeat } from 'lit/directives/repeat.js'
 import { makeData } from './makeData'
 import type { HeaderContext, RowSelectionState } from '@tanstack/lit-table'
 import type { Person } from './makeData'

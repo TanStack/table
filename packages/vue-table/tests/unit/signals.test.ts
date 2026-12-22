@@ -1,6 +1,6 @@
+import { createAtom } from '@tanstack/store'
 import { describe, expect, test } from 'vitest'
 import { nextTick } from 'vue'
-import { createAtom } from '@tanstack/store'
 import { vueReactivity } from '../../src/reactivity'
 
 describe('vueReactivity', () => {

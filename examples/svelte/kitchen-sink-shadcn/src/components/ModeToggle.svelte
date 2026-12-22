@@ -24,9 +24,7 @@
     <DropdownMenu.Item onclick={() => setTheme('light')}>
       Light
     </DropdownMenu.Item>
-    <DropdownMenu.Item onclick={() => setTheme('dark')}>
-      Dark
-    </DropdownMenu.Item>
+    <DropdownMenu.Item onclick={() => setTheme('dark')}>Dark</DropdownMenu.Item>
     <DropdownMenu.Item onclick={() => setTheme('system')}>
       System
     </DropdownMenu.Item>

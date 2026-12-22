@@ -1,5 +1,19 @@
+import {
+  columnFilteringFeature,
+  createColumnHelper,
+  createFilteredRowModel,
+  createPaginatedRowModel,
+  createSortedRowModel,
+  filterFn_includesString,
+  globalFilteringFeature,
+  rowPaginationFeature,
+  rowSortingFeature,
+  sortFn_alphanumeric,
+  sortFn_text,
+  tableFeatures,
+  useTable,
+} from '@tanstack/react-table'
 import * as React from 'react'
-import ReactDOM from 'react-dom/client'
 import {
   Button,
   Cell,
@@ -16,24 +30,10 @@ import {
   TableHeader,
   TextField,
 } from 'react-aria-components'
-import {
-  columnFilteringFeature,
-  createColumnHelper,
-  createFilteredRowModel,
-  createPaginatedRowModel,
-  createSortedRowModel,
-  filterFn_includesString,
-  globalFilteringFeature,
-  rowPaginationFeature,
-  rowSortingFeature,
-  sortFn_alphanumeric,
-  sortFn_text,
-  tableFeatures,
-  useTable,
-} from '@tanstack/react-table'
+import ReactDOM from 'react-dom/client'
 import { makeData } from './makeData'
-import type { Key, SortDescriptor } from 'react-aria-components'
 import type { SortingState } from '@tanstack/react-table'
+import type { Key, SortDescriptor } from 'react-aria-components'
 import type { Person } from './makeData'
 import './index.css'
 

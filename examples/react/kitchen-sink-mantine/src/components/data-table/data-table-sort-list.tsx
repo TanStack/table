@@ -1,6 +1,5 @@
 'use client'
 
-import * as React from 'react'
 import {
   DndContext,
   PointerSensor,
@@ -28,11 +27,12 @@ import {
   IconGripVertical,
   IconTrash,
 } from '@tabler/icons-react'
+import * as React from 'react'
+import { SortableFrame } from '@/components/data-table/shared'
+import { useTableContext } from '@/hooks/table'
 import type { DragEndEvent } from '@dnd-kit/core'
 import type { Column, ColumnSort, RowData } from '@tanstack/react-table'
 import type { features } from '@/hooks/features'
-import { useTableContext } from '@/hooks/table'
-import { SortableFrame } from '@/components/data-table/shared'
 
 type AppColumn = Column<typeof features, RowData, any>
 

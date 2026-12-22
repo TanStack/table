@@ -1,12 +1,12 @@
-import type { Table_Internal } from '../../types/Table'
-import type { CellData, RowData } from '../../types/type-utils'
-import type { TableFeatures } from '../../types/TableFeatures'
+import type { Column } from '../../types/Column'
 import type {
   AccessorFn,
   ColumnDef,
   ColumnDefResolved,
 } from '../../types/ColumnDef'
-import type { Column } from '../../types/Column'
+import type { Table_Internal } from '../../types/Table'
+import type { TableFeatures } from '../../types/TableFeatures'
+import type { CellData, RowData } from '../../types/type-utils'
 import type { Column_CoreProperties } from './coreColumnsFeature.types'
 
 /**

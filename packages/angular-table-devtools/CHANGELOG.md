@@ -1,5 +1,37 @@
 # @tanstack/angular-table-devtools
 
+## 9.3.5
+
+### Patch Changes
+
+- Updated dependencies [[`a946de1`](https://github.com/TanStack/table/commit/a946de1b3d3af7e569d321fcb5127ca089193302)]:
+  - @tanstack/table-core@9.3.5
+  - @tanstack/table-devtools@9.3.3
+
+## 9.3.4
+
+### Patch Changes
+
+- Updated dependencies [[`51d3ba9`](https://github.com/TanStack/table/commit/51d3ba9bdfc09cb5970b8852136be84d09fb79d9)]:
+  - @tanstack/table-core@9.3.4
+  - @tanstack/table-devtools@9.3.3
+
+## 9.3.3
+
+### Patch Changes
+
+- Updated dependencies [[`359601b`](https://github.com/TanStack/table/commit/359601b43fa499184ecb01ace2a712e4252b771b), [`58b1e09`](https://github.com/TanStack/table/commit/58b1e09dfb5c28f8a0b207fa39942fb37459b683)]:
+  - @tanstack/table-core@9.3.3
+  - @tanstack/table-devtools@9.3.3
+
+## 9.3.2
+
+### Patch Changes
+
+- [#6662](https://github.com/TanStack/table/pull/6662) [`38ade3a`](https://github.com/TanStack/table/commit/38ade3a375c782ff3bd264b77b718a31ea9859e9) - Raise minimum versions of runtime dependencies: `@tanstack/devtools-utils` ^0.7.2, `@tanstack/devtools-ui` ^0.7.2, `@tanstack/svelte-store` ^0.12.3, `@embroider/addon-shim` ^1.11.0, `solid-js` ^1.9.19, and `tslib` ^2.9.1
+- Updated dependencies [[`38ade3a`](https://github.com/TanStack/table/commit/38ade3a375c782ff3bd264b77b718a31ea9859e9)]:
+  - @tanstack/table-devtools@9.3.2
+
 ## 9.3.1
 
 ### Patch Changes

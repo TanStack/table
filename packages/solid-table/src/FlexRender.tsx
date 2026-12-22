@@ -1,5 +1,4 @@
 import { Match, Show, Switch, createComponent } from 'solid-js'
-import type { JSX } from 'solid-js'
 import type {
   Cell,
   CellData,
@@ -7,6 +6,7 @@ import type {
   RowData,
   TableFeatures,
 } from '@tanstack/table-core'
+import type { JSX } from 'solid-js'
 
 /**
  * Renders a Solid table template value with the provided context props.

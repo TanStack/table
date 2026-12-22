@@ -27,9 +27,9 @@ The adapter is built around two ideas:
 You define the table in a JavaScript module with [`Alpine.data`](https://alpinejs.dev/globals/alpine-data), then render it from your HTML.
 
 ```ts
+import { FlexRender, createTable, tableFeatures } from '@tanstack/alpine-table'
 // main.ts
 import Alpine from 'alpinejs'
-import { FlexRender, createTable, tableFeatures } from '@tanstack/alpine-table'
 import type { ColumnDef } from '@tanstack/alpine-table'
 
 // 1. Define the shape of your data

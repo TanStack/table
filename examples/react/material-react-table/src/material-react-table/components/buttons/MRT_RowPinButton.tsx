@@ -1,12 +1,12 @@
-import { useState } from 'react'
 import IconButton from '@mui/material/IconButton'
 import Tooltip from '@mui/material/Tooltip'
-import { getCommonTooltipProps } from '../../utils/style.utils'
+import { useState } from 'react'
 import { useMRTContext } from '../../hooks/mrtTableHook'
+import { getCommonTooltipProps } from '../../utils/style.utils'
 import { parseFromValuesOrFunc } from '../../utils/utils'
-import type { MouseEvent } from 'react'
-import type { RowPinningPosition } from '@tanstack/react-table'
 import type { IconButtonProps } from '@mui/material/IconButton'
+import type { RowPinningPosition } from '@tanstack/react-table'
+import type { MouseEvent } from 'react'
 import type { MRT_Row, MRT_RowData } from '../../types'
 
 export interface MRT_RowPinButtonProps<

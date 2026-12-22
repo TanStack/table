@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 
-import { afterEach, describe, expect, test, vi } from 'vitest'
-import { fireEvent, screen } from '@testing-library/dom'
 import { createAtom } from '@tanstack/lit-store'
 import { stockFeatures } from '@tanstack/table-core'
+import { fireEvent, screen } from '@testing-library/dom'
 import { LitElement, html } from 'lit'
+import { afterEach, describe, expect, test, vi } from 'vitest'
 import { TableController } from '../../src/TableController'
 import type {
   ColumnDef,

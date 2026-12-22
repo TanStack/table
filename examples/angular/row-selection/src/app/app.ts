@@ -12,15 +12,15 @@ import {
   flexRenderComponent,
 } from '@tanstack/angular-table'
 import { injectTanStackTableDevtools } from '@tanstack/angular-table-devtools'
-import { TableFilter } from './table-filter/table-filter'
 import { makeData } from './makeData'
 import {
   TableHeaderSelection,
   TableRowSelection,
 } from './selection-column/selection-column'
 import { createAppColumnHelper, injectTable } from './table'
-import type { Person } from './makeData'
+import { TableFilter } from './table-filter/table-filter'
 import type { RowSelectionState, Updater } from '@tanstack/angular-table'
+import type { Person } from './makeData'
 
 const columnHelper = createAppColumnHelper<Person>()
 

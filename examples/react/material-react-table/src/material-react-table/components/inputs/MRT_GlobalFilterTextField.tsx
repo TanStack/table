@@ -1,16 +1,16 @@
-import { useEffect, useRef, useState } from 'react'
 import Collapse from '@mui/material/Collapse'
 import IconButton from '@mui/material/IconButton'
 import InputAdornment from '@mui/material/InputAdornment'
 import TextField from '@mui/material/TextField'
 import Tooltip from '@mui/material/Tooltip'
 import { useDebouncedCallback } from '@tanstack/react-pacer/debouncer'
+import { useEffect, useRef, useState } from 'react'
+import { useMRTContext } from '../../hooks/mrtTableHook'
 import { parseFromValuesOrFunc } from '../../utils/utils'
 import { MRT_FilterOptionMenu } from '../menus/MRT_FilterOptionMenu'
-import { useMRTContext } from '../../hooks/mrtTableHook'
-import type { MRT_RowData } from '../../types'
 import type { TextFieldProps } from '@mui/material/TextField'
 import type { ChangeEvent, MouseEvent } from 'react'
+import type { MRT_RowData } from '../../types'
 
 export interface MRT_GlobalFilterTextFieldProps extends TextFieldProps<'standard'> {}
 

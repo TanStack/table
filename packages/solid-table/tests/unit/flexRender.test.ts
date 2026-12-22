@@ -1,5 +1,5 @@
-import { describe, expect, test, vi } from 'vitest'
 import { createRoot } from 'solid-js'
+import { describe, expect, test, vi } from 'vitest'
 import { flexRender } from '../../src/FlexRender'
 
 describe('flexRender', () => {

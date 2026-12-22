@@ -1,10 +1,8 @@
-import clsx from 'clsx'
-
 import { Checkbox, Tooltip } from '@mantine/core'
+import clsx from 'clsx'
 import { parseFromValuesOrFunc } from '../../utils/utils'
 import classes from './MRT_FilterCheckBox.module.css'
 import type { CheckboxProps } from '@mantine/core'
-
 import type {
   MRT_CellValue,
   MRT_Column,

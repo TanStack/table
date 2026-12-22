@@ -1,6 +1,6 @@
 import { createColumnHelper } from '../../../src'
-import type { Person, PersonColumn, PersonKeys } from './types'
 import type { RowData, TableFeatures } from '../../../src'
+import type { Person, PersonColumn, PersonKeys } from './types'
 
 export function generateTestColumnDefs<
   TFeatures extends TableFeatures,

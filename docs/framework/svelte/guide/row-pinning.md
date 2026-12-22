@@ -169,15 +169,19 @@ You can use these APIs to build pinning controls:
   <div>
     <button
       onclick={() => row.pin('top')}
-      disabled={row.getIsPinned() === 'top'}>Top</button
+      disabled={row.getIsPinned() === 'top'}
     >
-    <button onclick={() => row.pin(false)} disabled={!row.getIsPinned()}
-      >Center</button
-    >
+      Top
+    </button>
+    <button onclick={() => row.pin(false)} disabled={!row.getIsPinned()}>
+      Center
+    </button>
     <button
       onclick={() => row.pin('bottom')}
-      disabled={row.getIsPinned() === 'bottom'}>Bottom</button
+      disabled={row.getIsPinned() === 'bottom'}
     >
+      Bottom
+    </button>
   </div>
 {/if}
 ```

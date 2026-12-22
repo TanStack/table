@@ -1,8 +1,8 @@
 import { JsonTree } from '@tanstack/devtools-ui'
 import { Show, createMemo } from 'solid-js'
 import { useTableDevtoolsContext } from '../TableContextProvider'
-import { useTableStore } from '../useTableStore'
 import { useStyles } from '../styles/use-styles'
+import { useTableStore } from '../useTableStore'
 import { NoTableConnected } from './NoTableConnected'
 import { ResizableSplit } from './ResizableSplit'
 

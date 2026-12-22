@@ -1,18 +1,16 @@
 'use client'
 
-import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
+import { shallow, useSelector } from '@tanstack/react-store'
 import { constructTable } from '@tanstack/table-core'
 import { createRenderPhaseSource } from '@tanstack/table-core/reactivity'
 import {
   table_publishExternalState,
   table_setOptions,
 } from '@tanstack/table-core/static-functions'
-import { shallow, useSelector } from '@tanstack/react-store'
-import { reactReactivity } from './reactivity'
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { FlexRender } from './FlexRender'
 import { Subscribe } from './Subscribe'
-import type { FlexRenderProps } from './FlexRender'
-import type { SubscribePropsWithStore, SubscribeSource } from './Subscribe'
+import { reactReactivity } from './reactivity'
 import type {
   CellData,
   RowData,
@@ -22,6 +20,8 @@ import type {
   TableState,
 } from '@tanstack/table-core'
 import type { FunctionComponent, ReactNode } from 'react'
+import type { FlexRenderProps } from './FlexRender'
+import type { SubscribePropsWithStore, SubscribeSource } from './Subscribe'
 
 const useIsomorphicLayoutEffect =
   typeof window === 'undefined' ? useEffect : useLayoutEffect

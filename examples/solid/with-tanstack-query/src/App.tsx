@@ -1,4 +1,3 @@
-import { For, createSignal } from 'solid-js'
 import {
   keepPreviousData,
   useInfiniteQuery,
@@ -15,6 +14,7 @@ import {
   tableFeatures,
 } from '@tanstack/solid-table'
 import { useTanStackTableDevtools } from '@tanstack/solid-table-devtools'
+import { For, createSignal } from 'solid-js'
 import { fetchData, fetchInfiniteData } from './fetchData'
 import type {
   PaginationState,

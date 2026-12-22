@@ -1,5 +1,5 @@
-import { useHeaderContext, useTableContext } from '@/hooks/table'
 import { SelectionCheckbox, cx } from '@/components/data-table/shared'
+import { useHeaderContext, useTableContext } from '@/hooks/table'
 
 export function SelectAllHeader(): React.ReactNode {
   const table = useTableContext()

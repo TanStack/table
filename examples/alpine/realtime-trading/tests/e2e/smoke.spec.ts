@@ -1,11 +1,11 @@
 import path from 'node:path'
 import { expect, test } from '@playwright/test'
-import { startExampleServer } from '../../../../../tests/e2e/helpers/startExampleServer'
 import {
   setRangeValue,
   resumeTradingFeed,
   pausedFeedUrl,
 } from '../../../../../tests/e2e/helpers/setRangeValue'
+import { startExampleServer } from '../../../../../tests/e2e/helpers/startExampleServer'
 import type { Page } from '@playwright/test'
 
 const exampleDir = path.resolve()

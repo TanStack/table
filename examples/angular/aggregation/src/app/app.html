@@ -31,53 +31,49 @@
   <table>
     <thead>
       @for (group of table.getHeaderGroups(); track group.id) {
-        <tr>
-          @for (header of group.headers; track header.id) {
-            <th>
-              @if (header.column.id === 'select') {
-                <input
-                  type="checkbox"
-                  [checked]="table.getIsAllPageRowsSelected()"
-                  (change)="table.toggleAllPageRowsSelected()"
-                />
-              } @else if (!header.isPlaceholder) {
-                <ng-container *flexRenderHeader="header; let value">{{ value }}</ng-container>
-              }
-            </th>
+      <tr>
+        @for (header of group.headers; track header.id) {
+        <th>
+          @if (header.column.id === 'select') {
+          <input
+            type="checkbox"
+            [checked]="table.getIsAllPageRowsSelected()"
+            (change)="table.toggleAllPageRowsSelected()"
+          />
+          } @else if (!header.isPlaceholder) {
+          <ng-container *flexRenderHeader="header; let value">{{ value }}</ng-container>
           }
-        </tr>
+        </th>
+        }
+      </tr>
       }
     </thead>
     <tbody>
       @for (row of table.getRowModel().rows; track row.id) {
-        <tr>
-          @for (cell of row.getAllCells(); track cell.id) {
-            <td [class.numeric]="cell.column.id === 'amount'">
-              @if (cell.column.id === 'select') {
-                <input
-                  type="checkbox"
-                  [checked]="row.getIsSelected()"
-                  (change)="row.toggleSelected()"
-                />
-              } @else {
-                <ng-container *flexRenderCell="cell; let value">{{ value }}</ng-container>
-              }
-            </td>
+      <tr>
+        @for (cell of row.getAllCells(); track cell.id) {
+        <td [class.numeric]="cell.column.id === 'amount'">
+          @if (cell.column.id === 'select') {
+          <input type="checkbox" [checked]="row.getIsSelected()" (change)="row.toggleSelected()" />
+          } @else {
+          <ng-container *flexRenderCell="cell; let value">{{ value }}</ng-container>
           }
-        </tr>
+        </td>
+        }
+      </tr>
       }
     </tbody>
     <tfoot>
       @for (group of table.getFooterGroups(); track group.id) {
-        <tr>
-          @for (footer of group.headers; track footer.id) {
-            <th [attr.colSpan]="footer.colSpan">
-              @if (!footer.isPlaceholder) {
-                <ng-container *flexRenderFooter="footer; let value">{{ value }}</ng-container>
-              }
-            </th>
+      <tr>
+        @for (footer of group.headers; track footer.id) {
+        <th [attr.colSpan]="footer.colSpan">
+          @if (!footer.isPlaceholder) {
+          <ng-container *flexRenderFooter="footer; let value">{{ value }}</ng-container>
           }
-        </tr>
+        </th>
+        }
+      </tr>
       }
     </tfoot>
   </table>
@@ -111,8 +107,8 @@
     <span class="inline-controls"
       ><div>Page</div>
       <strong
-        >{{ (table.atoms.pagination.get().pageIndex + 1).toLocaleString() }} of
-        {{ table.getPageCount().toLocaleString() }}</strong
+        >{{ (table.atoms.pagination.get().pageIndex + 1).toLocaleString() }} of {{
+        table.getPageCount().toLocaleString() }}</strong
       ></span
     >
     <span class="inline-controls"
@@ -126,13 +122,13 @@
     /></span>
     <select [value]="table.atoms.pagination.get().pageSize" (change)="onPageSizeChange($event)">
       @for (size of pageSizes; track size) {
-        <option [value]="size">Show {{ size }}</option>
+      <option [value]="size">Show {{ size }}</option>
       }
     </select>
   </div>
   <div>
-    Showing {{ table.getRowModel().rows.length.toLocaleString() }} of
-    {{ table.getRowCount().toLocaleString() }} Rows
+    Showing {{ table.getRowModel().rows.length.toLocaleString() }} of {{
+    table.getRowCount().toLocaleString() }} Rows
   </div>
   <pre data-testid="table-state">{{ stringifiedState() }}</pre>
 </div>

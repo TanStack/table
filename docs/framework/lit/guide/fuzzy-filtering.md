@@ -13,8 +13,6 @@ Want to skip to the implementation? Check out these Lit examples:
 Here's how you set up your table to use fuzzy filtering features. Adding the fuzzy filtering feature enables the related APIs. If you use client-side fuzzy filtering and sorting, also set up `filteredRowModel` and `sortedRowModel` after their features, since row model slots are type-checked.
 
 ```ts
-import { LitElement, html } from 'lit'
-import { customElement, state } from 'lit/decorators.js'
 import {
   TableController,
   tableFeatures,
@@ -24,6 +22,8 @@ import {
   createFilteredRowModel,
   createSortedRowModel,
 } from '@tanstack/lit-table'
+import { LitElement, html } from 'lit'
+import { customElement, state } from 'lit/decorators.js'
 
 const features = tableFeatures({
   columnFilteringFeature,
@@ -79,13 +79,13 @@ Here's an example of a custom fuzzy filter function:
 
 ```typescript
 import { rankItem } from '@tanstack/match-sorter-utils'
-import type { RankingInfo } from '@tanstack/match-sorter-utils'
 import type {
   FilterFn,
   RowData,
   TableFeatures,
   metaHelper,
 } from '@tanstack/lit-table'
+import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
 // Define the shape of filter meta stored by the fuzzy filter
 interface FuzzyFilterMeta {
@@ -190,8 +190,8 @@ In this example, we're applying the fuzzy filter to a column that combines the f
 When using fuzzy filtering with column filtering, you might also want to sort the data based on the ranking information. You can do this by defining a custom sorting function:
 
 ```typescript
-import { compareItems } from '@tanstack/match-sorter-utils'
 import { sortFn_alphanumeric } from '@tanstack/lit-table'
+import { compareItems } from '@tanstack/match-sorter-utils'
 import type { SortFn } from '@tanstack/lit-table'
 
 const fuzzySort: SortFn<FuzzyFeatures, Person> = (rowA, rowB, columnId) => {

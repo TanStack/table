@@ -3,6 +3,7 @@ import {
   assignTableAPIs,
   makeStateUpdater,
 } from '../../utils'
+import { expandRows } from './createExpandedRowModel'
 import {
   getDefaultExpandedState,
   row_getCanExpand,
@@ -20,7 +21,6 @@ import {
   table_setExpanded,
   table_toggleAllRowsExpanded,
 } from './rowExpandingFeature.utils'
-import { expandRows } from './createExpandedRowModel'
 import type { TableFeature } from '../../types/TableFeatures'
 
 /**

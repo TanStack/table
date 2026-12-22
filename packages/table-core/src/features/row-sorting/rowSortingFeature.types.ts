@@ -1,13 +1,13 @@
 import type { RowModel } from '../../core/row-models/coreRowModelsFeature.types'
-import type { BuiltInSortFn } from './sortFns'
+import type { Row } from '../../types/Row'
+import type { IsAny, TableFeatures } from '../../types/TableFeatures'
 import type {
   OnChangeFn,
   RowData,
   TransformDataValueFn,
   Updater,
 } from '../../types/type-utils'
-import type { IsAny, TableFeatures } from '../../types/TableFeatures'
-import type { Row } from '../../types/Row'
+import type { BuiltInSortFn } from './sortFns'
 
 export type SortDirection = 'asc' | 'desc'
 

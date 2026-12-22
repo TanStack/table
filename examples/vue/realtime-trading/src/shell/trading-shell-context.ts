@@ -1,7 +1,7 @@
 import { inject, provide } from 'vue'
 import type { InjectionKey } from 'vue'
-import type { MarketFeedController } from '../feed/market-feed-controller'
 import type { TradingBenchmarkController } from '../benchmark/trading-benchmark-controller'
+import type { MarketFeedController } from '../feed/market-feed-controller'
 
 interface TradingControllers {
   benchmark: TradingBenchmarkController

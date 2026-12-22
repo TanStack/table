@@ -1,7 +1,7 @@
-import * as React from 'react'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import Box from '@mui/material/Box'
+import * as React from 'react'
 
 export function toSentenceCase(value: string): string {
   return value

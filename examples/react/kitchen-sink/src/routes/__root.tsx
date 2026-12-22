@@ -1,13 +1,13 @@
 /// <reference types="vite/client" />
-import * as React from 'react'
+import { TanStackDevtools } from '@tanstack/react-devtools'
 import {
   HeadContent,
   Outlet,
   Scripts,
   createRootRoute,
 } from '@tanstack/react-router'
-import { TanStackDevtools } from '@tanstack/react-devtools'
 import { tableDevtoolsPlugin } from '@tanstack/react-table-devtools'
+import * as React from 'react'
 import appCss from '../index.css?url'
 
 export const Route = createRootRoute({

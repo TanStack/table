@@ -1,19 +1,24 @@
-import { hasOwn, makeObjectMap, tableMemo } from '../../utils'
-import { constructRow } from '../../core/rows/constructRow'
 import { table_getColumn } from '../../core/columns/coreColumnsFeature.utils'
-import { normalizeUniqueAggregationRows } from '../row-aggregation/rowAggregationFeature.utils'
 import {
   autoResetExpanded,
   autoResetPageIndex,
   getAggregateColumnValue,
 } from '../../core/featureStubs'
-import type { Row_ColumnGrouping } from './columnGroupingFeature.types'
-import type { Column_Internal } from '../../types/Column'
-import type { TableFeatures } from '../../types/TableFeatures'
+import { constructRow } from '../../core/rows/constructRow'
+import {
+  createRowValueCache,
+  createValueReader,
+} from '../../core/rows/rowValue'
+import { hasOwn, makeObjectMap, tableMemo } from '../../utils'
+import { normalizeUniqueAggregationRows } from '../row-aggregation/rowAggregationFeature.utils'
 import type { RowModel } from '../../core/row-models/coreRowModelsFeature.types'
-import type { Table, Table_Internal } from '../../types/Table'
+import type { Column, Column_Internal } from '../../types/Column'
 import type { Row } from '../../types/Row'
+import type { Table, Table_Internal } from '../../types/Table'
+import type { TableFeatures } from '../../types/TableFeatures'
 import type { RowData } from '../../types/type-utils'
+import type { Row_RowAggregation } from '../row-aggregation/rowAggregationFeature.types'
+import type { Row_ColumnGrouping } from './columnGroupingFeature.types'
 
 /**
  * Creates a memoized grouped row model factory.
@@ -91,130 +96,178 @@ function _createGroupedRowModel<
     table_getColumn(table, columnId),
   )
 
-  const groupedFlatRows: Array<Row<TFeatures, TData>> &
-    Partial<Row_ColumnGrouping> = []
+  const groupedFlatRows: Array<Row<TFeatures, TData>> = []
   const groupedRowsById = makeObjectMap<Row<TFeatures, TData>>()
 
-  // Recursively group the data
+  // Numeric keys enumerate in ascending order regardless of insertion order.
+  // Add consecutive rows while partitioning. Replay other ids in traversal
+  // order to preserve named key order and last-write-wins for duplicate ids.
+  let indexed = true
+
+  const aggregate = getAggregateColumnValue(table)
+
+  // Copy the original tree below a group, preserving separate arrays for
+  // subRows and the rows exposed to the aggregation context.
+  const appendRows = (
+    rows: Array<Row<TFeatures, TData>>,
+    depth: number,
+    parentId?: string,
+    leaves?: Array<Row<TFeatures, TData>>,
+  ): Array<Row<TFeatures, TData>> => {
+    for (let i = 0; i < rows.length; i++) {
+      const row = rows[i]!
+      row.depth = depth
+      if (parentId !== undefined) row.parentId = parentId
+      groupedFlatRows.push(row)
+      groupedRowsById[row.id] = row
+      if (row.subRows.length) {
+        row.subRows = appendRows(row.subRows, depth + 1, undefined, leaves)
+      } else {
+        leaves?.push(row)
+      }
+    }
+    return rows.slice()
+  }
+
   const groupUpRecursively = (
     rows: Array<Row<TFeatures, TData>>,
     depth = 0,
     parentId?: string,
-  ) => {
-    // Grouping depth has been met
-    // Stop grouping and simply rewrite the depth and row relationships
-    if (depth >= existingGrouping.length) {
-      return rows.map((row) => {
-        row.depth = depth
+  ): Array<Row<TFeatures, TData>> => {
+    const columnId = existingGrouping[depth]
+    if (columnId === undefined) return appendRows(rows, depth)
 
-        groupedFlatRows.push(row)
-        groupedRowsById[row.id] = row
+    const last = depth + 1 === existingGrouping.length
+    const getKey = createGroupingReader(table_getColumn(table, columnId)!)
+    const groups = new Map<
+      string,
+      { id: string; rows: Array<Row<TFeatures, TData>>; hasSubRows: boolean }
+    >()
 
-        if (row.subRows.length) {
-          row.subRows = groupUpRecursively(row.subRows, depth + 1, row.id)
+    const sourceIndex = rowModel.rowsById
+    for (let i = 0; i < rows.length; i++) {
+      const row = rows[i]!
+      if (!depth && indexed) {
+        if (sourceIndex[i] === row) groupedRowsById[i] = row
+        else indexed = false
+      }
+      const key = `${getKey(row)}`
+      let group = groups.get(key)
+      if (!group) {
+        const id = `${columnId}:${key}`
+        group = {
+          id: parentId ? `${parentId}>${id}` : id,
+          rows: [row],
+          hasSubRows: false,
         }
-
-        return row
-      })
+        groups.set(key, group)
+      } else {
+        group.rows.push(row)
+      }
+      if (row.subRows.length) {
+        group.hasSubRows = true
+        indexed = false
+      }
     }
 
-    const columnId = existingGrouping[depth] as string
+    // The callbacks at this level are done, so relationships can change.
+    const aggregatedGroupedRows: Array<Row<TFeatures, TData>> = []
+    for (const [
+      groupingValue,
+      { id, rows: groupedRows, hasSubRows },
+    ] of groups) {
+      // Reserve this group's position before its descendants are built.
+      const flatIndex = groupedFlatRows.length
+      groupedFlatRows.push(undefined as unknown as Row<TFeatures, TData>)
 
-    // Group the rows together for this level
-    const rowGroupsMap = groupBy(table, rows, columnId)
+      let leafRows: ReadonlyArray<Row<TFeatures, TData>> = groupedRows
+      let subRows: Array<Row<TFeatures, TData>>
+      if (!last) {
+        subRows = groupUpRecursively(groupedRows, depth + 1, id)
+        // Higher groups need leaves in input order, independent of the
+        // ordering of the child groups.
+        if (hasSubRows) {
+          leafRows = normalizeUniqueAggregationRows(groupedRows, Infinity)
+        }
+      } else if (indexed) {
+        subRows = groupedRows.slice()
+        for (let i = 0; i < groupedRows.length; i++) {
+          const row = groupedRows[i]!
+          row.depth = depth + 1
+          row.parentId = id
+          groupedFlatRows.push(row)
+        }
+      } else {
+        const leaves: Array<Row<TFeatures, TData>> | undefined = hasSubRows
+          ? []
+          : undefined
+        subRows = appendRows(groupedRows, depth + 1, id, leaves)
+        if (leaves) leafRows = leaves
+      }
 
-    // Perform aggregations for each group
-    const aggregatedGroupedRows = Array.from(rowGroupsMap.entries()).map(
-      ([groupingValue, groupedRows], index) => {
-        let id = `${columnId}:${groupingValue}`
-        id = parentId ? `${parentId}>${id}` : id
+      const row = constructRow(
+        table,
+        id,
+        leafRows[0]!.original,
+        aggregatedGroupedRows.length,
+        depth,
+        undefined,
+        parentId,
+      ) as Row<TFeatures, TData> &
+        Partial<Row_ColumnGrouping> &
+        Row_RowAggregation & { leafRows: ReadonlyArray<Row<TFeatures, TData>> }
 
-        // Reserve this group's position before its descendants are built.
-        const flatIndex = groupedFlatRows.length
-        groupedFlatRows.push(undefined as unknown as Row<TFeatures, TData>)
+      row.groupingColumnId = columnId
+      row.groupingValue = groupingValue
+      row.subRows = subRows
+      row.leafRows = leafRows
+      row.getValue = <TValue>(colId: string): TValue => {
+        const groupingIndex = existingGrouping.indexOf(colId)
 
-        // First, Recurse to group sub rows before aggregation
-        const subRows = groupUpRecursively(groupedRows, depth + 1, id)
+        // The active grouping column and ancestor grouping columns expose
+        // their inherited grouping values. Columns grouped at deeper
+        // levels are still eligible for aggregation here.
+        if (groupingIndex !== -1 && groupingIndex <= depth) {
+          if (hasOwn(row._valuesCache, colId)) {
+            return row._valuesCache[colId] as TValue
+          }
 
-        subRows.forEach((subRow) => {
-          subRow.parentId = id
-        })
+          if (groupedRows[0]) {
+            row._valuesCache[colId] =
+              groupedRows[0].getValue(colId) ?? undefined
+          }
 
-        // Rows produced by groupBy are disjoint members of the pre-grouped
-        // row tree, so the duplicate-id guard is unnecessary; flat groups
-        // reuse the partition array as-is.
-        const leafRows = normalizeUniqueAggregationRows(
-          groupedRows,
-          Infinity,
-        ) as Array<Row<TFeatures, TData>>
+          return row._valuesCache[colId] as TValue
+        }
 
-        const row = constructRow(
-          table,
-          id,
-          leafRows[0]!.original,
-          index,
-          depth,
-          undefined,
-          parentId,
-        ) as Row<TFeatures, TData> & Partial<Row_ColumnGrouping>
+        const aggregationCache = row._aggregationValuesCache
+        if (aggregationCache && hasOwn(aggregationCache, colId)) {
+          return aggregationCache[colId] as TValue
+        }
 
-        Object.assign(row, {
-          groupingColumnId: columnId,
-          groupingValue,
+        // rowAggregationFeature provides the executor, so grouping
+        // without aggregation never bundles it
+        const column = table.getColumn(colId) as any
+        if (!aggregate || typeof column.getAggregationFns !== 'function') {
+          return undefined as TValue
+        }
+
+        const cache = (row._aggregationValuesCache ??= createRowValueCache())
+        cache[colId] = aggregate({
           subRows,
-          leafRows,
-          getValue: (colId: string) => {
-            const groupingIndex = existingGrouping.indexOf(colId)
-
-            // The active grouping column and ancestor grouping columns expose
-            // their inherited grouping values. Columns grouped at deeper
-            // levels are still eligible for aggregation here.
-            if (groupingIndex !== -1 && groupingIndex <= depth) {
-              if (hasOwn(row._valuesCache, colId)) {
-                return row._valuesCache[colId]
-              }
-
-              if (groupedRows[0]) {
-                row._valuesCache[colId] =
-                  groupedRows[0].getValue(colId) ?? undefined
-              }
-
-              return row._valuesCache[colId]
-            }
-
-            const aggregationCache = (row as any)._aggregationValuesCache as
-              Record<string, unknown> | undefined
-            if (aggregationCache && hasOwn(aggregationCache, colId)) {
-              return aggregationCache[colId]
-            }
-
-            // rowAggregationFeature provides the executor, so grouping
-            // without aggregation never bundles it
-            const aggregate = getAggregateColumnValue(table)
-            const column = table.getColumn(colId) as any
-            if (!aggregate || typeof column.getAggregationFns !== 'function') {
-              return undefined
-            }
-
-            const cache = ((row as any)._aggregationValuesCache ??=
-              makeObjectMap())
-            cache[colId] = aggregate({
-              subRows,
-              column,
-              groupingRow: row,
-              rows: groupedRows,
-              uniqueRows: true,
-            })
-            return cache[colId]
-          },
+          column,
+          groupingRow: row,
+          rows: groupedRows,
+          uniqueRows: true,
         })
+        return cache[colId] as TValue
+      }
 
-        groupedFlatRows[flatIndex] = row
-        groupedRowsById[id] = row
+      groupedFlatRows[flatIndex] = row
+      groupedRowsById[id] = row
 
-        return row
-      },
-    )
+      aggregatedGroupedRows.push(row)
+    }
 
     return aggregatedGroupedRows
   }
@@ -246,48 +299,21 @@ function resetRowRelationships<
   }
 }
 
-function groupBy<TFeatures extends TableFeatures, TData extends RowData = any>(
-  table: Table_Internal<TFeatures, TData>,
-  rows: Array<Row<TFeatures, TData>>,
-  columnId: string,
-) {
-  const groupMap = new Map<any, Array<Row<TFeatures, TData>>>()
+function createGroupingReader<
+  TFeatures extends TableFeatures,
+  TData extends RowData,
+>(column: Column<TFeatures, TData>) {
+  const getGroupingValue = (column as Column_Internal<TFeatures, TData>)
+    .columnDef.getGroupingValue
+  if (!getGroupingValue) return createValueReader(column)
 
-  // Resolve the column once instead of per row: `table.getColumn` goes
-  // through the memoized-API dispatcher, which is far too expensive to sit
-  // inside this per-row loop. The branches below mirror
-  // `row_getGroupingValue`'s caching contract exactly.
-  const column = table_getColumn(table, columnId) as
-    Column_Internal<TFeatures, TData, unknown> | undefined
-  const getGroupingValue = column?.columnDef.getGroupingValue
-
-  for (let i = 0; i < rows.length; i++) {
-    const row = rows[i]!
-    let groupingValue
-    if (getGroupingValue) {
-      const cache = (row as any)._groupingValuesCache as
-        Record<string, unknown> | undefined
-      if (cache && hasOwn(cache, columnId)) {
-        groupingValue = cache[columnId]
-      } else if (cache) {
-        groupingValue = cache[columnId] = getGroupingValue(
-          row.original,
-          row.index,
-          row,
-        )
-      }
-    } else {
-      groupingValue = row.getValue(columnId)
-    }
-
-    const resKey = `${groupingValue}`
-    const previous = groupMap.get(resKey)
-    if (!previous) {
-      groupMap.set(resKey, [row])
-    } else {
-      previous.push(row)
-    }
+  const columnId = column.id
+  return (row: Row<TFeatures, TData>) => {
+    const cache = (row as any)._groupingValuesCache as
+      | Record<string, unknown>
+      | undefined
+    if (!cache) return undefined
+    if (hasOwn(cache, columnId)) return cache[columnId]
+    return (cache[columnId] = getGroupingValue(row.original, row.index, row))
   }
-
-  return groupMap
 }

@@ -1,7 +1,7 @@
-import React from 'react'
 import { faker } from '@faker-js/faker'
 import { TanStackDevtools } from '@tanstack/react-devtools'
-import ReactDOM from 'react-dom/client'
+import { useHotkeys } from '@tanstack/react-hotkeys'
+import { useCreateAtom } from '@tanstack/react-store'
 import {
   cellSelectionFeature,
   columnOrderingFeature,
@@ -20,15 +20,15 @@ import {
   tableDevtoolsPlugin,
   useTanStackTableDevtools,
 } from '@tanstack/react-table-devtools'
-import { useHotkeys } from '@tanstack/react-hotkeys'
-import { useCreateAtom } from '@tanstack/react-store'
+import React from 'react'
+import ReactDOM from 'react-dom/client'
 import { makeData } from './makeData'
-import type { Person } from './makeData'
 import type {
   Cell,
   CellSelectionBounds,
   CellSelectionState,
 } from '@tanstack/react-table'
+import type { Person } from './makeData'
 import './index.css'
 
 const features = tableFeatures({

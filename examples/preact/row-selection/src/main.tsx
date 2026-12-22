@@ -1,6 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
-import { render } from 'preact'
 import { TanStackDevtools } from '@tanstack/preact-devtools'
+import { useCreateAtom } from '@tanstack/preact-store'
 import {
   columnFilteringFeature,
   createColumnHelper,
@@ -18,7 +17,8 @@ import {
   tableDevtoolsPlugin,
   useTanStackTableDevtools,
 } from '@tanstack/preact-table-devtools'
-import { useCreateAtom } from '@tanstack/preact-store'
+import { render } from 'preact'
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { makeData } from './makeData'
 import type {
   Column,

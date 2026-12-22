@@ -1,7 +1,7 @@
 import IconButton from '@mui/material/IconButton'
 import Tooltip from '@mui/material/Tooltip'
-import { getCommonTooltipProps } from '../../utils/style.utils'
 import { useMRTContext } from '../../hooks/mrtTableHook'
+import { getCommonTooltipProps } from '../../utils/style.utils'
 import { parseFromValuesOrFunc } from '../../utils/utils'
 import type { IconButtonProps } from '@mui/material/IconButton'
 import type { DragEventHandler } from 'react'

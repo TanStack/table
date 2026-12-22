@@ -13,9 +13,9 @@ import {
   table_getRowId,
   table_getMaxSubRowDepth,
 } from '../../../../src/core/rows/coreRowsFeature.utils'
-import { testFeatures } from '../../../fixtures/features'
 import { generateTestColumnDefs } from '../../../fixtures/data/generateTestColumnDefs'
 import { generateTestData } from '../../../fixtures/data/generateTestData'
+import { testFeatures } from '../../../fixtures/features'
 import type { ColumnDef, Table, TableOptions } from '../../../../src'
 import type { Person } from '../../../fixtures/data/types'
 

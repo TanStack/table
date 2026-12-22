@@ -733,13 +733,13 @@ The `tableOptions()` helper provides type-safe composition of table options. It'
 ### Basic Usage
 
 ```ts
+import { isDevMode } from '@angular/core'
 import {
   injectTable,
   tableOptions,
   tableFeatures,
   rowSortingFeature,
 } from '@tanstack/angular-table'
-import { isDevMode } from '@angular/core'
 
 const features = tableFeatures({ rowSortingFeature })
 

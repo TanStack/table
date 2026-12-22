@@ -18,11 +18,11 @@ import {
   mapToFlexRenderTypedContent,
 } from './view'
 import type {
-  FlexRenderTypedContent,
-  FlexRenderView,
-  FlexRenderViewAllowedType,
-} from './view'
-import type { FlexRenderComponent } from './flexRenderComponent'
+  EffectRef,
+  TemplateRef,
+  Type,
+  ViewContainerRef,
+} from '@angular/core'
 import type {
   CellContext,
   CellData,
@@ -30,12 +30,12 @@ import type {
   RowData,
   TableFeatures,
 } from '@tanstack/table-core'
+import type { FlexRenderComponent } from './flexRenderComponent'
 import type {
-  EffectRef,
-  TemplateRef,
-  Type,
-  ViewContainerRef,
-} from '@angular/core'
+  FlexRenderTypedContent,
+  FlexRenderView,
+  FlexRenderViewAllowedType,
+} from './view'
 
 /**
  * Content supported by the `flexRender` directive when declaring

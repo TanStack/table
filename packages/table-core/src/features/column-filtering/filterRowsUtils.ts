@@ -1,16 +1,21 @@
 import { constructRow } from '../../core/rows/constructRow'
 import { makeObjectMap } from '../../utils'
-import type { Row_ColumnFiltering } from './columnFilteringFeature.types'
+import {
+  createFilterFlagsPredicate,
+  shareRowFilterResults,
+} from './rowFilterResults'
 import type { RowModel } from '../../core/row-models/coreRowModelsFeature.types'
 import type { Row } from '../../types/Row'
 import type { Table_Internal } from '../../types/Table'
 import type { TableFeatures } from '../../types/TableFeatures'
 import type { RowData } from '../../types/type-utils'
+import type { RowFilterResults } from './rowFilterResults'
 
 /**
  * Filters a row model with the supplied row predicate.
  *
  * The helper supports both filtering from leaf rows upward and filtering parents before descendants, depending on table options.
+ * Skips cloning dropped rows when filtering from leaf rows.
  */
 export function filterRows<
   TFeatures extends TableFeatures,
@@ -19,170 +24,92 @@ export function filterRows<
   rows: Array<Row<TFeatures, TData>>,
   filterRowImpl: (row: Row<TFeatures, TData>) => any,
   table: Table_Internal<TFeatures, TData>,
-) {
-  if (table.options.filterFromLeafRows) {
-    return filterRowModelFromLeafs(rows, filterRowImpl, table)
+): RowModel<TFeatures, TData> {
+  const flatRows: Array<Row<TFeatures, TData>> = []
+  const rowsById = makeObjectMap<Row<TFeatures, TData>>()
+  const maxDepth = table.options.maxLeafRowFilterDepth ?? 100
+  const fromLeafs = table.options.filterFromLeafRows
+
+  const indexSubtree = (subRows: Array<Row<TFeatures, TData>>): void => {
+    for (let i = 0; i < subRows.length; i++) {
+      const subRow = subRows[i]!
+      flatRows.push(subRow)
+      rowsById[subRow.id] = subRow
+      if (subRow.subRows.length) indexSubtree(subRow.subRows)
+    }
   }
 
-  return filterRowModelFromRoot(rows, filterRowImpl, table)
-}
-
-function filterRowModelFromLeafs<
-  TFeatures extends TableFeatures,
-  TData extends RowData,
->(
-  rowsToFilter: Array<Row<TFeatures, TData>>,
-  filterRow: (
-    row: Row<TFeatures, TData>,
-  ) => Array<Row<TFeatures, TData>> | undefined,
-  table: Table_Internal<TFeatures, TData>,
-): RowModel<TFeatures, TData> {
-  const newFilteredFlatRows: Array<Row<TFeatures, TData>> = []
-  const newFilteredRowsById = makeObjectMap<Row<TFeatures, TData>>()
-  const maxDepth = table.options.maxLeafRowFilterDepth ?? 100
-
-  const recurseFilterRows = (
-    rowsToFilter: Array<
-      Row<TFeatures, TData> & Partial<Row_ColumnFiltering<TFeatures, TData>>
-    >,
+  const visit = (
+    list: Array<Row<TFeatures, TData>>,
     depth = 0,
-  ) => {
-    const filteredRows: Array<Row<TFeatures, TData>> &
-      Partial<Row_ColumnFiltering<TFeatures, TData>> = []
+  ): Array<Row<TFeatures, TData>> => {
+    const kept: Array<Row<TFeatures, TData>> = []
 
-    // Filter from children up first
-    for (const row of rowsToFilter) {
-      const newRow = constructRow(
-        table,
-        row.id,
-        row.original,
-        row.index,
-        row.depth,
-        undefined,
-        row.parentId,
-      ) as Row<TFeatures, TData> &
-        Partial<Row_ColumnFiltering<TFeatures, TData>>
-      newRow.columnFilters = row.columnFilters
-      newRow.columnFiltersMeta = row.columnFiltersMeta
+    for (let i = 0; i < list.length; i++) {
+      const row = list[i]!
+      const descend = row.subRows.length > 0 && depth < maxDepth
+      if (!fromLeafs && !filterRowImpl(row)) continue
 
-      if (row.subRows.length && depth < maxDepth) {
-        newRow.subRows = recurseFilterRows(row.subRows, depth + 1)
+      let children: Array<Row<TFeatures, TData>> | undefined
+      if (fromLeafs) {
+        if (descend) children = visit(row.subRows, depth + 1)
+        if (!children?.length && !filterRowImpl(row)) continue
+      }
 
-        if (newRow.subRows.length || filterRow(newRow)) {
-          filteredRows.push(newRow)
-        }
+      let result = row
+      if (fromLeafs || descend) {
+        result = constructRow(
+          table,
+          row.id,
+          row.original,
+          row.index,
+          row.depth,
+          undefined,
+          row.parentId,
+        )
+        shareRowFilterResults(
+          result as unknown as RowFilterResults,
+          row as unknown as RowFilterResults,
+        )
+      }
+
+      if (fromLeafs) {
+        result.subRows = children ?? row.subRows
       } else {
-        if (filterRow(newRow)) {
-          newRow.subRows = row.subRows
-          filteredRows.push(newRow)
-        }
+        flatRows.push(result)
+        rowsById[result.id] = result
+        if (descend) result.subRows = visit(row.subRows, depth + 1)
+        else if (row.subRows.length) indexSubtree(row.subRows)
       }
+
+      kept.push(result)
     }
 
-    return filteredRows
+    return kept
   }
 
-  const rows = recurseFilterRows(rowsToFilter)
-  addSubRowsToFlatArrays(rows, newFilteredFlatRows, newFilteredRowsById)
-
-  return {
-    rows,
-    flatRows: newFilteredFlatRows,
-    rowsById: newFilteredRowsById,
-  }
+  const filtered = visit(rows)
+  if (fromLeafs) indexSubtree(filtered)
+  return { rows: filtered, flatRows, rowsById }
 }
 
-function filterRowModelFromRoot<
+/**
+ * Filters a row model down to the rows that none of the given filters flagged
+ * `false`.
+ */
+export function filterRowsByFlags<
   TFeatures extends TableFeatures,
   TData extends RowData,
 >(
-  rowsToFilter: Array<Row<TFeatures, TData>>,
-  filterRow: (row: Row<TFeatures, TData>) => any,
+  rows: Array<Row<TFeatures, TData>>,
+  filterIds: Array<string>,
   table: Table_Internal<TFeatures, TData>,
 ): RowModel<TFeatures, TData> {
-  const newFilteredFlatRows: Array<Row<TFeatures, TData>> = []
-  const newFilteredRowsById = makeObjectMap<Row<TFeatures, TData>>()
-  const maxDepth = table.options.maxLeafRowFilterDepth ?? 100
-
-  // Filters top level and nested rows
-  const recurseFilterRows = (
-    rowsToFilter: Array<Row<TFeatures, TData>>,
-    depth = 0,
-  ) => {
-    // Filter from parents downward first
-
-    const filteredRows: Array<Row<TFeatures, TData>> = []
-
-    // Apply the filter to any subRows
-    for (const row of rowsToFilter) {
-      const pass = filterRow(row)
-
-      if (pass) {
-        if (row.subRows.length && depth < maxDepth) {
-          const newRow = constructRow(
-            table,
-            row.id,
-            row.original,
-            row.index,
-            row.depth,
-            undefined,
-            row.parentId,
-          ) as Row<TFeatures, TData> &
-            Partial<Row_ColumnFiltering<TFeatures, TData>>
-          const filterData = row as Row<TFeatures, TData> &
-            Partial<Row_ColumnFiltering<TFeatures, TData>>
-          newRow.columnFilters = filterData.columnFilters
-          newRow.columnFiltersMeta = filterData.columnFiltersMeta
-
-          filteredRows.push(newRow)
-          newFilteredFlatRows.push(newRow)
-          newFilteredRowsById[newRow.id] = newRow
-
-          newRow.subRows = recurseFilterRows(row.subRows, depth + 1)
-        } else {
-          filteredRows.push(row)
-          newFilteredFlatRows.push(row)
-          newFilteredRowsById[row.id] = row
-
-          // When maxLeafRowFilterDepth stops the recursion, the kept row's
-          // subtree stays visible through row.subRows, so those descendants
-          // must still enter flatRows and rowsById to keep the flat
-          // representation (and anything derived from it, like facet counts)
-          // consistent with the visible tree
-          if (row.subRows.length && depth >= maxDepth) {
-            addSubRowsToFlatArrays(
-              row.subRows,
-              newFilteredFlatRows,
-              newFilteredRowsById,
-            )
-          }
-        }
-      }
-    }
-
-    return filteredRows
-  }
-
-  return {
-    rows: recurseFilterRows(rowsToFilter),
-    flatRows: newFilteredFlatRows,
-    rowsById: newFilteredRowsById,
-  }
-}
-
-function addSubRowsToFlatArrays<
-  TFeatures extends TableFeatures,
-  TData extends RowData,
->(
-  subRows: Array<Row<TFeatures, TData>>,
-  flatRows: Array<Row<TFeatures, TData>>,
-  rowsById: Record<string, Row<TFeatures, TData>>,
-): void {
-  for (const subRow of subRows) {
-    flatRows.push(subRow)
-    rowsById[subRow.id] = subRow
-    if (subRow.subRows.length) {
-      addSubRowsToFlatArrays(subRow.subRows, flatRows, rowsById)
-    }
-  }
+  return filterRows(
+    rows,
+    createFilterFlagsPredicate(filterIds) as unknown as (
+      row: Row<TFeatures, TData>,
+    ) => boolean,
+    table,
+  )
 }

@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core'
-import { compareItems, rankItem } from '@tanstack/match-sorter-utils'
 import {
   FlexRender,
   columnFilteringFeature,
@@ -16,6 +15,7 @@ import {
   sortFn_text,
   tableFeatures,
 } from '@tanstack/angular-table'
+import { compareItems, rankItem } from '@tanstack/match-sorter-utils'
 import { DebouncedInput } from './debounced-input/debounced-input'
 import { makeData } from './makeData'
 import type { FilterFn, SortFn, TableFeatures } from '@tanstack/angular-table'
