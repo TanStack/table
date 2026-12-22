@@ -2,4 +2,4 @@
 '@tanstack/table-core': patch
 ---
 
-fix: keep valid dates in order when a `datetime` sorted column contains an invalid date
+Sort invalid dates last in the `datetime` sort function. An invalid date in the column could previously leave the valid dates out of order.
