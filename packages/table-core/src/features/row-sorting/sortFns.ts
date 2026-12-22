@@ -177,7 +177,11 @@ export const sortFn_basic = /* @__PURE__ */ constructSortFn({
 // Utils
 
 function compareBasic(a: any, b: any) {
-  return a === b ? 0 : a > b ? 1 : -1
+  if (a === b) return 0
+  if (a > b) return 1
+  // NaN sorts last. Without this, it would sort before every other value and
+  // every other value before it, which leaves the rest of the rows unsorted.
+  return Number.isNaN(a) ? (Number.isNaN(b) ? 0 : 1) : -1
 }
 
 function toString(a: any) {

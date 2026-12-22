@@ -193,6 +193,12 @@ describe('sortFn_basic', () => {
   it('compares strings', () => {
     expect(cmp(sortFn_basic, 'a', 'b')).toBe(-1)
   })
+
+  it('orders NaN after a non-NaN', () => {
+    expect(cmp(sortFn_basic, Number.NaN, 1)).toBe(1)
+    expect(cmp(sortFn_basic, 1, Number.NaN)).toBe(-1)
+    expect(cmp(sortFn_basic, Number.NaN, Number.NaN)).toBe(0)
+  })
 })
 
 describe('compareAlphanumeric boundary chunks (filter-removal regression)', () => {
@@ -543,10 +549,10 @@ describe('sortFn_basic and sortFn_datetime with mixed values', () => {
   it('keeps the exact basic results, including incomparable values', () => {
     expect(compareRaw(sortFn_basic, undefined, undefined)).toBe(0)
     expect(compareRaw(sortFn_basic, null, null)).toBe(0)
-    // Incomparable and loosely equal values all return -1
+    // Other incomparable and loosely equal values all return -1
     expect(compareRaw(sortFn_basic, undefined, 1)).toBe(-1)
     expect(compareRaw(sortFn_basic, 1, undefined)).toBe(-1)
-    expect(compareRaw(sortFn_basic, NaN, NaN)).toBe(-1)
+    expect(compareRaw(sortFn_basic, NaN, NaN)).toBe(0)
     expect(compareRaw(sortFn_basic, '1', 1)).toBe(-1)
     expect(compareRaw(sortFn_basic, date, sameTime)).toBe(-1)
     expect(compareRaw(sortFn_basic, date, date)).toBe(0)
