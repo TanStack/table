@@ -177,9 +177,8 @@ export const aggregationFn_mean = /* @__PURE__ */ constructAggregationFn<
 })
 
 /**
- * Computes the median of the numeric row values. Non-numeric values are
- * ignored, matching the `sum`/`min`/`max`/`mean` aggregations. Returns
- * `undefined` when no numeric values remain.
+ * Computes the median of the numeric row values. Non-numeric values and `NaN`
+ * are ignored. Returns `undefined` when no numeric values remain.
  */
 export const aggregationFn_median = /* @__PURE__ */ constructAggregationFn<
   any,
@@ -192,7 +191,7 @@ export const aggregationFn_median = /* @__PURE__ */ constructAggregationFn<
     const values: Array<number> = []
     for (let i = 0; i < rows.length; i++) {
       const value = context.getValue(rows[i]!)
-      if (typeof value === 'number') values.push(value)
+      if (typeof value === 'number' && !Number.isNaN(value)) values.push(value)
     }
     if (!values.length) return undefined
     return median(values)
@@ -200,12 +199,12 @@ export const aggregationFn_median = /* @__PURE__ */ constructAggregationFn<
 })
 
 // Select the upper middle element. Bound the total partition work before
-// falling back to sort for poor pivots. NaN needs the original sort ordering.
+// falling back to sort for poor pivots.
 function median(values: Array<number>) {
   const mid = Math.floor(values.length / 2)
   let left = 0
   let right = values.length - 1
-  let budget = values.includes(NaN) ? 0 : values.length * 8
+  let budget = values.length * 8
   while (left < right) {
     budget -= right - left + 1
     if (budget < 0) {

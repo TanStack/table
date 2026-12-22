@@ -143,6 +143,13 @@ describe('aggregation function definitions', () => {
     ).toBeUndefined()
   })
 
+  it('skips NaN in median regardless of where it sits', () => {
+    expect(aggregationFn_median.aggregate(context([5, NaN, 1, 3, 2]))).toBe(2.5)
+    expect(aggregationFn_median.aggregate(context([NaN, 5, 1, 3, 2]))).toBe(2.5)
+    expect(aggregationFn_median.aggregate(context([1, 2, NaN, 3, 4]))).toBe(2.5)
+    expect(aggregationFn_median.aggregate(context([NaN, NaN]))).toBeUndefined()
+  })
+
   it('uses Set semantics for unique values', () => {
     expect(
       aggregationFn_unique.aggregate(context(['a', null, undefined, 'a'])),
