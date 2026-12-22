@@ -231,7 +231,7 @@ const mergeReference: Partial<
 }
 
 function rangeKind(value: unknown) {
-  if (typeof value === 'number') return 'number'
+  if (typeof value === 'number' && !Number.isNaN(value)) return 'number'
   if (value instanceof Date && !Number.isNaN(value.getTime())) return 'date'
   return undefined
 }

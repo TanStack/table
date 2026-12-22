@@ -61,8 +61,9 @@ export const aggregationFn_sum = /* @__PURE__ */ constructAggregationFn<
   merge: sumResults,
 })
 
-// The first valid value selects the type and seeds both bounds, even for
-// NaN. Keep the actual values so ties retain the first Date or signed zero.
+// The first valid value selects the type and seeds both bounds. NaN is not
+// valid: it compares false against everything, so as a seed it would never be
+// replaced. Keep the actual values so ties retain the first Date or signed zero.
 function range(
   context: Context,
   results?: ReadonlyArray<RangeValue | undefined>,
@@ -82,8 +83,8 @@ function range(
     } else {
       if (!(value instanceof Date) || typeof min === 'number') continue
       comparable = value.getTime()
-      if (Number.isNaN(comparable)) continue
     }
+    if (Number.isNaN(comparable)) continue
     if (min === undefined || comparable < low) {
       min = value
       low = comparable
@@ -96,7 +97,7 @@ function range(
   return [min, max]
 }
 
-/** Finds the minimum numeric or Date value from the selected rows. */
+/** Finds the minimum numeric or Date value from the selected rows, ignoring `NaN`. */
 export const aggregationFn_min = /* @__PURE__ */ constructAggregationFn<
   any,
   any,
@@ -107,7 +108,7 @@ export const aggregationFn_min = /* @__PURE__ */ constructAggregationFn<
   merge: (context) => range(context, context.subRowResults)[0],
 })
 
-/** Finds the maximum numeric or Date value from the selected rows. */
+/** Finds the maximum numeric or Date value from the selected rows, ignoring `NaN`. */
 export const aggregationFn_max = /* @__PURE__ */ constructAggregationFn<
   any,
   any,
@@ -134,11 +135,8 @@ export const aggregationFn_extent = /* @__PURE__ */ constructAggregationFn<
       const low = extent[0]
       const high = extent[1]
       if (low === undefined || high === undefined) continue
-      if (
-        typeof low !== 'number' &&
-        (!(low instanceof Date) || Number.isNaN(low.getTime()))
-      )
-        continue
+      if (typeof low !== 'number' && !(low instanceof Date)) continue
+      if (Number.isNaN(rangeNumber(low))) continue
       if (min !== undefined && typeof min !== typeof low) continue
       if (min === undefined || rangeNumber(low) < rangeNumber(min)) min = low
       if (max === undefined || rangeNumber(high) > rangeNumber(max)) max = high
