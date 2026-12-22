@@ -1,0 +1,262 @@
+import { describe, expect, it } from 'vitest'
+import {
+  columnFacetingFeature,
+  constructSortFn,
+  constructTable,
+  createFacetedRowModel,
+  createFacetedUniqueValues,
+  createPaginatedRowModel,
+  createSortedRowModel,
+  rowPaginationFeature,
+  rowSelectionFeature,
+  rowSortingFeature,
+  sortFn_basic,
+  sortFns,
+} from '../../../../src'
+import { testFeatures } from '../../../fixtures/features'
+import type {
+  ColumnDef,
+  Row,
+  RowSelectionState,
+  TableOptions,
+} from '../../../../src'
+
+// Extension points and callbacks that optimized row model code can bypass.
+
+interface Item {
+  id: string
+  a: number | undefined
+  b?: { value: number }
+  subRows?: Array<Item>
+}
+
+const features = testFeatures({
+  columnFacetingFeature,
+  rowPaginationFeature,
+  rowSelectionFeature,
+  rowSortingFeature,
+  facetedRowModel: createFacetedRowModel(),
+  facetedUniqueValues: createFacetedUniqueValues(),
+  paginatedRowModel: createPaginatedRowModel(),
+  sortedRowModel: createSortedRowModel(),
+  sortFns,
+})
+
+type TestRow = Row<typeof features, Item>
+
+const makeTable = (
+  data: Array<Item>,
+  columns: Array<ColumnDef<typeof features, Item, any>>,
+  options: Partial<TableOptions<typeof features, Item>> = {},
+) =>
+  constructTable<typeof features, Item>({
+    features,
+    columns,
+    data,
+    getRowId: (row) => row.id,
+    getSubRows: (row) => row.subRows,
+    ...options,
+  })
+
+const numbers = (count: number): Array<Item> =>
+  Array.from({ length: count }, (_, i) => ({ id: `${i}`, a: i }))
+
+const ids = (rows: Array<{ id: string }>) => rows.map((row) => row.id)
+
+// Optimized sorts can depend on the number of rows
+describe.each([3, 40])('sorting %i rows', (count) => {
+  it('calls a sort function that carries the properties of a built-in', () => {
+    const newestFirst = Object.assign(
+      (rowA: TestRow, rowB: TestRow) => rowB.original.a! - rowA.original.a!,
+      sortFn_basic,
+    )
+    const table = makeTable(
+      numbers(count),
+      [{ accessorKey: 'a', id: 'a', sortFn: newestFirst }],
+      { initialState: { sorting: [{ id: 'a', desc: false }] } },
+    )
+
+    expect(ids(table.getSortedRowModel().rows)).toEqual(
+      ids(numbers(count)).reverse(),
+    )
+  })
+
+  it('reads a later sort column only for rows that tie', () => {
+    const data = numbers(count).map((row, i) =>
+      i < 2 ? { ...row, a: 0, b: { value: -i } } : row,
+    )
+    const table = makeTable(
+      data,
+      [
+        { accessorKey: 'a', id: 'a', sortFn: 'basic' },
+        // Throws for every row without `b`
+        { accessorFn: (row) => row.b!.value, id: 'b', sortFn: 'basic' },
+      ],
+      {
+        initialState: {
+          sorting: [
+            { id: 'a', desc: false },
+            { id: 'b', desc: false },
+          ],
+        },
+      },
+    )
+
+    expect(ids(table.getSortedRowModel().rows).slice(0, 3)).toEqual([
+      '1',
+      '0',
+      '2',
+    ])
+  })
+
+  it('never resolves an undefined value that sortUndefined already placed', () => {
+    const sortFn = constructSortFn({
+      resolveDataValue: (value: any) => value.valueOf(),
+      sort: (a: number, b: number) => a - b,
+    })
+    const data = numbers(count)
+    data[0]!.a = undefined
+    const table = makeTable(
+      data,
+      [{ accessorKey: 'a', id: 'a', sortFn, sortUndefined: 'last' }],
+      { initialState: { sorting: [{ id: 'a', desc: false }] } },
+    )
+
+    expect(ids(table.getSortedRowModel().rows).at(-1)).toBe('0')
+  })
+})
+
+describe('row values', () => {
+  it('returns the same object from the first and later reads of a reactive row', () => {
+    // Wraps nested objects on read, like Vue's `reactive`
+    const proxies = new WeakMap<object, object>()
+    const reactive = <T extends object>(target: T): T => {
+      if (!proxies.has(target)) {
+        proxies.set(
+          target,
+          new Proxy(target, {
+            get: (obj, key, receiver) => {
+              const value = Reflect.get(obj, key, receiver)
+              return value && typeof value === 'object'
+                ? reactive(value)
+                : value
+            },
+          }),
+        )
+      }
+      return proxies.get(target) as T
+    }
+    const table = makeTable(numbers(1), [
+      { accessorFn: (row) => ({ value: row.a }), id: 'a' },
+    ])
+    const row = reactive(table.getCoreRowModel().rows[0]!)
+
+    const value = row.getValue('a')
+    expect(row.getValue('a')).toBe(value)
+    const unique = row.getUniqueValues('a')
+    expect(row.getUniqueValues('a')).toBe(unique)
+  })
+
+  it('calls option and column callbacks as methods', () => {
+    const table = makeTable(
+      [{ id: 'p', a: 1, subRows: [{ id: 'c', a: 2 }] }],
+      [
+        {
+          accessorKey: 'a',
+          id: 'a',
+          getUniqueValues() {
+            return [(this as { id: string }).id]
+          },
+        },
+      ],
+      {
+        getSubRows(row) {
+          return (this as { data: Array<Item> }).data.includes(row)
+            ? row.subRows
+            : undefined
+        },
+      },
+    )
+
+    expect(ids(table.getCoreRowModel().flatRows)).toEqual(['p', 'c'])
+    expect([...table.getColumn('a')!.getFacetedUniqueValues().keys()]).toEqual([
+      'a',
+    ])
+  })
+
+  it('keeps unique values separate when a feature inspects the row prototype', () => {
+    const table = constructTable<any, Item>({
+      features: {
+        ...features,
+        inspectFeature: {
+          assignRowPrototype: (prototype: any) => {
+            void prototype._uniqueValuesCache
+          },
+        },
+      },
+      columns: [{ accessorKey: 'a', id: 'a' }],
+      data: numbers(2),
+    })
+
+    expect(
+      table.getCoreRowModel().rows.map((row) => row.getUniqueValues('a')),
+    ).toEqual([[0], [1]])
+  })
+})
+
+describe('row selection', () => {
+  const columns: Array<ColumnDef<typeof features, Item, any>> = [
+    { accessorKey: 'a', id: 'a' },
+  ]
+
+  it('looks rows up through a replaced table.getRow', () => {
+    const table = makeTable(
+      [{ id: 'p', a: 1, subRows: [{ id: 'c', a: 2 }] }],
+      columns,
+    )
+    const { getRow } = table
+    const seen: Array<string> = []
+    table.getRow = (id, searchAll) => {
+      seen.push(id)
+      return getRow(id, searchAll)
+    }
+    table.getCoreRowModel().rows[0]!.toggleSelected(true)
+
+    expect(seen).toContain('c')
+    expect(table.getSelectedRowIds().sort()).toEqual(['c', 'p'])
+  })
+
+  it('selects a row when the controlled selection starts undefined', () => {
+    let selection: RowSelectionState | undefined
+    const table = makeTable(numbers(2), columns, {
+      onRowSelectionChange: (updater) => {
+        selection =
+          typeof updater === 'function' ? updater(selection!) : updater
+      },
+    })
+    table.getRow('1').toggleSelected(true)
+
+    expect(selection).toEqual({ 1: true })
+  })
+
+  it('does not check which rows can be selected while nothing is selected', () => {
+    let calls = 0
+    const table = makeTable(numbers(3), columns, {
+      enableRowSelection: () => {
+        calls++
+        return true
+      },
+    })
+
+    expect(table.getIsAllRowsSelected()).toBe(false)
+    expect(calls).toBe(0)
+  })
+})
+
+it('lists a row once in flatRows when a page repeats it', () => {
+  const table = makeTable(numbers(3), [{ accessorKey: 'a', id: 'a' }])
+  const { rows } = table.getCoreRowModel()
+  rows[1] = rows[0]!
+
+  expect(ids(table.getPaginatedRowModel().flatRows)).toEqual(['0', '2'])
+})

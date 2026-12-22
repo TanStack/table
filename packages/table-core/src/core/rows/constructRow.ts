@@ -5,8 +5,18 @@ import type { TableFeatures } from '../../types/TableFeatures'
 import type { RowData } from '../../types/type-utils'
 import type { Row_CoreProperties } from './coreRowsFeature.types'
 
-interface RowConstructor {
-  new (): object
+interface RowConstructor<
+  TFeatures extends TableFeatures,
+  TData extends RowData,
+> {
+  new (
+    id: string,
+    original: TData,
+    index: number,
+    depth: number,
+    subRows: Array<Row<TFeatures, TData>>,
+    parentId?: string,
+  ): Row<TFeatures, TData>
   prototype: object
 }
 
@@ -18,7 +28,7 @@ function getRowConstructor<
   TData extends RowData,
 >(
   table: Table_Internal<TFeatures, TData> & {
-    _rowConstructor?: RowConstructor
+    _rowConstructor?: RowConstructor<TFeatures, TData>
   },
 ) {
   if (!table._rowPrototype) {
@@ -28,10 +38,27 @@ function getRowConstructor<
       features[i]!.assignRowPrototype?.(table._rowPrototype, table)
     }
   }
-  // A constructor lets engines store the hot fields together on the row.
-  // Assigning the fields below still invokes setters installed by features.
   if (table._rowConstructor?.prototype !== table._rowPrototype) {
-    const RowConstructor = function () {} as unknown as RowConstructor
+    // Assigning every field here lets engines store them together on the row.
+    // It still invokes setters installed by features.
+    const RowConstructor = function (
+      this: Row_CoreProperties<TFeatures, TData>,
+      id: string,
+      original: TData,
+      index: number,
+      depth: number,
+      subRows: Array<Row<TFeatures, TData>>,
+      parentId?: string,
+    ) {
+      this._displayIndexCache = -1
+      this._valuesCache = createRowValueCache()
+      this.depth = depth
+      this.id = id
+      this.index = index
+      this.original = original
+      this.parentId = parentId
+      this.subRows = subRows
+    } as unknown as RowConstructor<TFeatures, TData>
     RowConstructor.prototype = table._rowPrototype
     table._rowConstructor = RowConstructor
   }
@@ -55,23 +82,20 @@ export const constructRow = <
   subRows?: Array<Row<TFeatures, TData>>,
   parentId?: string,
 ): Row<TFeatures, TData> => {
-  const RowConstructor = getRowConstructor(table)
-  const row = new RowConstructor() as Row_CoreProperties<TFeatures, TData>
-  row._displayIndexCache = -1
-  row._uniqueValuesCache = createRowValueCache()
-  row._valuesCache = createRowValueCache()
-  row.depth = depth
-  row.id = id
-  row.index = rowIndex
-  row.original = original
-  row.parentId = parentId
-  row.subRows = subRows ?? []
+  const row = new (getRowConstructor(table))(
+    id,
+    original,
+    rowIndex,
+    depth,
+    subRows ?? [],
+    parentId,
+  )
 
   // Initialize instance-specific data (e.g., caches) for features that need it
   const initFns = table._rowInstanceInitFns
   for (let i = 0; i < initFns.length; i++) {
-    initFns[i]!(row as Row<TFeatures, TData>)
+    initFns[i]!(row)
   }
 
-  return row as Row<TFeatures, TData>
+  return row
 }

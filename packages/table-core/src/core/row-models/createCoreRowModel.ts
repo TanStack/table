@@ -47,7 +47,8 @@ function accessRows<TFeatures extends TableFeatures, TData extends RowData>(
   depth = 0,
   parentRow?: Row<TFeatures, TData>,
 ): Array<Row<TFeatures, TData>> {
-  const rows = [] as Array<Row<TFeatures, TData>>
+  const rows: Array<Row<TFeatures, TData>> = []
+  const { options } = table
 
   for (let i = 0; i < originalRows.length; i++) {
     const originalRow = originalRows[i]!
@@ -62,16 +63,16 @@ function accessRows<TFeatures extends TableFeatures, TData extends RowData>(
       parentRow?.id,
     )
 
-    // Keep track of every row in a flat array
-    rowModel.flatRows.push(row)
-    // Also keep track of every row by its ID
+    // Keep track of every row by its ID
     rowModel.rowsById[row.id] = row
     // Push table row into parent
     rows.push(row)
 
     // Get the original subrows
-    if (table.options.getSubRows) {
-      row.originalSubRows = table.options.getSubRows(originalRow, i)
+    if (options.getSubRows) {
+      // Also keep track of every row in a flat array
+      rowModel.flatRows.push(row)
+      row.originalSubRows = options.getSubRows(originalRow, i)
 
       // Then recursively access them
       if (row.originalSubRows?.length) {
@@ -107,6 +108,10 @@ function _createCoreRowModel<
   }
 
   rowModel.rows = accessRows(table, rowModel, data)
+  if (!table.options.getSubRows) {
+    // Every row is a root row
+    rowModel.flatRows = rowModel.rows.slice()
+  }
 
   return rowModel
 }

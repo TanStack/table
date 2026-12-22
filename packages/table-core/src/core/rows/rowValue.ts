@@ -9,12 +9,42 @@ const emptyPrototype: object = /* @__PURE__ */ Object.freeze(
   /* @__PURE__ */ Object.create(null),
 )
 
-// Every row creates these caches, and grouping fills in the same column keys
+// Every row has such a cache, and grouping fills in the same column keys
 // across many rows. V8 stores `Object.create(null)` as a hash table, and
 // `Object.setPrototypeOf` is slow per call. A shared empty prototype avoids
 // both and lets rows share property layouts.
 export function createRowValueCache(): Record<string, unknown> {
   return Object.create(emptyPrototype)
+}
+
+/** Where a row's unique values are kept, see `assignLazyRowValueCache`. */
+export const uniqueValuesKey = /* @__PURE__ */ Symbol()
+
+/**
+ * Gives rows a second value cache that is only created when it is first read,
+ * because most tables never use it.
+ *
+ * It lives inside `row._valuesCache`, under a symbol so that no column id can
+ * collide with it. Copies of a row share that object, so they share this cache
+ * too, no matter which of them reads it first.
+ */
+export function assignLazyRowValueCache(
+  prototype: Record<string, any>,
+  name: string,
+  key: symbol,
+): void {
+  Object.defineProperty(prototype, name, {
+    configurable: true,
+    get(this: { _valuesCache?: Record<symbol, unknown> }) {
+      const caches = this._valuesCache
+      // Read it back, because a reactive row returns its own version of it
+      if (caches) caches[key] ??= createRowValueCache()
+      return caches?.[key]
+    },
+    set(this: { _valuesCache: Record<symbol, unknown> }, cache: unknown) {
+      this._valuesCache[key] = cache
+    },
+  })
 }
 
 /** Reuse one accessor for the entire aggregation without bypassing row overrides. */
@@ -25,7 +55,9 @@ export function createValueReader<
   const { id, table } = column
   const method = (table as any)._coreGetValue
   return (row: Row<TFeatures, TData>) => {
-    if (row.getValue !== method) return row.getValue(id)
+    // Read once, because an override can be a getter
+    const { getValue } = row
+    if (getValue !== method) return getValue.call(row, id)
     const cache = row._valuesCache
     if (hasOwn(cache, id)) return cache[id]
     if (!column.accessorFn) return undefined

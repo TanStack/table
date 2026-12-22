@@ -64,8 +64,10 @@ export function row_getValue<
   TFeatures extends TableFeatures,
   TData extends RowData,
 >(row: Row<TFeatures, TData>, columnId: string) {
-  if (hasOwn(row._valuesCache, columnId)) {
-    return row._valuesCache[columnId]
+  const cache = row._valuesCache
+
+  if (hasOwn(cache, columnId)) {
+    return cache[columnId]
   }
 
   const column = row.table.getColumn(columnId)
@@ -74,9 +76,10 @@ export function row_getValue<
     return undefined
   }
 
-  row._valuesCache[columnId] = column.accessorFn(row.original, row.index)
+  cache[columnId] = column.accessorFn(row.original, row.index)
 
-  return row._valuesCache[columnId]
+  // Read it back, because a reactive row returns its own version of an object
+  return cache[columnId]
 }
 
 /**
@@ -94,8 +97,10 @@ export function row_getUniqueValues<
   TFeatures extends TableFeatures,
   TData extends RowData,
 >(row: Row<TFeatures, TData>, columnId: string) {
-  if (hasOwn(row._uniqueValuesCache, columnId)) {
-    return row._uniqueValuesCache[columnId]
+  const cache = row._uniqueValuesCache
+
+  if (hasOwn(cache, columnId)) {
+    return cache[columnId]
   }
 
   const column = row.table.getColumn(columnId)
@@ -104,17 +109,11 @@ export function row_getUniqueValues<
     return undefined
   }
 
-  if (!column.columnDef.getUniqueValues) {
-    row._uniqueValuesCache[columnId] = [row.getValue(columnId)]
-    return row._uniqueValuesCache[columnId]
-  }
+  cache[columnId] = column.columnDef.getUniqueValues
+    ? column.columnDef.getUniqueValues(row.original, row.index)
+    : [row.getValue(columnId)]
 
-  row._uniqueValuesCache[columnId] = column.columnDef.getUniqueValues(
-    row.original,
-    row.index,
-  )
-
-  return row._uniqueValuesCache[columnId]
+  return cache[columnId]
 }
 
 /**

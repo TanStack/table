@@ -4,7 +4,8 @@ import {
   getCanGlobalFilter,
   getGlobalFilterFn,
 } from '../../core/featureStubs'
-import { hasOwn, makeObjectMap, skipFirstRun, tableMemo } from '../../utils'
+import { createValueReader } from '../../core/rows/rowValue'
+import { makeObjectMap, skipFirstRun, tableMemo } from '../../utils'
 import {
   FILTER_TAG_ARR_HAS,
   FILTER_TAG_CUSTOM,
@@ -37,6 +38,7 @@ import type {
   RowFilterResults,
 } from './rowFilterResults'
 
+type ValueReader = (row: any) => unknown
 type ValueMatcher = (dataValue: any) => boolean
 
 interface BaseRun<TFeatures extends TableFeatures, TData extends RowData> {
@@ -126,7 +128,6 @@ function _createFilteredRowModel<
     globalFilter !== undefined && globalFilter !== null && globalFilter !== ''
   const t = table as any
   t._filteredClean = undefined
-  const coreGetValue = t._coreGetValue
   const flatRows = rowModel.flatRows as Array<
     Row<TFeatures, TData> & RowFilterResults
   >
@@ -214,45 +215,17 @@ function _createFilteredRowModel<
     !table.options.filterFromLeafRows &&
     rowModel.rows.length === flatRows.length
 
-  let directResult: RowModel<TFeatures, TData> | null = null
-  let startIndex = 0
-
-  if (
-    allBuiltIn &&
-    isFlat &&
-    rowProto &&
-    coreGetValue !== undefined &&
-    columnRuns.length === 1 &&
-    !globalRun
-  ) {
-    const res = runSingleBuiltInFlat(
-      pass,
-      flatRows,
-      rowModel.rows,
-      columnRuns[0]!,
-      coreGetValue,
-    )
-    if (typeof res === 'number') startIndex = res
-    else directResult = res
-  }
-
-  if (!directResult) {
-    const canDirect = isFlat && startIndex === 0
-    const mask = canDirect ? getFilterFlagsMask(passIds, filterableIds) : 0
-    directResult = runPass(
-      pass,
-      flatRows,
-      rowModel.rows,
-      columnRuns,
-      globalColumns,
-      globalRun,
-      coreGetValue,
-      lazyFlags,
-      canDirect,
-      mask,
-      startIndex,
-    )
-  }
+  const directResult = runPass(
+    pass,
+    flatRows,
+    rowModel.rows,
+    columnRuns,
+    globalColumns,
+    globalRun,
+    lazyFlags,
+    isFlat,
+    filterableIds,
+  )
 
   const result =
     directResult && !token.dirty
@@ -260,60 +233,6 @@ function _createFilteredRowModel<
       : filterRowsByFlags(rowModel.rows, filterableIds, table)
   if (!token.dirty) t._filteredClean = [token, result]
   return result
-}
-
-function runSingleBuiltInFlat<
-  TFeatures extends TableFeatures,
-  TData extends RowData,
->(
-  pass: FilterPass,
-  flatRows: Array<Row<TFeatures, TData> & RowFilterResults>,
-  rootRows: Array<Row<TFeatures, TData>>,
-  run: ColumnRun<TFeatures, TData>,
-  coreGetValue: unknown,
-): RowModel<TFeatures, TData> | number {
-  const { col, fn } = run
-  const matcher = run.matcher!
-  const origDef = run.meta![1]
-  const passState = getPassResults(pass, 3)
-  const failState = getPassResults(pass, 2)
-  const id = col.id
-  const len = flatRows.length
-  const rows: Array<Row<TFeatures, TData>> = []
-  const rowsById = makeObjectMap<Row<TFeatures, TData>>()
-  let i = 0
-  try {
-    for (; i < len; i++) {
-      const row = flatRows[i]!
-      if ((rootRows[i] as unknown) !== row || row.getValue !== coreGetValue) {
-        return i
-      }
-      const cache = row._valuesCache
-      let val: any
-      if (hasOwn(cache, id)) {
-        val = cache[id]
-      } else {
-        row._filterResults = undefined
-        val = col.accessorFn
-          ? (cache[id] = col.accessorFn(row.original, row.index))
-          : undefined
-        if (!partsIntact(fn, origDef)) {
-          run.matcher = null
-          return i
-        }
-      }
-      const keep = matcher(val)
-      row._filterResults = keep ? passState : failState
-      if (keep) {
-        rows.push(row)
-        rowsById[row.id] = row
-      }
-    }
-  } catch (err) {
-    flatRows[i]!._filterResults = getPassResults(pass, 1)
-    throw err
-  }
-  return { rows, flatRows: rows.slice(), rowsById }
 }
 
 function createAddMeta(row: RowFilterResults, id: string) {
@@ -340,25 +259,12 @@ function evalRun<TFeatures extends TableFeatures, TData extends RowData>(
   run: BaseRun<TFeatures, TData>,
   col: Column<TFeatures, TData, unknown>,
   row: Row<TFeatures, TData> & RowFilterResults,
-  coreGetValue: unknown,
+  readValue: ValueReader,
 ): any {
   const { fn, matcher, meta, val } = run
   const id = col.id
   if (!meta) return fn(row, id, val, createAddMeta(row, id))
-  const getValue = row.getValue
-  let raw: any
-  if (getValue !== coreGetValue) {
-    raw = getValue.call(row, id)
-  } else {
-    const cache = row._valuesCache
-    if (hasOwn(cache, id)) {
-      raw = cache[id]
-    } else {
-      raw = col.accessorFn
-        ? (cache[id] = col.accessorFn(row.original, row.index))
-        : undefined
-    }
-  }
+  const raw: any = readValue(row)
   if (matcher) {
     if (partsIntact(fn, meta[1])) {
       return matcher(raw)
@@ -382,22 +288,24 @@ function runPass<TFeatures extends TableFeatures, TData extends RowData>(
   columnRuns: Array<ColumnRun<TFeatures, TData>>,
   globalColumns: Array<Column<TFeatures, TData, unknown>>,
   globalRun: BaseRun<TFeatures, TData> | undefined,
-  coreGetValue: unknown,
   lazyFlags: boolean,
   isFlat: boolean,
-  mask: number,
-  startIndex: number,
+  filterableIds: Array<string>,
 ): RowModel<TFeatures, TData> | null {
   const { token } = pass
   const len = flatRows.length
   const colLen = columnRuns.length
   const gLen = globalRun ? globalColumns.length : 0
-  const rows: Array<Row<TFeatures, TData>> | null = isFlat ? [] : null
-  const rowsById = isFlat ? makeObjectMap<Row<TFeatures, TData>>() : null
+  const mask = getFilterFlagsMask(pass.ids, filterableIds)
+  const rows: Array<Row<TFeatures, TData>> = []
+  const rowsById = makeObjectMap<Row<TFeatures, TData>>()
+
+  const columnReaders = columnRuns.map((run) => createValueReader(run.col))
+  const globalReaders = globalColumns.map(createValueReader)
 
   setFilterPass(pass)
   try {
-    for (let i = startIndex; i < len; i++) {
+    for (let i = 0; i < len; i++) {
       const row = flatRows[i]!
       if (isFlat && (rootRows[i] as unknown) !== row) token.dirty = true
       const isNative = Boolean(row._hasFilterAccessors)
@@ -423,7 +331,7 @@ function runPass<TFeatures extends TableFeatures, TData extends RowData>(
         const run = columnRuns[j]!
         // Read first, because the filter may replace a plain row's flags
         const plainFlags = isNative ? undefined : row.columnFilters
-        const res = evalRun(run, run.col, row, coreGetValue)
+        const res = evalRun(run, run.col, row, columnReaders[j]!)
         const flags =
           plainFlags ??
           pass.replaced ??
@@ -441,7 +349,7 @@ function runPass<TFeatures extends TableFeatures, TData extends RowData>(
       if (gLen) {
         let matched = false
         for (let c = 0; c < gLen; c++) {
-          if (evalRun(globalRun!, globalColumns[c]!, row, coreGetValue)) {
+          if (evalRun(globalRun!, globalColumns[c]!, row, globalReaders[c]!)) {
             matched = true
             break
           }
@@ -463,9 +371,9 @@ function runPass<TFeatures extends TableFeatures, TData extends RowData>(
       if (isNative) {
         pass.replaced = undefined
         commitRowResults(pass, row)
-        if (rows && (pass.bits & mask) === mask) {
+        if (isFlat && (pass.bits & mask) === mask) {
           rows.push(row)
-          rowsById![row.id] = row
+          rowsById[row.id] = row
         }
       }
     }
@@ -481,8 +389,8 @@ function runPass<TFeatures extends TableFeatures, TData extends RowData>(
     setFilterPass(undefined)
   }
 
-  return rows && !token.dirty
-    ? { rows, flatRows: rows.slice(), rowsById: rowsById! }
+  return isFlat && !token.dirty
+    ? { rows, flatRows: rows.slice(), rowsById }
     : null
 }
 

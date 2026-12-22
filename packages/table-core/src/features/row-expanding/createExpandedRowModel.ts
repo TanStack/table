@@ -1,5 +1,5 @@
 import { tableMemo } from '../../utils'
-import { row_getIsExpanded } from './rowExpandingFeature.utils'
+import { isRowExpanded } from './isRowExpanded'
 import type { RowModel } from '../../core/row-models/coreRowModelsFeature.types'
 import type { Row } from '../../types/Row'
 import type { Table, Table_Internal } from '../../types/Table'
@@ -64,11 +64,15 @@ export function expandRows<
   TData extends RowData = any,
 >(rowModel: RowModel<TFeatures, TData>): RowModel<TFeatures, TData> {
   const expandedRows: Array<Row<TFeatures, TData>> = []
+  // Read once for all rows. Without rows, none of these are used.
+  const table = rowModel.rows[0]?.table
+  const expanded = table?.atoms.expanded?.get()
+  const options = table?.options
 
   const handleRow = (row: Row<TFeatures, TData>) => {
     expandedRows.push(row)
 
-    if (row.subRows.length && row_getIsExpanded(row)) {
+    if (row.subRows.length && isRowExpanded(row, expanded, options!)) {
       row.subRows.forEach(handleRow)
     }
   }
