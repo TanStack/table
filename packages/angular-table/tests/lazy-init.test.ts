@@ -151,7 +151,7 @@ describe('injectLazyInit', () => {
     expect(mockFn).toHaveBeenCalled()
   })
 
-  test('should init lazily and only once', async () => {
+  test('should init lazily and only once', () => {
     const initCallFn = vi.fn()
     const registerDataValue = vi.fn<(arg0: number) => void>()
 
@@ -179,14 +179,17 @@ describe('injectLazyInit', () => {
     expect(initCallFn).toHaveBeenCalledTimes(1)
 
     outerSignal.set(1)
-    await flushQueue()
+    TestBed.tick()
     outerSignal.set(2)
-    await flushQueue()
+    TestBed.tick()
+    expect(registerDataValue).toHaveBeenCalledTimes(1)
+
     value.data.set(4)
-    await flushQueue()
+    TestBed.tick()
 
     expect(initCallFn).toHaveBeenCalledTimes(1)
-    expect(registerDataValue).toHaveBeenCalledTimes(1)
+    expect(registerDataValue).toHaveBeenCalledTimes(2)
+    expect(registerDataValue).toHaveBeenLastCalledWith(4)
   })
 
   test('should support required signal input', async () => {

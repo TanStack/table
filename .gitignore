@@ -64,3 +64,4 @@ vite.config.ts.timestamp-*
 
 .agents/*
 terminalOutput
+.tasks
