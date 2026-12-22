@@ -349,6 +349,21 @@ it('applies the options and state of the table that a row belongs to', () => {
   expect(table.atoms.rowSelection.get()).toEqual({})
 })
 
+it('reads the selection of sub-rows from the table they belong to', () => {
+  const columns = [{ accessorKey: 'a' as const, id: 'a' }]
+  const table = makeTable([{ id: 'x', a: 1 }], columns)
+  const other = makeTable(
+    [{ id: 'y', a: 1, subRows: [{ id: 'y.0', a: 2 }] }],
+    columns,
+  )
+  const row = table.getRow('x')
+  row.subRows = [other.getRow('y')]
+  table.setRowSelection({ y: true })
+  other.setRowSelection({ 'y.0': true })
+
+  expect(row.getIsAllSubRowsSelected()).toBe(true)
+})
+
 it('counts unique values that an earlier column cached during global faceting', () => {
   const table = makeTable(
     [{ id: '0', a: 1, b: { value: 2 } }],

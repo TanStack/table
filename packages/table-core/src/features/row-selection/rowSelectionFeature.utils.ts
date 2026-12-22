@@ -398,13 +398,12 @@ export function table_getIsSomePageRowsSelected<
   TFeatures extends TableFeatures,
   TData extends RowData,
 >(table: Table_Internal<TFeatures, TData>) {
-  const rowSelection = table.atoms.rowSelection?.get() ?? {}
   return table
     .getPaginatedRowModel()
     .flatRows.some(
       (row) =>
         isRowAllowed('enableRowSelection', row) &&
-        (isRowSelected(row, rowSelection) ||
+        (row_getIsSelected(row) ||
           callMemoOrStaticFn(row, 'getIsSomeSelected', row_getIsSomeSelected)),
     )
 }
@@ -960,19 +959,8 @@ export function isSubRowSelected<
   TFeatures extends TableFeatures,
   TData extends RowData,
 >(row: Row<TFeatures, TData>): boolean | 'some' | 'all' {
-  return getSubRowSelection(
-    row.subRows,
-    row.table.atoms.rowSelection?.get() ?? {},
-  )
-}
-
-function getSubRowSelection<
-  TFeatures extends TableFeatures,
-  TData extends RowData,
->(
-  subRows: Array<Row<TFeatures, TData>>,
-  rowSelection: RowSelectionState,
-): false | 'some' | 'all' {
+  const { subRows, table } = row
+  const rowSelection = table.atoms.rowSelection?.get() ?? {}
   let someSelected = false
   let allSelected = true
   let someSelectable = false
@@ -991,7 +979,7 @@ function getSubRowSelection<
 
     // Check row selection of nested subrows
     if (subRow.subRows.length) {
-      const nested = getSubRowSelection(subRow.subRows, rowSelection)
+      const nested = isSubRowSelected(subRow)
       if (nested) someSelected = someSelectable = true
       if (nested !== 'all') allSelected = false
     }
