@@ -1,12 +1,12 @@
-import { For, Match, Show, Switch } from 'solid-js'
 import { Header, HeaderLogo, MainPanel, Select } from '@tanstack/devtools-ui'
+import { For, Match, Show, Switch } from 'solid-js'
 import { useTableDevtoolsContext } from '../TableContextProvider'
 import { useStyles } from '../styles/use-styles'
 import { ColumnsPanel } from './ColumnsPanel'
 import { FeaturesPanel } from './FeaturesPanel'
+import { OptionsPanel } from './OptionsPanel'
 import { RowsPanel } from './RowsPanel'
 import { StatePanel } from './StatePanel'
-import { OptionsPanel } from './OptionsPanel'
 
 const EMPTY_PANEL_KEY = '__table-devtools-empty__'
 

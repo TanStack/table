@@ -1,15 +1,19 @@
-import { memo, useMemo, useRef } from 'react'
 import TableRow from '@mui/material/TableRow'
 import { alpha, darken, lighten, useTheme } from '@mui/material/styles'
+import { memo, useMemo, useRef } from 'react'
+import { useMRTContext } from '../../hooks/mrtTableHook'
 import { getIsRowSelected } from '../../utils/row.utils'
 import {
   commonCellBeforeAfterStyles,
   getCommonPinnedCellStyles,
 } from '../../utils/style.utils'
 import { parseFromValuesOrFunc } from '../../utils/utils'
-import { useMRTContext } from '../../hooks/mrtTableHook'
-import { MRT_TableDetailPanel } from './MRT_TableDetailPanel'
 import { MRT_TableBodyCell, Memo_MRT_TableBodyCell } from './MRT_TableBodyCell'
+import { MRT_TableDetailPanel } from './MRT_TableDetailPanel'
+import type { TableRowProps } from '@mui/material/TableRow'
+import type { Theme } from '@mui/material/styles'
+import type { VirtualItem } from '@tanstack/react-virtual'
+import type { DragEvent } from 'react'
 import type {
   MRT_Cell,
   MRT_ColumnVirtualizer,
@@ -18,10 +22,6 @@ import type {
   MRT_RowVirtualizer,
   MRT_VirtualItem,
 } from '../../types'
-import type { Theme } from '@mui/material/styles'
-import type { TableRowProps } from '@mui/material/TableRow'
-import type { VirtualItem } from '@tanstack/react-virtual'
-import type { DragEvent } from 'react'
 
 export interface MRT_TableBodyRowProps<
   TData extends MRT_RowData,

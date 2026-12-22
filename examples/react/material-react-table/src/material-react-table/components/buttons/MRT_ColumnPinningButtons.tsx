@@ -3,8 +3,8 @@ import IconButton from '@mui/material/IconButton'
 import Tooltip from '@mui/material/Tooltip'
 import { useMRTContext } from '../../hooks/mrtTableHook'
 import { parseFromValuesOrFunc } from '../../utils/utils'
-import type { MRT_Column, MRT_RowData } from '../../types'
 import type { BoxProps } from '@mui/material/Box'
+import type { MRT_Column, MRT_RowData } from '../../types'
 
 export interface MRT_ColumnPinningButtonsProps<
   TData extends MRT_RowData,

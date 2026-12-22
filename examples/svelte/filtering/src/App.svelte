@@ -1,14 +1,11 @@
 <script lang="ts">
-  import type { ColumnDef } from '@tanstack/svelte-table'
-  import {
-    FlexRender,
-    createTable,
-  } from '@tanstack/svelte-table'
-  import DebouncedInput from './DebouncedInput.svelte'
+  import { FlexRender, createTable } from '@tanstack/svelte-table'
   import ColumnFilter from './ColumnFilter.svelte'
-  import './index.css'
+  import DebouncedInput from './DebouncedInput.svelte'
   import { features } from './features'
+  import './index.css'
   import { makeData, type Person } from './makeData'
+  import type { ColumnDef } from '@tanstack/svelte-table'
 
   const columns: Array<ColumnDef<typeof features, Person>> = [
     {
@@ -66,22 +63,24 @@
   ]
 
   let data = $state(makeData(1_000))
-  const refreshData = () => { data = makeData(1_000) }
-  const stressTest = () => { data = makeData(1_000_000) }
+  const refreshData = () => {
+    data = makeData(1_000)
+  }
+  const stressTest = () => {
+    data = makeData(1_000_000)
+  }
 
-  const table = createTable(
-    {
-      features,
-      get data() {
-        return data
-      },
-      columns,
-      globalFilterFn: 'includesString',
-      debugTable: true,
-      debugHeaders: true,
-      debugColumns: false,
+  const table = createTable({
+    features,
+    get data() {
+      return data
     },
-  )
+    columns,
+    globalFilterFn: 'includesString',
+    debugTable: true,
+    debugHeaders: true,
+    debugColumns: false,
+  })
   const pagination = $derived(table.atoms.pagination.get())
   const globalFilter = $derived(table.atoms.globalFilter.get())
 </script>
@@ -100,13 +99,12 @@
   <div class="spacer-sm"></div>
   <table>
     <thead>
-      {#each table.getHeaderGroups() as headerGroup (headerGroup.id)
-      }
+      {#each table.getHeaderGroups() as headerGroup (headerGroup.id)}
         <tr>
           {#each headerGroup.headers as header (header.id)}
             <th colSpan={header.colSpan}>
               {#if !header.isPlaceholder}
-                <FlexRender header={header} />
+                <FlexRender {header} />
                 {#if header.column.getCanFilter()}
                   <div>
                     <ColumnFilter column={header.column} {table} />
@@ -123,7 +121,7 @@
         <tr>
           {#each row.getAllCells() as cell (cell.id)}
             <td>
-              <FlexRender cell={cell} />
+              <FlexRender {cell} />
             </td>
           {/each}
         </tr>
@@ -134,8 +132,7 @@
   <div class="controls">
     <button
       class="demo-button demo-button-sm"
-      onclick={() => table.firstPage()
-      }
+      onclick={() => table.firstPage()}
       disabled={!table.getCanPreviousPage()}
     >
       {'<<'}
@@ -199,5 +196,9 @@
     Showing {table.getRowModel().rows.length.toLocaleString()} of{' '}
     {table.getPrePaginatedRowModel().rows.length.toLocaleString()} Rows
   </div>
-  <pre data-testid="table-state">{JSON.stringify(table.store.get(), null, 2)}</pre>
+  <pre data-testid="table-state">{JSON.stringify(
+      table.store.get(),
+      null,
+      2,
+    )}</pre>
 </div>

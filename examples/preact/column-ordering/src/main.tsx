@@ -1,5 +1,3 @@
-import { useState } from 'preact/hooks'
-import { render } from 'preact'
 import { faker } from '@faker-js/faker'
 import {
   columnOrderingFeature,
@@ -8,6 +6,8 @@ import {
   tableFeatures,
   useTable,
 } from '@tanstack/preact-table'
+import { render } from 'preact'
+import { useState } from 'preact/hooks'
 import { makeData } from './makeData'
 import type { Person } from './makeData'
 import './index.css'

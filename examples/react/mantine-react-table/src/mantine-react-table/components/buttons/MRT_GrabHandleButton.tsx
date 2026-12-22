@@ -1,11 +1,8 @@
-import clsx from 'clsx'
-
 import { ActionIcon, Tooltip } from '@mantine/core'
+import clsx from 'clsx'
 import classes from './MRT_GrabHandleButton.module.css'
-import type { DragEventHandler } from 'react'
-
 import type { ActionIconProps } from '@mantine/core'
-
+import type { DragEventHandler } from 'react'
 import type { HTMLPropsRef, MRT_RowData, MRT_TableInstance } from '../../types'
 
 interface Props<TData extends MRT_RowData> {

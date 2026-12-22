@@ -22,9 +22,9 @@ import {
   filterFn_weakEquals,
   filterFns,
 } from '../../../src'
-import { testFeatures } from '../../fixtures/features'
 import { generateTestColumnDefs } from '../../fixtures/data/generateTestColumnDefs'
 import { getStaticTestData } from '../../fixtures/data/generateTestData'
+import { testFeatures } from '../../fixtures/features'
 import type { ColumnDef } from '../../../src'
 
 const features = testFeatures({
@@ -536,6 +536,15 @@ describe('Filter Functions', () => {
           true,
         )
         expect(filterFn_lessThan(row, 'firstName', 'john')).toBe(false)
+      })
+
+      it('does not treat a blank value as equal to 0', () => {
+        for (const value of [null, undefined, '']) {
+          const row = makeRow(value)
+          expect(filterFn_greaterThanOrEqualTo(row, 'x', 0)).toBe(false)
+          expect(filterFn_lessThan(row, 'x', 0)).toBe(true)
+          expect(filterFns.betweenInclusive(row, 'x', [0, 10])).toBe(false)
+        }
       })
 
       it('applies the same equality to range endpoints', () => {

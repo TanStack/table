@@ -1,13 +1,12 @@
 import { createHash } from 'node:crypto'
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
-import ts from 'typescript'
 import { glob } from 'tinyglobby'
-
+import ts from 'typescript'
 import { packages, rootDir } from './config.js'
 
 const markerPattern = /<!--\s*skill-snippet:check(?:\s+([^]*?))?\s*-->/
-const skillPaths = await glob('packages/*/skills/**/SKILL.md', {
+const skillPaths = await glob('packages/*/skills/**/*.md', {
   cwd: rootDir,
   absolute: true,
 })

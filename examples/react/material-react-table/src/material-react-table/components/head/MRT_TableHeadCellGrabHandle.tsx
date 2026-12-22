@@ -1,9 +1,9 @@
+import { useMRTContext } from '../../hooks/mrtTableHook'
 import { reorderColumn } from '../../utils/column.utils'
 import { parseFromValuesOrFunc } from '../../utils/utils'
 import { MRT_GrabHandleButton } from '../buttons/MRT_GrabHandleButton'
-import { useMRTContext } from '../../hooks/mrtTableHook'
-import type { DragEvent, RefObject } from 'react'
 import type { IconButtonProps } from '@mui/material/IconButton'
+import type { DragEvent, RefObject } from 'react'
 import type { MRT_Column, MRT_RowData } from '../../types'
 
 export interface MRT_TableHeadCellGrabHandleProps<

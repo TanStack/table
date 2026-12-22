@@ -1,6 +1,6 @@
 import { getContext, setContext } from 'svelte'
-import type { MarketFeedController } from '../feed/market-feed-controller'
 import type { TradingBenchmarkController } from '../benchmark/trading-benchmark-controller'
+import type { MarketFeedController } from '../feed/market-feed-controller'
 
 interface TradingControllers {
   benchmark: TradingBenchmarkController

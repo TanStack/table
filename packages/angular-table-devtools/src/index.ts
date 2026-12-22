@@ -1,8 +1,8 @@
 import { isDevMode } from '@angular/core'
 import { seedDevtoolsFontStyle } from '@tanstack/table-devtools'
-import * as plugin from './plugin'
 import * as Devtools from './TableDevtools'
 import * as inject from './injectTanStackTableDevtools'
+import * as plugin from './plugin'
 
 if (typeof document !== 'undefined' && isDevMode()) {
   seedDevtoolsFontStyle()

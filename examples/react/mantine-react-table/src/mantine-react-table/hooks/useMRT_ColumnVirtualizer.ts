@@ -1,10 +1,8 @@
-import { useCallback, useMemo } from 'react'
-
 import { useVirtualizer } from '@tanstack/react-virtual'
+import { useCallback, useMemo } from 'react'
 import { parseFromValuesOrFunc } from '../utils/utils'
 import { extraIndexRangeExtractor } from '../utils/virtualization.utils'
 import type { Range } from '@tanstack/react-virtual'
-
 import type {
   MRT_ColumnVirtualizer,
   MRT_RowData,

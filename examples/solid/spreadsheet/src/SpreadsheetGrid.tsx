@@ -1,3 +1,5 @@
+import { createHotkeys } from '@tanstack/solid-hotkeys'
+import { createVirtualizer } from '@tanstack/solid-virtual'
 import {
   createEffect,
   createMemo,
@@ -5,17 +7,16 @@ import {
   onCleanup,
   onMount,
 } from 'solid-js'
-import { createHotkeys } from '@tanstack/solid-hotkeys'
-import { createVirtualizer } from '@tanstack/solid-virtual'
 import { CellContextMenu } from './CellContextMenu'
 import { ColumnMenu } from './ColumnMenu'
 import { getFillPreview } from './spreadsheetModel'
-import type { JSX } from 'solid-js'
 import type {
   CellSelectionRangeOperation,
   CellSelectionState,
 } from '@tanstack/solid-table'
 import type { VirtualItem } from '@tanstack/solid-virtual'
+import type { JSX } from 'solid-js'
+import type { GridInteractions } from './createGridInteractions'
 import type {
   FillPreview,
   GridBounds,
@@ -28,7 +29,6 @@ import type {
   SpreadsheetTableHeader,
   SpreadsheetTableRow,
 } from './spreadsheetTable'
-import type { GridInteractions } from './createGridInteractions'
 
 export const ROW_HEIGHT = 24
 export const HEADER_HEIGHT = 26

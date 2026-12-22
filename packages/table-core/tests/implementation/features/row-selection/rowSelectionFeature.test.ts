@@ -14,14 +14,14 @@ import {
   sortFns,
 } from '../../../../src'
 import * as RowSelectionUtils from '../../../../src/features/row-selection/rowSelectionFeature.utils'
-import { testFeatures } from '../../../fixtures/features'
 import { generateTestColumnDefs } from '../../../fixtures/data/generateTestColumnDefs'
 import {
   generateTestData,
   getStaticTestData,
 } from '../../../fixtures/data/generateTestData'
-import type { Person } from '../../../fixtures/data/types'
+import { testFeatures } from '../../../fixtures/features'
 import type { ColumnDef, Row } from '../../../../src'
+import type { Person } from '../../../fixtures/data/types'
 
 const features = testFeatures({
   rowSelectionFeature,

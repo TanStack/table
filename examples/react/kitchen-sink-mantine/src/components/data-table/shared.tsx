@@ -1,8 +1,8 @@
-import * as React from 'react'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { Box } from '@mantine/core'
 import { IconArrowDown, IconArrowUp, IconArrowsSort } from '@tabler/icons-react'
+import * as React from 'react'
 
 export function toSentenceCase(value: string) {
   return value

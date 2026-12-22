@@ -13,13 +13,13 @@ Want to skip to the implementation? Check out these Lit examples:
 Here's how you set up your table to use row pinning features. Adding the row pinning feature enables the related APIs.
 
 ```ts
-import { LitElement, html } from 'lit'
-import { customElement, state } from 'lit/decorators.js'
 import {
   TableController,
   tableFeatures,
   rowPinningFeature,
 } from '@tanstack/lit-table'
+import { LitElement, html } from 'lit'
+import { customElement, state } from 'lit/decorators.js'
 
 const features = tableFeatures({ rowPinningFeature })
 

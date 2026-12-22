@@ -1,6 +1,3 @@
-import { useMemo, useState } from 'preact/hooks'
-import { render } from 'preact'
-import './index.css'
 import {
   aggregationFn_mean,
   aggregationFn_median,
@@ -22,6 +19,9 @@ import {
   sortFn_alphanumeric,
   sortFn_text,
 } from '@tanstack/preact-table'
+import { render } from 'preact'
+import './index.css'
+import { useMemo, useState } from 'preact/hooks'
 import { makeData } from './makeData'
 import type { Person } from './makeData'
 

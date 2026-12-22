@@ -212,13 +212,13 @@ If you need easy access to table state in other parts of your application, you c
 Use external atoms when the app should own one or more table state slices as TanStack Store atoms. `@tanstack/store` is already a dependency of `@tanstack/alpine-table`, so `createAtom` is available. Create stable writable atoms, pass them to the `atoms` option, and read, write, or subscribe to them from anywhere.
 
 ```ts
-import { createAtom } from '@tanstack/store'
 import {
   createTable,
   rowPaginationFeature,
   tableFeatures,
   type PaginationState,
 } from '@tanstack/alpine-table'
+import { createAtom } from '@tanstack/store'
 
 const features = tableFeatures({
   rowPaginationFeature,

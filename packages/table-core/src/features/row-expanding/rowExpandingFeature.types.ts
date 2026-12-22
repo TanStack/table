@@ -1,7 +1,7 @@
-import type { OnChangeFn, RowData, Updater } from '../../types/type-utils'
-import type { TableFeatures } from '../../types/TableFeatures'
 import type { RowModel } from '../../core/row-models/coreRowModelsFeature.types'
 import type { Row } from '../../types/Row'
+import type { TableFeatures } from '../../types/TableFeatures'
+import type { OnChangeFn, RowData, Updater } from '../../types/type-utils'
 
 export type ExpandedStateList = Record<string, boolean>
 export type ExpandedState = true | Record<string, boolean>
@@ -70,9 +70,24 @@ export interface TableOptions_RowExpanding<
 }
 
 export interface Table_RowExpanding<
-  in out _TFeatures extends TableFeatures,
-  in out _TData extends RowData,
+  in out TFeatures extends TableFeatures,
+  in out TData extends RowData,
 > {
+  /**
+   * Lists expanded sub-rows inline below their parents. Row display order and
+   * the paginated row model expand rows through it.
+   *
+   * @internal
+   */
+  _expandRows: (
+    rowModel: RowModel<TFeatures, TData>,
+  ) => RowModel<TFeatures, TData>
+  /**
+   * Resets expanded state after the table data or grouping changes.
+   *
+   * Honors `autoResetAll`, `autoResetExpanded`, and `manualExpanding`. Called
+   * by the row models; you rarely need to invoke it yourself.
+   */
   autoResetExpanded: () => void
   /**
    * Checks whether at least one row can be expanded.

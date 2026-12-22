@@ -1,6 +1,3 @@
-import { customElement, state } from 'lit/decorators.js'
-import { LitElement, html } from 'lit'
-import { repeat } from 'lit/directives/repeat.js'
 import {
   FlexRender,
   TableController,
@@ -19,9 +16,12 @@ import {
   rowSelectionFeature,
   tableFeatures,
 } from '@tanstack/lit-table'
+import { LitElement, html } from 'lit'
+import { customElement, state } from 'lit/decorators.js'
+import { repeat } from 'lit/directives/repeat.js'
 import { makeData } from './makeData'
-import type { Sale } from './makeData'
 import type { Table } from '@tanstack/lit-table'
+import type { Sale } from './makeData'
 
 type RowSource = 'all' | 'custom' | 'filtered' | 'page' | 'selected'
 type AggregationTableMeta = { rowSource: RowSource }

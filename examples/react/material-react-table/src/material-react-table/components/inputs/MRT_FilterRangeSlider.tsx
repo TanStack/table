@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
 import FormHelperText from '@mui/material/FormHelperText'
 import Slider from '@mui/material/Slider'
 import Stack from '@mui/material/Stack'
-import { parseFromValuesOrFunc } from '../../utils/utils'
+import { useEffect, useRef, useState } from 'react'
 import { useMRTContext } from '../../hooks/mrtTableHook'
+import { parseFromValuesOrFunc } from '../../utils/utils'
 import type { SliderProps } from '@mui/material/Slider'
 import type { MRT_Header, MRT_RowData } from '../../types'
 

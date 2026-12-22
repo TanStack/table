@@ -20,9 +20,9 @@
         (change)="setRowCount($event)"
       >
         @for (option of options.instrumentCounts; track option.value) {
-          <option [value]="option.value" [selected]="option.value === feed.instrumentCount()">
-            {{ option.label }}
-          </option>
+        <option [value]="option.value" [selected]="option.value === feed.instrumentCount()">
+          {{ option.label }}
+        </option>
         }
       </select>
     </label>
@@ -49,7 +49,7 @@
       />
       <datalist id="worker-sample-rate-steps">
         @for (option of sampleRateOptions; track option.value) {
-          <option [value]="$index" [label]="option.label"></option>
+        <option [value]="$index" [label]="option.label"></option>
         }
       </datalist>
       <small>
@@ -66,9 +66,9 @@
         (change)="setPublishInterval($event)"
       >
         @for (option of options.workerDeliveryIntervals; track option.value) {
-          <option [value]="option.value" [selected]="option.value === feed.publishIntervalMs()">
-            {{ option.label }}
-          </option>
+        <option [value]="option.value" [selected]="option.value === feed.publishIntervalMs()">
+          {{ option.label }}
+        </option>
         }
       </select>
       <small> The worker posts one coalesced update message at this target cadence. </small>
@@ -87,11 +87,8 @@
       <span>
         Worker row model (v9 only)
         <small>
-          {{
-            controller.tableWorkerEnabled()
-              ? 'ROW MODEL WORKER ON'
-              : 'offloads the filtered row-model stage to a dedicated worker'
-          }}
+          {{ controller.tableWorkerEnabled() ? 'ROW MODEL WORKER ON' : 'offloads the filtered
+          row-model stage to a dedicated worker' }}
         </small>
       </span>
     </label>
@@ -105,21 +102,15 @@
         (change)="setVirtualScrollMode($event)"
       >
         @for (option of options.rowRenderingModes; track option.value) {
-          <option
-            [value]="option.value"
-            [selected]="option.value === controller.virtualScrollMode()"
-          >
-            {{ option.label }}
-          </option>
+        <option [value]="option.value" [selected]="option.value === controller.virtualScrollMode()">
+          {{ option.label }}
+        </option>
         }
       </select>
       <small>
-        @if (controller.virtualScrollForced()) {
-          TanStack Virtual is required and locked at 1,500 or more rows.
-        } @else {
-          Full DOM is the default below 200 rows; TanStack Virtual is the default from 200 rows and
-          remains selectable.
-        }
+        @if (controller.virtualScrollForced()) { TanStack Virtual is required and locked at 1,500 or
+        more rows. } @else { Full DOM is the default below 200 rows; TanStack Virtual is the default
+        from 200 rows and remains selectable. }
       </small>
     </label>
 
@@ -155,12 +146,12 @@
         (change)="setSparklineSampleInterval($event)"
       >
         @for (option of options.intradaySamplingIntervals; track option.value) {
-          <option
-            [value]="option.value"
-            [selected]="option.value === feed.sparklineSampleIntervalMs()"
-          >
-            {{ option.label }}
-          </option>
+        <option
+          [value]="option.value"
+          [selected]="option.value === feed.sparklineSampleIntervalMs()"
+        >
+          {{ option.label }}
+        </option>
         }
       </select>
       <small>

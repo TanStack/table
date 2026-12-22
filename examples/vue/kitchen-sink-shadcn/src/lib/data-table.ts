@@ -1,3 +1,4 @@
+import { rankItem } from '@tanstack/match-sorter-utils'
 import {
   filterFn_arrIncludes,
   filterFn_equals,
@@ -8,14 +9,13 @@ import {
   filterFn_lessThan,
   filterFn_lessThanOrEqualTo,
 } from '@tanstack/vue-table'
-import { rankItem } from '@tanstack/match-sorter-utils'
+import type { FilterFn } from '@tanstack/vue-table'
+import type { features } from '@/hooks/features'
 import type {
   ExtendedColumnFilter,
   FilterOperator,
   JoinOperator,
 } from '@/types'
-import type { FilterFn } from '@tanstack/vue-table'
-import type { features } from '@/hooks/features'
 
 export const fuzzyFilter: FilterFn<typeof features, any> = (
   row,

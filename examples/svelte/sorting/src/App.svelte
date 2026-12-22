@@ -1,14 +1,14 @@
 <script lang="ts">
-  import type { ColumnDef } from '@tanstack/svelte-table'
   import {
     FlexRender,
     createTable,
     renderComponent,
   } from '@tanstack/svelte-table'
   import Header from './Header.svelte'
-  import './index.css'
   import { makeData, type Person } from './makeData'
+  import './index.css'
   import { features } from './tableHelper.svelte'
+  import type { ColumnDef } from '@tanstack/svelte-table'
 
   const columns: ColumnDef<typeof features, Person>[] = [
     {
@@ -81,32 +81,34 @@
   ]
 
   let data = $state(makeData(1_000))
-  const refreshData = () => { data = makeData(1_000) }
-  const stressTest = () => { data = makeData(1_000_000) }
+  const refreshData = () => {
+    data = makeData(1_000)
+  }
+  const stressTest = () => {
+    data = makeData(1_000_000)
+  }
 
-  const table = createTable(
-    {
-      features,
-      get data() {
-        return data
-      },
-      columns,
-      // initialState: { sorting: [{ id: 'firstName', desc: false }] }, // set the initial sort once
-      // atoms: { sorting: sortingAtom }, // preferred: own sorting state with an external atom
-      // state: { sorting }, // classic controlled state; pair with onSortingChange
-      // onSortingChange: setSorting,
-      // enableSorting: false, // disable sorting for every column; default true
-      // sortDescFirst: true, // start every sort cycle with descending order; inferred by column data by default
-      // enableSortingRemoval: false, // keep a sorted column sorted when toggling; default true
-      // enableMultiSort: false, // disable Shift-click multi-sorting; default true
-      // enableMultiRemove: false, // prevent a multi-sort toggle from removing a sorted column; default true
-      // isMultiSortEvent: () => true, // make every sort interaction a multi-sort; default requires Shift
-      // maxMultiSortColCount: 3, // limit multi-sorting to three columns; default Infinity
-      // manualSorting: true, // pass data that is already sorted, for example from a server
-      // autoResetPageIndex: false, // with pagination, keep the current page when sorting changes; default true
-      debugTable: true,
+  const table = createTable({
+    features,
+    get data() {
+      return data
     },
-  )
+    columns,
+    // initialState: { sorting: [{ id: 'firstName', desc: false }] }, // set the initial sort once
+    // atoms: { sorting: sortingAtom }, // preferred: own sorting state with an external atom
+    // state: { sorting }, // classic controlled state; pair with onSortingChange
+    // onSortingChange: setSorting,
+    // enableSorting: false, // disable sorting for every column; default true
+    // sortDescFirst: true, // start every sort cycle with descending order; inferred by column data by default
+    // enableSortingRemoval: false, // keep a sorted column sorted when toggling; default true
+    // enableMultiSort: false, // disable Shift-click multi-sorting; default true
+    // enableMultiRemove: false, // prevent a multi-sort toggle from removing a sorted column; default true
+    // isMultiSortEvent: () => true, // make every sort interaction a multi-sort; default requires Shift
+    // maxMultiSortColCount: 3, // limit multi-sorting to three columns; default Infinity
+    // manualSorting: true, // pass data that is already sorted, for example from a server
+    // autoResetPageIndex: false, // with pagination, keep the current page when sorting changes; default true
+    debugTable: true,
+  })
 </script>
 
 <div class="demo-root">
@@ -117,13 +119,12 @@
   <div class="spacer-sm"></div>
   <table>
     <thead>
-      {#each table.getHeaderGroups() as headerGroup (headerGroup.id)
-      }
+      {#each table.getHeaderGroups() as headerGroup (headerGroup.id)}
         <tr>
           {#each headerGroup.headers as header (header.id)}
             <th colSpan={header.colSpan}>
               {#if !header.isPlaceholder}
-                <FlexRender header={header} />
+                <FlexRender {header} />
               {/if}
             </th>
           {/each}
@@ -135,7 +136,7 @@
         <tr>
           {#each row.getAllCells() as cell (cell.id)}
             <td>
-              <FlexRender cell={cell} />
+              <FlexRender {cell} />
             </td>
           {/each}
         </tr>
@@ -155,7 +156,10 @@
       {/each}
     </tfoot>
   </table>
-  <div>{table.getRowModel().rows.length.toLocaleString()
-  } Rows</div>
-  <pre data-testid="table-state">{JSON.stringify(table.store.get(), null, 2)}</pre>
+  <div>{table.getRowModel().rows.length.toLocaleString()} Rows</div>
+  <pre data-testid="table-state">{JSON.stringify(
+      table.store.get(),
+      null,
+      2,
+    )}</pre>
 </div>

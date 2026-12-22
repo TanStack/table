@@ -1,4 +1,3 @@
-import Alpine from 'alpinejs'
 import {
   FlexRender,
   columnFilteringFeature,
@@ -13,6 +12,7 @@ import {
   rowPaginationFeature,
   tableFeatures,
 } from '@tanstack/alpine-table'
+import Alpine from 'alpinejs'
 import { makeData } from './makeData'
 import './index.css'
 import type { Column, ColumnDef } from '@tanstack/alpine-table'

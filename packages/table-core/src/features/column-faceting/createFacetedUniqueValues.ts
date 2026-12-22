@@ -1,5 +1,5 @@
+import { getCanGlobalFilter } from '../../core/featureStubs'
 import { callMemoOrStaticFn, tableMemo } from '../../utils'
-import { column_getCanGlobalFilter } from '../global-filtering/globalFilteringFeature.utils'
 import {
   column_getFacetedRowModel,
   table_getGlobalFacetedRowModel,
@@ -67,7 +67,7 @@ function _createFacetedUniqueValues<
     columnId === '__global__'
       ? table
           .getAllLeafColumns()
-          .filter((column) => column_getCanGlobalFilter(column))
+          .filter((column) => getCanGlobalFilter(column))
           .map((column) => column.id)
       : [columnId]
 
@@ -78,7 +78,8 @@ function _createFacetedUniqueValues<
       // the declared return type is Array, but rows return undefined for
       // columns without an accessor (e.g. display columns)
       const values = flatRows[i]!.getUniqueValues(columnIds[c]!) as
-        Array<unknown> | undefined
+        | Array<unknown>
+        | undefined
       if (!values) continue
 
       for (let j = 0; j < values.length; j++) {

@@ -1,13 +1,13 @@
-import { useState } from 'preact/hooks'
-import { render } from 'preact'
 import { faker } from '@faker-js/faker'
-import './index.css'
 import {
   columnOrderingFeature,
   columnPinningFeature,
   columnVisibilityFeature,
   createTableHook,
 } from '@tanstack/preact-table'
+import { render } from 'preact'
+import './index.css'
+import { useState } from 'preact/hooks'
 import { makeData } from './makeData'
 import type { Person } from './makeData'
 

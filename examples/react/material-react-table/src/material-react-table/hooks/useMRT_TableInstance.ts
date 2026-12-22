@@ -15,7 +15,6 @@ import {
   showRowSelectionColumn,
   showRowSpacerColumn,
 } from '../utils/displayColumn.utils'
-import { useAppTable } from './mrtTableHook'
 import { getMRT_RowActionsColumnDef } from './display-columns/getMRT_RowActionsColumnDef'
 import { getMRT_RowDragColumnDef } from './display-columns/getMRT_RowDragColumnDef'
 import { getMRT_RowExpandColumnDef } from './display-columns/getMRT_RowExpandColumnDef'
@@ -23,6 +22,7 @@ import { getMRT_RowNumbersColumnDef } from './display-columns/getMRT_RowNumbersC
 import { getMRT_RowPinningColumnDef } from './display-columns/getMRT_RowPinningColumnDef'
 import { getMRT_RowSelectColumnDef } from './display-columns/getMRT_RowSelectColumnDef'
 import { getMRT_RowSpacerColumnDef } from './display-columns/getMRT_RowSpacerColumnDef'
+import { useAppTable } from './mrtTableHook'
 import { useMRT_Effects } from './useMRT_Effects'
 import type {
   MRT_ColumnDef,

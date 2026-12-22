@@ -17,8 +17,8 @@ import {
 } from '@tanstack/solid-table'
 import { For, createSignal } from 'solid-js'
 import { makeData } from './makeData'
-import type { Sale } from './makeData'
 import type { Table } from '@tanstack/solid-table'
+import type { Sale } from './makeData'
 
 type RowSource = 'all' | 'custom' | 'filtered' | 'page' | 'selected'
 type AggregationTableMeta = { rowSource: RowSource }

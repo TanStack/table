@@ -13,39 +13,36 @@
   <table>
     <thead>
       @for (headerGroup of table.getHeaderGroups(); track headerGroup.id) {
-        <tr>
-          @for (header of headerGroup.headers; track header.id) {
-            <th [attr.colSpan]="header.colSpan">
-              @if (!header.isPlaceholder) {
-                <div
-                  [class.sortable-header]="header.column.getCanSort()"
-                  (click)="header.column.getToggleSortingHandler()?.($event)"
-                >
-                  <ng-container *flexRenderHeader="header; let headerCell">{{
-                    headerCell
-                  }}</ng-container>
-                  @if (header.column.getIsSorted() === 'asc') {
-                    <span> asc</span>
-                  }
-                  @if (header.column.getIsSorted() === 'desc') {
-                    <span> desc</span>
-                  }
-                </div>
-              }
-            </th>
+      <tr>
+        @for (header of headerGroup.headers; track header.id) {
+        <th [attr.colSpan]="header.colSpan">
+          @if (!header.isPlaceholder) {
+          <div
+            [class.sortable-header]="header.column.getCanSort()"
+            (click)="header.column.getToggleSortingHandler()?.($event)"
+          >
+            <ng-container *flexRenderHeader="header; let headerCell">{{ headerCell }}</ng-container>
+            @if (header.column.getIsSorted() === 'asc') {
+            <span> asc</span>
+            } @if (header.column.getIsSorted() === 'desc') {
+            <span> desc</span>
+            }
+          </div>
           }
-        </tr>
+        </th>
+        }
+      </tr>
       }
     </thead>
     <tbody>
       @for (row of table.getRowModel().rows; track row.id) {
-        <tr>
-          @for (cell of row.getAllCells(); track cell.id) {
-            <td>
-              <ng-container *flexRenderCell="cell; let renderCell">{{ renderCell }}</ng-container>
-            </td>
-          }
-        </tr>
+      <tr>
+        @for (cell of row.getAllCells(); track cell.id) {
+        <td>
+          <ng-container *flexRenderCell="cell; let renderCell">{{ renderCell }}</ng-container>
+        </td>
+        }
+      </tr>
       }
     </tbody>
   </table>
@@ -66,7 +63,7 @@
     </button>
     <select [value]="table.atoms.pagination.get().pageSize" (change)="onPageSizeChange($event)">
       @for (pageSize of [10, 20, 30, 40, 50]; track pageSize) {
-        <option [value]="pageSize">Show {{ pageSize }}</option>
+      <option [value]="pageSize">Show {{ pageSize }}</option>
       }
     </select>
   </div>

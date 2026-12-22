@@ -1,5 +1,3 @@
-import React from 'react'
-import ReactDOM from 'react-dom/client'
 import { TanStackDevtools } from '@tanstack/react-devtools'
 import { formDevtoolsPlugin } from '@tanstack/react-form-devtools'
 import { pacerDevtoolsPlugin } from '@tanstack/react-pacer-devtools'
@@ -7,13 +5,15 @@ import {
   tableDevtoolsPlugin,
   useTanStackTableDevtools,
 } from '@tanstack/react-table-devtools'
+import React from 'react'
+import ReactDOM from 'react-dom/client'
 import { z } from 'zod'
-import { makeData } from './makeData'
 import { useAppForm } from './form'
+import { makeData } from './makeData'
 import { createAppColumnHelper, useAppTable } from './table'
-import type { appFeatures } from './table'
 import type { Row } from '@tanstack/react-table'
 import type { Person } from './makeData'
+import type { appFeatures } from './table'
 import './index.css'
 
 /**

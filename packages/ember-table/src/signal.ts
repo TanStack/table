@@ -1,7 +1,6 @@
-import type { Atom, AtomOptions, Observer, Subscription } from '@tanstack/store'
-
 import { tracked, cached } from '@glimmer/tracking'
 import { untrack } from '@glimmer/validator'
+import type { Atom, AtomOptions, Observer, Subscription } from '@tanstack/store'
 
 export function subscribeNoEffect(): Subscription {
   return null as unknown as Subscription

@@ -1,14 +1,10 @@
 import { tableMemo } from '../../utils'
-import { filterRows } from '../column-filtering/filterRowsUtils'
-import type { Table, Table_Internal } from '../../types/Table'
-import type {
-  ColumnFiltersState,
-  Row_ColumnFiltering,
-} from '../column-filtering/columnFilteringFeature.types'
-import type { TableFeatures } from '../../types/TableFeatures'
+import { filterRowsByFlags } from '../column-filtering/filterRowsUtils'
 import type { RowModel } from '../../core/row-models/coreRowModelsFeature.types'
-import type { Row } from '../../types/Row'
+import type { Table, Table_Internal } from '../../types/Table'
+import type { TableFeatures } from '../../types/TableFeatures'
 import type { RowData } from '../../types/type-utils'
+import type { ColumnFiltersState } from '../column-filtering/columnFilteringFeature.types'
 
 /**
  * Creates a memoized faceted row model factory.
@@ -34,11 +30,12 @@ export function createFacetedRowModel<
         table.atoms.globalFilter?.get(),
         table.getFilteredRowModel(),
       ],
-      fn: (preRowModel, columnFilters, globalFilter) =>
+      fn: (preRowModel, columnFilters, globalFilter, filteredRowModel) =>
         _createFacetedRowModel(
           table,
           columnId,
           preRowModel,
+          filteredRowModel,
           columnFilters,
           globalFilter,
         ),
@@ -53,6 +50,7 @@ function _createFacetedRowModel<
   table: Table_Internal<TFeatures, TData>,
   columnId: string,
   preRowModel: RowModel<TFeatures, TData>,
+  filteredRowModel: RowModel<TFeatures, TData>,
   columnFilters?: ColumnFiltersState,
   globalFilter?: any,
 ) {
@@ -75,24 +73,21 @@ function _createFacetedRowModel<
   }
   // The global context excludes the global filter itself, mirroring how a
   // column's faceted model excludes that column's own filter
-  if (hasGlobalFilter && columnId !== '__global__')
+  if (hasGlobalFilter && columnId !== '__global__') {
     filterableIds.push('__global__')
-
-  if (!filterableIds.length) {
-    return preRowModel
   }
 
-  const filterRowsImpl = (
-    row: Row<TFeatures, TData> & Partial<Row_ColumnFiltering<TFeatures, TData>>,
-  ) => {
-    // Horizontally filter rows through each column
-    for (let i = 0; i < filterableIds.length; i++) {
-      if (row.columnFilters?.[filterableIds[i]!] === false) {
-        return false
-      }
-    }
-    return true
+  if (!filterableIds.length) return preRowModel
+
+  const allFilters =
+    filterableIds.length ===
+    (columnFilters?.length ?? 0) + Number(hasGlobalFilter)
+  const clean = (table as any)._filteredClean as
+    | [{ dirty: boolean }, object]
+    | undefined
+  if (allFilters && clean && !clean[0].dirty && clean[1] === filteredRowModel) {
+    return filteredRowModel
   }
 
-  return filterRows(preRowModel.rows, filterRowsImpl, table)
+  return filterRowsByFlags(preRowModel.rows, filterableIds, table)
 }

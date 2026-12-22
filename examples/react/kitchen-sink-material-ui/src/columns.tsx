@@ -1,11 +1,11 @@
-import type { Person } from '@/lib/make-data'
-import { createAppColumnHelper } from '@/hooks/table'
 import {
   AgeAggregatedCell,
   JoinDateAggregatedCell,
 } from '@/components/data-table/cell-components'
 import { toSentenceCase } from '@/components/data-table/shared'
+import { createAppColumnHelper } from '@/hooks/table'
 import { departments, statuses } from '@/lib/make-data'
+import type { Person } from '@/lib/make-data'
 
 const columnHelper = createAppColumnHelper<Person>()
 

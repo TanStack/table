@@ -3,8 +3,8 @@ import IconButton from '@mui/material/IconButton'
 import ListItemIcon from '@mui/material/ListItemIcon'
 import MenuItem from '@mui/material/MenuItem'
 import { useMRTContext } from '../../hooks/mrtTableHook'
-import type { ReactNode } from 'react'
 import type { MenuItemProps } from '@mui/material/MenuItem'
+import type { ReactNode } from 'react'
 
 export interface MRT_ActionMenuItemProps extends MenuItemProps {
   icon: ReactNode

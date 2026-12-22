@@ -11,9 +11,9 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
 import { Button, Dialog, DialogTrigger, Popover } from 'react-aria-components'
-import type { DragEndEvent } from '@dnd-kit/core'
-import { useTableContext } from '@/hooks/table'
 import { AriaSelect, SortableFrame } from '@/components/data-table/shared'
+import { useTableContext } from '@/hooks/table'
+import type { DragEndEvent } from '@dnd-kit/core'
 
 export function DataTableSortList(): React.ReactNode {
   const table = useTableContext()

@@ -1,9 +1,9 @@
 <!-- Root of the faceted filter combobox — a popover + command palette that
   supports single or multiple selection. Port of the react example's faceted.tsx. -->
 <script lang="ts">
-  import type { Snippet } from 'svelte'
   import { Popover } from '@/lib/components/ui/popover'
   import { setFacetedContext } from './faceted-context'
+  import type { Snippet } from 'svelte'
 
   let {
     value,

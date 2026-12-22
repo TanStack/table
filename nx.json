@@ -62,7 +62,13 @@
       "cache": true
     },
     "build": {
-      "dependsOn": ["^build", { "target": "format", "projects": "table" }],
+      "dependsOn": [
+        "^build",
+        {
+          "target": "format",
+          "projects": "table"
+        }
+      ],
       "inputs": ["default", "^public"],
       "outputs": ["{projectRoot}/build", "{projectRoot}/dist"],
       "cache": true
@@ -74,6 +80,11 @@
     "test:sherif": {
       "cache": true,
       "inputs": ["{workspaceRoot}/**/package.json"]
+    },
+    "test:oxlint": {
+      "dependsOn": ["^build"],
+      "inputs": ["default", "^public", "{workspaceRoot}/oxlint.config.ts"],
+      "cache": true
     }
   },
   "analytics": true

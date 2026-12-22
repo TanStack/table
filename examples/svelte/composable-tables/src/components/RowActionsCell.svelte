@@ -10,19 +10,28 @@
 
 <div class="row-actions">
   <button
-    onclick={() => alert(`View: ${cell.row.original.firstName} ${cell.row.original.lastName}`)}
+    onclick={() =>
+      alert(
+        `View: ${cell.row.original.firstName} ${cell.row.original.lastName}`,
+      )}
     title="View"
   >
     👁️
   </button>
   <button
-    onclick={() => alert(`Edit: ${cell.row.original.firstName} ${cell.row.original.lastName}`)}
+    onclick={() =>
+      alert(
+        `Edit: ${cell.row.original.firstName} ${cell.row.original.lastName}`,
+      )}
     title="Edit"
   >
     ✏️
   </button>
   <button
-    onclick={() => alert(`Delete: ${cell.row.original.firstName} ${cell.row.original.lastName}`)}
+    onclick={() =>
+      alert(
+        `Delete: ${cell.row.original.firstName} ${cell.row.original.lastName}`,
+      )}
     title="Delete"
   >
     🗑️
