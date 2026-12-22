@@ -52,7 +52,7 @@ interface ResolvedSort<TFeatures extends TableFeatures, TData extends RowData> {
   isConstructed: boolean
   /** The values read during this sort, by row position */
   values: Array<unknown>
-  /** The primitives that `sortFn.resolveDataValue` returned for them */
+  /** What `sortFn.resolveDataValue` returned for them, except for objects */
   resolvedValues: Array<unknown>
 }
 
@@ -163,7 +163,7 @@ function _createSortedRowModel<
               valueA = resolvedValues[a] ?? resolveDataValue(valueA)
               valueB = resolvedValues[b] ?? resolveDataValue(valueB)
               // `sort` may consume an object, such as an array it shifts, so
-              // only primitives are safe to use again
+              // objects are resolved again for every comparison
               if (typeof valueA !== 'object') resolvedValues[a] = valueA
               if (typeof valueB !== 'object') resolvedValues[b] = valueB
             }
