@@ -19,7 +19,7 @@
     "@tabler/icons-react": "^3.60.0",
     "@tanstack/match-sorter-utils": "^9.2.6",
     "@tanstack/react-store": "^0.11.4",
-    "@tanstack/react-table": "^9.3.6",
+    "@tanstack/react-table": "^9.3.7",
     "@tanstack/react-virtual": "^3.15.4",
     "clsx": "^2.1.1",
     "dayjs": "^1.11.23",

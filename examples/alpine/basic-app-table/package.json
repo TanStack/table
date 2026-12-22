@@ -12,7 +12,7 @@
     "test:e2e": "PLAYWRIGHT_TEST_DIR=$PWD/tests/e2e playwright test --config ../../../playwright.config.ts"
   },
   "dependencies": {
-    "@tanstack/alpine-table": "^9.3.6",
+    "@tanstack/alpine-table": "^9.3.7",
     "alpinejs": "^3.17.6"
   },
   "devDependencies": {

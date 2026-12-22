@@ -7,7 +7,7 @@ description:
 metadata:
   type: core
   library: '@tanstack/table-core'
-  library_version: '9.3.6'
+  library_version: '9.3.7'
 requires:
   - core
 sources:

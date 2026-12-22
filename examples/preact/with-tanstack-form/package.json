@@ -17,7 +17,7 @@
     "@tanstack/preact-form": "1.30.6",
     "@tanstack/preact-pacer": "^0.24.2",
     "@tanstack/preact-pacer-devtools": "0.8.1",
-    "@tanstack/preact-table": "^9.3.6",
+    "@tanstack/preact-table": "^9.3.7",
     "@tanstack/preact-table-devtools": "^9.3.3",
     "@tanstack/react-form-devtools": "^0.2.35",
     "preact": "^11.3.0",

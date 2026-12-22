@@ -1,5 +1,12 @@
 # @tanstack/alpine-table
 
+## 9.3.7
+
+### Patch Changes
+
+- Updated dependencies [[`3527daa`](https://github.com/TanStack/table/commit/3527daa5cc784bb6963f7aae346ed6055b3b1dbb)]:
+  - @tanstack/table-core@9.3.7
+
 ## 9.3.6
 
 ### Patch Changes
