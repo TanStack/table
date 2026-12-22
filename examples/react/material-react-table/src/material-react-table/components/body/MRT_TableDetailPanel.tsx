@@ -1,16 +1,16 @@
 import Collapse from '@mui/material/Collapse'
 import TableCell from '@mui/material/TableCell'
 import TableRow from '@mui/material/TableRow'
-import { parseFromValuesOrFunc } from '../../utils/utils'
 import { useMRTContext } from '../../hooks/mrtTableHook'
+import { parseFromValuesOrFunc } from '../../utils/utils'
 import type { TableCellProps } from '@mui/material/TableCell'
+import type { RefObject } from 'react'
 import type {
   MRT_Row,
   MRT_RowData,
   MRT_RowVirtualizer,
   MRT_VirtualItem,
 } from '../../types'
-import type { RefObject } from 'react'
 
 export interface MRT_TableDetailPanelProps<
   TData extends MRT_RowData,

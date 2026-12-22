@@ -1,8 +1,8 @@
 'use client'
 
 import { Button, Pagination as HeroPagination } from '@heroui/react'
-import { useTableContext } from '@/hooks/table'
 import { HeroSelect } from '@/components/data-table/shared'
+import { useTableContext } from '@/hooks/table'
 
 function getPageItems(pageIndex: number, pageCount: number) {
   const currentPage = pageIndex + 1

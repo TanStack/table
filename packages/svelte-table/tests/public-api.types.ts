@@ -2,10 +2,10 @@ import { stockFeatures } from '@tanstack/table-core'
 import { createTable } from '../src/createTable.svelte'
 import { hook } from './fixtures/hook-fixture'
 import type * as publicApi from '../src'
-import type { AppSvelteTable } from '../src/createTableHook.svelte'
-import type { SvelteTable } from '../src/createTable.svelte'
 // @ts-expect-error SubscribeSource is no longer exported.
 import type { SubscribeSource } from '../src'
+import type { SvelteTable } from '../src/createTable.svelte'
+import type { AppSvelteTable } from '../src/createTableHook.svelte'
 
 type Data = { id: string }
 
@@ -49,4 +49,6 @@ type RemovedSubscribeSource = SubscribeSource<unknown>
 void svelteTable
 void typedAppTable
 export type PublicApiAssertions =
-  SubscribeTableWasRemoved | RemovedSelectedState | RemovedSubscribeSource
+  | SubscribeTableWasRemoved
+  | RemovedSelectedState
+  | RemovedSubscribeSource

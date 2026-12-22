@@ -11,10 +11,10 @@
     sortFn_text,
     tableFeatures,
   } from '@tanstack/svelte-table'
-  import type { ColumnDef } from '@tanstack/svelte-table'
   import { createVirtualizer } from '@tanstack/svelte-virtual'
   import { get } from 'svelte/store'
   import { makeData } from './makeData'
+  import type { ColumnDef } from '@tanstack/svelte-table'
   import type { Person } from './makeData'
   import './index.css'
 
@@ -82,8 +82,12 @@
   ]
 
   let data = $state(makeData(200_000))
-  const refreshData = () => { data = makeData(200_000) }
-  const stressTest = () => { data = makeData(1_000_000) }
+  const refreshData = () => {
+    data = makeData(200_000)
+  }
+  const stressTest = () => {
+    data = makeData(1_000_000)
+  }
 
   // Svelte action to set indeterminate property on checkbox inputs
   function setIndeterminate(node: HTMLInputElement, value: boolean) {
@@ -162,8 +166,7 @@
     <!-- Even though we're still using semantic table tags, we must use CSS grid and flexbox for dynamic row heights -->
     <table style="display: grid;">
       <thead style="display: grid; position: sticky; top: 0px; z-index: 1;">
-        {#each table.getHeaderGroups() as headerGroup (headerGroup.id)
-        }
+        {#each table.getHeaderGroups() as headerGroup (headerGroup.id)}
           <tr style="display: flex; width: 100%;">
             {#each headerGroup.headers as header (header.id)}
               <th style="display: flex; width: {header.getSize()}px;">
@@ -171,14 +174,13 @@
                   <input
                     type="checkbox"
                     checked={table.getIsAllRowsSelected()}
-                    use:setIndeterminate={!table.getIsAllRowsSelected() && table.getIsSomeRowsSelected()}
+                    use:setIndeterminate={!table.getIsAllRowsSelected() &&
+                      table.getIsSomeRowsSelected()}
                     onchange={table.getToggleAllRowsSelectedHandler()}
                   />
                 {:else}
                   <div
-                    class={header.column.getCanSort()
-                      ? 'sortable-header'
-                      : ''}
+                    class={header.column.getCanSort() ? 'sortable-header' : ''}
                     role="button"
                     tabindex="0"
                     onclick={header.column.getToggleSortingHandler()}
@@ -188,7 +190,7 @@
                       }
                     }}
                   >
-                    <FlexRender header={header} />
+                    <FlexRender {header} />
                     {#if header.column.getIsSorted() === 'asc'}
                       {' '}🔼
                     {:else if header.column.getIsSorted() === 'desc'}
@@ -218,13 +220,14 @@
                     type="checkbox"
                     checked={row.getIsSelected()}
                     disabled={!row.getCanSelect()}
-                    use:setIndeterminate={!row.getIsSelected() && row.getIsSomeSelected()}
+                    use:setIndeterminate={!row.getIsSelected() &&
+                      row.getIsSomeSelected()}
                     onclick={row.getToggleSelectedHandler({
                       // selectChildren: false
                     })}
                   />
                 {:else}
-                  <FlexRender cell={cell} />
+                  <FlexRender {cell} />
                 {/if}
               </td>
             {/each}

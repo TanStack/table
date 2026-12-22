@@ -57,12 +57,12 @@ Managing the `columnPinning` state is optional, and usually not necessary unless
 In v9, the recommended way to own a state slice is with an external atom passed to the table's `atoms` option. External atoms give you fine-grained subscriptions anywhere in your app, and other code can read or write the pinning state without going through the component that owns the table. `@tanstack/store` is already a dependency of `@tanstack/alpine-table`, so `createAtom` is available.
 
 ```ts
-import { createAtom } from '@tanstack/store'
 import {
   createTable,
   tableFeatures,
   columnPinningFeature,
 } from '@tanstack/alpine-table'
+import { createAtom } from '@tanstack/store'
 import type { ColumnPinningState } from '@tanstack/alpine-table'
 
 const features = tableFeatures({ columnPinningFeature })

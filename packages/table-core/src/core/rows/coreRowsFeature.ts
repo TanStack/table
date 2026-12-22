@@ -53,6 +53,9 @@ export const coreRowsFeature: TableFeature = {
         fn: (row, columnId) => row_renderValue(row, columnId),
       },
     })
+    // Save the table-specific core method before optional features replace it.
+    // Aggregation can then honor foreign rows and custom getValue overrides.
+    ;(table as any)._coreGetValue = prototype.getValue
   },
   constructTableAPIs: (table) => {
     assignTableAPIs('coreRowsFeature', table, {

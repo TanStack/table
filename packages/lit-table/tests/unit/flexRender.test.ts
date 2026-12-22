@@ -1,5 +1,5 @@
-import { describe, expect, test, vi } from 'vitest'
 import { html, nothing } from 'lit'
+import { describe, expect, test, vi } from 'vitest'
 import { flexRender } from '../../src/flexRender'
 
 describe('flexRender', () => {

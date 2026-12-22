@@ -1,7 +1,9 @@
-import React from 'react'
-import ReactDOM from 'react-dom/client'
-import './index.css'
-
+import {
+  QueryClient,
+  QueryClientProvider,
+  keepPreviousData,
+  useInfiniteQuery,
+} from '@tanstack/react-query'
 // 3 TanStack Libraries!!!
 import {
   columnSizingFeature,
@@ -14,16 +16,14 @@ import {
   tableFeatures,
   useTable,
 } from '@tanstack/react-table'
-import {
-  QueryClient,
-  QueryClientProvider,
-  keepPreviousData,
-  useInfiniteQuery,
-} from '@tanstack/react-query'
+import './index.css'
+
 import { useVirtualizer } from '@tanstack/react-virtual'
+import React from 'react'
+import ReactDOM from 'react-dom/client'
 import { fetchData } from './makeData'
-import type { Person, PersonApiResponse } from './makeData'
 import type { OnChangeFn, SortingState } from '@tanstack/react-table'
+import type { Person, PersonApiResponse } from './makeData'
 
 const fetchSize = 50
 

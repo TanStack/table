@@ -5,8 +5,8 @@ import './AppHeader'
 import './Configurator'
 import './MarketStatusbar'
 import '../table/TradingTable'
-import type { MarketFeedController } from '../feed/market-feed-controller'
 import type { TradingBenchmarkController } from '../benchmark/trading-benchmark-controller'
+import type { MarketFeedController } from '../feed/market-feed-controller'
 
 @customElement('trading-shell')
 export class TradingShell extends ControllerElement {

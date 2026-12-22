@@ -1,20 +1,20 @@
 'use client'
 
-import * as React from 'react'
 import { TanStackDevtools } from '@tanstack/react-devtools'
-import * as ReactDOM from 'react-dom/client'
-import './index.css'
 import { useDebouncedCallback } from '@tanstack/react-pacer/debouncer'
-import { Search } from 'lucide-react'
 import {
   tableDevtoolsPlugin,
   useTanStackTableDevtools,
 } from '@tanstack/react-table-devtools'
-import type { Column } from '@tanstack/react-table'
-import type { ExtendedColumnFilter } from '@/types'
-import type { Person } from '@/lib/make-data'
-import type { features } from '@/hooks/features'
+import './index.css'
+import { Search } from 'lucide-react'
+import * as React from 'react'
+import * as ReactDOM from 'react-dom/client'
+import { columns } from '@/columns'
+import { ModeToggle } from '@/components/mode-toggle'
+import { ThemeProvider } from '@/components/theme-provider'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import {
   Table,
   TableBody,
@@ -23,13 +23,13 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import { useAppTable } from '@/hooks/table'
 import { makeData } from '@/lib/make-data'
 import { cn } from '@/lib/utils'
-import { useAppTable } from '@/hooks/table'
-import { columns } from '@/columns'
-import { ThemeProvider } from '@/components/theme-provider'
-import { ModeToggle } from '@/components/mode-toggle'
-import { Input } from '@/components/ui/input'
+import type { Column } from '@tanstack/react-table'
+import type { features } from '@/hooks/features'
+import type { Person } from '@/lib/make-data'
+import type { ExtendedColumnFilter } from '@/types'
 
 function getCommonPinningStyles(
   column: Column<typeof features, Person>,

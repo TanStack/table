@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 
-import * as React from 'react'
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { rowSelectionFeature, tableFeatures } from '@tanstack/table-core'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import * as React from 'react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { createTableHook, createTableHookContexts } from '../src'
 

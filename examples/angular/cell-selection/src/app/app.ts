@@ -9,9 +9,9 @@ import {
   viewChild,
 } from '@angular/core'
 import { faker } from '@faker-js/faker'
+import { injectHotkeys } from '@tanstack/angular-hotkeys'
 import { FlexRender, TanStackTable } from '@tanstack/angular-table'
 import { injectTanStackTableDevtools } from '@tanstack/angular-table-devtools'
-import { injectHotkeys } from '@tanstack/angular-hotkeys'
 import { makeData } from './makeData'
 import { createAppColumnHelper, injectTable } from './table'
 import type { ElementRef } from '@angular/core'

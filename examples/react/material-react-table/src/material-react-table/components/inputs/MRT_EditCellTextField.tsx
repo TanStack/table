@@ -1,10 +1,10 @@
-import { useState } from 'react'
 import MenuItem from '@mui/material/MenuItem'
 import TextField from '@mui/material/TextField'
-import { getValueAndLabel, parseFromValuesOrFunc } from '../../utils/utils'
+import { useState } from 'react'
 import { useMRTContext } from '../../hooks/mrtTableHook'
-import type { ChangeEvent, FocusEvent, KeyboardEvent } from 'react'
+import { getValueAndLabel, parseFromValuesOrFunc } from '../../utils/utils'
 import type { TextFieldProps } from '@mui/material/TextField'
+import type { ChangeEvent, FocusEvent, KeyboardEvent } from 'react'
 import type { MRT_Cell, MRT_RowData } from '../../types'
 
 export interface MRT_EditCellTextFieldProps<

@@ -1,5 +1,25 @@
 # @tanstack/table-core
 
+## 9.3.5
+
+### Patch Changes
+
+- [#6713](https://github.com/TanStack/table/pull/6713) [`a946de1`](https://github.com/TanStack/table/commit/a946de1b3d3af7e569d321fcb5127ca089193302) - Speed up column and global filtering, and use less memory per filtered row, by storing filter flags compactly and building `row.columnFilters` and `row.columnFiltersMeta` when they are first read.
+
+## 9.3.4
+
+### Patch Changes
+
+- [#6708](https://github.com/TanStack/table/pull/6708) [`51d3ba9`](https://github.com/TanStack/table/commit/51d3ba9bdfc09cb5970b8852136be84d09fb79d9) - Speed up grouped aggregations and column totals by reusing resolved columns and selecting the median without sorting every value.
+
+## 9.3.3
+
+### Patch Changes
+
+- [#6707](https://github.com/TanStack/table/pull/6707) [`359601b`](https://github.com/TanStack/table/commit/359601b43fa499184ecb01ace2a712e4252b771b) - Speed up `sortFn_alphanumeric` and `sortFn_alphanumericCaseSensitive`. Sort order is unchanged, and sorting now allocates far less memory.
+
+- [#6703](https://github.com/TanStack/table/pull/6703) [`58b1e09`](https://github.com/TanStack/table/commit/58b1e09dfb5c28f8a0b207fa39942fb37459b683) - Raise minimum versions of runtime dependencies: `@tanstack/store` ^0.11.3 and each adapter's TanStack Store package to its latest patch, plus `goober` ^2.2.0 and `solid-js` ^1.9.21 in the devtools panel
+
 ## 9.3.1
 
 ### Patch Changes

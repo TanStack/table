@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from 'vitest'
 import { batch, createAtom } from '@tanstack/store'
+import { describe, expect, it, vi } from 'vitest'
 import {
   columnFilteringFeature,
   constructTable,

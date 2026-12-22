@@ -27,10 +27,10 @@ export function mergeObjects(...sources: any): any {
           enumerable: true,
           get() {
             for (let i = sources.length - 1; i >= 0; i--) {
+              // eslint-disable-next-line prefer-const
               let v,
                 s = sources[i]
               if (typeof s === 'function') s = s()
-              // eslint-disable-next-line prefer-const
               v = (s || {})[key]
               if (v !== undefined) return v
             }

@@ -1,18 +1,16 @@
-import { getContext } from 'svelte'
 import { createColumnHelper as coreCreateColumnHelper } from '@tanstack/table-core'
-import { createTable } from './createTable.svelte'
-import { mergeObjects } from './merge-objects'
+import { getContext } from 'svelte'
+import AppCellSvelte from './AppCell.svelte'
+import AppHeaderSvelte from './AppHeader.svelte'
+import AppTableSvelte from './AppTable.svelte'
+import FlexRenderSvelte from './FlexRender.svelte'
 import {
   cellContextKey,
   headerContextKey,
   tableContextKey,
 } from './context-keys.js'
-import AppTableSvelte from './AppTable.svelte'
-import AppCellSvelte from './AppCell.svelte'
-import AppHeaderSvelte from './AppHeader.svelte'
-import FlexRenderSvelte from './FlexRender.svelte'
-import type { SvelteTable } from './createTable.svelte'
-import type { Component, Snippet } from 'svelte'
+import { createTable } from './createTable.svelte'
+import { mergeObjects } from './merge-objects'
 import type {
   AccessorFn,
   AccessorFnColumnDef,
@@ -35,6 +33,8 @@ import type {
   TableFeatures,
   TableOptions,
 } from '@tanstack/table-core'
+import type { Component, Snippet } from 'svelte'
+import type { SvelteTable } from './createTable.svelte'
 
 export type ComponentType<T extends Record<string, any>> = Component<T>
 
@@ -85,7 +85,8 @@ export type AppHeaderContext<
  * Template type for column definitions that can be a string or a function.
  */
 export type AppColumnDefTemplate<TProps extends object> =
-  string | ((props: TProps) => any)
+  | string
+  | ((props: TProps) => any)
 
 /**
  * Enhanced column definition base with pre-bound components in cell/header/footer contexts.

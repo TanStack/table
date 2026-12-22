@@ -5,8 +5,8 @@ Use this reference when virtualizing Vue table rows or columns. Virtual consumes
 ## Setup
 
 ```ts
-import { computed, ref } from 'vue'
 import { useVirtualizer } from '@tanstack/vue-virtual'
+import { computed, ref } from 'vue'
 
 const scrollElement = ref<HTMLElement | null>(null)
 const rows = computed(() => table.getRowModel().rows)

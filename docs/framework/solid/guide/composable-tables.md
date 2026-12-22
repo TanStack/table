@@ -164,12 +164,6 @@ import {
   sortFns,
   tableFeatures,
 } from '@tanstack/solid-table'
-
-import {
-  PaginationControls,
-  RowCount,
-  TableToolbar,
-} from '../components/table-components'
 import {
   CategoryCell,
   NumberCell,
@@ -185,6 +179,11 @@ import {
   FooterSum,
   SortIndicator,
 } from '../components/header-components'
+import {
+  PaginationControls,
+  RowCount,
+  TableToolbar,
+} from '../components/table-components'
 
 const features = tableFeatures({
   columnFilteringFeature,

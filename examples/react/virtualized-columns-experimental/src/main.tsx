@@ -1,6 +1,3 @@
-import React from 'react'
-import ReactDOM from 'react-dom/client'
-import './index.css'
 import {
   FlexRender,
   Subscribe,
@@ -14,6 +11,9 @@ import {
   useTable,
 } from '@tanstack/react-table'
 import { useVirtualizer } from '@tanstack/react-virtual'
+import './index.css'
+import React from 'react'
+import ReactDOM from 'react-dom/client'
 import { makeColumns, makeData } from './makeData'
 import type {
   Cell,

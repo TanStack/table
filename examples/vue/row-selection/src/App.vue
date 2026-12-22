@@ -1,5 +1,4 @@
 <script setup lang="tsx">
-import { useTanStackTableDevtools } from '@tanstack/vue-table-devtools'
 import {
   FlexRender,
   useTable,
@@ -7,6 +6,7 @@ import {
   tableFeatures,
   rowSelectionFeature,
 } from '@tanstack/vue-table'
+import { useTanStackTableDevtools } from '@tanstack/vue-table-devtools'
 import { ref } from 'vue'
 import IndeterminateCheckbox from './IndeterminateCheckbox.vue'
 import { makeData, Person } from './makeData'
@@ -31,19 +31,21 @@ const columns = columnHelper.columns([
     },
     cell: ({ row }) => {
       return (
-        // @ts-ignore
-        <div className="column-toggle-row">
-          <IndeterminateCheckbox
-            checked={row.getIsSelected()}
-            disabled={!row.getCanSelect()}
-            indeterminate={row.getIsSomeSelected()}
-            onClick={row.getToggleSelectedHandler({
-              // selectChildren: false
-            })}
-          ></IndeterminateCheckbox>
-          {/* @ts-ignore */}
-        </div>
-      ) as any
+        (
+          // @ts-ignore
+          <div className="column-toggle-row">
+            <IndeterminateCheckbox
+              checked={row.getIsSelected()}
+              disabled={!row.getCanSelect()}
+              indeterminate={row.getIsSomeSelected()}
+              onClick={row.getToggleSelectedHandler({
+                // selectChildren: false
+              })}
+            ></IndeterminateCheckbox>
+            {/* @ts-ignore */}
+          </div>
+        ) as any
+      )
     },
   }),
   columnHelper.group({

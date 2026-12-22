@@ -1,12 +1,12 @@
 import IconButton from '@mui/material/IconButton'
 import Tooltip from '@mui/material/Tooltip'
 import { useTheme } from '@mui/material/styles'
-import { getCommonTooltipProps } from '../../utils/style.utils'
 import { useMRTContext } from '../../hooks/mrtTableHook'
+import { getCommonTooltipProps } from '../../utils/style.utils'
 import { parseFromValuesOrFunc } from '../../utils/utils'
-import type { MRT_Row, MRT_RowData } from '../../types'
 import type { IconButtonProps } from '@mui/material/IconButton'
 import type { MouseEvent } from 'react'
+import type { MRT_Row, MRT_RowData } from '../../types'
 
 export interface MRT_ExpandButtonProps<
   TData extends MRT_RowData,

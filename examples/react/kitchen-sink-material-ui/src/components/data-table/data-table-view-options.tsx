@@ -1,4 +1,3 @@
-import * as React from 'react'
 import {
   DndContext,
   PointerSensor,
@@ -11,6 +10,8 @@ import {
   arrayMove,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
+import DragIndicatorIcon from '@mui/icons-material/DragIndicator'
+import SettingsIcon from '@mui/icons-material/Settings'
 import Button from '@mui/material/Button'
 import Checkbox from '@mui/material/Checkbox'
 import List from '@mui/material/List'
@@ -21,11 +22,10 @@ import ListItemText from '@mui/material/ListItemText'
 import Popover from '@mui/material/Popover'
 import Stack from '@mui/material/Stack'
 import TextField from '@mui/material/TextField'
-import DragIndicatorIcon from '@mui/icons-material/DragIndicator'
-import SettingsIcon from '@mui/icons-material/Settings'
-import type { DragEndEvent } from '@dnd-kit/core'
-import { useTableContext } from '@/hooks/table'
+import * as React from 'react'
 import { SortableFrame } from '@/components/data-table/shared'
+import { useTableContext } from '@/hooks/table'
+import type { DragEndEvent } from '@dnd-kit/core'
 
 export function DataTableViewOptions(): React.ReactNode {
   const table = useTableContext()

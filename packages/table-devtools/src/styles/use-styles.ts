@@ -1,6 +1,6 @@
+import { createTheme } from '@tanstack/devtools-ui'
 import * as goober from 'goober'
 import { createMemo } from 'solid-js'
-import { createTheme } from '@tanstack/devtools-ui'
 import { resolveDevtoolsTheme } from '../panelProps'
 import { tokens } from './tokens'
 

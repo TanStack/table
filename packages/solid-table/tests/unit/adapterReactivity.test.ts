@@ -1,4 +1,5 @@
-import { describe, expect, test, vi } from 'vitest'
+import { createAtom } from '@tanstack/store'
+import { stockFeatures } from '@tanstack/table-core'
 import {
   batch,
   createEffect,
@@ -6,8 +7,7 @@ import {
   createRoot,
   createSignal,
 } from 'solid-js'
-import { createAtom } from '@tanstack/store'
-import { stockFeatures } from '@tanstack/table-core'
+import { describe, expect, test, vi } from 'vitest'
 import { createTable } from '../../src/createTable'
 import type { ColumnDef, RowSelectionState } from '@tanstack/table-core'
 

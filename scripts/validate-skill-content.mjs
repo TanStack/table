@@ -1,7 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { glob } from 'tinyglobby'
-
 import { packages, rootDir } from './config.js'
 
 const skillPaths = await glob('packages/*/skills/**/*.md', {

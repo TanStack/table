@@ -1,16 +1,16 @@
 import { ref, shallowRef } from 'vue'
-import { TRADING_COLUMN_COUNT } from '../table/trading-table'
 import { FORCED_VIRTUALIZATION_ROW_COUNT } from '../table/trading-row-virtualizer'
+import { TRADING_COLUMN_COUNT } from '../table/trading-table'
 import {
   BenchmarkMonitor,
   exposeTradingBenchmarkSnapshot,
   initialMetrics,
   longAnimationFramesSupported,
 } from './benchmark-monitor'
-import type { FeedMetrics } from './benchmark-monitor'
 import type { MarketFeedController } from '../feed/market-feed-controller'
-import type { RendererMode } from '../table/trading-table'
 import type { VirtualScrollPreference } from '../table/trading-row-virtualizer'
+import type { RendererMode } from '../table/trading-table'
+import type { FeedMetrics } from './benchmark-monitor'
 
 export interface TradingBenchmarkActions {
   resetViewState: () => void

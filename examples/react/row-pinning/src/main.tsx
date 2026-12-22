@@ -1,5 +1,4 @@
-import React from 'react'
-import ReactDOM from 'react-dom/client'
+import { useDebouncedCallback } from '@tanstack/react-pacer/debouncer'
 import {
   columnFilteringFeature,
   columnSizingFeature,
@@ -15,9 +14,9 @@ import {
   tableFeatures,
   useTable,
 } from '@tanstack/react-table'
-import { useDebouncedCallback } from '@tanstack/react-pacer/debouncer'
+import React from 'react'
+import ReactDOM from 'react-dom/client'
 import { makeData } from './makeData'
-import type { Person } from './makeData'
 import type {
   Column,
   ExpandedState,
@@ -25,6 +24,7 @@ import type {
   Row,
   RowPinningState,
 } from '@tanstack/react-table'
+import type { Person } from './makeData'
 import './index.css'
 
 const features = tableFeatures({

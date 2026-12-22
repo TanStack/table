@@ -1,11 +1,11 @@
-import { useState } from 'preact/hooks'
-import { render } from 'preact'
 import { TanStackDevtools } from '@tanstack/preact-devtools'
 import { createTableHook } from '@tanstack/preact-table'
 import {
   tableDevtoolsPlugin,
   useTanStackTableDevtools,
 } from '@tanstack/preact-table-devtools'
+import { render } from 'preact'
+import { useState } from 'preact/hooks'
 import './index.css'
 
 // This example uses the new `createTableHook` method to create a re-usable table hook factory instead of independently using the standalone `useTable` hook and `createColumnHelper` method. You can choose to use either way.

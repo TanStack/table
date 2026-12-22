@@ -1,17 +1,20 @@
 import { TanStackStoreSelector } from '@tanstack/lit-store'
-import { AsyncDirective, directive } from 'lit/async-directive.js'
 import { noChange } from 'lit'
-import type { Part, ReactiveControllerHost } from 'lit'
-import type { DirectiveResult } from 'lit/async-directive.js'
+import { AsyncDirective, directive } from 'lit/async-directive.js'
 import type {
   Atom,
   ReadonlyAtom,
   ReadonlyStore,
   Store,
 } from '@tanstack/lit-store'
+import type { Part, ReactiveControllerHost } from 'lit'
+import type { DirectiveResult } from 'lit/async-directive.js'
 
 export type SelectionSource<TValue> =
-  Atom<TValue> | ReadonlyAtom<TValue> | Store<TValue> | ReadonlyStore<TValue>
+  | Atom<TValue>
+  | ReadonlyAtom<TValue>
+  | Store<TValue>
+  | ReadonlyStore<TValue>
 
 /**
  * A function that selects a specific slice of state from the source.

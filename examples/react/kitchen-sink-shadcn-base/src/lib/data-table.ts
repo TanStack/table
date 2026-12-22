@@ -1,3 +1,4 @@
+import { rankItem } from '@tanstack/match-sorter-utils'
 import {
   filterFn_arrIncludes,
   filterFn_equals,
@@ -8,13 +9,12 @@ import {
   filterFn_lessThan,
   filterFn_lessThanOrEqualTo,
 } from '@tanstack/react-table'
-import { rankItem } from '@tanstack/match-sorter-utils'
+import type { FilterFn } from '@tanstack/react-table'
 import type {
   ExtendedColumnFilter,
   FilterOperator,
   JoinOperator,
 } from '@/types'
-import type { FilterFn } from '@tanstack/react-table'
 
 export const fuzzyFilter: FilterFn<any, any> = (
   row,

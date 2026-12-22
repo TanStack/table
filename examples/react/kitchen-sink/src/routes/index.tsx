@@ -1,6 +1,26 @@
-import React from 'react'
+import {
+  DndContext,
+  KeyboardSensor,
+  MouseSensor,
+  TouchSensor,
+  closestCenter,
+  useSensor,
+  useSensors,
+} from '@dnd-kit/core'
+import { restrictToHorizontalAxis } from '@dnd-kit/modifiers'
+import {
+  SortableContext,
+  arrayMove,
+  horizontalListSortingStrategy,
+  useSortable,
+} from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
+import { compareItems, rankItem } from '@tanstack/match-sorter-utils'
+import { useHotkeys } from '@tanstack/react-hotkeys'
+import { useDebouncedCallback } from '@tanstack/react-pacer/debouncer'
 import { createFileRoute } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
+import { useCreateAtom } from '@tanstack/react-store'
 import {
   Subscribe,
   aggregationFns,
@@ -21,32 +41,10 @@ import {
   useTable,
 } from '@tanstack/react-table'
 import { useTanStackTableDevtools } from '@tanstack/react-table-devtools'
-import { compareItems, rankItem } from '@tanstack/match-sorter-utils'
-import { useDebouncedCallback } from '@tanstack/react-pacer/debouncer'
-import { useHotkeys } from '@tanstack/react-hotkeys'
-import { useCreateAtom } from '@tanstack/react-store'
-import {
-  DndContext,
-  KeyboardSensor,
-  MouseSensor,
-  TouchSensor,
-  closestCenter,
-  useSensor,
-  useSensors,
-} from '@dnd-kit/core'
-import { restrictToHorizontalAxis } from '@dnd-kit/modifiers'
-import {
-  SortableContext,
-  arrayMove,
-  horizontalListSortingStrategy,
-  useSortable,
-} from '@dnd-kit/sortable'
-import { CSS } from '@dnd-kit/utilities'
+import React from 'react'
 import { makeData } from '../makeData'
-import type { CSSProperties, HTMLProps } from 'react'
 import type { DragEndEvent } from '@dnd-kit/core'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
-import type { Person } from '../makeData'
 import type {
   Cell,
   CellSelectionBounds,
@@ -60,6 +58,8 @@ import type {
   TableFeatures,
   TableState,
 } from '@tanstack/react-table'
+import type { CSSProperties, HTMLProps } from 'react'
+import type { Person } from '../makeData'
 
 // =====================================================================
 // Route (SSR entry) — data is generated only on the server (server fn)

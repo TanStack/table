@@ -1,6 +1,5 @@
-import { MRT_DefaultDisplayColumn } from '../useMRT_TableOptions'
-
 import { defaultDisplayColumnProps } from '../../utils/displayColumn.utils'
+import { MRT_DefaultDisplayColumn } from '../useMRT_TableOptions'
 import type {
   MRT_ColumnDef,
   MRT_RowData,
