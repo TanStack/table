@@ -52,11 +52,11 @@ import type { TableFeature } from '../../types/TableFeatures'
 export const columnPinningFeature: TableFeature = {
   getInitialState: (initialState) => {
     return {
+      ...initialState,
       columnPinning: {
         ...getDefaultColumnPinningState(),
         ...initialState.columnPinning,
       },
-      ...initialState,
     }
   },
 

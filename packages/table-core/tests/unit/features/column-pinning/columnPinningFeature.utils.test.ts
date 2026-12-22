@@ -13,29 +13,29 @@ import {
   column_pin,
   getDefaultColumnPinningState,
   row_getCenterVisibleCells,
-  row_getStartVisibleCells,
   row_getEndVisibleCells,
+  row_getStartVisibleCells,
   table_getCenterFlatHeaders,
   table_getCenterFooterGroups,
   table_getCenterHeaderGroups,
   table_getCenterLeafColumns,
   table_getCenterLeafHeaders,
   table_getCenterVisibleLeafColumns,
-  table_getIsSomeColumnsPinned,
-  table_getStartFlatHeaders,
-  table_getStartFooterGroups,
-  table_getStartHeaderGroups,
-  table_getStartLeafColumns,
-  table_getStartLeafHeaders,
-  table_getStartVisibleLeafColumns,
-  table_getPinnedLeafColumns,
-  table_getPinnedVisibleLeafColumns,
   table_getEndFlatHeaders,
   table_getEndFooterGroups,
   table_getEndHeaderGroups,
   table_getEndLeafColumns,
   table_getEndLeafHeaders,
   table_getEndVisibleLeafColumns,
+  table_getIsSomeColumnsPinned,
+  table_getPinnedLeafColumns,
+  table_getPinnedVisibleLeafColumns,
+  table_getStartFlatHeaders,
+  table_getStartFooterGroups,
+  table_getStartHeaderGroups,
+  table_getStartLeafColumns,
+  table_getStartLeafHeaders,
+  table_getStartVisibleLeafColumns,
   table_getVisibleLeafColumns,
   table_resetColumnPinning,
   table_setColumnPinning,
@@ -76,6 +76,25 @@ describe('getDefaultColumnPinningState', () => {
       start: [],
       end: [],
     })
+  })
+})
+
+describe('partial initialState.columnPinning', () => {
+  it.each([
+    { start: ['firstName'] },
+    { end: ['age'] },
+    {},
+  ])('keeps the missing side as an empty list for %j', (columnPinning) => {
+    const table = makeTable(1, {
+      initialState: { columnPinning },
+    })
+
+    expect(table.atoms.columnPinning.get()).toEqual({
+      start: [],
+      end: [],
+      ...columnPinning,
+    })
+    expect(() => table.getHeaderGroups()).not.toThrow()
   })
 })
 
