@@ -24,7 +24,8 @@ const cmp = (
   return result < 0 ? -1 : result > 0 ? 1 : 0
 }
 
-// The implementation before the scanner-based rewrite, kept as an oracle.
+// The implementation before the scanner-based rewrite, kept as an oracle. It
+// reads numbers as BigInt, so digit runs of any length compare by value.
 const referenceAlphanumeric = (aStr: string, bStr: string): number => {
   const a = aStr.split(/([0-9]+)/gm).filter(Boolean)
   const b = bStr.split(/([0-9]+)/gm).filter(Boolean)
@@ -32,10 +33,12 @@ const referenceAlphanumeric = (aStr: string, bStr: string): number => {
   for (; i < a.length && i < b.length; i++) {
     const aa = a[i]!
     const bb = b[i]!
-    const an = parseInt(aa, 10)
-    const bn = parseInt(bb, 10)
-    if (isNaN(an) !== isNaN(bn)) return isNaN(an) ? -1 : 1
-    if (isNaN(an)) {
+    const an = /^[0-9]/.test(aa) ? BigInt(aa) : undefined
+    const bn = /^[0-9]/.test(bb) ? BigInt(bb) : undefined
+    if ((an === undefined) !== (bn === undefined)) {
+      return an === undefined ? -1 : 1
+    }
+    if (an === undefined || bn === undefined) {
       if (aa !== bb) return aa > bb ? 1 : -1
     } else if (an !== bn) {
       return an > bn ? 1 : -1
@@ -114,6 +117,21 @@ describe('sortFn_alphanumeric (compareAlphanumeric)', () => {
   it('treats NaN/Infinity numbers as empty', () => {
     expect(cmp(sortFn_alphanumeric, NaN, '')).toBe(0)
     expect(cmp(sortFn_alphanumeric, Infinity, '')).toBe(0)
+  })
+
+  it('sorts digit runs beyond number precision numerically', () => {
+    expect(
+      cmp(sortFn_alphanumeric, '1100000000000000001', '1100000000000000002'),
+    ).toBe(-1)
+    expect(
+      cmp(sortFn_alphanumeric, '1100000000000000002', '1100000000000000001'),
+    ).toBe(1)
+    expect(
+      cmp(sortFn_alphanumeric, '9999999999999999', '10000000000000000'),
+    ).toBe(-1)
+    expect(
+      cmp(sortFn_alphanumeric, '001100000000000000001', '1100000000000000001'),
+    ).toBe(0)
   })
 
   it('handles long mixed strings (stress: many chunks)', () => {
@@ -414,7 +432,7 @@ describe('built-in sort fns match their reference semantics', () => {
     '9007199254740993',
     'x9007199254740993b',
     'x9007199254740992a',
-    // Adding these up digit by digit rounds differently than parseInt
+    // Too long to add up digit by digit without rounding
     '90071992547409930',
     '90071992547409909',
     longDigits,
@@ -686,7 +704,7 @@ describe('sortFn_alphanumeric with reassigned members', () => {
 describe('alphanumeric sort fns with many equal number chunks', () => {
   it.each([
     ['leading zeros', '01a', '1a'],
-    ['lost precision', '9007199254740992a', '9007199254740993a'],
+    ['long leading zeros', '09007199254740993a', '9007199254740993a'],
   ])('compares past thousands of chunks equal by %s', (_name, a, b) => {
     const repeat = 20_000
     for (const fn of [sortFn_alphanumeric, sortFn_alphanumericCaseSensitive]) {

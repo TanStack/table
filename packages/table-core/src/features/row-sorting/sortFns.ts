@@ -262,15 +262,21 @@ function compareChunks(a: string, b: string, ignoreCase?: boolean): number {
     while (++bi < bLen && isDigit((bc = b.charCodeAt(bi)))) {
       bNumber = bNumber * 10 + bc - 48
     }
-    // Adding digit by digit is exact up to 15 digits. Past that, round the
-    // way parseInt does, so numbers that it collapses stay equal.
-    if (aNumber >= 1e15) {
-      aNumber = parseInt(a.slice(aStart, ai), 10)
-    }
-    if (bNumber >= 1e15) {
-      bNumber = parseInt(b.slice(bStart, bi), 10)
-    }
-    if (aNumber !== bNumber) {
+    // Adding digit by digit is exact up to 15 digits. When both numbers are
+    // longer, compare their digits. When only one is, it is the larger one.
+    if (aNumber >= 1e15 && bNumber >= 1e15) {
+      const aDigits = a.slice(aStart, ai).replace(/^0+/, '')
+      const bDigits = b.slice(bStart, bi).replace(/^0+/, '')
+      if (aDigits !== bDigits) {
+        return (
+          aDigits.length === bDigits.length
+            ? aDigits > bDigits
+            : aDigits.length > bDigits.length
+        )
+          ? 1
+          : -1
+      }
+    } else if (aNumber !== bNumber) {
       return aNumber > bNumber ? 1 : -1
     }
   }
