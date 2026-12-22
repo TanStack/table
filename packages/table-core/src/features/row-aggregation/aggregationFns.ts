@@ -301,7 +301,8 @@ export const aggregationFn_last = /* @__PURE__ */ constructAggregationFn<
     const row = context.rows[context.rows.length - 1]
     return row ? context.getValue(row) : undefined
   },
-  merge: ({ subRowResults }) => subRowResults[subRowResults.length - 1],
+  // No `merge`: child groups are ordered by first appearance, so the last
+  // child group does not necessarily contain the last row.
 })
 
 /**
