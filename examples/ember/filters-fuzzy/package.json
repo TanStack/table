@@ -27,7 +27,7 @@
     "@embroider/router": "4.1.0",
     "@faker-js/faker": "^10.6.0",
     "@glimmer/component": "2.2.1",
-    "@tanstack/ember-table": "^9.3.4",
+    "@tanstack/ember-table": "^9.3.5",
     "@tanstack/match-sorter-utils": "^9.2.6",
     "decorator-transforms": "2.4.0",
     "ember-source": "7.5.0",

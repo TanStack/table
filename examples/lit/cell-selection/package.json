@@ -14,7 +14,7 @@
   "dependencies": {
     "@faker-js/faker": "^10.6.0",
     "@tanstack/lit-hotkeys": "^1.0.1",
-    "@tanstack/lit-table": "^9.3.4",
+    "@tanstack/lit-table": "^9.3.5",
     "lit": "^3.3.3"
   },
   "devDependencies": {

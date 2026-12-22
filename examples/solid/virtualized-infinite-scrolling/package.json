@@ -22,7 +22,7 @@
   "dependencies": {
     "@tanstack/solid-query": "^5.108.9",
     "@tanstack/solid-store": "^0.11.3",
-    "@tanstack/solid-table": "^9.3.4",
+    "@tanstack/solid-table": "^9.3.5",
     "@tanstack/solid-virtual": "^3.14.4",
     "solid-js": "^1.9.21"
   }
