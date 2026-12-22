@@ -1,5 +1,21 @@
 # @tanstack/angular-table-devtools
 
+## 9.3.5
+
+### Patch Changes
+
+- Updated dependencies [[`a946de1`](https://github.com/TanStack/table/commit/a946de1b3d3af7e569d321fcb5127ca089193302)]:
+  - @tanstack/table-core@9.3.5
+  - @tanstack/table-devtools@9.3.3
+
+## 9.3.4
+
+### Patch Changes
+
+- Updated dependencies [[`51d3ba9`](https://github.com/TanStack/table/commit/51d3ba9bdfc09cb5970b8852136be84d09fb79d9)]:
+  - @tanstack/table-core@9.3.4
+  - @tanstack/table-devtools@9.3.3
+
 ## 9.3.3
 
 ### Patch Changes

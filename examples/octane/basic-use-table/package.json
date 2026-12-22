@@ -11,8 +11,8 @@
     "test:types": "tsrx-tsc --noEmit"
   },
   "dependencies": {
-    "@tanstack/octane-table": "^9.3.3",
-    "octane": "0.39.1"
+    "@tanstack/octane-table": "^9.3.5",
+    "octane": "0.42.0"
   },
   "devDependencies": {
     "@rolldown/binding-wasm32-wasi": "~1.5.1",

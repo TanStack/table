@@ -1,6 +1,6 @@
 {
   "name": "@tanstack/svelte-table",
-  "version": "9.3.3",
+  "version": "9.3.5",
   "description": "Headless UI for building powerful tables & datagrids for Svelte.",
   "author": "Tanner Linsley",
   "license": "MIT",
@@ -76,7 +76,7 @@
     "@typescript-eslint/parser": "8.76.0",
     "eslint": "^10.17.0",
     "eslint-plugin-svelte": "^3.24.1",
-    "svelte": "^5.61.1",
+    "svelte": "^5.62.0",
     "svelte-check": "^4.8.1"
   },
   "peerDependencies": {
