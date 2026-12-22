@@ -92,6 +92,14 @@ describe('aggregation function definitions', () => {
     expect(
       aggregationFn_mean.aggregate(context([Number.MAX_VALUE, Infinity])),
     ).toBe(Infinity)
+    expect(
+      aggregationFn_mean.aggregate(
+        context([1e308, null, '1e308', NaN, 1e308, -1e308]),
+      ),
+    ).toBe(5e307)
+    expect(
+      aggregationFn_mean.aggregate(context([Infinity, -Infinity])),
+    ).toBeNaN()
     expect(aggregationFn_median.aggregate(context([]))).toBeUndefined()
     expect(aggregationFn_mean.merge).toBeUndefined()
     expect(aggregationFn_median.merge).toBeUndefined()
