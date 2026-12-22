@@ -1,5 +1,12 @@
 # @tanstack/octane-table
 
+## 9.3.5
+
+### Patch Changes
+
+- Updated dependencies [[`a946de1`](https://github.com/TanStack/table/commit/a946de1b3d3af7e569d321fcb5127ca089193302)]:
+  - @tanstack/table-core@9.3.5
+
 ## 9.3.4
 
 ### Patch Changes

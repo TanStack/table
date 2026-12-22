@@ -1,5 +1,11 @@
 # @tanstack/table-core
 
+## 9.3.5
+
+### Patch Changes
+
+- [#6713](https://github.com/TanStack/table/pull/6713) [`a946de1`](https://github.com/TanStack/table/commit/a946de1b3d3af7e569d321fcb5127ca089193302) - Speed up column and global filtering, and use less memory per filtered row, by storing filter flags compactly and building `row.columnFilters` and `row.columnFiltersMeta` when they are first read.
+
 ## 9.3.4
 
 ### Patch Changes
