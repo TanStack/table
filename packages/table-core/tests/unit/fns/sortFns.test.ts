@@ -24,7 +24,8 @@ const cmp = (
   return result < 0 ? -1 : result > 0 ? 1 : 0
 }
 
-// The implementation before the scanner-based rewrite, kept as an oracle.
+// The implementation before the scanner-based rewrite, kept as an oracle. It
+// reads numbers as BigInt, so digit runs of any length compare by value.
 const referenceAlphanumeric = (aStr: string, bStr: string): number => {
   const a = aStr.split(/([0-9]+)/gm).filter(Boolean)
   const b = bStr.split(/([0-9]+)/gm).filter(Boolean)
@@ -32,10 +33,12 @@ const referenceAlphanumeric = (aStr: string, bStr: string): number => {
   for (; i < a.length && i < b.length; i++) {
     const aa = a[i]!
     const bb = b[i]!
-    const an = parseInt(aa, 10)
-    const bn = parseInt(bb, 10)
-    if (isNaN(an) !== isNaN(bn)) return isNaN(an) ? -1 : 1
-    if (isNaN(an)) {
+    const an = /^[0-9]/.test(aa) ? BigInt(aa) : undefined
+    const bn = /^[0-9]/.test(bb) ? BigInt(bb) : undefined
+    if ((an === undefined) !== (bn === undefined)) {
+      return an === undefined ? -1 : 1
+    }
+    if (an === undefined || bn === undefined) {
       if (aa !== bb) return aa > bb ? 1 : -1
     } else if (an !== bn) {
       return an > bn ? 1 : -1
@@ -116,6 +119,21 @@ describe('sortFn_alphanumeric (compareAlphanumeric)', () => {
     expect(cmp(sortFn_alphanumeric, Infinity, '')).toBe(0)
   })
 
+  it('sorts digit runs beyond number precision numerically', () => {
+    expect(
+      cmp(sortFn_alphanumeric, '1100000000000000001', '1100000000000000002'),
+    ).toBe(-1)
+    expect(
+      cmp(sortFn_alphanumeric, '1100000000000000002', '1100000000000000001'),
+    ).toBe(1)
+    expect(
+      cmp(sortFn_alphanumeric, '9999999999999999', '10000000000000000'),
+    ).toBe(-1)
+    expect(
+      cmp(sortFn_alphanumeric, '001100000000000000001', '1100000000000000001'),
+    ).toBe(0)
+  })
+
   it('handles long mixed strings (stress: many chunks)', () => {
     const a = 'abc1def2ghi3jkl4mno5'
     const b = 'abc1def2ghi3jkl4mno10'
@@ -174,6 +192,12 @@ describe('sortFn_basic', () => {
 
   it('compares strings', () => {
     expect(cmp(sortFn_basic, 'a', 'b')).toBe(-1)
+  })
+
+  it('orders NaN after a non-NaN', () => {
+    expect(cmp(sortFn_basic, Number.NaN, 1)).toBe(1)
+    expect(cmp(sortFn_basic, 1, Number.NaN)).toBe(-1)
+    expect(cmp(sortFn_basic, Number.NaN, Number.NaN)).toBe(0)
   })
 })
 
@@ -283,8 +307,12 @@ describe('sortFn_datetime', () => {
     expect(cmp(sortFn_datetime, '2026-01-01', '2026-02-01')).toBe(-1)
   })
 
-  it('keeps invalid dates equal-like under relational comparison', () => {
-    expect(cmp(sortFn_datetime, new Date(Number.NaN), 1000)).toBe(0)
+  it('orders invalid dates after valid ones, in both directions', () => {
+    const invalid = new Date(Number.NaN)
+
+    expect(cmp(sortFn_datetime, invalid, 1000)).toBe(1)
+    expect(cmp(sortFn_datetime, 1000, invalid)).toBe(-1)
+    expect(cmp(sortFn_datetime, invalid, new Date(Number.NaN))).toBe(0)
   })
 })
 
@@ -414,7 +442,7 @@ describe('built-in sort fns match their reference semantics', () => {
     '9007199254740993',
     'x9007199254740993b',
     'x9007199254740992a',
-    // Adding these up digit by digit rounds differently than parseInt
+    // Too long to add up digit by digit without rounding
     '90071992547409930',
     '90071992547409909',
     longDigits,
@@ -525,10 +553,10 @@ describe('sortFn_basic and sortFn_datetime with mixed values', () => {
   it('keeps the exact basic results, including incomparable values', () => {
     expect(compareRaw(sortFn_basic, undefined, undefined)).toBe(0)
     expect(compareRaw(sortFn_basic, null, null)).toBe(0)
-    // Incomparable and loosely equal values all return -1
+    // Other incomparable and loosely equal values all return -1
     expect(compareRaw(sortFn_basic, undefined, 1)).toBe(-1)
     expect(compareRaw(sortFn_basic, 1, undefined)).toBe(-1)
-    expect(compareRaw(sortFn_basic, NaN, NaN)).toBe(-1)
+    expect(compareRaw(sortFn_basic, NaN, NaN)).toBe(0)
     expect(compareRaw(sortFn_basic, '1', 1)).toBe(-1)
     expect(compareRaw(sortFn_basic, date, sameTime)).toBe(-1)
     expect(compareRaw(sortFn_basic, date, date)).toBe(0)
@@ -546,7 +574,7 @@ describe('sortFn_basic and sortFn_datetime with mixed values', () => {
     expect(compareRaw(sortFn_datetime, date, undefined)).toBe(0)
     expect(compareRaw(sortFn_datetime, null, date)).toBe(-1)
     expect(compareRaw(sortFn_datetime, date, null)).toBe(1)
-    expect(compareRaw(sortFn_datetime, NaN, 1)).toBe(0)
+    expect(compareRaw(sortFn_datetime, NaN, 1)).toBe(1)
     expect(compareRaw(sortFn_datetime, '2000', 1000)).toBe(1)
   })
 })
@@ -686,7 +714,7 @@ describe('sortFn_alphanumeric with reassigned members', () => {
 describe('alphanumeric sort fns with many equal number chunks', () => {
   it.each([
     ['leading zeros', '01a', '1a'],
-    ['lost precision', '9007199254740992a', '9007199254740993a'],
+    ['long leading zeros', '09007199254740993a', '9007199254740993a'],
   ])('compares past thousands of chunks equal by %s', (_name, a, b) => {
     const repeat = 20_000
     for (const fn of [sortFn_alphanumeric, sortFn_alphanumericCaseSensitive]) {

@@ -246,16 +246,16 @@ for guidance on choosing where the full data pipeline should run.
 
 - `sum`: sums numeric values; non-numbers contribute zero.
 - `count`: counts rows.
-- `min` / `max`: find numeric or Date bounds.
-- `extent`: returns `[min, max]`; an empty input returns
+- `min` / `max`: find numeric or Date bounds, ignoring `NaN`.
+- `extent`: returns `[min, max]`, ignoring `NaN`; an empty input returns
   `[undefined, undefined]`.
 - `mean`: averages numeric and number-like non-null values.
-- `median`: requires every row value to be a number.
+- `median`: ignores `NaN` and values that are not numbers.
 - `unique` / `uniqueCount`: use JavaScript `Set` semantics.
 - `first` / `last`: return the positional value, including a nullish value.
 
-`aggregationFn: 'auto'` inspects the first core row value. Numbers resolve to a
-registered `sum`, Dates resolve to a registered `extent`, and other values do
+`aggregationFn: 'auto'` inspects the first non-nullish core row value. Numbers resolve to a
+registered `sum`, valid Dates resolve to a registered `extent`, and other values do
 not resolve an aggregation.
 
 ## Web Workers

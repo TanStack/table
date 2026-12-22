@@ -3,6 +3,7 @@ import {
   constructTable,
   createSortedRowModel,
   rowSortingFeature,
+  sortFn_datetime,
 } from '../../../../src'
 import { testFeatures } from '../../../fixtures/features'
 import type { ColumnDef, Row } from '../../../../src'
@@ -586,4 +587,25 @@ describe('createSortedRowModel', () => {
       expect(table.getSortedRowModel()).toBe(table.getPreSortedRowModel())
     })
   })
+
+  it.each([
+    [false, [1, 2, 3, NaN]],
+    [true, [NaN, 3, 2, 1]],
+  ])(
+    'keeps valid dates in order around an invalid one (desc: %s)',
+    (desc, expected) => {
+      const table = constructTable<typeof features, { date: Date }>({
+        data: [3, NaN, 1, 2].map((time) => ({ date: new Date(time) })),
+        columns: [{ accessorKey: 'date', id: 'date', sortFn: sortFn_datetime }],
+        features,
+        initialState: { sorting: [{ id: 'date', desc }] },
+      })
+
+      expect(
+        table
+          .getSortedRowModel()
+          .rows.map((row) => row.original.date.getTime()),
+      ).toEqual(expected)
+    },
+  )
 })

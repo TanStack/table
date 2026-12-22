@@ -134,13 +134,21 @@ function getAutoAggregationFnName(
   return undefined
 }
 
-/** Resolves the `sum` or `extent` definition inferred from the first core row. */
+/** Resolves the `sum` or `extent` definition inferred from the first non-nullish core row value. */
 export function column_getAutoAggregationFn<
   TFeatures extends TableFeatures,
   TData extends RowData,
   TValue extends CellData = CellData,
 >(column: Column_Internal<TFeatures, TData, TValue>) {
-  const value = column.table.getCoreRowModel().flatRows[0]?.getValue(column.id)
+  const rows = column.table.getCoreRowModel().flatRows
+  // A retained column can outlive a replacement of the column definitions.
+  const current = column.table.getColumn(column.id)
+  if (!current) return undefined
+  const readValue = createValueReader(current)
+  let value: unknown
+  for (let i = 0; value == null && i < rows.length; i++) {
+    value = readValue(rows[i]!)
+  }
 
   const name = getAutoAggregationFnName(value)
   if (!name) return undefined

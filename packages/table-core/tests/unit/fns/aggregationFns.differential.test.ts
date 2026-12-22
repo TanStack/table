@@ -21,7 +21,7 @@ import {
 type Range = Date | number
 
 function rangeKind(value: unknown): 'date' | 'number' | undefined {
-  if (typeof value === 'number') return 'number'
+  if (typeof value === 'number' && !Number.isNaN(value)) return 'number'
   if (value instanceof Date && !Number.isNaN(value.getTime())) return 'date'
   return undefined
 }
@@ -105,7 +105,8 @@ const reference = {
   },
   median: (values: ReadonlyArray<unknown>) => {
     const numbers = values.filter(
-      (value): value is number => typeof value === 'number',
+      (value): value is number =>
+        typeof value === 'number' && !Number.isNaN(value),
     )
     if (!numbers.length) return undefined
     numbers.sort((a, b) => a - b)
@@ -247,7 +248,7 @@ describe('built-in aggregation fns agree with reference semantics', () => {
     }
   })
 
-  it('min / max keep the first valid kind, identity, and NaN seeding', () => {
+  it('min / max keep the first valid kind and identity, and skip NaN', () => {
     for (const values of allInputs) {
       expect(aggregationFn_min.aggregate(context(values).ctx)).toBe(
         reference.min(values),
@@ -375,7 +376,7 @@ describe('built-in aggregation fns agree with reference semantics', () => {
     expect(extent[1]).toBe(c)
   })
 
-  it('handles NaN seeding, signed zero and infinities like the reference', () => {
+  it('handles NaN, signed zero and infinities like the reference', () => {
     const cases: Array<Array<unknown>> = [
       [Number.NaN, 1, 2],
       [1, Number.NaN, 0],

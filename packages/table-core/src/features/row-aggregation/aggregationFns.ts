@@ -61,8 +61,9 @@ export const aggregationFn_sum = /* @__PURE__ */ constructAggregationFn<
   merge: sumResults,
 })
 
-// The first valid value selects the type and seeds both bounds, even for
-// NaN. Keep the actual values so ties retain the first Date or signed zero.
+// The first valid value selects the type and seeds both bounds. NaN is not
+// valid: it compares false against everything, so as a seed it would never be
+// replaced. Keep the actual values so ties retain the first Date or signed zero.
 function range(
   context: Context,
   results?: ReadonlyArray<RangeValue | undefined>,
@@ -82,8 +83,8 @@ function range(
     } else {
       if (!(value instanceof Date) || typeof min === 'number') continue
       comparable = value.getTime()
-      if (Number.isNaN(comparable)) continue
     }
+    if (Number.isNaN(comparable)) continue
     if (min === undefined || comparable < low) {
       min = value
       low = comparable
@@ -96,7 +97,7 @@ function range(
   return [min, max]
 }
 
-/** Finds the minimum numeric or Date value from the selected rows. */
+/** Finds the minimum numeric or Date value from the selected rows, ignoring `NaN`. */
 export const aggregationFn_min = /* @__PURE__ */ constructAggregationFn<
   any,
   any,
@@ -107,7 +108,7 @@ export const aggregationFn_min = /* @__PURE__ */ constructAggregationFn<
   merge: (context) => range(context, context.subRowResults)[0],
 })
 
-/** Finds the maximum numeric or Date value from the selected rows. */
+/** Finds the maximum numeric or Date value from the selected rows, ignoring `NaN`. */
 export const aggregationFn_max = /* @__PURE__ */ constructAggregationFn<
   any,
   any,
@@ -134,11 +135,8 @@ export const aggregationFn_extent = /* @__PURE__ */ constructAggregationFn<
       const low = extent[0]
       const high = extent[1]
       if (low === undefined || high === undefined) continue
-      if (
-        typeof low !== 'number' &&
-        (!(low instanceof Date) || Number.isNaN(low.getTime()))
-      )
-        continue
+      if (typeof low !== 'number' && !(low instanceof Date)) continue
+      if (Number.isNaN(rangeNumber(low))) continue
       if (min !== undefined && typeof min !== typeof low) continue
       if (min === undefined || rangeNumber(low) < rangeNumber(min)) min = low
       if (max === undefined || rangeNumber(high) > rangeNumber(max)) max = high
@@ -179,9 +177,8 @@ export const aggregationFn_mean = /* @__PURE__ */ constructAggregationFn<
 })
 
 /**
- * Computes the median of the numeric row values. Non-numeric values are
- * ignored, matching the `sum`/`min`/`max`/`mean` aggregations. Returns
- * `undefined` when no numeric values remain.
+ * Computes the median of the numeric row values. Non-numeric values and `NaN`
+ * are ignored. Returns `undefined` when no numeric values remain.
  */
 export const aggregationFn_median = /* @__PURE__ */ constructAggregationFn<
   any,
@@ -194,7 +191,7 @@ export const aggregationFn_median = /* @__PURE__ */ constructAggregationFn<
     const values: Array<number> = []
     for (let i = 0; i < rows.length; i++) {
       const value = context.getValue(rows[i]!)
-      if (typeof value === 'number') values.push(value)
+      if (typeof value === 'number' && !Number.isNaN(value)) values.push(value)
     }
     if (!values.length) return undefined
     return median(values)
@@ -202,12 +199,12 @@ export const aggregationFn_median = /* @__PURE__ */ constructAggregationFn<
 })
 
 // Select the upper middle element. Bound the total partition work before
-// falling back to sort for poor pivots. NaN needs the original sort ordering.
+// falling back to sort for poor pivots.
 function median(values: Array<number>) {
   const mid = Math.floor(values.length / 2)
   let left = 0
   let right = values.length - 1
-  let budget = values.includes(NaN) ? 0 : values.length * 8
+  let budget = values.length * 8
   while (left < right) {
     budget -= right - left + 1
     if (budget < 0) {

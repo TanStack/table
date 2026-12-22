@@ -265,7 +265,9 @@ export const filterFn_greaterThan = /* @__PURE__ */ buildFilterFn(
 /**
  * Keeps rows whose value is greater than or equal to the filter value.
  *
- * Delegates to the built-in greater-than and strict-equality comparisons.
+ * Equality uses the same normalization as greater-than, so `30` equals `'30'`
+ * and two `Date`s with the same time are equal. A blank row value is not
+ * equal to `0`.
  */
 export const filterFn_greaterThanOrEqualTo = /* @__PURE__ */ buildFilterFn({
   filter: compareGreaterThanOrEqualTo,
@@ -304,6 +306,7 @@ export const filterFn_lessThanOrEqualTo = /* @__PURE__ */ buildFilterFn({
 export const filterFn_between = /* @__PURE__ */ buildFilterFn({
   filter: (dataValue, filterValues: [unknown, unknown]) =>
     compareBetween(dataValue, filterValues, false),
+  resolveFilterValue: (val: [any, any]) => toRange(val, 'between'),
   autoRemove: autoRemoveRange,
 })
 
@@ -315,6 +318,7 @@ export const filterFn_between = /* @__PURE__ */ buildFilterFn({
 export const filterFn_betweenInclusive = /* @__PURE__ */ buildFilterFn({
   filter: (dataValue, filterValues: [unknown, unknown]) =>
     compareBetween(dataValue, filterValues, true),
+  resolveFilterValue: (val: [any, any]) => toRange(val, 'betweenInclusive'),
   autoRemove: autoRemoveRange,
 })
 
@@ -324,13 +328,17 @@ export const filterFn_betweenInclusive = /* @__PURE__ */ buildFilterFn({
  * Filter values are normalized so blank endpoints become open-ended and
  * reversed endpoints are swapped. Only real numbers can fall inside the
  * range: non-numeric row values (`null`, `undefined`, strings, booleans)
- * never match.
+ * never match. A filter value that is not an array leaves the range fully
+ * open and warns in development, instead of being split per character or
+ * throwing.
  */
 export const filterFn_inNumberRange = /* @__PURE__ */ buildFilterFn({
   filter: (dataValue: number, filterValue: [number, number]) =>
     typeof dataValue === 'number' && testInRange(dataValue, filterValue),
-  resolveFilterValue: ([unsafeMin, unsafeMax]: [any, any]) =>
-    normalizeRange(parseRangeNumber(unsafeMin), parseRangeNumber(unsafeMax)),
+  resolveFilterValue: (val: [any, any]) => {
+    const [min, max] = toRange(val, 'inNumberRange')
+    return normalizeRange(parseRangeNumber(min), parseRangeNumber(max))
+  },
   autoRemove: autoRemoveRange,
 })
 
@@ -341,12 +349,16 @@ export const filterFn_inNumberRange = /* @__PURE__ */ buildFilterFn({
  *
  * Row values and range endpoints may be `Date` objects, timestamps, or
  * parseable date strings. Blank or invalid endpoints become open-ended and
- * reversed endpoints are swapped. Rows without a valid date never match.
+ * reversed endpoints are swapped. Rows without a valid date never match. A
+ * filter value that is not an array leaves the range fully open and warns in
+ * development, instead of being split per character or throwing.
  */
 export const filterFn_inDateRange = /* @__PURE__ */ buildFilterFn({
   filter: testInRange,
-  resolveFilterValue: ([unsafeMin, unsafeMax]: [any, any]) =>
-    normalizeRange(toDateTimestamp(unsafeMin), toDateTimestamp(unsafeMax)),
+  resolveFilterValue: (val: [any, any]) => {
+    const [min, max] = toRange(val, 'inDateRange')
+    return normalizeRange(toDateTimestamp(min), toDateTimestamp(max))
+  },
   resolveDataValue: toDateTimestamp,
   autoRemove: autoRemoveRange,
 })
@@ -461,6 +473,27 @@ function parseRangeNumber(val: any): number {
   return typeof val !== 'number' ? parseFloat(val) : val
 }
 
+/**
+ * Reads a `[min, max]` filter value. `setFilterValue()` accepts anything at
+ * runtime, and destructuring a string would split it per character (`'30'`
+ * becomes `'3'` and `'0'`), while a number, boolean or `Date` would throw. A
+ * value that is not an array becomes an open range instead.
+ */
+function toRange(val: any, filterFnName: string): [any, any] {
+  if (Array.isArray(val)) {
+    return val as [any, any]
+  }
+
+  if (process.env.NODE_ENV === 'development') {
+    console.warn(
+      `filterFn '${filterFnName}' expects a [min, max] tuple, received:`,
+      val,
+    )
+  }
+
+  return [undefined, undefined]
+}
+
 function normalizeRange(parsedMin: number, parsedMax: number) {
   const min = Number.isNaN(parsedMin) ? -Infinity : parsedMin
   const max = Number.isNaN(parsedMax) ? Infinity : parsedMax
@@ -487,23 +520,41 @@ function toDateTimestamp(value: any): number {
     : new Date(value).getTime()
 }
 
-function compareGreaterThan(dataValue: any, filterValue: any): boolean {
+function compareValues(
+  dataValue: any,
+  filterValue: any,
+  orEqual: boolean,
+): boolean {
   const numericDataValue = dataValue == null ? 0 : Number(dataValue)
   const numericFilterValue = Number(filterValue)
 
   if (!Number.isNaN(numericFilterValue) && !Number.isNaN(numericDataValue)) {
-    return numericDataValue > numericFilterValue
+    // An empty value compares as 0, but `>= 0` must not keep rows without a value
+    return (
+      numericDataValue > numericFilterValue ||
+      (orEqual &&
+        numericDataValue === numericFilterValue &&
+        !testValueEmpty(dataValue))
+    )
   }
 
   const stringDataValue = String(dataValue ?? '')
     .toLowerCase()
     .trim()
   const stringFilterValue = String(filterValue).toLowerCase().trim()
-  return stringDataValue > stringFilterValue
+  return orEqual
+    ? stringDataValue >= stringFilterValue
+    : stringDataValue > stringFilterValue
+}
+
+function compareGreaterThan(dataValue: any, filterValue: any): boolean {
+  return compareValues(dataValue, filterValue, false)
 }
 
 function compareGreaterThanOrEqualTo(dataValue: any, filterValue: any) {
-  return dataValue === filterValue || compareGreaterThan(dataValue, filterValue)
+  return (
+    dataValue === filterValue || compareValues(dataValue, filterValue, true)
+  )
 }
 
 function compareBetween(

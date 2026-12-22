@@ -153,6 +153,8 @@ export const sortFn_textCaseSensitive = /* @__PURE__ */ constructSortFn({
 /**
  * Sorts rows with the built-in datetime strategy.
  *
+ * Invalid dates are ordered after valid ones.
+ *
  * This comparator returns ascending-order results; descending order is applied by the sorting row model.
  */
 export const sortFn_datetime = /* @__PURE__ */ constructSortFn({
@@ -161,8 +163,15 @@ export const sortFn_datetime = /* @__PURE__ */ constructSortFn({
   // Can handle nullish values
   // Use > and < because == (and ===) doesn't work with
   // Date objects (would require calling getTime()).
+  // An invalid date resolves to NaN, which is neither > nor < any other date.
+  // Order it after the valid ones: if it tied with all of them, the comparator
+  // would be inconsistent and the valid dates could end up out of order.
   sort: (dataValueA, dataValueB) =>
-    dataValueA > dataValueB ? 1 : dataValueA < dataValueB ? -1 : 0,
+    dataValueA > dataValueB
+      ? 1
+      : dataValueA < dataValueB
+        ? -1
+        : Number(Number.isNaN(dataValueA)) - Number(Number.isNaN(dataValueB)),
 })
 
 /**
@@ -171,7 +180,14 @@ export const sortFn_datetime = /* @__PURE__ */ constructSortFn({
  * This comparator returns ascending-order results; descending order is applied by the sorting row model.
  */
 export const sortFn_basic = /* @__PURE__ */ constructSortFn({
-  sort: compareBasic,
+  sort: (dataValueA, dataValueB) => {
+    if (dataValueA === dataValueB) return 0
+    if (dataValueA > dataValueB) return 1
+    // Without this, NaN would sort before every other value and every other
+    // value before it, which leaves the rest of the rows unsorted.
+    if (Number.isNaN(dataValueA)) return Number.isNaN(dataValueB) ? 0 : 1
+    return -1
+  },
 })
 
 // Utils
@@ -262,15 +278,21 @@ function compareChunks(a: string, b: string, ignoreCase?: boolean): number {
     while (++bi < bLen && isDigit((bc = b.charCodeAt(bi)))) {
       bNumber = bNumber * 10 + bc - 48
     }
-    // Adding digit by digit is exact up to 15 digits. Past that, round the
-    // way parseInt does, so numbers that it collapses stay equal.
-    if (aNumber >= 1e15) {
-      aNumber = parseInt(a.slice(aStart, ai), 10)
-    }
-    if (bNumber >= 1e15) {
-      bNumber = parseInt(b.slice(bStart, bi), 10)
-    }
-    if (aNumber !== bNumber) {
+    // Adding digit by digit is exact up to 15 digits. When both numbers are
+    // longer, compare their digits. When only one is, it is the larger one.
+    if (aNumber >= 1e15 && bNumber >= 1e15) {
+      const aDigits = a.slice(aStart, ai).replace(/^0+/, '')
+      const bDigits = b.slice(bStart, bi).replace(/^0+/, '')
+      if (aDigits !== bDigits) {
+        return (
+          aDigits.length === bDigits.length
+            ? aDigits > bDigits
+            : aDigits.length > bDigits.length
+        )
+          ? 1
+          : -1
+      }
+    } else if (aNumber !== bNumber) {
       return aNumber > bNumber ? 1 : -1
     }
   }
