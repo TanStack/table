@@ -22,7 +22,7 @@
   "dependencies": {
     "@tanstack/match-sorter-utils": "^9.2.6",
     "@tanstack/solid-pacer": "^0.24.0",
-    "@tanstack/solid-table": "^9.3.1",
+    "@tanstack/solid-table": "^9.3.5",
     "solid-js": "^1.9.21"
   }
 }
