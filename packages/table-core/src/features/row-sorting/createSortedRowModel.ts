@@ -1,8 +1,8 @@
 import { autoResetPageIndex } from '../../core/featureStubs'
 import { cloneRowWithSubRows } from '../../core/rows/cloneRow'
 import { skipFirstRun, tableMemo } from '../../utils'
+import { isConstructedSortFn } from './constructedSortFns'
 import { column_getCanSort, column_getSortFn } from './rowSortingFeature.utils'
-import { sortFn_basic } from './sortFns'
 import type { RowModel } from '../../core/row-models/coreRowModelsFeature.types'
 import type { Column_Internal } from '../../types/Column'
 import type { Row } from '../../types/Row'
@@ -54,21 +54,6 @@ interface ResolvedSort<TFeatures extends TableFeatures, TData extends RowData> {
   values: Array<unknown>
   /** What `sortFn.resolveDataValue` returned for them, except for objects */
   resolvedValues: Array<unknown>
-}
-
-/**
- * Whether `constructSortFn` made a function.
- *
- * Having a definition does not prove that. A function can carry the members of
- * another one, for example after `Object.assign(customSortFn, sortFn_text)`,
- * and ignore them. All functions that `constructSortFn` returns do have the
- * same source text, which `sortFn_basic` stands for here. An engine that hides
- * source text gets `false`.
- */
-function isConstructedSortFn(sortFn: Function): boolean {
-  const getSource = Function.prototype.toString
-  const source = getSource.call(sortFn_basic)
-  return source.includes('getValue') && getSource.call(sortFn) === source
 }
 
 function _createSortedRowModel<

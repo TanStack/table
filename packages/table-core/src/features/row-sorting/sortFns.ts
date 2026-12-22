@@ -1,3 +1,4 @@
+import { markConstructedSortFn } from './constructedSortFns'
 import type { Row } from '../../types/Row'
 import type { TableFeatures } from '../../types/TableFeatures'
 import type { RowData } from '../../types/type-utils'
@@ -65,7 +66,7 @@ export function constructSortFn<
     },
     def,
   )
-  return sortFn
+  return markConstructedSortFn(sortFn)
 }
 
 /**
@@ -74,44 +75,46 @@ export function constructSortFn<
  * This comparator returns ascending-order results; descending order is applied by the sorting row model.
  */
 export const sortFn_alphanumeric: CreatedSortFn<any, any> =
-  /* @__PURE__ */ Object.assign(
-    <TRowFeatures extends TableFeatures, TRowData extends RowData>(
-      rowA: Row<TRowFeatures, TRowData>,
-      rowB: Row<TRowFeatures, TRowData>,
-      columnId: string,
-    ): number => {
-      let dataValueA: any = rowA.getValue(columnId)
-      let dataValueB: any = rowB.getValue(columnId)
-      const resolveDataValue = sortFn_alphanumeric.resolveDataValue
-      // A member was reassigned. Keep this in sync with `constructSortFn`: a
-      // resolver may replace `sort`, so read it after resolving.
-      if (
-        resolveDataValue !== toLowerCase ||
-        sortFn_alphanumeric.sort !== compareAlphanumeric
-      ) {
-        if (resolveDataValue) {
-          dataValueA = resolveDataValue(dataValueA)
-          dataValueB = resolveDataValue(dataValueB)
+  /* @__PURE__ */ markConstructedSortFn(
+    /* @__PURE__ */ Object.assign(
+      <TRowFeatures extends TableFeatures, TRowData extends RowData>(
+        rowA: Row<TRowFeatures, TRowData>,
+        rowB: Row<TRowFeatures, TRowData>,
+        columnId: string,
+      ): number => {
+        let dataValueA: any = rowA.getValue(columnId)
+        let dataValueB: any = rowB.getValue(columnId)
+        const resolveDataValue = sortFn_alphanumeric.resolveDataValue
+        // A member was reassigned. Keep this in sync with `constructSortFn`: a
+        // resolver may replace `sort`, so read it after resolving.
+        if (
+          resolveDataValue !== toLowerCase ||
+          sortFn_alphanumeric.sort !== compareAlphanumeric
+        ) {
+          if (resolveDataValue) {
+            dataValueA = resolveDataValue(dataValueA)
+            dataValueB = resolveDataValue(dataValueB)
+          }
+          return sortFn_alphanumeric.sort(
+            dataValueA,
+            dataValueB,
+            rowA as any,
+            rowB as any,
+            columnId,
+          )
         }
-        return sortFn_alphanumeric.sort(
-          dataValueA,
-          dataValueB,
-          rowA as any,
-          rowB as any,
-          columnId,
-        )
-      }
-      // The definition's result, without lowercasing two strings up front.
-      // `toString` turns these integers into one run of digits each, and those
-      // compare as numbers.
-      return Number.isSafeInteger(dataValueA) &&
-        Number.isSafeInteger(dataValueB) &&
-        dataValueA >= 0 &&
-        dataValueB >= 0
-        ? compareBasic(dataValueA, dataValueB)
-        : compareChunks(toString(dataValueA), toString(dataValueB), true)
-    },
-    { resolveDataValue: toLowerCase, sort: compareAlphanumeric },
+        // The definition's result, without lowercasing two strings up front.
+        // `toString` turns these integers into one run of digits each, and those
+        // compare as numbers.
+        return Number.isSafeInteger(dataValueA) &&
+          Number.isSafeInteger(dataValueB) &&
+          dataValueA >= 0 &&
+          dataValueB >= 0
+          ? compareBasic(dataValueA, dataValueB)
+          : compareChunks(toString(dataValueA), toString(dataValueB), true)
+      },
+      { resolveDataValue: toLowerCase, sort: compareAlphanumeric },
+    ),
   )
 
 /**
