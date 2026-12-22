@@ -75,10 +75,13 @@ export function row_getValue<
 
   // Rows are rebuilt when `data` changes, but column definitions can be
   // replaced independently. Compare the accessor identity so a value cached
-  // under a previous accessor is recomputed instead of served stale.
+  // under a previous accessor is recomputed instead of served stale. An
+  // entry with no recorded accessor was written directly to the cache
+  // (editing UIs do this), so it is honored as-is.
   if (
     hasOwn(cache, columnId) &&
-    row._accessorFnsCache[columnId] === column.accessorFn
+    (!hasOwn(row._accessorFnsCache, columnId) ||
+      row._accessorFnsCache[columnId] === column.accessorFn)
   ) {
     return cache[columnId]
   }

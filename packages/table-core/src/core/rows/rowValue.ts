@@ -59,9 +59,22 @@ export function createValueReader<
     const { getValue } = row
     if (getValue !== method) return getValue.call(row, id)
     const cache = row._valuesCache
-    if (hasOwn(cache, id)) return cache[id]
+    // Match row_getValue: a cached value is only reused while the column's
+    // accessor is the one that produced it, and the accessor identity is
+    // recorded so the two paths share cache entries instead of recomputing.
+    // An entry with no recorded accessor was written directly to the cache
+    // (editing UIs do this), so it is honored as-is.
+    if (
+      hasOwn(cache, id) &&
+      (!hasOwn(row._accessorFnsCache, id) ||
+        row._accessorFnsCache[id] === column.accessorFn)
+    ) {
+      return cache[id]
+    }
     if (!column.accessorFn) return undefined
-    cache[id] = column.accessorFn(row.original, row.index)
+    const value = column.accessorFn(row.original, row.index)
+    row._accessorFnsCache[id] = column.accessorFn
+    cache[id] = value
     // Read it back, because a reactive row returns its own version of an object
     return cache[id]
   }
