@@ -5,7 +5,7 @@ metadata:
   type: lifecycle
   library: '@tanstack/svelte-table'
   framework: svelte
-  library_version: '9.3.5'
+  library_version: '9.3.6'
 requires:
   - '@tanstack/table-core#migrate-v8-to-v9'
 sources:

@@ -20,7 +20,7 @@
   },
   "dependencies": {
     "@tanstack/preact-store": "^0.13.6",
-    "@tanstack/preact-table": "^9.3.5",
+    "@tanstack/preact-table": "^9.3.6",
     "preact": "^11.3.0"
   },
   "devDependencies": {
