@@ -90,16 +90,15 @@ function _createGroupedRowModel<
 
   // A previous grouped pass rewrote depth/parentId on these shared row objects,
   // and filtering can copy rows together with their rewritten values. Restore
-  // the natural tree, but only on rows this pass will not rewrite: grouping
-  // sets depth and parentId on every pre-grouped row, at every depth.
+  // the natural tree when nothing is grouped. Otherwise, grouping sets both
+  // values on every pre-grouped row, and the core rows follow at the end.
   const coreRowModel = table.getCoreRowModel()
   const isCoreRowModel = rowModel === coreRowModel
-  if (!willGroupRows || !isCoreRowModel) {
-    // Includes rows that a filter removed.
-    resetRowRelationships(coreRowModel.rows, 0, undefined)
-  }
-  if (!willGroupRows && !isCoreRowModel) {
+  if (!willGroupRows) {
     resetRowRelationships(rowModel.rows, 0, undefined)
+    if (!isCoreRowModel) {
+      resetRowRelationships(coreRowModel.rows, 0, undefined)
+    }
   }
 
   if (!rowModel.rows.length || !grouping?.length) {
@@ -283,6 +282,27 @@ function _createGroupedRowModel<
   }
 
   const groupedRows = groupUpRecursively(rowModel.rows, 0)
+
+  // Parent lookups resolve through the core rows. When filtering copied a row,
+  // give its core row (and natural descendants) the same group parent. Rows
+  // that a filter removed go back to their natural parent.
+  if (willGroupRows && !isCoreRowModel) {
+    const coreRows = coreRowModel.rows
+    const keptRows = new Array<Row<TFeatures, TData> | undefined>(
+      coreRows.length,
+    )
+    for (let i = 0; i < rowModel.rows.length; i++) {
+      const row = rowModel.rows[i]!
+      keptRows[row.index] = row
+    }
+    for (let i = 0; i < coreRows.length; i++) {
+      const coreRow = coreRows[i]!
+      const keptRow = keptRows[i]
+      if (keptRow !== coreRow) {
+        resetRowRelationships([coreRow], keptRow?.depth ?? 0, keptRow?.parentId)
+      }
+    }
+  }
 
   return {
     rows: groupedRows,

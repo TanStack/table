@@ -572,6 +572,8 @@ describe('createGroupedRowModel rows left out of the current pass', () => {
   interface StatusRow {
     id: string
     status: string
+    team?: string
+    subRows?: Array<StatusRow>
   }
 
   const statusColumns: Array<ColumnDef<typeof filterFeatures, StatusRow, any>> =
@@ -582,26 +584,35 @@ describe('createGroupedRowModel rows left out of the current pass', () => {
     { id: 'row-b', status: 'closed' },
   ]
 
-  it('keeps a pinned row from a group that a filter removes', () => {
+  it('keeps a pinned row and its pinned sub row from a group that a filter removes', () => {
     const table = constructTable<typeof filterFeatures, StatusRow>({
       features: filterFeatures,
-      data: statusData,
+      data: [
+        {
+          id: 'row-a',
+          status: 'open',
+          subRows: [{ id: 'row-a-1', status: 'open' }],
+        },
+        { id: 'row-b', status: 'closed' },
+      ],
       columns: statusColumns,
       getRowId: (row) => row.id,
+      getSubRows: (row) => row.subRows,
       initialState: {
         grouping: ['status'],
-        expanded: { 'status:open': true },
+        expanded: { 'status:open': true, 'row-a': true },
       },
     })
 
-    table.getRow('row-a').pin('top')
-    expect(table.getTopRows().map((row) => row.id)).toEqual(['row-a'])
+    table.getRow('row-a').pin('top', true)
+    const pinnedIds = ['row-a', 'row-a-1']
+    expect(table.getTopRows().map((row) => row.id)).toEqual(pinnedIds)
 
     table.setColumnFilters([{ id: 'status', value: 'closed' }])
 
-    // keepPinnedRows defaults to true, so the pinned row stays even though
-    // its group is gone. It must not point at the removed group.
-    expect(table.getTopRows().map((row) => row.id)).toEqual(['row-a'])
+    // keepPinnedRows defaults to true, so the pinned rows stay even though
+    // their group is gone. They must not point at the removed group.
+    expect(table.getTopRows().map((row) => row.id)).toEqual(pinnedIds)
     const pinnedRow = table.getCoreRowModel().rowsById['row-a']!
     expect(pinnedRow.depth).toBe(0)
     expect(pinnedRow.parentId).toBeUndefined()
@@ -653,4 +664,79 @@ describe('createGroupedRowModel rows left out of the current pass', () => {
       expect(row.getParentRow()).toBeUndefined()
     })
   })
+
+  describe.each([{ filterFromLeafRows: false }, { filterFromLeafRows: true }])(
+    'ancestors of filtered tree rows, %o',
+    ({ filterFromLeafRows }) => {
+      const makeTreeTable = (
+        columnFilters: Array<{ id: string; value: any }>,
+      ) =>
+        constructTable<typeof filterFeatures, StatusRow>({
+          features: filterFeatures,
+          data: [
+            {
+              id: 'parent',
+              status: 'open',
+              team: 'red',
+              subRows: [
+                {
+                  id: 'child',
+                  status: 'open',
+                  team: 'red',
+                  subRows: [{ id: 'leaf', status: 'open', team: 'red' }],
+                },
+              ],
+            },
+            { id: 'other', status: 'closed', team: 'blue' },
+          ],
+          columns: [...statusColumns, { accessorKey: 'team', id: 'team' }],
+          getRowId: (row) => row.id,
+          getSubRows: (row) => row.subRows,
+          filterFromLeafRows,
+          initialState: { grouping: ['status'], columnFilters },
+        })
+
+      // The rows on the way down to a row are the ancestors it must report.
+      const expectAncestorsToMatchTree = (
+        rows: ReturnType<
+          ReturnType<typeof makeTreeTable>['getGroupedRowModel']
+        >['rows'],
+        path: Array<string> = [],
+      ) => {
+        rows.forEach((row) => {
+          expect(row.getParentRows().map(({ id }) => id)).toEqual(path)
+          expect(row.depth).toBe(path.length)
+          expectAncestorsToMatchTree(row.subRows, [...path, row.id])
+        })
+      }
+
+      it('follows a filter and then a new grouping', () => {
+        const table = makeTreeTable([])
+        expectAncestorsToMatchTree(table.getGroupedRowModel().rows)
+
+        table.setColumnFilters([{ id: 'status', value: 'open' }])
+
+        const filtered = table.getGroupedRowModel()
+        expectAncestorsToMatchTree(filtered.rows)
+        filtered.rowsById['child']!.pin('top', false, true)
+        expect(table.atoms.rowPinning.get().top).toEqual([
+          'status:open',
+          'parent',
+          'child',
+        ])
+
+        table.setGrouping(['team'])
+
+        const regrouped = table.getGroupedRowModel()
+        expect(regrouped.rows.map((row) => row.id)).toEqual(['team:red'])
+        expectAncestorsToMatchTree(regrouped.rows)
+      })
+
+      it('includes the group when the filter is on from the start', () => {
+        const table = makeTreeTable([{ id: 'status', value: 'open' }])
+
+        expectAncestorsToMatchTree(table.getGroupedRowModel().rows)
+      })
+    },
+  )
 })
