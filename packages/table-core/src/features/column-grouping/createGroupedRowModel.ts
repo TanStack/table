@@ -82,23 +82,29 @@ function _createGroupedRowModel<
   const rowModel = table.getPreGroupedRowModel()
   const grouping = table.atoms.grouping?.get()
 
-  // A previous grouped pass rewrote depth/parentId on these shared row objects.
-  // Restore the natural tree first, including rows that are now filtered out.
-  // Filtering can also copy rows (and their rewritten values), so reset those.
+  // Filter the grouping list down to columns that exist
+  const existingGrouping = rowModel.rows.length
+    ? (grouping ?? []).filter((columnId) => table_getColumn(table, columnId))
+    : []
+  const willGroupRows = existingGrouping.length > 0
+
+  // A previous grouped pass rewrote depth/parentId on these shared row objects,
+  // and filtering can copy rows together with their rewritten values. Restore
+  // the natural tree, but only on rows this pass will not rewrite: grouping
+  // sets depth and parentId on every pre-grouped row, at every depth.
   const coreRowModel = table.getCoreRowModel()
-  resetRowRelationships(coreRowModel.rows, 0, undefined)
-  if (rowModel !== coreRowModel) {
+  const isCoreRowModel = rowModel === coreRowModel
+  if (!willGroupRows || !isCoreRowModel) {
+    // Includes rows that a filter removed.
+    resetRowRelationships(coreRowModel.rows, 0, undefined)
+  }
+  if (!willGroupRows && !isCoreRowModel) {
     resetRowRelationships(rowModel.rows, 0, undefined)
   }
 
   if (!rowModel.rows.length || !grouping?.length) {
     return rowModel
   }
-
-  // Filter the grouping list down to columns that exist
-  const existingGrouping = grouping.filter((columnId) =>
-    table_getColumn(table, columnId),
-  )
 
   const groupedFlatRows: Array<Row<TFeatures, TData>> = []
   const groupedRowsById = makeObjectMap<Row<TFeatures, TData>>()
@@ -125,7 +131,7 @@ function _createGroupedRowModel<
       groupedFlatRows.push(row)
       groupedRowsById[row.id] = row
       if (row.subRows.length) {
-        row.subRows = appendRows(row.subRows, depth + 1, undefined, leaves)
+        row.subRows = appendRows(row.subRows, depth + 1, row.id, leaves)
       } else {
         leaves?.push(row)
       }
