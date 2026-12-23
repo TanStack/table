@@ -389,6 +389,45 @@ describe('columnVisibilityFeature.utils', () => {
         allColumnIds.map((id) => [id, false]),
       )
     })
+
+    it.each([true, false])(
+      'should keep a hidden non-hideable column hidden when value is %s',
+      (value) => {
+        const table = makeTable(1, {
+          initialState: { columnVisibility: { firstName: false } },
+        })
+        table.getColumn('firstName')!.columnDef.enableHiding = false
+
+        table_toggleAllColumnsVisible(table, value)
+
+        expect(table.getColumn('firstName')!.getIsVisible()).toBe(false)
+        expect(table.getColumn('lastName')!.getIsVisible()).toBe(value)
+      },
+    )
+
+    it('should keep a non-hideable column visible when the initial visibility is undefined', () => {
+      const table = makeTable(1, {
+        initialState: { columnVisibility: undefined },
+      })
+      table.getColumn('firstName')!.columnDef.enableHiding = false
+
+      table_toggleAllColumnsVisible(table, false)
+
+      expect(table.getVisibleLeafColumns().map((col) => col.id)).toEqual([
+        'firstName',
+      ])
+    })
+
+    it('should still toggle other columns when a non-hideable column is hidden', () => {
+      const table = makeTable(1, {
+        initialState: { columnVisibility: { firstName: false } },
+      })
+      table.getColumn('firstName')!.columnDef.enableHiding = false
+
+      table_toggleAllColumnsVisible(table)
+
+      expect(table.getColumn('lastName')!.getIsVisible()).toBe(false)
+    })
   })
 
   describe('table_getIsAllColumnsVisible', () => {
@@ -412,6 +451,17 @@ describe('columnVisibilityFeature.utils', () => {
       const result = table_getIsAllColumnsVisible(table)
 
       expect(result).toBe(false)
+    })
+
+    it('should ignore hidden columns that cannot be hidden', () => {
+      const table = makeTable(1, {
+        initialState: { columnVisibility: { firstName: false } },
+      })
+      table.getColumn('firstName')!.columnDef.enableHiding = false
+
+      const result = table_getIsAllColumnsVisible(table)
+
+      expect(result).toBe(true)
     })
   })
 
