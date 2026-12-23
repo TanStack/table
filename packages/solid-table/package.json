@@ -1,6 +1,6 @@
 {
   "name": "@tanstack/solid-table",
-  "version": "9.3.1",
+  "version": "9.3.7",
   "description": "Headless UI for building powerful tables & datagrids for Solid.",
   "author": "Tanner Linsley",
   "license": "MIT",
@@ -53,7 +53,7 @@
   ],
   "scripts": {
     "clean": "rimraf ./build && rimraf ./dist",
-    "test:eslint": "eslint ./src",
+    "test:oxlint": "oxlint ./src",
     "test:lib": "vitest --passWithNoTests",
     "test:lib:dev": "pnpm test:lib --watch",
     "test:types": "tsc",
@@ -61,13 +61,13 @@
     "build": "tsdown"
   },
   "dependencies": {
-    "@tanstack/store": "^0.11.2",
+    "@tanstack/store": "^0.11.3",
     "@tanstack/table-core": "workspace:*"
   },
   "devDependencies": {
     "@solidjs/testing-library": "^0.8.10",
-    "solid-js": "^1.9.19",
-    "vite-plugin-solid": "^2.11.16"
+    "solid-js": "^1.9.21",
+    "vite-plugin-solid": "^2.11.17"
   },
   "peerDependencies": {
     "solid-js": ">=1.3"

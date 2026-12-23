@@ -7,7 +7,7 @@ metadata:
   type: framework
   library: '@tanstack/ember-table'
   framework: ember
-  library_version: '9.3.2'
+  library_version: '9.3.7'
 requires:
   - '@tanstack/table-core#core'
 sources:

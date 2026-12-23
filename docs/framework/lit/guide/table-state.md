@@ -206,13 +206,13 @@ If you need easy access to table state in other parts of your application, you c
 Use external atoms when the app should own one or more table state slices. Create stable writable atoms with `createAtom` from `@tanstack/store`, pass them to `atoms`, and read them where needed.
 
 ```ts
-import { createAtom } from '@tanstack/store'
 import {
   TableController,
   rowPaginationFeature,
   tableFeatures,
   type PaginationState,
 } from '@tanstack/lit-table'
+import { createAtom } from '@tanstack/store'
 
 const features = tableFeatures({
   rowPaginationFeature,

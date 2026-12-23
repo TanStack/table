@@ -7,7 +7,7 @@ metadata:
   type: lifecycle
   library: '@tanstack/lit-table'
   framework: lit
-  library_version: '9.3.1'
+  library_version: '9.3.7'
 requires:
   - '@tanstack/table-core#migrate-v8-to-v9'
 sources:

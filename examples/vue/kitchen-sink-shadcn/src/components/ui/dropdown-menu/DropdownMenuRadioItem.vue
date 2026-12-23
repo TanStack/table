@@ -1,9 +1,4 @@
 <script setup lang="ts">
-import type {
-  DropdownMenuRadioItemEmits,
-  DropdownMenuRadioItemProps,
-} from 'reka-ui'
-import type { HTMLAttributes } from 'vue'
 import { Circle } from '@lucide/vue'
 import { reactiveOmit } from '@vueuse/core'
 import {
@@ -12,6 +7,11 @@ import {
   useForwardPropsEmits,
 } from 'reka-ui'
 import { cn } from '@/lib/utils'
+import type {
+  DropdownMenuRadioItemEmits,
+  DropdownMenuRadioItemProps,
+} from 'reka-ui'
+import type { HTMLAttributes } from 'vue'
 
 const props = defineProps<
   DropdownMenuRadioItemProps & { class?: HTMLAttributes['class'] }

@@ -106,6 +106,11 @@ export const rowSelectionFeature: TableFeature = {
         fn: (row, opts) => row_getToggleSelectedHandler(row, opts),
       },
     })
+    // A row without sub-rows never has a partial selection, so it needs no memo
+    const { getIsSomeSelected } = prototype
+    prototype.getIsSomeSelected = function (this: any) {
+      return this.subRows.length > 0 && getIsSomeSelected.call(this)
+    }
   },
 
   constructTableAPIs: (table) => {

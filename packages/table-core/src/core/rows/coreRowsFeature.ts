@@ -14,6 +14,7 @@ import {
   table_getRowId,
   table_getRowsInDisplayOrder,
 } from './coreRowsFeature.utils'
+import { assignLazyRowValueCache, uniqueValuesKey } from './rowValue'
 import type { TableFeature } from '../../types/TableFeatures'
 
 /**
@@ -21,6 +22,7 @@ import type { TableFeature } from '../../types/TableFeatures'
  */
 export const coreRowsFeature: TableFeature = {
   assignRowPrototype: (prototype, table) => {
+    assignLazyRowValueCache(prototype, '_uniqueValuesCache', uniqueValuesKey)
     assignPrototypeAPIs('coreRowsFeature', prototype, table, {
       row_getDisplayIndex: {
         fn: (row) => row_getDisplayIndex(row),
@@ -53,6 +55,10 @@ export const coreRowsFeature: TableFeature = {
         fn: (row, columnId) => row_renderValue(row, columnId),
       },
     })
+    // Save the table-specific core methods before optional features replace them.
+    // Aggregation and faceting can then honor foreign rows and custom overrides.
+    ;(table as any)._coreGetValue = prototype.getValue
+    ;(table as any)._coreGetUniqueValues = prototype.getUniqueValues
   },
   constructTableAPIs: (table) => {
     assignTableAPIs('coreRowsFeature', table, {
@@ -79,5 +85,7 @@ export const coreRowsFeature: TableFeature = {
         memoDeps: () => [table.getCoreRowModel()],
       },
     })
+    // Lets row selection notice when `table.getRow` was replaced
+    ;(table as any)._coreGetRow = table.getRow
   },
 }

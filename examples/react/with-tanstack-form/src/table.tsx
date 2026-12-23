@@ -1,4 +1,4 @@
-import React from 'react'
+import { useDebouncedCallback } from '@tanstack/react-pacer/debouncer'
 import {
   columnFilteringFeature,
   createFilteredRowModel,
@@ -13,7 +13,7 @@ import {
   sortFn_text,
   tableFeatures,
 } from '@tanstack/react-table'
-import { useDebouncedCallback } from '@tanstack/react-pacer/debouncer'
+import React from 'react'
 import type { Column, ReactTable } from '@tanstack/react-table'
 
 function SortIndicator() {

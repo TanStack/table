@@ -1,12 +1,12 @@
-import type { BuiltInAggregationFn } from './aggregationFns'
-import type { aggregateColumnValue } from './rowAggregationFeature.utils'
 import type { Cell } from '../../types/Cell'
 import type { Column } from '../../types/Column'
 import type { ColumnDefTemplate } from '../../types/ColumnDef'
-import type { IsAny, TableFeatures } from '../../types/TableFeatures'
 import type { Row } from '../../types/Row'
 import type { Table } from '../../types/Table'
+import type { IsAny, TableFeatures } from '../../types/TableFeatures'
 import type { CellData, RowData } from '../../types/type-utils'
+import type { BuiltInAggregationFn } from './aggregationFns'
+import type { aggregateColumnValue } from './rowAggregationFeature.utils'
 
 /** Declaration-merging fallback for named aggregation definitions. */
 export interface AggregationFns {}
@@ -263,9 +263,10 @@ export interface Column_RowAggregation<
   getAggregationValue: <TResult = ColumnAggregationValue<TFeatures>>(
     options?: AggregationValueOptions<TFeatures, TData>,
   ) => TResult
-  /** Infers `sum` for a numeric first row and `extent` for a Date first row. */
+  /** Infers `sum` or `extent` when the first non-nullish value is a number or valid Date. */
   getAutoAggregationFn: () =>
-    AggregationFnDef<TFeatures, TData, any, any> | undefined
+    | AggregationFnDef<TFeatures, TData, any, any>
+    | undefined
 }
 
 /** Options for a caller-requested column aggregation value. */

@@ -1,10 +1,10 @@
-import { tableMemo } from '../../utils'
 import { expandRowModel } from '../../core/featureStubs'
+import { tableMemo } from '../../utils'
 import { getDefaultPaginationState } from './rowPaginationFeature.utils'
-import type { TableFeatures } from '../../types/TableFeatures'
 import type { RowModel } from '../../core/row-models/coreRowModelsFeature.types'
-import type { Table, Table_Internal } from '../../types/Table'
 import type { Row } from '../../types/Row'
+import type { Table, Table_Internal } from '../../types/Table'
+import type { TableFeatures } from '../../types/TableFeatures'
 import type { RowData } from '../../types/type-utils'
 
 /**
@@ -56,23 +56,30 @@ function _createPaginatedRowModel<
     paginatedRows = rows.slice(pageStart, pageEnd)
   }
 
-  let paginatedRowModel: RowModel<TFeatures, TData>
+  const paginatedRowModel: RowModel<TFeatures, TData> = {
+    rows: paginatedRows,
+    flatRows,
+    rowsById,
+  }
+  const pageRowModel = table.options.paginateExpandedRows
+    ? paginatedRowModel
+    : expandRowModel(table, paginatedRowModel)
 
-  if (!table.options.paginateExpandedRows) {
-    paginatedRowModel = expandRowModel(table, {
-      rows: paginatedRows,
-      flatRows,
-      rowsById,
-    })
-  } else {
-    paginatedRowModel = {
-      rows: paginatedRows,
-      flatRows,
-      rowsById,
-    }
+  const pageRows = pageRowModel.rows
+
+  // Without sub-rows, the page is already flat unless an id occurs twice. The
+  // id lookup finds two rows with the same id. Ascending indexes rule out one
+  // row that is listed twice, and only a page in another order needs a Set.
+  if (
+    pageRows.every((row) => !row.subRows.length && rowsById[row.id] === row) &&
+    (pageRows.every((row, i) => !i || row.index > pageRows[i - 1]!.index) ||
+      new Set(pageRows).size === pageRows.length)
+  ) {
+    pageRowModel.flatRows = pageRows.slice()
+    return pageRowModel
   }
 
-  paginatedRowModel.flatRows = []
+  pageRowModel.flatRows = []
 
   // The page rows can contain expanded sub-rows inline alongside their
   // parents, so track seen ids to keep each row unique in flatRows.
@@ -81,13 +88,13 @@ function _createPaginatedRowModel<
   const handleRow = (row: Row<TFeatures, TData>) => {
     if (seenFlatRows.has(row.id)) return
     seenFlatRows.add(row.id)
-    paginatedRowModel.flatRows.push(row)
+    pageRowModel.flatRows.push(row)
     if (row.subRows.length) {
       row.subRows.forEach(handleRow)
     }
   }
 
-  paginatedRowModel.rows.forEach(handleRow)
+  pageRows.forEach(handleRow)
 
-  return paginatedRowModel
+  return pageRowModel
 }

@@ -1,16 +1,14 @@
 <script lang="ts">
-  import { onMount } from 'svelte'
   import { onlineManager } from '@tanstack/svelte-query'
-  import type { QueryClient } from '@tanstack/svelte-query'
+  import { onMount } from 'svelte'
   import type {
     TanstackQueryDevtoolsPanel,
     Theme,
   } from '@tanstack/query-devtools'
+  import type { QueryClient } from '@tanstack/svelte-query'
 
-  let {
-    client,
-    theme = 'dark',
-  }: { client: QueryClient; theme?: Theme } = $props()
+  let { client, theme = 'dark' }: { client: QueryClient; theme?: Theme } =
+    $props()
   let hostElement: HTMLDivElement
   let devtools: TanstackQueryDevtoolsPanel | undefined
 

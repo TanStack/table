@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core'
+import { faker } from '@faker-js/faker'
 import {
   FlexRender,
   columnOrderingFeature,
@@ -7,13 +8,12 @@ import {
   injectTable,
   tableFeatures,
 } from '@tanstack/angular-table'
-import { faker } from '@faker-js/faker'
 import { makeData } from './makeData'
-import type { Person } from './makeData'
 import type {
   ColumnOrderState,
   ColumnVisibilityState,
 } from '@tanstack/angular-table'
+import type { Person } from './makeData'
 
 const features = tableFeatures({
   columnVisibilityFeature,

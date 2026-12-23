@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   columnFilteringFeature,
   constructFilterFn,
@@ -22,9 +22,9 @@ import {
   filterFn_weakEquals,
   filterFns,
 } from '../../../src'
-import { testFeatures } from '../../fixtures/features'
 import { generateTestColumnDefs } from '../../fixtures/data/generateTestColumnDefs'
 import { getStaticTestData } from '../../fixtures/data/generateTestData'
+import { testFeatures } from '../../fixtures/features'
 import type { ColumnDef } from '../../../src'
 
 const features = testFeatures({
@@ -510,6 +510,47 @@ describe('Filter Functions', () => {
         const filterValue = 'John'
         const result = filterFn_lessThanOrEqualTo(row, columnId, filterValue)
         expect(result).toBe(true)
+      })
+    })
+    describe('equal values compared the way greaterThan compares them', () => {
+      const makeRow = (value: unknown) => ({ getValue: () => value }) as any
+
+      it('treats a numeric string filter value as equal to the number', () => {
+        const row = mockRows[0]! // age 30
+        expect(filterFn_greaterThanOrEqualTo(row, 'age', '30')).toBe(true)
+        expect(filterFn_lessThan(row, 'age', '30')).toBe(false)
+      })
+
+      it('treats two Date instances with the same time as equal', () => {
+        const row = makeRow(new Date(2024, 0, 15))
+        const filterValue = new Date(2024, 0, 15)
+        expect(filterFn_greaterThanOrEqualTo(row, 'date', filterValue)).toBe(
+          true,
+        )
+        expect(filterFn_lessThan(row, 'date', filterValue)).toBe(false)
+      })
+
+      it('treats strings that differ only in case as equal', () => {
+        const row = mockRows[0]! // firstName 'John'
+        expect(filterFn_greaterThanOrEqualTo(row, 'firstName', 'john')).toBe(
+          true,
+        )
+        expect(filterFn_lessThan(row, 'firstName', 'john')).toBe(false)
+      })
+
+      it('does not treat a blank value as equal to 0', () => {
+        for (const value of [null, undefined, '', ' ']) {
+          const row = makeRow(value)
+          expect(filterFn_greaterThanOrEqualTo(row, 'x', 0)).toBe(false)
+          expect(filterFn_lessThan(row, 'x', 0)).toBe(true)
+          expect(filterFns.betweenInclusive(row, 'x', [0, 10])).toBe(false)
+        }
+      })
+
+      it('applies the same equality to range endpoints', () => {
+        const row = mockRows[0]! // age 30
+        expect(filterFns.betweenInclusive(row, 'age', ['30', '40'])).toBe(true)
+        expect(filterFns.between(row, 'age', ['20', '30'])).toBe(false)
       })
     })
   })
@@ -1088,6 +1129,37 @@ describe('filterFn_empty / filterFn_notEmpty', () => {
       expect(filterFn.autoRemove!('')).toBe(true)
       expect(filterFn.autoRemove!(true)).toBe(false)
     }
+  })
+})
+
+describe('range filters given a value that is not an array', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs()
+    vi.restoreAllMocks()
+  })
+
+  it.each([
+    ['between', [undefined, undefined]],
+    ['betweenInclusive', [undefined, undefined]],
+    ['inNumberRange', [-Infinity, Infinity]],
+    ['inDateRange', [-Infinity, Infinity]],
+  ] as const)('%s leaves the range open and warns', (name, openRange) => {
+    vi.stubEnv('NODE_ENV', 'development')
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const resolve = filterFns[name].resolveFilterValue!
+
+    // A string used to be split per character. The others threw.
+    for (const value of ['30', 30, true, new Date('2026-01-01')]) {
+      expect(resolve(value as any)).toEqual(openRange)
+      expect(warn).toHaveBeenLastCalledWith(
+        expect.stringContaining(name),
+        value,
+      )
+    }
+
+    warn.mockClear()
+    resolve([1, 5])
+    expect(warn).not.toHaveBeenCalled()
   })
 })
 

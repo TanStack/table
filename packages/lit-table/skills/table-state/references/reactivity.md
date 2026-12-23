@@ -9,14 +9,14 @@ This reference inherits the version of its owning skill.
 <!-- skill-snippet:check tsconfig=examples/lit/basic-table-controller/tsconfig.json -->
 
 ```ts
-import { LitElement, html } from 'lit'
-import { customElement } from 'lit/decorators.js'
 import {
   TableController,
   rowPaginationFeature,
   tableFeatures,
   type TableState,
 } from '@tanstack/lit-table'
+import { LitElement, html } from 'lit'
+import { customElement } from 'lit/decorators.js'
 
 const features = tableFeatures({ rowPaginationFeature })
 const columns = [{ accessorKey: 'name' }]

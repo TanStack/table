@@ -1,8 +1,8 @@
 import { createDebouncer } from '@tanstack/solid-pacer/debouncer'
 import { For, Show, createMemo } from 'solid-js'
-import type { Person } from './makeData'
-import type { features } from './App'
 import type { Column, Table } from '@tanstack/solid-table'
+import type { features } from './App'
+import type { Person } from './makeData'
 
 function ColumnFilter(props: {
   column: Column<typeof features, Person>

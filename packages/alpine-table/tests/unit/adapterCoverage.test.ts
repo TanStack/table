@@ -1,9 +1,14 @@
 // @vitest-environment jsdom
+
+import { createAtom } from '@tanstack/store'
+import {
+  createFilteredRowModel,
+  filterFn_includesString,
+  stockFeatures,
+} from '@tanstack/table-core'
+import { screen } from '@testing-library/dom'
 import Alpine from 'alpinejs'
 import { afterEach, describe, expect, test, vi } from 'vitest'
-import { screen } from '@testing-library/dom'
-import { createAtom } from '@tanstack/store'
-import { stockFeatures } from '@tanstack/table-core'
 import { createTable } from '../../src/createTable'
 import { createTableHook } from '../../src/createTableHook'
 import type { Cell, ColumnDef, RowSelectionState } from '@tanstack/table-core'
@@ -67,6 +72,37 @@ afterEach(() => {
   }
   document.body.replaceChildren()
   vi.restoreAllMocks()
+})
+
+describe('Alpine adapter row filter state', () => {
+  test('reads filter flags and meta through the table proxy', () => {
+    const table = createTable<any, Data>({
+      data: [{ id: '1', title: 'First' }],
+      columns: [
+        { ...idColumn, filterFn: 'includesString' },
+        {
+          ...titleColumn,
+          filterFn: (_row: any, _id: any, _value: any, addMeta: any) => {
+            addMeta({ rank: 7 })
+            return true
+          },
+        },
+      ] as any,
+      features: {
+        ...stockFeatures,
+        filteredRowModel: createFilteredRowModel(),
+        filterFns: { includesString: filterFn_includesString },
+      },
+    })
+
+    table.setColumnFilters([{ id: 'id', value: '1' }])
+    expect(table.getFilteredRowModel().rows[0]!.columnFilters.id).toBe(true)
+
+    table.setColumnFilters([{ id: 'title', value: 'x' }])
+    const row = table.getFilteredRowModel().rows[0]!
+    expect(row.columnFiltersMeta.title).toEqual({ rank: 7 })
+    expect(row.columnFilters.title).toBe(true)
+  })
 })
 
 describe('Alpine adapter reactivity', () => {

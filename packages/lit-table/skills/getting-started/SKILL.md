@@ -7,7 +7,7 @@ metadata:
   type: framework
   library: '@tanstack/lit-table'
   framework: lit
-  library_version: '9.3.1'
+  library_version: '9.3.7'
 requires:
   - '@tanstack/table-core#core'
 sources:
@@ -28,15 +28,15 @@ Load `intent load @tanstack/table-core#core` first for the headless model, stabl
 ## Setup
 
 ```ts
-import { LitElement, html } from 'lit'
-import { customElement, state } from 'lit/decorators.js'
-import { repeat } from 'lit/directives/repeat.js'
 import {
   FlexRender,
   TableController,
   createColumnHelper,
   tableFeatures,
 } from '@tanstack/lit-table'
+import { LitElement, html } from 'lit'
+import { customElement, state } from 'lit/decorators.js'
+import { repeat } from 'lit/directives/repeat.js'
 
 type Person = { id: string; name: string }
 

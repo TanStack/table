@@ -1,6 +1,9 @@
-import type { AggregationFnDef } from './rowAggregationFeature.types'
-import type { RowData } from '../../types/type-utils'
 import type { TableFeatures } from '../../types/TableFeatures'
+import type { RowData } from '../../types/type-utils'
+import type {
+  AggregationContext,
+  AggregationFnDef,
+} from './rowAggregationFeature.types'
 
 /**
  * Creates a typed context-based aggregation definition for a column or
@@ -20,29 +23,20 @@ export function constructAggregationFn<
 
 type RangeValue = Date | number
 
-function isNumber(value: unknown): value is number {
-  return typeof value === 'number'
-}
+type Extent = [RangeValue | undefined, RangeValue | undefined]
+type Context = AggregationContext<any, any, unknown>
 
-function isValidDate(value: unknown): value is Date {
-  return value instanceof Date && !Number.isNaN(value.getTime())
-}
-
-function getRangeKind(value: unknown): 'date' | 'number' | undefined {
-  if (isNumber(value)) return 'number'
-  if (isValidDate(value)) return 'date'
-  return undefined
-}
-
-function compareRangeValues(left: RangeValue, right: RangeValue) {
-  const leftValue = left instanceof Date ? left.getTime() : left
-  const rightValue = right instanceof Date ? right.getTime() : right
-  return leftValue - rightValue
-}
-
-/** Comparable representation of a range value; `Date`s compare by time. */
-function toRangeNumber(value: RangeValue): number {
-  return value instanceof Date ? value.getTime() : value
+function sumResults({
+  subRowResults,
+}: {
+  subRowResults: ReadonlyArray<number>
+}) {
+  let sum = 0
+  for (let i = 0; i < subRowResults.length; i++) {
+    const value = subRowResults[i]
+    if (typeof value === 'number') sum += value
+  }
+  return sum
 }
 
 /**
@@ -64,187 +58,96 @@ export const aggregationFn_sum = /* @__PURE__ */ constructAggregationFn<
     }
     return sum
   },
-  merge: ({ subRowResults }) => {
-    let sum = 0
-    for (let i = 0; i < subRowResults.length; i++) {
-      const value = subRowResults[i]
-      if (isNumber(value)) sum += value
-    }
-    return sum
-  },
+  merge: sumResults,
 })
 
-/**
- * Finds the minimum numeric or Date value from the selected rows. Invalid value
- * types are ignored; `NaN` preserves the legacy numeric seeding behavior.
- */
+// The first valid value selects the type and seeds both bounds. NaN is not
+// valid: it compares false against everything, so as a seed it would never be
+// replaced. Keep the actual values so ties retain the first Date or signed zero.
+function range(
+  context: Context,
+  results?: ReadonlyArray<RangeValue | undefined>,
+): Extent {
+  const rows = context.rows
+  const length = results ? results.length : rows.length
+  let min: RangeValue | undefined
+  let max: RangeValue | undefined
+  let low = 0
+  let high = 0
+  for (let i = 0; i < length; i++) {
+    const value = results ? results[i] : context.getValue(rows[i]!)
+    let comparable: number
+    if (typeof value === 'number') {
+      if (min instanceof Date) continue
+      comparable = value
+    } else {
+      if (!(value instanceof Date) || typeof min === 'number') continue
+      comparable = value.getTime()
+    }
+    if (Number.isNaN(comparable)) continue
+    if (min === undefined || comparable < low) {
+      min = value
+      low = comparable
+    }
+    if (max === undefined || comparable > high) {
+      max = value
+      high = comparable
+    }
+  }
+  return [min, max]
+}
+
+/** Finds the minimum numeric or Date value from the selected rows, ignoring `NaN`. */
 export const aggregationFn_min = /* @__PURE__ */ constructAggregationFn<
   any,
   any,
   unknown,
   RangeValue | undefined
 >({
-  aggregate: (context) => {
-    const rows = context.rows
-    let kind: 'date' | 'number' | undefined
-    let result: RangeValue | undefined
-    let resultNumber = 0
-    for (let i = 0; i < rows.length; i++) {
-      const value = context.getValue(rows[i]!)
-      const valueKind = getRangeKind(value)
-      if (!valueKind || (kind !== undefined && valueKind !== kind)) continue
-      const valueNumber = toRangeNumber(value as RangeValue)
-      if (kind === undefined) {
-        kind = valueKind
-        result = value as RangeValue
-        resultNumber = valueNumber
-      } else if (valueNumber - resultNumber < 0) {
-        result = value as RangeValue
-        resultNumber = valueNumber
-      }
-    }
-    return result
-  },
-  merge: ({ subRowResults }) => {
-    let result: RangeValue | undefined
-    let kind: 'date' | 'number' | undefined
-    for (let i = 0; i < subRowResults.length; i++) {
-      const value = subRowResults[i]
-      const valueKind = getRangeKind(value)
-      if (!valueKind) continue
-      if (value === undefined) continue
-      kind ??= valueKind
-      if (kind !== valueKind) continue
-      if (result === undefined || compareRangeValues(value, result) < 0) {
-        result = value
-      }
-    }
-    return result
-  },
+  aggregate: (context) => range(context)[0],
+  merge: (context) => range(context, context.subRowResults)[0],
 })
 
-/**
- * Finds the maximum numeric or Date value from the selected rows. Invalid value
- * types are ignored; `NaN` preserves the legacy numeric seeding behavior.
- */
+/** Finds the maximum numeric or Date value from the selected rows, ignoring `NaN`. */
 export const aggregationFn_max = /* @__PURE__ */ constructAggregationFn<
   any,
   any,
   unknown,
   RangeValue | undefined
 >({
-  aggregate: (context) => {
-    const rows = context.rows
-    let kind: 'date' | 'number' | undefined
-    let result: RangeValue | undefined
-    let resultNumber = 0
-    for (let i = 0; i < rows.length; i++) {
-      const value = context.getValue(rows[i]!)
-      const valueKind = getRangeKind(value)
-      if (!valueKind || (kind !== undefined && valueKind !== kind)) continue
-      const valueNumber = toRangeNumber(value as RangeValue)
-      if (kind === undefined) {
-        kind = valueKind
-        result = value as RangeValue
-        resultNumber = valueNumber
-      } else if (valueNumber - resultNumber > 0) {
-        result = value as RangeValue
-        resultNumber = valueNumber
-      }
-    }
-    return result
-  },
-  merge: ({ subRowResults }) => {
-    let result: RangeValue | undefined
-    let kind: 'date' | 'number' | undefined
-    for (let i = 0; i < subRowResults.length; i++) {
-      const value = subRowResults[i]
-      const valueKind = getRangeKind(value)
-      if (!valueKind) continue
-      if (value === undefined) continue
-      kind ??= valueKind
-      if (kind !== valueKind) continue
-      if (result === undefined || compareRangeValues(value, result) > 0) {
-        result = value
-      }
-    }
-    return result
-  },
+  aggregate: (context) => range(context)[1],
+  merge: (context) => range(context, context.subRowResults)[1],
 })
 
-/**
- * Finds the minimum and maximum numeric or Date values from the selected rows.
- * Empty inputs return
- * `[undefined, undefined]`, preserving the previous built-in result shape.
- */
+/** Finds both bounds, returning [undefined, undefined] for empty inputs. */
 export const aggregationFn_extent = /* @__PURE__ */ constructAggregationFn<
   any,
   any,
   unknown,
-  [RangeValue | undefined, RangeValue | undefined]
+  Extent
 >({
-  aggregate: (context) => {
-    const rows = context.rows
-    let kind: 'date' | 'number' | undefined
+  aggregate: (context) => range(context),
+  merge: ({ subRowResults }) => {
     let min: RangeValue | undefined
     let max: RangeValue | undefined
-    let minNumber = 0
-    let maxNumber = 0
-    for (let i = 0; i < rows.length; i++) {
-      const value = context.getValue(rows[i]!)
-      const valueKind = getRangeKind(value)
-      if (!valueKind || (kind !== undefined && valueKind !== kind)) continue
-      const valueNumber = toRangeNumber(value as RangeValue)
-      if (kind === undefined) {
-        kind = valueKind
-        min = max = value as RangeValue
-        minNumber = maxNumber = valueNumber
-      } else {
-        if (valueNumber - minNumber < 0) {
-          min = value as RangeValue
-          minNumber = valueNumber
-        }
-        if (valueNumber - maxNumber > 0) {
-          max = value as RangeValue
-          maxNumber = valueNumber
-        }
-      }
-    }
-    if (kind === undefined) return [undefined, undefined]
-    return [min, max]
-  },
-  merge: ({ subRowResults }) => {
-    let result: [RangeValue | undefined, RangeValue | undefined] = [
-      undefined,
-      undefined,
-    ]
-    let kind: 'date' | 'number' | undefined
     for (let i = 0; i < subRowResults.length; i++) {
       const extent = subRowResults[i]!
-      const min = extent[0]
-      const max = extent[1]
-      const valueKind = getRangeKind(min)
-      if (!valueKind || min === undefined || max === undefined) continue
-      kind ??= valueKind
-      if (kind !== valueKind) continue
-      if (result[0] === undefined) {
-        result = [min, max]
-      } else {
-        if (compareRangeValues(min, result[0]) < 0) {
-          result[0] = min
-        }
-        const currentMax = result[1]
-        if (
-          currentMax === undefined ||
-          compareRangeValues(max, currentMax) > 0
-        ) {
-          result[1] = max
-        }
-      }
+      const low = extent[0]
+      const high = extent[1]
+      if (low === undefined || high === undefined) continue
+      if (typeof low !== 'number' && !(low instanceof Date)) continue
+      if (Number.isNaN(rangeNumber(low))) continue
+      if (min !== undefined && typeof min !== typeof low) continue
+      if (min === undefined || rangeNumber(low) < rangeNumber(min)) min = low
+      if (max === undefined || rangeNumber(high) > rangeNumber(max)) max = high
     }
-    return result
+    return [min, max]
   },
 })
+
+function rangeNumber(value: RangeValue) {
+  return value instanceof Date ? value.getTime() : value
+}
 
 /**
  * Averages number and number-like row values. Nullish and non-numeric values
@@ -274,9 +177,8 @@ export const aggregationFn_mean = /* @__PURE__ */ constructAggregationFn<
 })
 
 /**
- * Computes the median of the numeric row values. Non-numeric values are
- * ignored, matching the `sum`/`min`/`max`/`mean` aggregations. Returns
- * `undefined` when no numeric values remain.
+ * Computes the median of the numeric row values. Non-numeric values and `NaN`
+ * are ignored. Returns `undefined` when no numeric values remain.
  */
 export const aggregationFn_median = /* @__PURE__ */ constructAggregationFn<
   any,
@@ -289,16 +191,61 @@ export const aggregationFn_median = /* @__PURE__ */ constructAggregationFn<
     const values: Array<number> = []
     for (let i = 0; i < rows.length; i++) {
       const value = context.getValue(rows[i]!)
-      if (typeof value === 'number') values.push(value)
+      if (typeof value === 'number' && !Number.isNaN(value)) values.push(value)
     }
     if (!values.length) return undefined
-    values.sort((a, b) => a - b)
-    const mid = Math.floor(values.length / 2)
-    return values.length % 2
-      ? values[mid]
-      : (values[mid - 1]! + values[mid]!) / 2
+    return median(values)
   },
 })
+
+// Select the upper middle element. Bound the total partition work before
+// falling back to sort for poor pivots.
+function median(values: Array<number>) {
+  const mid = Math.floor(values.length / 2)
+  let left = 0
+  let right = values.length - 1
+  let budget = values.length * 8
+  while (left < right) {
+    budget -= right - left + 1
+    if (budget < 0) {
+      values.sort((a, b) => a - b)
+      return values.length % 2
+        ? values[mid]
+        : (values[mid - 1]! + values[mid]!) / 2
+    }
+    const pivot = values[Math.floor((left + right) / 2)]!
+    let i = left
+    let j = right
+    while (i <= j) {
+      while (values[i]! < pivot) i++
+      while (values[j]! > pivot) j--
+      if (i <= j) {
+        const temp = values[i]!
+        values[i++] = values[j]!
+        values[j--] = temp
+      }
+    }
+    if (mid <= j) right = j
+    else if (mid >= i) left = i
+    else break
+  }
+  if (values.length % 2) return values[mid]
+
+  // The lower half is partitioned but not necessarily sorted.
+  let lower = values[0]!
+  for (let i = 1; i < mid; i++) {
+    if (values[i]! > lower) lower = values[i]!
+  }
+  return (lower + values[mid]!) / 2
+}
+
+function distinct(context: Context) {
+  const values = new Set<unknown>()
+  for (let i = 0; i < context.rows.length; i++) {
+    values.add(context.getValue(context.rows[i]!))
+  }
+  return values
+}
 
 /** Collects distinct row values using JavaScript `Set` semantics. */
 export const aggregationFn_unique = /* @__PURE__ */ constructAggregationFn<
@@ -307,14 +254,7 @@ export const aggregationFn_unique = /* @__PURE__ */ constructAggregationFn<
   unknown,
   Array<unknown>
 >({
-  aggregate: (context) => {
-    const rows = context.rows
-    const values = new Set<unknown>()
-    for (let i = 0; i < rows.length; i++) {
-      values.add(context.getValue(rows[i]!))
-    }
-    return Array.from(values)
-  },
+  aggregate: (context) => Array.from(distinct(context)),
 })
 
 /** Counts distinct row values using JavaScript `Set` semantics. */
@@ -324,14 +264,7 @@ export const aggregationFn_uniqueCount = /* @__PURE__ */ constructAggregationFn<
   unknown,
   number
 >({
-  aggregate: (context) => {
-    const rows = context.rows
-    const values = new Set<unknown>()
-    for (let i = 0; i < rows.length; i++) {
-      values.add(context.getValue(rows[i]!))
-    }
-    return values.size
-  },
+  aggregate: (context) => distinct(context).size,
 })
 
 /** Counts rows, independently of the column's values. */
@@ -342,14 +275,7 @@ export const aggregationFn_count = /* @__PURE__ */ constructAggregationFn<
   number
 >({
   aggregate: ({ rows }) => rows.length,
-  merge: ({ subRowResults }) => {
-    let count = 0
-    for (let i = 0; i < subRowResults.length; i++) {
-      const value = subRowResults[i]
-      if (isNumber(value)) count += value
-    }
-    return count
-  },
+  merge: sumResults,
 })
 
 /** Returns the first row's value, including a nullish value. */

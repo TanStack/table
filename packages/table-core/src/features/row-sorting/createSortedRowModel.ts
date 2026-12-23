@@ -1,17 +1,15 @@
-import {
-  copyInstancePropertiesWithoutMemos,
-  skipFirstRun,
-  tableMemo,
-} from '../../utils'
 import { autoResetPageIndex } from '../../core/featureStubs'
+import { cloneRowWithSubRows } from '../../core/rows/cloneRow'
+import { skipFirstRun, tableMemo } from '../../utils'
+import { isConstructedSortFn } from './constructedSortFns'
 import { column_getCanSort, column_getSortFn } from './rowSortingFeature.utils'
-import type { Column_Internal } from '../../types/Column'
-import type { TableFeatures } from '../../types/TableFeatures'
 import type { RowModel } from '../../core/row-models/coreRowModelsFeature.types'
-import type { Table, Table_Internal } from '../../types/Table'
+import type { Column_Internal } from '../../types/Column'
 import type { Row } from '../../types/Row'
-import type { SortFn } from './rowSortingFeature.types'
+import type { Table, Table_Internal } from '../../types/Table'
+import type { TableFeatures } from '../../types/TableFeatures'
 import type { RowData } from '../../types/type-utils'
+import type { SortFn, SortFnDef } from './rowSortingFeature.types'
 
 /**
  * Creates a memoized sorted row model factory.
@@ -45,6 +43,24 @@ export function createSortedRowModel<
   }
 }
 
+interface ResolvedSort<TFeatures extends TableFeatures, TData extends RowData> {
+  id: string
+  desc?: boolean
+  sortUndefined?: false | -1 | 1 | 'first' | 'last'
+  invertSorting?: boolean
+  sortFn: SortFn<TFeatures, TData> & Partial<SortFnDef<TFeatures, TData>>
+  /** Whether `sortFn` does nothing but compare with its own definition */
+  isConstructed: boolean
+  /** The values read during this sort, by row position */
+  values: Array<unknown>
+  /** What `sortFn.resolveDataValue` returned for them, except for objects and functions */
+  resolvedValues: Array<unknown>
+}
+
+/** Whether `sort` cannot change what a resolved value holds. */
+const isReusable = (value: unknown) =>
+  typeof value !== 'object' && typeof value !== 'function'
+
 function _createSortedRowModel<
   TFeatures extends TableFeatures,
   TData extends RowData = any,
@@ -56,103 +72,118 @@ function _createSortedRowModel<
     return preSortedRowModel
   }
 
-  const sortedFlatRows: Array<Row<TFeatures, TData>> = []
+  const resolvedSorting: Array<ResolvedSort<TFeatures, TData>> = []
 
-  // Filter out sortings that correspond to non existing columns
-  const availableSorting = sorting.filter((sort) => {
-    const column = table.getColumn(sort.id)
-    return column ? column_getCanSort(column) : false
-  })
+  for (const { id, desc } of sorting) {
+    // Skip sortings that correspond to non existing columns
+    const column: Column_Internal<TFeatures, TData> | undefined =
+      table.getColumn(id)
+    if (column && column_getCanSort(column)) {
+      const { sortUndefined, invertSorting } = column.columnDef
+      const sortFn = column_getSortFn(column)
+      resolvedSorting.push({
+        id,
+        desc,
+        sortUndefined,
+        invertSorting,
+        sortFn,
+        isConstructed: isConstructedSortFn(sortFn),
+        values: [],
+        resolvedValues: [],
+      })
+    }
+  }
 
-  if (!availableSorting.length) {
+  if (!resolvedSorting.length) {
     return preSortedRowModel
   }
 
-  const resolvedSorting: Array<{
-    id: string
-    desc?: boolean
-    sortUndefined?: false | -1 | 1 | 'first' | 'last'
-    invertSorting?: boolean
-    sortFn: SortFn<TFeatures, TData>
-  }> = []
+  const sortedFlatRows: Array<Row<TFeatures, TData>> = []
 
-  for (let i = 0; i < availableSorting.length; i++) {
-    const sortEntry = availableSorting[i]!
-    const column: Column_Internal<TFeatures, TData> | undefined =
-      table.getColumn(sortEntry.id)
-    if (!column) {
-      continue
-    }
+  const sortRows = (
+    rows: Array<Row<TFeatures, TData>>,
+  ): Array<Row<TFeatures, TData>> => {
+    if (rows.length < 2) return rows.slice()
 
-    resolvedSorting.push({
-      id: sortEntry.id,
-      desc: sortEntry.desc,
-      sortUndefined: column.columnDef.sortUndefined,
-      invertSorting: column.columnDef.invertSorting,
-      sortFn: column_getSortFn(column),
-    })
-  }
-
-  const compareRows = (
-    rowA: Row<TFeatures, TData>,
-    rowB: Row<TFeatures, TData>,
-  ) => {
+    // A sort compares each row many times. Remember what it reads, by position.
     for (let i = 0; i < resolvedSorting.length; i++) {
-      const sortEntry = resolvedSorting[i]!
-      const sortUndefined = sortEntry.sortUndefined
-      const isDesc = sortEntry.desc
-
-      let sortInt = 0
-
-      // All sorting ints should always return in ascending order
-      if (sortUndefined) {
-        const aValue = rowA.getValue(sortEntry.id)
-        const bValue = rowB.getValue(sortEntry.id)
-
-        const aUndefined = aValue === undefined
-        const bUndefined = bValue === undefined
-
-        if (aUndefined && bUndefined) {
-          continue
-        }
-
-        if (aUndefined || bUndefined) {
-          if (sortUndefined === 'first') return aUndefined ? -1 : 1
-          if (sortUndefined === 'last') return aUndefined ? 1 : -1
-          sortInt = aUndefined ? sortUndefined : -sortUndefined
-        }
-      }
-
-      if (sortInt === 0) {
-        sortInt = sortEntry.sortFn(rowA, rowB, sortEntry.id)
-      }
-
-      // If sorting is non-zero, take care of desc and inversion
-      if (sortInt !== 0) {
-        if (isDesc) {
-          sortInt *= -1
-        }
-
-        if (sortEntry.invertSorting) {
-          sortInt *= -1
-        }
-
-        return sortInt
-      }
+      const sort = resolvedSorting[i]!
+      sort.values = new Array(rows.length)
+      sort.resolvedValues = new Array(rows.length)
     }
 
-    return rowA.index - rowB.index
+    const compare = (a: number, b: number): number => {
+      const rowA = rows[a]!
+      const rowB = rows[b]!
+
+      for (let i = 0; i < resolvedSorting.length; i++) {
+        const sort = resolvedSorting[i]!
+        const {
+          id,
+          isConstructed,
+          resolvedValues,
+          sortFn,
+          sortUndefined,
+          values,
+        } = sort
+        let sortInt = 0
+        let valueA: unknown
+        let valueB: unknown
+
+        if (sortUndefined || isConstructed) {
+          // A nullish value is read again, which only costs a cache lookup
+          valueA = values[a] ??= rowA.getValue(id)
+          valueB = values[b] ??= rowB.getValue(id)
+        }
+
+        if (sortUndefined && (valueA === undefined || valueB === undefined)) {
+          if (valueA === valueB) continue
+
+          sortInt = valueA === undefined ? 1 : -1
+          // Unlike a number, a named position ignores the sort direction
+          if (sortUndefined === 'last') return sortInt
+          if (sortUndefined === 'first') return -sortInt
+          sortInt *= sortUndefined
+        }
+
+        if (sortInt === 0) {
+          if (isConstructed) {
+            const { resolveDataValue } = sortFn
+            if (resolveDataValue) {
+              valueA = resolvedValues[a] ?? resolveDataValue(valueA)
+              valueB = resolvedValues[b] ?? resolveDataValue(valueB)
+              // `sort` may consume an object, such as an array it shifts, so
+              // objects and functions are resolved for every comparison
+              if (isReusable(valueA)) resolvedValues[a] = valueA
+              if (isReusable(valueB)) resolvedValues[b] = valueB
+            }
+            sortInt = sortFn.sort!(valueA, valueB, rowA, rowB, id)
+          } else {
+            // Called on `sort`, which custom sort functions can read as `this`
+            sortInt = sort.sortFn(rowA, rowB, id)
+          }
+        }
+
+        // All sort functions return ascending order
+        if (sortInt !== 0) {
+          return !sort.desc === !sort.invertSorting ? sortInt : -sortInt
+        }
+      }
+
+      return rowA.index - rowB.index
+    }
+
+    return rows
+      .map((_, position) => position)
+      .sort(compare)
+      .map((position) => rows[position]!)
   }
 
+  // Returns the same array when no row in it or below it moved.
   const sortData = (
     rows: Array<Row<TFeatures, TData>>,
-  ): {
-    rows: Array<Row<TFeatures, TData>>
-    changed: boolean
-  } => {
-    const sortedData = rows.slice()
-
-    sortedData.sort(compareRows)
+  ): Array<Row<TFeatures, TData>> => {
+    const sortedData = sortRows(rows)
     let changed = false
 
     // If there are sub-rows, sort them. Clone only rows that need mutation
@@ -171,23 +202,22 @@ function _createSortedRowModel<
       if (row.subRows.length) {
         const sortedSubRows = sortData(row.subRows)
 
-        if (sortedSubRows.changed) {
-          // Preserve prototype chain so methods like getValue() remain accessible
-          const cloned = Object.create(Object.getPrototypeOf(row))
-          copyInstancePropertiesWithoutMemos(cloned, row)
-          cloned.subRows = sortedSubRows.rows
-          sortedData[i] = cloned
-          sortedFlatRows[flatIndex] = cloned
+        if (sortedSubRows !== row.subRows) {
+          sortedData[i] = sortedFlatRows[flatIndex] = cloneRowWithSubRows(
+            row,
+            sortedSubRows,
+          )
           changed = true
         }
       }
     }
 
-    return { rows: sortedData, changed }
+    return changed ? sortedData : rows
   }
 
   return {
-    rows: sortData(preSortedRowModel.rows).rows,
+    // A copy, so that this model never shares its rows with the previous one
+    rows: sortData(preSortedRowModel.rows.slice()),
     flatRows: sortedFlatRows,
     rowsById: preSortedRowModel.rowsById,
   }

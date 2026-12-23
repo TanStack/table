@@ -8,13 +8,13 @@ import {
 } from 'solid-js'
 import { FlexRender } from './FlexRender'
 import { solidReactivity } from './reactivity'
-import type { JSX } from 'solid-js'
 import type {
   RowData,
   Table,
   TableFeatures,
   TableOptions,
 } from '@tanstack/table-core'
+import type { JSX } from 'solid-js'
 
 export type SolidTable<
   TFeatures extends TableFeatures,

@@ -1,13 +1,17 @@
 import { Component, computed, input } from '@angular/core'
 import { DebouncedInput } from '../debounced-input/debounced-input'
-import type { DataType, DynamicRow, features } from '../app'
 import type { Column, Table } from '@tanstack/angular-table'
+import type { DataType, DynamicRow, features } from '../app'
 
 // The filter variant rendered for a column. Derived from the detected data type,
 // with the extra `enum-select` / `text` distinction for strings decided from the
 // column's faceted unique values (low cardinality -> a select of its values).
 type FilterVariant =
-  'number-range' | 'date-range' | 'boolean-select' | 'enum-select' | 'text'
+  | 'number-range'
+  | 'date-range'
+  | 'boolean-select'
+  | 'enum-select'
+  | 'text'
 
 @Component({
   selector: 'app-table-filter',

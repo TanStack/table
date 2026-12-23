@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core'
 import { CdkDragHandle } from '@angular/cdk/drag-drop'
+import { ChangeDetectionStrategy, Component } from '@angular/core'
 
 @Component({
   selector: 'drag-handle-cell',

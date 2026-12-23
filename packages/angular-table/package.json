@@ -1,6 +1,6 @@
 {
   "name": "@tanstack/angular-table",
-  "version": "9.3.2",
+  "version": "9.3.7",
   "description": "Headless UI for building powerful tables & datagrids for Angular.",
   "author": "Tanner Linsley",
   "license": "MIT",
@@ -59,24 +59,24 @@
     "bench:flex-render": "vitest bench --run tests/flex-render/flex-render.bench.ts",
     "clean": "rimraf ./build && rimraf ./dist",
     "test:build": "publint --strict",
-    "test:eslint": "eslint ./src",
+    "test:oxlint": "oxlint ./src",
     "test:lib": "vitest",
     "test:lib:dev": "vitest --watch",
     "test:types": "tsc && vitest --typecheck"
   },
   "dependencies": {
-    "@tanstack/angular-store": "^0.11.2",
+    "@tanstack/angular-store": "^0.11.3",
     "@tanstack/table-core": "workspace:*",
     "tslib": "^2.9.1"
   },
   "devDependencies": {
-    "@analogjs/vite-plugin-angular": "^2.9.7",
-    "@analogjs/vitest-angular": "^2.9.7",
-    "@angular/build": "^22.2.7",
-    "@angular/compiler": "^22.2.6",
-    "@angular/core": "^22.2.6",
-    "@angular/platform-browser": "^22.2.6",
-    "ng-packagr": "^22.2.6",
+    "@analogjs/vite-plugin-angular": "^3.2.0",
+    "@analogjs/vitest-angular": "^3.2.0",
+    "@angular/build": "^22.3.2",
+    "@angular/compiler": "^22.3.4",
+    "@angular/core": "^22.3.4",
+    "@angular/platform-browser": "^22.3.4",
+    "ng-packagr": "^22.3.0",
     "typescript": "6.0.3"
   },
   "peerDependencies": {

@@ -1,9 +1,5 @@
-import { callMemoOrStaticFn, tableMemo } from '../../utils'
-import { getCanGlobalFilter } from '../../core/featureStubs'
-import {
-  column_getFacetedRowModel,
-  table_getGlobalFacetedRowModel,
-} from './columnFacetingFeature.utils'
+import { tableMemo } from '../../utils'
+import { getFacetedColumnIds, getFacetedFlatRows } from './facetedValues'
 import type { Row } from '../../types/Row'
 import type { Table, Table_Internal } from '../../types/Table'
 import type { TableFeatures } from '../../types/TableFeatures'
@@ -27,27 +23,7 @@ export function createFacetedMinMaxValues<
       feature: 'columnFacetingFeature',
       fn: (flatRows) => _createFacetedMinMaxValues(table, columnId, flatRows),
       fnName: 'table.getFacetedMinMaxValues',
-      memoDeps: () => {
-        if (columnId === '__global__') {
-          return [
-            callMemoOrStaticFn(
-              table,
-              'getGlobalFacetedRowModel',
-              table_getGlobalFacetedRowModel,
-            ).flatRows,
-          ]
-        }
-        const column = table.getColumn(columnId)
-        if (!column) return [table.getPreFilteredRowModel().flatRows]
-        return [
-          callMemoOrStaticFn(
-            column,
-            'getFacetedRowModel',
-            column_getFacetedRowModel,
-            table,
-          ).flatRows,
-        ]
-      },
+      memoDeps: () => [getFacetedFlatRows(table, columnId)],
       table,
     })
   }
@@ -63,15 +39,7 @@ function _createFacetedMinMaxValues<
 ): undefined | [number, number] {
   if (!flatRows.length) return undefined
 
-  // The global context aggregates values across every column that
-  // participates in global filtering
-  const columnIds =
-    columnId === '__global__'
-      ? table
-          .getAllLeafColumns()
-          .filter((column) => getCanGlobalFilter(column))
-          .map((column) => column.id)
-      : [columnId]
+  const columnIds = getFacetedColumnIds(table, columnId)
 
   let facetedMinValue = Number.POSITIVE_INFINITY
   let facetedMaxValue = Number.NEGATIVE_INFINITY

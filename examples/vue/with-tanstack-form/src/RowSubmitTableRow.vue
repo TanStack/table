@@ -5,9 +5,9 @@ import NumberField from './NumberField.vue'
 import SelectField from './SelectField.vue'
 import TextField from './TextField.vue'
 import { personSchema } from './schema'
-import type { appFeatures } from './table'
-import type { FormRow } from './schema'
 import type { Row } from '@tanstack/vue-table'
+import type { FormRow } from './schema'
+import type { appFeatures } from './table'
 
 const props = defineProps<{
   row: Row<typeof appFeatures, FormRow>

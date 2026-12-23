@@ -1,5 +1,8 @@
 <script lang="ts">
-  const { form, rowIndex }: {
+  const {
+    form,
+    rowIndex,
+  }: {
     form: any
     rowIndex: number
   } = $props()

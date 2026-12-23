@@ -1,5 +1,6 @@
 'use client'
 
+import { Subscribe } from '@tanstack/react-table'
 import {
   CheckCircle,
   ChevronDown,
@@ -13,12 +14,9 @@ import {
   Users,
   XCircle,
 } from 'lucide-react'
-import { Subscribe } from '@tanstack/react-table'
-import type { Person } from '@/lib/make-data'
-import { useCellContext, useTableContext } from '@/hooks/table'
-import { Checkbox } from '@/components/ui/checkbox'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -27,7 +25,9 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { useCellContext, useTableContext } from '@/hooks/table'
 import { formatDate, toSentenceCase } from '@/lib/utils'
+import type { Person } from '@/lib/make-data'
 
 export function SelectCell(): React.ReactNode {
   const cell = useCellContext()

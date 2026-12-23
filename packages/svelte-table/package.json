@@ -1,6 +1,6 @@
 {
   "name": "@tanstack/svelte-table",
-  "version": "9.3.2",
+  "version": "9.3.7",
   "description": "Headless UI for building powerful tables & datagrids for Svelte.",
   "author": "Tanner Linsley",
   "license": "MIT",
@@ -57,6 +57,7 @@
   ],
   "scripts": {
     "clean": "rimraf ./build && rimraf ./dist",
+    "test:oxlint": "oxlint ./src ./tests",
     "test:eslint": "eslint ./src ./tests",
     "test:lib": "vitest --passWithNoTests",
     "test:lib:dev": "pnpm test:lib --watch",
@@ -65,16 +66,18 @@
     "build": "svelte-package --input ./src --output ./dist"
   },
   "dependencies": {
-    "@tanstack/svelte-store": "^0.12.3",
+    "@tanstack/svelte-store": "^0.12.4",
     "@tanstack/table-core": "workspace:*"
   },
   "devDependencies": {
-    "@sveltejs/package": "^3.0.2",
-    "@sveltejs/vite-plugin-svelte": "^7.3.1",
+    "@sveltejs/package": "^3.0.3",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@testing-library/svelte": "^5.4.2",
+    "@typescript-eslint/parser": "8.76.0",
+    "eslint": "^10.17.0",
     "eslint-plugin-svelte": "^3.24.1",
-    "svelte": "^5.57.3",
-    "svelte-check": "^4.7.8"
+    "svelte": "^5.62.0",
+    "svelte-check": "^4.8.1"
   },
   "peerDependencies": {
     "svelte": "^5.0.0"

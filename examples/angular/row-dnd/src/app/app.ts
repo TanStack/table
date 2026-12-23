@@ -1,3 +1,5 @@
+import { CdkDrag, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop'
+import { JsonPipe } from '@angular/common'
 import {
   ChangeDetectionStrategy,
   Component,
@@ -13,13 +15,11 @@ import {
   rowPaginationFeature,
   tableFeatures,
 } from '@tanstack/angular-table'
-import { CdkDrag, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop'
-import { JsonPipe } from '@angular/common'
 import { DragHandleCell } from './drag-handle-cell/drag-handle-cell'
 import { makeData } from './makeData'
-import type { Person } from './makeData'
 import type { CdkDragDrop } from '@angular/cdk/drag-drop'
 import type { ColumnDef } from '@tanstack/angular-table'
+import type { Person } from './makeData'
 
 const _tableFeatures = tableFeatures({
   rowPaginationFeature,

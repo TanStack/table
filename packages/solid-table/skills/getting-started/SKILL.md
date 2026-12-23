@@ -4,7 +4,7 @@ description: Create and render Table v9 with the solid adapter. Route reusable c
 metadata:
   type: framework
   library: '@tanstack/solid-table'
-  library_version: '9.3.1'
+  library_version: '9.3.7'
   framework: solid
 requires:
   - '@tanstack/table-core#core'
@@ -30,12 +30,12 @@ Before starting, run `intent load @tanstack/table-core#core` for the shared head
 ## Setup
 
 ```tsx
-import { For, createSignal } from 'solid-js'
 import {
   createColumnHelper,
   createTable,
   tableFeatures,
 } from '@tanstack/solid-table'
+import { For, createSignal } from 'solid-js'
 
 type Person = { name: string }
 const features = tableFeatures({})

@@ -1,8 +1,8 @@
 import Badge from '@mui/material/Badge'
 import TableSortLabel from '@mui/material/TableSortLabel'
 import Tooltip from '@mui/material/Tooltip'
-import { parseFromValuesOrFunc } from '../../utils/utils'
 import { useMRTContext } from '../../hooks/mrtTableHook'
+import { parseFromValuesOrFunc } from '../../utils/utils'
 import type { TableSortLabelProps } from '@mui/material/TableSortLabel'
 import type { MRT_Header, MRT_RowData } from '../../types'
 

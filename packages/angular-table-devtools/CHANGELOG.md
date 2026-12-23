@@ -1,5 +1,45 @@
 # @tanstack/angular-table-devtools
 
+## 9.3.7
+
+### Patch Changes
+
+- Updated dependencies [[`3527daa`](https://github.com/TanStack/table/commit/3527daa5cc784bb6963f7aae346ed6055b3b1dbb)]:
+  - @tanstack/table-core@9.3.7
+  - @tanstack/table-devtools@9.3.3
+
+## 9.3.6
+
+### Patch Changes
+
+- Updated dependencies [[`968b7db`](https://github.com/TanStack/table/commit/968b7db8d27521b135d8638377f4d7b8cf67ca41), [`968b7db`](https://github.com/TanStack/table/commit/968b7db8d27521b135d8638377f4d7b8cf67ca41), [`968b7db`](https://github.com/TanStack/table/commit/968b7db8d27521b135d8638377f4d7b8cf67ca41), [`968b7db`](https://github.com/TanStack/table/commit/968b7db8d27521b135d8638377f4d7b8cf67ca41), [`968b7db`](https://github.com/TanStack/table/commit/968b7db8d27521b135d8638377f4d7b8cf67ca41), [`968b7db`](https://github.com/TanStack/table/commit/968b7db8d27521b135d8638377f4d7b8cf67ca41), [`968b7db`](https://github.com/TanStack/table/commit/968b7db8d27521b135d8638377f4d7b8cf67ca41), [`968b7db`](https://github.com/TanStack/table/commit/968b7db8d27521b135d8638377f4d7b8cf67ca41)]:
+  - @tanstack/table-core@9.3.6
+  - @tanstack/table-devtools@9.3.3
+
+## 9.3.5
+
+### Patch Changes
+
+- Updated dependencies [[`a946de1`](https://github.com/TanStack/table/commit/a946de1b3d3af7e569d321fcb5127ca089193302)]:
+  - @tanstack/table-core@9.3.5
+  - @tanstack/table-devtools@9.3.3
+
+## 9.3.4
+
+### Patch Changes
+
+- Updated dependencies [[`51d3ba9`](https://github.com/TanStack/table/commit/51d3ba9bdfc09cb5970b8852136be84d09fb79d9)]:
+  - @tanstack/table-core@9.3.4
+  - @tanstack/table-devtools@9.3.3
+
+## 9.3.3
+
+### Patch Changes
+
+- Updated dependencies [[`359601b`](https://github.com/TanStack/table/commit/359601b43fa499184ecb01ace2a712e4252b771b), [`58b1e09`](https://github.com/TanStack/table/commit/58b1e09dfb5c28f8a0b207fa39942fb37459b683)]:
+  - @tanstack/table-core@9.3.3
+  - @tanstack/table-devtools@9.3.3
+
 ## 9.3.2
 
 ### Patch Changes

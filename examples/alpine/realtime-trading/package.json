@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "serve": "vite preview",
-    "lint": "eslint ./src",
+    "lint": "oxlint ./src",
     "test:types": "tsc --noEmit",
     "test:e2e": "PLAYWRIGHT_TEST_DIR=$PWD/tests/e2e playwright test --config ../../../playwright.config.ts"
   },
@@ -19,14 +19,14 @@
     }
   },
   "dependencies": {
-    "@tanstack/alpine-table": "^9.3.1",
-    "@tanstack/store": "^0.11.2",
-    "alpinejs": "^3.17.5"
+    "@tanstack/alpine-table": "^9.3.7",
+    "@tanstack/store": "^0.11.3",
+    "alpinejs": "^3.17.6"
   },
   "devDependencies": {
-    "@rolldown/binding-wasm32-wasi": "~1.3.2",
+    "@rolldown/binding-wasm32-wasi": "~1.5.1",
     "@types/alpinejs": "^3.17.0",
     "typescript": "6.0.3",
-    "vite": "^8.3.8"
+    "vite": "^8.4.4"
   }
 }

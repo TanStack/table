@@ -1,6 +1,4 @@
-import { render } from 'preact'
 import { TanStackDevtools } from '@tanstack/preact-devtools'
-import { useState } from 'preact/hooks'
 import {
   createColumnHelper,
   tableFeatures,
@@ -10,6 +8,8 @@ import {
   tableDevtoolsPlugin,
   useTanStackTableDevtools,
 } from '@tanstack/preact-table-devtools'
+import { render } from 'preact'
+import { useState } from 'preact/hooks'
 import './index.css'
 
 // This example uses the classic standalone `useTable` hook to create a table without the new `createTableHelper` util.

@@ -13,13 +13,13 @@ Want to skip to the implementation? Check out these Lit examples:
 Here's how you set up your table to use column visibility features. Adding the column visibility feature enables the related APIs.
 
 ```ts
-import { LitElement, html } from 'lit'
-import { customElement, state } from 'lit/decorators.js'
 import {
   TableController,
   tableFeatures,
   columnVisibilityFeature,
 } from '@tanstack/lit-table'
+import { LitElement, html } from 'lit'
+import { customElement, state } from 'lit/decorators.js'
 
 const features = tableFeatures({ columnVisibilityFeature })
 
@@ -53,12 +53,12 @@ The `columnVisibility` state is a map of column IDs to boolean values. A column 
 If you need to own the `columnVisibility` state yourself (for example, to persist user preferences), the recommended v9 approach is an external atom passed to the table's `atoms` option. External atoms give you fine-grained subscriptions anywhere in your app, and other code can read or write the visibility state without going through the component that owns the table.
 
 ```ts
-import { createAtom } from '@tanstack/store'
 import {
   TableController,
   tableFeatures,
   columnVisibilityFeature,
 } from '@tanstack/lit-table'
+import { createAtom } from '@tanstack/store'
 import type { ColumnVisibilityState } from '@tanstack/lit-table'
 
 const features = tableFeatures({ columnVisibilityFeature })

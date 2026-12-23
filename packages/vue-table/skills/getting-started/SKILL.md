@@ -5,7 +5,7 @@ metadata:
   type: framework
   library: '@tanstack/vue-table'
   framework: vue
-  library_version: '9.3.1'
+  library_version: '9.3.7'
 requires:
   - '@tanstack/table-core#core'
 sources:
@@ -31,8 +31,8 @@ Before starting, run `intent load @tanstack/table-core#core` for the shared head
 
 ```vue
 <script setup lang="ts">
-import { ref } from 'vue'
 import { FlexRender, tableFeatures, useTable } from '@tanstack/vue-table'
+import { ref } from 'vue'
 
 type Person = { name: string; age: number }
 const features = tableFeatures({})

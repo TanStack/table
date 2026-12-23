@@ -5,6 +5,43 @@ import type { RowData } from '../../types/type-utils'
 import type { RowModel } from './coreRowModelsFeature.types'
 
 /**
+ * Resolves one stage of the row model pipeline, or the stage before it when
+ * the stage is manual or has no registered factory.
+ */
+function getStageRowModel<
+  TFeatures extends TableFeatures,
+  TData extends RowData,
+>(
+  table: Table_Internal<TFeatures, TData>,
+  key:
+    | 'filteredRowModel'
+    | 'groupedRowModel'
+    | 'sortedRowModel'
+    | 'expandedRowModel'
+    | 'paginatedRowModel',
+  manualKey:
+    | 'manualFiltering'
+    | 'manualGrouping'
+    | 'manualSorting'
+    | 'manualExpanding'
+    | 'manualPagination',
+  previousKey:
+    | 'getPreFilteredRowModel'
+    | 'getPreGroupedRowModel'
+    | 'getPreSortedRowModel'
+    | 'getPreExpandedRowModel'
+    | 'getPrePaginatedRowModel',
+): RowModel<TFeatures, TData> {
+  const { _rowModels } = table
+  _rowModels[key] ??= table.options.features[key]?.(table)
+
+  // The factory can replace `table.options`, so read them again
+  return table.options[manualKey] || !_rowModels[key]
+    ? table[previousKey]()
+    : _rowModels[key]()
+}
+
+/**
  * Resolves the table's unmodified core row model.
  *
  * The factory is created once per table, either from the `coreRowModel` slot on the `features` option
@@ -62,16 +99,12 @@ export function table_getFilteredRowModel<
   TFeatures extends TableFeatures,
   TData extends RowData,
 >(table: Table_Internal<TFeatures, TData>): RowModel<TFeatures, TData> {
-  if (!table._rowModels.filteredRowModel) {
-    table._rowModels.filteredRowModel =
-      table.options.features.filteredRowModel?.(table)
-  }
-
-  if (table.options.manualFiltering || !table._rowModels.filteredRowModel) {
-    return table.getPreFilteredRowModel()
-  }
-
-  return table._rowModels.filteredRowModel()
+  return getStageRowModel(
+    table,
+    'filteredRowModel',
+    'manualFiltering',
+    'getPreFilteredRowModel',
+  )
 }
 
 /**
@@ -106,16 +139,12 @@ export function table_getGroupedRowModel<
   TFeatures extends TableFeatures,
   TData extends RowData,
 >(table: Table_Internal<TFeatures, TData>): RowModel<TFeatures, TData> {
-  if (!table._rowModels.groupedRowModel) {
-    table._rowModels.groupedRowModel =
-      table.options.features.groupedRowModel?.(table)
-  }
-
-  if (table.options.manualGrouping || !table._rowModels.groupedRowModel) {
-    return table.getPreGroupedRowModel()
-  }
-
-  return table._rowModels.groupedRowModel()
+  return getStageRowModel(
+    table,
+    'groupedRowModel',
+    'manualGrouping',
+    'getPreGroupedRowModel',
+  )
 }
 
 /**
@@ -151,16 +180,12 @@ export function table_getSortedRowModel<
   TFeatures extends TableFeatures,
   TData extends RowData,
 >(table: Table_Internal<TFeatures, TData>): RowModel<TFeatures, TData> {
-  if (!table._rowModels.sortedRowModel) {
-    table._rowModels.sortedRowModel =
-      table.options.features.sortedRowModel?.(table)
-  }
-
-  if (table.options.manualSorting || !table._rowModels.sortedRowModel) {
-    return table.getPreSortedRowModel()
-  }
-
-  return table._rowModels.sortedRowModel()
+  return getStageRowModel(
+    table,
+    'sortedRowModel',
+    'manualSorting',
+    'getPreSortedRowModel',
+  )
 }
 
 /**
@@ -195,16 +220,12 @@ export function table_getExpandedRowModel<
   TFeatures extends TableFeatures,
   TData extends RowData,
 >(table: Table_Internal<TFeatures, TData>): RowModel<TFeatures, TData> {
-  if (!table._rowModels.expandedRowModel) {
-    table._rowModels.expandedRowModel =
-      table.options.features.expandedRowModel?.(table)
-  }
-
-  if (table.options.manualExpanding || !table._rowModels.expandedRowModel) {
-    return table.getPreExpandedRowModel()
-  }
-
-  return table._rowModels.expandedRowModel()
+  return getStageRowModel(
+    table,
+    'expandedRowModel',
+    'manualExpanding',
+    'getPreExpandedRowModel',
+  )
 }
 
 /**
@@ -241,16 +262,12 @@ export function table_getPaginatedRowModel<
   TFeatures extends TableFeatures,
   TData extends RowData,
 >(table: Table_Internal<TFeatures, TData>): RowModel<TFeatures, TData> {
-  if (!table._rowModels.paginatedRowModel) {
-    table._rowModels.paginatedRowModel =
-      table.options.features.paginatedRowModel?.(table)
-  }
-
-  if (table.options.manualPagination || !table._rowModels.paginatedRowModel) {
-    return table.getPrePaginatedRowModel()
-  }
-
-  return table._rowModels.paginatedRowModel()
+  return getStageRowModel(
+    table,
+    'paginatedRowModel',
+    'manualPagination',
+    'getPrePaginatedRowModel',
+  )
 }
 
 /**

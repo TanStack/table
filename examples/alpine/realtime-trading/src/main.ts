@@ -1,19 +1,18 @@
-import Alpine from 'alpinejs'
-import { shallow } from '@tanstack/store'
 import { FlexRender, createTable } from '@tanstack/alpine-table'
+import { shallow } from '@tanstack/store'
+import Alpine from 'alpinejs'
 import { TradingBenchmarkController } from './benchmark/trading-benchmark-controller'
-import { MarketFeedController } from './feed/market-feed-controller'
 import {
   feedSampleRateAt,
   feedSampleRateIndex,
   feedSampleRateOptions,
 } from './feed/feed-sample-rates'
+import { MarketFeedController } from './feed/market-feed-controller'
 import { configuratorOptions } from './shell/configurator-options'
 import {
   createTradingColumns,
   readMeasuredRows,
 } from './table/table-config/trading-columns'
-import { tradingFeatures } from './table/trading-features'
 import {
   TradingGridPointerController,
   handleCellNavigation,
@@ -21,6 +20,7 @@ import {
   sortAriaValue,
   sortIndicator,
 } from './table/table-interactions'
+import { tradingFeatures } from './table/trading-features'
 import './table/table-config/quote-cells'
 import './index.css'
 import type { AlpineTable } from '@tanstack/alpine-table'

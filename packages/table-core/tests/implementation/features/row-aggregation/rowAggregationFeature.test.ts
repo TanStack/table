@@ -83,6 +83,84 @@ describe('rowAggregationFeature', () => {
     expect(table.getColumn('amount')!.getAggregationValue()).toBe(5)
   })
 
+  it('infers auto aggregation for nullable columns when the first value is nullish', () => {
+    type NullableSale = {
+      status: string
+      amount: number | null
+      soldAt?: Date
+    }
+    const features = testFeatures({
+      rowAggregationFeature,
+      columnGroupingFeature,
+      groupedRowModel: createGroupedRowModel(),
+      aggregationFns,
+    })
+    const first = new Date('2024-01-01')
+    const last = new Date('2024-02-01')
+    const columns: Array<ColumnDef<typeof features, NullableSale, any>> = [
+      { accessorKey: 'status' },
+      { accessorKey: 'amount' },
+      { accessorKey: 'soldAt' },
+    ]
+    const table = constructTable({
+      features,
+      data: [
+        { status: 'a', amount: null },
+        { status: 'a', amount: 10, soldAt: last },
+        { status: 'a', amount: 20, soldAt: first },
+      ],
+      columns,
+      initialState: { grouping: ['status'] },
+    })
+
+    const groupRow = table.getGroupedRowModel().rows[0]!
+    expect(groupRow.getValue('amount')).toBe(30)
+    expect(groupRow.getValue('soldAt')).toEqual([first, last])
+    expect(table.getColumn('amount')!.getAggregationValue()).toBe(30)
+  })
+
+  it('infers auto aggregation through the current accessor of a retained column', () => {
+    const features = testFeatures({ rowAggregationFeature, aggregationFns })
+    const table = constructTable({
+      features,
+      data: [{ name: 'a', amount: 1 }],
+      columns: [{ id: 'value', accessorFn: (row) => row.name }],
+    })
+    const retained = table.getColumn('value')!
+
+    table.setOptions((old) => ({
+      ...old,
+      columns: [{ id: 'value', accessorFn: (row) => row.amount }],
+    }))
+
+    expect(retained.getAutoAggregationFn()).toBe(aggregationFns.sum)
+    expect(table.getCoreRowModel().rows[0]!.getValue('value')).toBe(1)
+  })
+
+  it('infers auto aggregation from custom row.getValue overrides without an accessorFn', () => {
+    const features = testFeatures({
+      rowAggregationFeature,
+      aggregationFns,
+    })
+    const table = constructTable({
+      features: {
+        ...features,
+        customReaderFeature: {
+          assignRowPrototype: (prototype: Record<string, any>) => {
+            prototype.getValue = () => 7
+          },
+        },
+      } as typeof features,
+      data: [{}],
+      columns: [{ id: 'computed' }],
+    })
+
+    expect(table.getColumn('computed')!.getAutoAggregationFn()).toBe(
+      aggregationFns.sum,
+    )
+    expect(table.getColumn('computed')!.getAggregationValue()).toBe(7)
+  })
+
   it('caches the default rows, invalidates with data, and recomputes explicit rows', () => {
     const aggregate = vi.fn(({ rows }) => rows.length)
     const sized = constructAggregationFn<any, any, unknown, number>({

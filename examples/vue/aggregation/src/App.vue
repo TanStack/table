@@ -19,8 +19,8 @@ import {
 } from '@tanstack/vue-table'
 import { ref } from 'vue'
 import { makeData } from './makeData'
-import type { Sale } from './makeData'
 import type { Table } from '@tanstack/vue-table'
+import type { Sale } from './makeData'
 
 type RowSource = 'all' | 'custom' | 'filtered' | 'page' | 'selected'
 type AggregationTableMeta = { rowSource: RowSource }
@@ -219,9 +219,7 @@ function setPage(event: Event) {
       <span class="inline-controls"
         ><div>Page</div>
         <strong
-          >{{
-            (table.atoms.pagination.get().pageIndex + 1).toLocaleString()
-          }}
+          >{{ (table.atoms.pagination.get().pageIndex + 1).toLocaleString() }}
           of {{ table.getPageCount().toLocaleString() }}</strong
         ></span
       >

@@ -1,9 +1,6 @@
-import { callMemoOrStaticFn, tableMemo } from '../../utils'
-import { getCanGlobalFilter } from '../../core/featureStubs'
-import {
-  column_getFacetedRowModel,
-  table_getGlobalFacetedRowModel,
-} from './columnFacetingFeature.utils'
+import { createValueReader, uniqueValuesKey } from '../../core/rows/rowValue'
+import { tableMemo } from '../../utils'
+import { getFacetedColumnIds, getFacetedFlatRows } from './facetedValues'
 import type { Row } from '../../types/Row'
 import type { Table, Table_Internal } from '../../types/Table'
 import type { TableFeatures } from '../../types/TableFeatures'
@@ -27,27 +24,7 @@ export function createFacetedUniqueValues<
       feature: 'columnFacetingFeature',
       table,
       fnName: 'table.getFacetedUniqueValues',
-      memoDeps: () => {
-        if (columnId === '__global__') {
-          return [
-            callMemoOrStaticFn(
-              table,
-              'getGlobalFacetedRowModel',
-              table_getGlobalFacetedRowModel,
-            ).flatRows,
-          ]
-        }
-        const column = table.getColumn(columnId)
-        if (!column) return [table.getPreFilteredRowModel().flatRows]
-        return [
-          callMemoOrStaticFn(
-            column,
-            'getFacetedRowModel',
-            column_getFacetedRowModel,
-            table,
-          ).flatRows,
-        ]
-      },
+      memoDeps: () => [getFacetedFlatRows(table, columnId)],
       fn: (flatRows) => _createFacetedUniqueValues(table, columnId, flatRows),
     })
   }
@@ -61,33 +38,48 @@ function _createFacetedUniqueValues<
   columnId: string,
   flatRows: Array<Row<TFeatures, TData>>,
 ): Map<any, number> {
-  // The global context aggregates unique values across every column that
-  // participates in global filtering
-  const columnIds =
-    columnId === '__global__'
-      ? table
-          .getAllLeafColumns()
-          .filter((column) => getCanGlobalFilter(column))
-          .map((column) => column.id)
-      : [columnId]
-
+  const columnIds = getFacetedColumnIds(table, columnId)
   const facetedUniqueValues = new Map<any, number>()
+  const countValue = (value: unknown) => {
+    facetedUniqueValues.set(value, (facetedUniqueValues.get(value) ?? 0) + 1)
+  }
+
+  // Without `getUniqueValues`, a column has one value per row. Reading that
+  // directly saves the array that `row.getUniqueValues` would cache.
+  const singleValueReaders = columnIds.map((id) => {
+    const column = table.getColumn(id)
+    return (
+      column?.accessorFn &&
+      !column.columnDef.getUniqueValues &&
+      createValueReader(column)
+    )
+  })
 
   for (let i = 0; i < flatRows.length; i++) {
+    const row = flatRows[i]!
+    const isCoreRow =
+      row.getUniqueValues === (table as any)._coreGetUniqueValues &&
+      row.getValue === (table as any)._coreGetValue
+
     for (let c = 0; c < columnIds.length; c++) {
+      const id = columnIds[c]!
+      const readValue = isCoreRow && singleValueReaders[c]
+      // Another column's `getUniqueValues` can fill this cache during the loop
+      if (
+        readValue &&
+        !(row._valuesCache as Record<symbol, any>)[uniqueValuesKey]?.[id]
+      ) {
+        countValue(readValue(row))
+        continue
+      }
+
       // the declared return type is Array, but rows return undefined for
       // columns without an accessor (e.g. display columns)
-      const values = flatRows[i]!.getUniqueValues(columnIds[c]!) as
-        Array<unknown> | undefined
+      const values = row.getUniqueValues(id) as Array<unknown> | undefined
       if (!values) continue
 
       for (let j = 0; j < values.length; j++) {
-        const value = values[j]
-        const previousValue = facetedUniqueValues.get(value)
-        facetedUniqueValues.set(
-          value,
-          previousValue === undefined ? 1 : previousValue + 1,
-        )
+        countValue(values[j])
       }
     }
   }

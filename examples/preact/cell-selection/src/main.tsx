@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
-import { render } from 'preact'
 import { faker } from '@faker-js/faker'
 import { TanStackDevtools } from '@tanstack/preact-devtools'
+import { useHotkeys } from '@tanstack/preact-hotkeys'
+import { useCreateAtom } from '@tanstack/preact-store'
 import {
   cellSelectionFeature,
   columnOrderingFeature,
@@ -20,15 +20,15 @@ import {
   tableDevtoolsPlugin,
   useTanStackTableDevtools,
 } from '@tanstack/preact-table-devtools'
-import { useHotkeys } from '@tanstack/preact-hotkeys'
-import { useCreateAtom } from '@tanstack/preact-store'
+import { render } from 'preact'
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { makeData } from './makeData'
-import type { Person } from './makeData'
 import type {
   Cell,
   CellSelectionBounds,
   CellSelectionState,
 } from '@tanstack/preact-table'
+import type { Person } from './makeData'
 import './index.css'
 
 const features = tableFeatures({

@@ -1,6 +1,6 @@
 library:
   name: '@tanstack/table'
-  version: '9.3.1'
+  version: '9.3.7'
   repository: 'https://github.com/TanStack/table'
   homepage: 'https://tanstack.com/table'
   description: 'Headless, framework-agnostic data-grid state and row-processing
@@ -8,16 +8,12 @@ library:
   primary_framework: 'framework-agnostic'
   monorepo: true
   package_version_overrides:
-    '@tanstack/angular-table': '9.3.2'
-    '@tanstack/angular-table-devtools': '9.3.2'
-    '@tanstack/ember-table': '9.3.2'
     '@tanstack/match-sorter-utils': '9.2.6'
-    '@tanstack/preact-table-devtools': '9.3.2'
-    '@tanstack/react-table-devtools': '9.3.2'
-    '@tanstack/solid-table-devtools': '9.3.2'
-    '@tanstack/svelte-table': '9.3.2'
-    '@tanstack/table-devtools': '9.3.2'
-    '@tanstack/vue-table-devtools': '9.3.2'
+    '@tanstack/preact-table-devtools': '9.3.3'
+    '@tanstack/react-table-devtools': '9.3.3'
+    '@tanstack/solid-table-devtools': '9.3.3'
+    '@tanstack/table-devtools': '9.3.3'
+    '@tanstack/vue-table-devtools': '9.3.3'
 
 meta:
   generated_by: '@tanstack/intent scaffold domain discovery'

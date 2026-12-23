@@ -7,26 +7,26 @@
     "build": "vite build",
     "serve": "vite preview",
     "start": "vite",
-    "lint": "eslint ./src",
+    "lint": "oxlint ./src",
     "test:e2e": "PLAYWRIGHT_TEST_DIR=$PWD/tests/e2e playwright test --config ../../../playwright.config.ts",
     "test:types": "tsc"
   },
   "dependencies": {
     "@faker-js/faker": "^10.6.0",
     "@tanstack/react-pacer": "^0.24.1",
-    "@tanstack/react-table": "^9.3.1",
+    "@tanstack/react-table": "^9.3.7",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@rolldown/binding-wasm32-wasi": "~1.3.2",
-    "@rolldown/plugin-babel": "^0.3.1",
-    "@rollup/plugin-replace": "^6.0.3",
-    "@types/react": "^19.3.0",
+    "@rolldown/binding-wasm32-wasi": "~1.5.1",
+    "@rolldown/plugin-babel": "^0.3.2",
+    "@rollup/plugin-replace": "^6.1.0",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "babel-plugin-react-compiler": "^1.0.0",
     "typescript": "6.0.3",
-    "vite": "^8.3.8"
+    "vite": "^8.4.4"
   }
 }

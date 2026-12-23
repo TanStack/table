@@ -1,6 +1,4 @@
-import * as React from 'react'
 import { TanStackDevtools } from '@tanstack/react-devtools'
-import ReactDOM from 'react-dom/client'
 import {
   createColumnHelper,
   tableFeatures,
@@ -10,6 +8,8 @@ import {
   tableDevtoolsPlugin,
   useTanStackTableDevtools,
 } from '@tanstack/react-table-devtools'
+import * as React from 'react'
+import ReactDOM from 'react-dom/client'
 import './index.css'
 
 // This example uses the classic standalone `useTable` hook to create a table without the new `createTableHelper` util.

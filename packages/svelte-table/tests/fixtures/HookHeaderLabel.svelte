@@ -4,7 +4,6 @@
   const header = hook.useHeaderContext<string>()
 </script>
 
-<span
-  >header-label:{(header.column.columnDef.meta as { label: string })
-    .label}</span
->
+<span>
+  header-label:{(header.column.columnDef.meta as { label: string }).label}
+</span>

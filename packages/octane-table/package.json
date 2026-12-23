@@ -1,6 +1,6 @@
 {
   "name": "@tanstack/octane-table",
-  "version": "9.3.1",
+  "version": "9.3.7",
   "description": "Headless UI for building powerful tables & datagrids for Octane.",
   "author": "Tanner Linsley",
   "license": "MIT",
@@ -46,7 +46,7 @@
   ],
   "scripts": {
     "clean": "rimraf ./build && rimraf ./dist",
-    "test:eslint": "eslint ./src --ext .ts --ignore-pattern src/index.d.ts",
+    "test:oxlint": "node ../../node_modules/oxlint/bin/oxlint ./src",
     "test:lib": "vitest --passWithNoTests && vitest --config vitest.ssr.config.ts --passWithNoTests",
     "test:lib:client": "vitest --passWithNoTests",
     "test:lib:ssr": "vitest --config vitest.ssr.config.ts --passWithNoTests",
@@ -56,13 +56,13 @@
     "build": "tsrx-tsc --noEmit"
   },
   "dependencies": {
-    "@tanstack/octane-store": "^0.13.0",
+    "@tanstack/octane-store": "^0.13.1",
     "@tanstack/table-core": "workspace:*"
   },
   "devDependencies": {
-    "@tsrx/oxc": "0.23.0",
-    "@tsrx/typescript-plugin": "^0.7.0",
-    "octane": "0.17.0",
+    "@tsrx/oxc": "0.24.0",
+    "@tsrx/typescript-plugin": "^0.7.28",
+    "octane": "0.42.0",
     "typescript": "6.0.3"
   },
   "peerDependencies": {

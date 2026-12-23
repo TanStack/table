@@ -1,7 +1,7 @@
+import { assignLazyRowValueCache } from '../../core/rows/rowValue'
 import {
   assignPrototypeAPIs,
   assignTableAPIs,
-  makeObjectMap,
   makeStateUpdater,
 } from '../../utils'
 import { orderColumns } from '../column-ordering/columnOrderingFeature.utils'
@@ -71,6 +71,7 @@ export const columnGroupingFeature: TableFeature = {
   },
 
   assignRowPrototype: (prototype, table) => {
+    assignLazyRowValueCache(prototype, '_groupingValuesCache', Symbol())
     assignPrototypeAPIs('columnGroupingFeature', prototype, table, {
       row_getIsGrouped: {
         fn: (row) => row_getIsGrouped(row),
@@ -79,10 +80,6 @@ export const columnGroupingFeature: TableFeature = {
         fn: (row, columnId) => row_getGroupingValue(row, columnId),
       },
     })
-  },
-
-  initRowInstanceData: (row) => {
-    ;(row as any)._groupingValuesCache = makeObjectMap()
   },
 
   constructTableAPIs: (table) => {

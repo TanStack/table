@@ -1,7 +1,7 @@
 import type { Table_Internal } from './types/Table'
-import type { NoInfer, RowData, Updater } from './types/type-utils'
 import type { TableFeatures } from './types/TableFeatures'
 import type { TableState, TableState_All } from './types/TableState'
+import type { NoInfer, RowData, Updater } from './types/type-utils'
 
 /**
  * Applies a TanStack updater to a value.
@@ -371,14 +371,6 @@ interface TableMemoOptions<
   table: Table_Internal<TFeatures, any>
 }
 
-const pad = (str: number | string, num: number) => {
-  str = String(str)
-  while (str.length < num) {
-    str = ' ' + str
-  }
-  return str
-}
-
 /**
  * Creates a table-aware memoized function.
  *
@@ -397,15 +389,23 @@ export function tableMemo<
   table,
   ...memoOptions
 }: TableMemoOptions<TFeatures, TDeps, TDepArgs, TResult>) {
-  let beforeCompareTime: number
-  let afterCompareTime: number
-  let startCalcTime: number
-  let endCalcTime: number
-  let runCount = 0
-  let debug: boolean | undefined
-  let debugCache: boolean | undefined
+  const onAfterUpdateHandler = onAfterUpdate
+    ? () => {
+        const { schedule, untrack } = table._reactivity
+        schedule(() => untrack(() => onAfterUpdate()))
+      }
+    : undefined
 
+  // Everything only the debug logs need stays inside this branch, so that
+  // production builds drop it.
   if (process.env.NODE_ENV === 'development') {
+    let beforeCompareTime: number
+    let afterCompareTime: number
+    let startCalcTime: number
+    let endCalcTime: number
+    let runCount = 0
+    let debugCache: boolean | undefined
+
     const { debugAll } = table.options
     const { parentName } = getFunctionNameInfo(fnName, '.')
 
@@ -424,85 +424,74 @@ export function tableMemo<
         ]
       : false
 
-    debug = debugAll || debugByParent || debugByFeature
-  }
+    const debug: boolean | undefined =
+      debugAll || debugByParent || debugByFeature
 
-  function logTime(time: number, depsChanged: boolean) {
-    const runType =
-      runCount === 0
-        ? '(1st run)'
-        : depsChanged
-          ? '(rerun #' + runCount + ')'
-          : '(cache)'
-    runCount++
+    const logTime = (time: number, depsChanged: boolean) => {
+      const runType =
+        runCount === 0
+          ? '(1st run)'
+          : depsChanged
+            ? '(rerun #' + runCount + ')'
+            : '(cache)'
+      runCount++
 
-    console.groupCollapsed(
-      `%c⏱ ${pad(`${time.toFixed(1)} ms`, 12)} %c${runType}%c ${fnName}%c ${objectId ? `(${fnName.split('.')[0]}Id: ${objectId})` : ''}`,
-      `font-size: .6rem; font-weight: bold; ${
-        depsChanged
-          ? `color: hsl(
+      console.groupCollapsed(
+        `%c⏱ ${`${time.toFixed(1)} ms`.padStart(12)} %c${runType}%c ${fnName}%c ${objectId ? `(${fnName.split('.')[0]}Id: ${objectId})` : ''}`,
+        `font-size: .6rem; font-weight: bold; ${
+          depsChanged
+            ? `color: hsl(
         ${Math.max(0, Math.min(120 - Math.log10(time) * 60, 120))}deg 100% 31%);`
-          : ''
-      } `,
-      `color: ${runCount < 2 ? '#FF00FF' : '#FF1493'}`,
-      'color: #666',
-      'color: #87CEEB',
-    )
-    console.info({
-      feature,
-      state: table.store.state,
-      deps: memoOptions.memoDeps?.toString(),
+            : ''
+        } `,
+        `color: ${runCount < 2 ? '#FF00FF' : '#FF1493'}`,
+        'color: #666',
+        'color: #87CEEB',
+      )
+      console.info({
+        feature,
+        state: table.store.state,
+        deps: memoOptions.memoDeps?.toString(),
+      })
+      console.trace()
+      console.groupEnd()
+    }
+
+    return memo({
+      ...memoOptions,
+      onBeforeCompare: () => {
+        if (debugCache) {
+          beforeCompareTime = performance.now()
+        }
+      },
+      onAfterCompare: (depsChanged: boolean) => {
+        if (debugCache) {
+          afterCompareTime = performance.now()
+          const compareTime =
+            Math.round((afterCompareTime - beforeCompareTime) * 100) / 100
+          if (!depsChanged) {
+            logTime(compareTime, depsChanged)
+          }
+        }
+      },
+      onBeforeUpdate: () => {
+        if (debug) {
+          startCalcTime = performance.now()
+        }
+      },
+      onAfterUpdate: () => {
+        if (debug) {
+          endCalcTime = performance.now()
+          const executionTime =
+            Math.round((endCalcTime - startCalcTime) * 100) / 100
+          logTime(executionTime, true)
+        }
+        onAfterUpdateHandler?.()
+      },
     })
-    console.trace()
-    console.groupEnd()
   }
 
-  const onAfterUpdateHandler = onAfterUpdate
-    ? () => {
-        const { schedule, untrack } = table._reactivity
-        schedule(() => untrack(() => onAfterUpdate()))
-      }
-    : undefined
-
-  const debugOptions =
-    process.env.NODE_ENV === 'development'
-      ? {
-          onBeforeCompare: () => {
-            if (debugCache) {
-              beforeCompareTime = performance.now()
-            }
-          },
-          onAfterCompare: (depsChanged: boolean) => {
-            if (debugCache) {
-              afterCompareTime = performance.now()
-              const compareTime =
-                Math.round((afterCompareTime - beforeCompareTime) * 100) / 100
-              if (!depsChanged) {
-                logTime(compareTime, depsChanged)
-              }
-            }
-          },
-          onBeforeUpdate: () => {
-            if (debug) {
-              startCalcTime = performance.now()
-            }
-          },
-          onAfterUpdate: () => {
-            if (debug) {
-              endCalcTime = performance.now()
-              const executionTime =
-                Math.round((endCalcTime - startCalcTime) * 100) / 100
-              logTime(executionTime, true)
-            }
-            onAfterUpdateHandler?.()
-          },
-        }
-      : { onAfterUpdate: onAfterUpdateHandler }
-
-  return memo({
-    ...memoOptions,
-    ...debugOptions,
-  })
+  return memo({ ...memoOptions, onAfterUpdate: onAfterUpdateHandler })
 }
 
 export interface API<_TDeps extends ReadonlyArray<any>, _TDepArgs> {

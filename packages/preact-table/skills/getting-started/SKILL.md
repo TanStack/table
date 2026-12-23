@@ -4,7 +4,7 @@ description: Create and render Table v9 with the preact adapter. Route reusable 
 metadata:
   type: framework
   library: '@tanstack/preact-table'
-  library_version: '9.3.1'
+  library_version: '9.3.7'
   framework: preact
 requires:
   - '@tanstack/table-core#core'
@@ -29,12 +29,12 @@ Before starting, run `intent load @tanstack/table-core#core` for the shared head
 ## Setup
 
 ```tsx
-import { useState } from 'preact/hooks'
 import {
   createColumnHelper,
   tableFeatures,
   useTable,
 } from '@tanstack/preact-table'
+import { useState } from 'preact/hooks'
 
 type Person = { name: string }
 const features = tableFeatures({})

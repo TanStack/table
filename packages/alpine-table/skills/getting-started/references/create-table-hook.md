@@ -7,8 +7,8 @@ This reference inherits the version of its owning skill.
 ## Setup
 
 ```ts
-import Alpine from 'alpinejs'
 import { createTableHook, tableFeatures } from '@tanstack/alpine-table'
+import Alpine from 'alpinejs'
 
 type Person = { id: string; name: string }
 const { createAppTable, createAppColumnHelper } = createTableHook({

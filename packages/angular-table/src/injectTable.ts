@@ -11,20 +11,23 @@ import { constructTable } from '@tanstack/table-core'
 import { injectLazyInit } from './injectLazyInit'
 import { angularReactivity } from './reactivity'
 import type {
-  RowData,
-  Table,
-  TableFeatures,
-  TableOptions,
-} from '@tanstack/table-core'
-import type {
   Atom,
   ReadonlyAtom,
   ReadonlyStore,
   Store,
 } from '@tanstack/angular-store'
+import type {
+  RowData,
+  Table,
+  TableFeatures,
+  TableOptions,
+} from '@tanstack/table-core'
 
 export type SubscribeSource<TValue> =
-  Atom<TValue> | ReadonlyAtom<TValue> | Store<TValue> | ReadonlyStore<TValue>
+  | Atom<TValue>
+  | ReadonlyAtom<TValue>
+  | Store<TValue>
+  | ReadonlyStore<TValue>
 
 export type AngularTable<
   TFeatures extends TableFeatures,

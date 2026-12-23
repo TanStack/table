@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest'
-import * as core from '@tanstack/table-core'
 import * as binding from '@tanstack/octane-table'
+import * as core from '@tanstack/table-core'
+import { describe, expect, it } from 'vitest'
 
 describe('export surface', () => {
   it('re-exports Table core and the Octane adapter APIs', () => {

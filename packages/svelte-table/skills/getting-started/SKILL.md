@@ -5,7 +5,7 @@ metadata:
   type: framework
   library: '@tanstack/svelte-table'
   framework: svelte
-  library_version: '9.3.2'
+  library_version: '9.3.7'
 requires:
   - '@tanstack/table-core#core'
 sources:
@@ -59,20 +59,20 @@ Keep features and columns outside reactive work; expose changing rune values thr
 <table>
   <thead>
     {#each table.getHeaderGroups() as group (group.id)}
-      <tr
-        >{#each group.headers as header (header.id)}<th
-            >{#if !header.isPlaceholder}<FlexRender {header} />{/if}</th
-          >{/each}</tr
-      >
+      <tr>
+        {#each group.headers as header (header.id)}<th>
+            {#if !header.isPlaceholder}<FlexRender {header} />{/if}
+          </th>{/each}
+      </tr>
     {/each}
   </thead>
   <tbody>
     {#each table.getRowModel().rows as row (row.id)}
-      <tr
-        >{#each row.getAllCells() as cell (cell.id)}<td
-            ><FlexRender {cell} /></td
-          >{/each}</tr
-      >
+      <tr>
+        {#each row.getAllCells() as cell (cell.id)}<td>
+            <FlexRender {cell} />
+          </td>{/each}
+      </tr>
     {/each}
   </tbody>
 </table>

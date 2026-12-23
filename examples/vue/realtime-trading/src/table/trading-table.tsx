@@ -1,3 +1,5 @@
+import { FlexRender, useTable } from '@tanstack/vue-table'
+import { useVirtualizer } from '@tanstack/vue-virtual'
 import {
   computed,
   defineComponent,
@@ -9,14 +11,11 @@ import {
   watch,
   watchEffect,
 } from 'vue'
-import { FlexRender, useTable } from '@tanstack/vue-table'
-import { useVirtualizer } from '@tanstack/vue-virtual'
 import { useTableBenchmark } from '../benchmark/use-table-benchmark'
 import {
   useMarketFeedController,
   useTradingShellController,
 } from '../shell/trading-shell-context'
-import { tradingFeatures } from './trading-features'
 import {
   TRADING_COLUMN_COUNT,
   readMeasuredRows,
@@ -30,13 +29,14 @@ import {
   sortAriaValue,
   sortIndicator,
 } from './table-interactions'
+import { tradingFeatures } from './trading-features'
 import {
   TRADING_ROW_HEIGHT,
   TRADING_ROW_OVERSCAN,
   resolveVirtualScrollMode,
 } from './trading-row-virtualizer'
-import type { PropType } from 'vue'
 import type { VirtualItem } from '@tanstack/vue-virtual'
+import type { PropType } from 'vue'
 import type { MarketQuote } from '../feed/market-data'
 
 export { TRADING_COLUMN_COUNT, rowModelDiagnostics }
