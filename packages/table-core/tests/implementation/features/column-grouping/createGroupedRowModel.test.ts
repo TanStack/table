@@ -13,6 +13,7 @@ import {
   rowExpandingFeature,
   rowPinningFeature,
 } from '../../../../src'
+import { rebuildRowModel } from '../../../../src/worker/rebuildRowModel'
 import { generateTestData } from '../../../fixtures/data/generateTestData'
 import { testFeatures } from '../../../fixtures/features'
 import type { ColumnDef, RowModel } from '../../../../src'
@@ -664,6 +665,38 @@ describe('createGroupedRowModel rows left out of the current pass', () => {
       expect(row.parentId).toBeUndefined()
       expect(row.getParentRow()).toBeUndefined()
     })
+  })
+
+  it('clears the group parent of a row that a worker filter removes', () => {
+    const workerFeatures = testFeatures({
+      columnFilteringFeature,
+      columnGroupingFeature,
+      groupedRowModel: createGroupedRowModel(),
+      filteredRowModel: (table) => () =>
+        table.atoms.columnFilters.get().length
+          ? rebuildRowModel(
+              table,
+              { kind: 'flat', indices: new Uint32Array([0]) },
+              'filtered',
+            )
+          : table.getCoreRowModel(),
+    })
+    const table = constructTable<typeof workerFeatures, StatusRow>({
+      features: workerFeatures,
+      data: statusData,
+      columns: [{ accessorKey: 'status', id: 'status' }],
+      getRowId: (row) => row.id,
+      initialState: { grouping: ['status'] },
+    })
+    const removed = table.getCoreRowModel().rowsById['row-b']!
+
+    table.getGroupedRowModel()
+    expect(removed.parentId).toBe('status:closed')
+
+    table.setColumnFilters([{ id: 'status', value: 'open' }])
+    table.getGroupedRowModel()
+    expect(removed.parentId).toBeUndefined()
+    expect(removed.depth).toBe(0)
   })
 
   it('keeps group parents when a custom filter step renumbers and moves rows', () => {

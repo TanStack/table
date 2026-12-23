@@ -89,11 +89,11 @@ function _createGroupedRowModel<
   const willGroupRows = existingGrouping.length > 0
 
   // A previous grouped pass rewrote depth/parentId on these shared row objects,
-  // and filtering can copy rows together with their rewritten values. Restore
-  // the natural tree when nothing is grouped. Otherwise, grouping sets both
-  // values on every pre-grouped row, so restore only the removed core rows. Do
-  // it before grouping, because a custom row model can keep a sub row of a
-  // removed row, and that sub row must end with its new group parent.
+  // and filtering can copy rows with those values. Restore the natural tree when
+  // nothing is grouped. Otherwise, reset the removed core rows before grouping.
+  // A custom order can reset kept rows too, but grouping sets those again.
+  // Compare rows in order, not through rowsById: worker-filtered models keep
+  // every core row there.
   const coreRowModel = table.getCoreRowModel()
   const isCoreRowModel = rowModel === coreRowModel
   // Flat pairs: a core row, then its copy in the pre-grouped model
