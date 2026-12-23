@@ -1233,6 +1233,25 @@ describe('cell selection with placeholder rows', () => {
     expect(table.getSelectedCellIds()).toEqual(['person-3_age'])
   })
 
+  it.each(['moveCellSelection', 'extendCellSelection'] as const)(
+    'should restart keyboard navigation with %s when rowCount no longer includes the focused placeholder row',
+    (method) => {
+      const table = makeCellTable()
+
+      table.setFocusedCell('__placeholder_9', 'age')
+      table.setOptions((old) => ({ ...old, rowCount: 6 }))
+      table[method]('up')
+
+      expect(table.getFocusedCell()).toBe(
+        table.getRowModel().rows[0]!.getAllCells()[0],
+      )
+
+      table.moveCellSelection('down')
+
+      expect(table.getFocusedCell()!.row.index).toBe(1)
+    },
+  )
+
   it('should read a focused placeholder id as an index after data is replaced', () => {
     const table = makeCellTable()
 

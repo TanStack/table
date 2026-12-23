@@ -212,6 +212,7 @@ The state of a loaded row stays when you remove the row from `data`. The row is 
 - `moveCellSelection()` moves the focus onto a placeholder row as it does onto a loaded row. `setFocusedCell()` also accepts the ID of a placeholder row, for example to jump to the last row.
 - While the focused cell is in a placeholder row, that cell is not selected. `cell.getIsFocused()` returns `true` and `cell.getTabIndex()` returns `0` for that cell, and `cell.getIsSelected()` returns `false`. Other ranges in the state stay selected.
 - When the row of the focused cell is loaded, the focus follows the row. `table.getFocusedCell()` returns the cell of the loaded row at the same index and in the same column. This cell is then selected, like the focused cell of any loaded row.
+- When a smaller `rowCount` removes the placeholder row of the focused cell, no cell has the focus. The next `moveCellSelection()` or `extendCellSelection()` starts again at the first selectable cell.
 - `extendCellSelection()` stops at the last loaded row, so a range does not grow onto a placeholder row. It does nothing while the focused cell is in a placeholder row. A range event on a loaded cell, which is a Shift click by default, then starts a new selection at that cell.
 - `selectCellRange()` ignores a range that starts or ends on a placeholder row, unless the range is one cell. `setCellSelection()` removes such a range from the new state.
 - `selectAllCells()` selects from the first loaded row to the last loaded row.
@@ -238,14 +239,17 @@ If rows are added or removed on the server between two requests, the blocks no l
 
 If your data changes often, send a snapshot or cursor ID with each block request so that all blocks, and the `rowCount` in each response, come from the same version of the data. Put that ID into the query key too. Without it, an older or cached response can replace a newer `rowCount`.
 
-You can also load the blocks again when you see the warning. Cached blocks hold the old rows, so with TanStack Query, first make them stale. Then [start again](#sorting-and-filtering-change-the-index-space) with an empty `data` array:
+You can also load the blocks again when you see the warning. Cached blocks hold the old rows, so with TanStack Query, first cancel the requests that are in progress and make the cached blocks stale. Without the cancel, `loadBlock` can join an old request and get old rows. Then [start again](#sorting-and-filtering-change-the-index-space) with an empty `data` array:
 
 ```ts
 resultSet.current += 1
+await queryClient.cancelQueries({ queryKey: ['people'] })
 await queryClient.invalidateQueries({ queryKey: ['people'] })
 setLoaded({ data: [], rowCount: 0 })
 await loadBlock(0, BLOCK_SIZE - 1)
 ```
+
+The cancel can reject the promises of older `loadBlock` calls with a `CancelledError`. Ignore this error where you handle failed requests.
 
 ## Constraints and Behavior
 

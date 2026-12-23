@@ -1056,7 +1056,7 @@ function stepCoordinate<TFeatures extends TableFeatures, TData extends RowData>(
   let fromColumnIndex = columnIndex
 
   if (merges.length) {
-    const startMerge = findMergeBoundsAt(merges, rowIndex, columnIndex)
+    const startMerge = findMergeBoundsAt(merges, fromRowIndex, columnIndex)
     if (startMerge) {
       if (rowDelta > 0) fromRowIndex = startMerge.maxRowIndex
       if (rowDelta < 0) fromRowIndex = startMerge.minRowIndex
@@ -1158,6 +1158,24 @@ function stepCoordinate<TFeatures extends TableFeatures, TData extends RowData>(
 }
 
 /**
+ * Returns the active range, or `undefined` when it is a focused placeholder
+ * row that `rowCount` no longer includes.
+ */
+function getNavigableRange<
+  TFeatures extends TableFeatures,
+  TData extends RowData,
+>(table: Table_Internal<TFeatures, TData>): CellSelectionRange | undefined {
+  const ranges = table.atoms.cellSelection?.get()
+  const active = ranges?.[ranges.length - 1]
+
+  return active &&
+    isPlaceholderRowId(table, active.anchorRowId) &&
+    !resolveRow(table, active.anchorRowId, true)
+    ? undefined
+    : active
+}
+
+/**
  * Moves the selection one step in a direction, collapsing it to a single cell.
  *
  * With nothing selected, this selects the first selectable cell so keyboard
@@ -1173,8 +1191,7 @@ export function table_moveCellSelection<
   TFeatures extends TableFeatures,
   TData extends RowData,
 >(table: Table_Internal<TFeatures, TData>, direction: CellSelectionDirection) {
-  const ranges = table.atoms.cellSelection?.get()
-  const active = ranges?.[ranges.length - 1]
+  const active = getNavigableRange(table)
 
   if (!active) {
     const rows = table.getRowModel().rows
@@ -1215,8 +1232,7 @@ export function table_extendCellSelection<
   TFeatures extends TableFeatures,
   TData extends RowData,
 >(table: Table_Internal<TFeatures, TData>, direction: CellSelectionDirection) {
-  const ranges = table.atoms.cellSelection?.get()
-  const active = ranges?.[ranges.length - 1]
+  const active = getNavigableRange(table)
 
   if (!active) {
     table_moveCellSelection(table, direction)
