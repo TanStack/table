@@ -91,13 +91,41 @@ function _createGroupedRowModel<
   // A previous grouped pass rewrote depth/parentId on these shared row objects,
   // and filtering can copy rows together with their rewritten values. Restore
   // the natural tree when nothing is grouped. Otherwise, grouping sets both
-  // values on every pre-grouped row, and the core rows follow at the end.
+  // values on every pre-grouped row, so restore only the removed core rows. Do
+  // it before grouping, because a custom row model can keep a sub row of a
+  // removed row, and that sub row must end with its new group parent.
   const coreRowModel = table.getCoreRowModel()
   const isCoreRowModel = rowModel === coreRowModel
+  // Flat pairs: a core row, then its copy in the pre-grouped model
+  let copiedRows: Array<Row<TFeatures, TData>> | undefined
   if (!willGroupRows) {
-    resetRowRelationships(rowModel.rows, 0, undefined)
     if (!isCoreRowModel) {
       resetRowRelationships(coreRowModel.rows, 0, undefined)
+    }
+    resetRowRelationships(rowModel.rows, 0, undefined)
+  } else if (!isCoreRowModel) {
+    const { rows } = rowModel
+    const coreRows = coreRowModel.rows
+    let next = 0
+    for (let i = 0; i < coreRows.length; i++) {
+      const coreRow = coreRows[i]!
+      const row = rows[next]
+      if (row === coreRow) {
+        next++
+      } else if (row && row.index === i && row.id === coreRow.id) {
+        ;(copiedRows ??= []).push(coreRow, row)
+        next++
+      } else {
+        resetRowRelationships([coreRow], 0, undefined)
+      }
+    }
+    // Rows are left over only when a custom row model moved or renumbered them
+    for (; next < rows.length; next++) {
+      const row = rows[next]!
+      const coreRow = coreRowModel.rowsById[row.id]
+      if (coreRow && coreRow !== row) {
+        ;(copiedRows ??= []).push(coreRow, row)
+      }
     }
   }
 
@@ -283,24 +311,12 @@ function _createGroupedRowModel<
 
   const groupedRows = groupUpRecursively(rowModel.rows, 0)
 
-  // Parent lookups resolve through the core rows. When filtering copied a row,
-  // give its core row (and natural descendants) the same group parent. Rows
-  // that a filter removed go back to their natural parent.
-  if (willGroupRows && !isCoreRowModel) {
-    const coreRows = coreRowModel.rows
-    const keptRows = new Array<Row<TFeatures, TData> | undefined>(
-      coreRows.length,
-    )
-    for (let i = 0; i < rowModel.rows.length; i++) {
-      const row = rowModel.rows[i]!
-      keptRows[row.index] = row
-    }
-    for (let i = 0; i < coreRows.length; i++) {
-      const coreRow = coreRows[i]!
-      const keptRow = keptRows[i]
-      if (keptRow !== coreRow) {
-        resetRowRelationships([coreRow], keptRow?.depth ?? 0, keptRow?.parentId)
-      }
+  // Parent lookups resolve through the core rows, so each copied core row takes
+  // the group parent of its copy, which is known only after grouping.
+  if (copiedRows) {
+    for (let i = 0; i < copiedRows.length; i += 2) {
+      const row = copiedRows[i + 1]!
+      resetRowRelationships([copiedRows[i]!], row.depth, row.parentId)
     }
   }
 

@@ -3,6 +3,7 @@ import {
   aggregationFns,
   columnFilteringFeature,
   columnGroupingFeature,
+  constructRow,
   constructTable,
   createExpandedRowModel,
   createFilteredRowModel,
@@ -663,6 +664,60 @@ describe('createGroupedRowModel rows left out of the current pass', () => {
       expect(row.parentId).toBeUndefined()
       expect(row.getParentRow()).toBeUndefined()
     })
+  })
+
+  it('keeps group parents when a custom filter step renumbers and moves rows', () => {
+    let filteredRowModel: RowModel<any, any> | undefined
+    const customFeatures = testFeatures({
+      columnFilteringFeature,
+      columnGroupingFeature,
+      groupedRowModel: createGroupedRowModel(),
+      // Removes `removed`, returns `kept` as a copy at index 0, and moves the
+      // sub row `moved` to the top level
+      filteredRowModel: (table) => () => {
+        if (!filteredRowModel) {
+          const { kept, child, moved } = table.getCoreRowModel().rowsById
+          const copy = constructRow(table, kept.id, kept.original, 0, 0)
+          copy.subRows = kept.subRows
+          filteredRowModel = {
+            rows: [copy, moved],
+            flatRows: [copy, child, moved],
+            rowsById: { kept: copy, child, moved },
+          }
+        }
+        return filteredRowModel
+      },
+    })
+    const table = constructTable<typeof customFeatures, StatusRow>({
+      features: customFeatures,
+      data: [
+        {
+          id: 'removed',
+          status: 'closed',
+          subRows: [{ id: 'moved', status: 'open' }],
+        },
+        {
+          id: 'kept',
+          status: 'open',
+          subRows: [{ id: 'child', status: 'open' }],
+        },
+      ],
+      columns: [{ accessorKey: 'status', id: 'status' }],
+      getRowId: (row) => row.id,
+      getSubRows: (row) => row.subRows,
+      initialState: { grouping: ['status'] },
+    })
+
+    const { child, moved } = table.getGroupedRowModel().rowsById
+    expect(child!.getParentRows().map((row) => row.id)).toEqual([
+      'status:open',
+      'kept',
+    ])
+    expect(moved!.getParentRows().map((row) => row.id)).toEqual(['status:open'])
+
+    const removed = table.getCoreRowModel().rowsById['removed']!
+    expect(removed.depth).toBe(0)
+    expect(removed.parentId).toBeUndefined()
   })
 
   describe.each([{ filterFromLeafRows: false }, { filterFromLeafRows: true }])(
