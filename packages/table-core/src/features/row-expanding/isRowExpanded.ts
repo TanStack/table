@@ -1,3 +1,4 @@
+import { getIsPlaceholderRow } from '../../core/featureStubs'
 import { hasOwn } from '../../utils'
 import type { Row } from '../../types/Row'
 import type { Table_Internal } from '../../types/Table'
@@ -28,6 +29,8 @@ export function isRowExpanded<
   expanded: ExpandedState | undefined,
   options: Table_Internal<TFeatures, TData>['options'],
 ): boolean {
+  if (getIsPlaceholderRow(row)) return false
+
   return !!(
     options.getIsRowExpanded?.(row) ?? isExpandedRowId(expanded, row.id)
   )

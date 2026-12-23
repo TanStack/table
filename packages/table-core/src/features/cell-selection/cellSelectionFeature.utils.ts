@@ -1028,7 +1028,12 @@ function stepCoordinate<TFeatures extends TableFeatures, TData extends RowData>(
   if (!rows.length || !columns.length) return null
 
   const { rowDelta, columnDelta } = getDirectionDelta(direction)
-  const rowIndex = rows.findIndex((row) => row.id === rowId)
+  // Try the display index first, because a search through all rows is slow.
+  const displayIndex = resolveRow(table, rowId, false)?.getDisplayIndex() ?? -1
+  const rowIndex =
+    rows[displayIndex]?.id === rowId
+      ? displayIndex
+      : rows.findIndex((row) => row.id === rowId)
   const columnIndex = columns.findIndex((column) => column.id === columnId)
 
   if (rowIndex < 0 || columnIndex < 0) return null
@@ -1418,12 +1423,10 @@ export function table_getSelectedCellCount<
 
   // A per-cell predicate requires enumeration, and so do merged cells: a
   // merge counts once, and after subtraction a merge can straddle several
-  // final rectangles, which breaks per-rectangle arithmetic. Placeholder rows
-  // inside a rectangle have no selectable cells, so they need it too.
+  // final rectangles, which breaks per-rectangle arithmetic.
   if (
     typeof table.options.enableCellSelection === 'function' ||
-    merges.length ||
-    getCanHavePlaceholderRows(table)
+    merges.length
   ) {
     const ids = new Set<string>()
     forEachSelectedCell(table, (cell) => ids.add(cell.id), true)
@@ -1431,6 +1434,9 @@ export function table_getSelectedCellCount<
   }
 
   const columns = getDisplayOrderedColumns(table)
+  const rows = getCanHavePlaceholderRows(table)
+    ? table.getRowsInDisplayOrder()
+    : undefined
   let count = 0
   for (const bound of bounds) {
     let selectableColumns = 0
@@ -1444,7 +1450,14 @@ export function table_getSelectedCellCount<
       const columnDef = column.columnDef as Partial<ColumnDef_CellSelection>
       if (columnDef.enableCellSelection !== false) selectableColumns++
     }
-    count += (bound.maxRowIndex - bound.minRowIndex + 1) * selectableColumns
+    let rowCount = bound.maxRowIndex - bound.minRowIndex + 1
+    if (rows) {
+      // Placeholder rows inside the rectangle have no selectable cells.
+      for (let i = bound.minRowIndex; i <= bound.maxRowIndex; i++) {
+        if (getIsPlaceholderRow(rows[i]!)) rowCount--
+      }
+    }
+    count += rowCount * selectableColumns
   }
 
   return count

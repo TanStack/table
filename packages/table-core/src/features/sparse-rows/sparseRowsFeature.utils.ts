@@ -1,4 +1,5 @@
 import { constructRow } from '../../core/rows/constructRow'
+import { createRowValueCache } from '../../core/rows/rowValue'
 import { makeObjectMap, tableMemo } from '../../utils'
 import type { RowModel } from '../../core/row-models/coreRowModelsFeature.types'
 import type { Row } from '../../types/Row'
@@ -11,6 +12,7 @@ import type {
 } from './sparseRowsFeature.types'
 
 const placeholderRowIdPrefix = '__placeholder_'
+const emptySubRows: ReadonlyArray<never> = /* @__PURE__ */ Object.freeze([])
 
 function getSparseRowCount<
   TFeatures extends TableFeatures,
@@ -25,18 +27,16 @@ function getSparseRowCount<
 
 function accessSubRows<TFeatures extends TableFeatures, TData extends RowData>(
   table: Table_Internal<TFeatures, TData>,
-  rowModel: RowModel<TFeatures, TData>,
+  flatRows: Array<Row<TFeatures, TData>>,
   parentRow: Row<TFeatures, TData>,
-): string | undefined {
+): void {
   const originalSubRows = table.options.getSubRows!(
     parentRow.original,
     parentRow.index,
   )
   parentRow.originalSubRows = originalSubRows
 
-  if (!originalSubRows) return undefined
-
-  let reservedId: string | undefined
+  if (!originalSubRows) return
 
   for (let i = 0; i < originalSubRows.length; i++) {
     const originalRow = originalSubRows[i]!
@@ -50,21 +50,39 @@ function accessSubRows<TFeatures extends TableFeatures, TData extends RowData>(
       parentRow.id,
     )
 
-    if (
-      process.env.NODE_ENV === 'development' &&
-      row.id.startsWith(placeholderRowIdPrefix)
-    ) {
-      reservedId ??= row.id
-    }
-
-    rowModel.flatRows.push(row)
-    rowModel.rowsById[row.id] = row
+    flatRows.push(row)
     parentRow.subRows.push(row)
-    const subRowReservedId = accessSubRows(table, rowModel, row)
-    reservedId ??= subRowReservedId
+    accessSubRows(table, flatRows, row)
   }
+}
 
-  return reservedId
+/**
+ * Creates a row model that builds `rowsById` when it is first read. Building it
+ * is most of the work when `data` changes, and a table without client-side row
+ * models does not need it to render.
+ */
+function createLazyRowModel<
+  TFeatures extends TableFeatures,
+  TData extends RowData,
+>(
+  rows: Array<Row<TFeatures, TData>>,
+  flatRows: Array<Row<TFeatures, TData>>,
+): RowModel<TFeatures, TData> {
+  let rowsById: Record<string, Row<TFeatures, TData>> | undefined
+
+  return {
+    rows,
+    flatRows,
+    get rowsById() {
+      if (!rowsById) {
+        rowsById = makeObjectMap<Row<TFeatures, TData>>()
+        for (let i = 0; i < flatRows.length; i++) {
+          rowsById[flatRows[i]!.id] = flatRows[i]!
+        }
+      }
+      return rowsById
+    },
+  }
 }
 
 /**
@@ -77,9 +95,10 @@ export function table_createSparseRowModel<
   TFeatures extends TableFeatures,
   TData extends RowData,
 >(table: Table_Internal<TFeatures, TData>): () => RowModel<TFeatures, TData> {
-  // A placeholder row depends only on its index, so each one is made once and
-  // used again each time `data` changes.
-  const placeholderRows: Array<Row<TFeatures, TData>> = []
+  // A placeholder row never stores a value, so all of them share one empty
+  // cache to save memory.
+  const placeholderValuesCache = createRowValueCache()
+  let previousRows: Array<Row<TFeatures, TData>> = []
   let hasWarnedClientRowModels = false
   let hasWarnedReservedId = false
   let lastWarnedDuplicateId: string | undefined
@@ -90,17 +109,10 @@ export function table_createSparseRowModel<
     fnName: 'table.getCoreRowModel',
     memoDeps: () => [table.options.data, getSparseRowCount(table)],
     fn: (data, rowCount) => {
-      const rowModel: RowModel<TFeatures, TData> = {
-        rows: [],
-        flatRows: [],
-        rowsById: makeObjectMap(),
-      }
       const { getSubRows } = table.options
-      let duplicateId: string | undefined
-      let reservedId: string | undefined
+      const rows: Array<Row<TFeatures, TData>> = []
+      let flatRows: Array<Row<TFeatures, TData>> = []
       let hasPlaceholderRow = false
-
-      placeholderRows.length = Math.min(placeholderRows.length, rowCount)
 
       for (let i = 0; i < rowCount; i++) {
         const originalRow = data[i]
@@ -108,13 +120,28 @@ export function table_createSparseRowModel<
 
         if (originalRow === undefined) {
           hasPlaceholderRow = true
-          row = placeholderRows[i] ??= constructRow(
-            table,
-            placeholderRowIdPrefix + i,
-            undefined as unknown as TData,
-            i,
-            0,
-          )
+          const previousRow = previousRows[i]
+
+          if (previousRow?.index === i && row_getIsPlaceholder(previousRow)) {
+            row = previousRow
+            // Client-side grouping and filtering write to rows, and this row is
+            // used again.
+            row.depth = 0
+            row.parentId = undefined
+            if ((row as any)._filterResults) {
+              ;(row as any)._filterResults = undefined
+            }
+          } else {
+            row = constructRow(
+              table,
+              placeholderRowIdPrefix + i,
+              undefined as unknown as TData,
+              i,
+              0,
+              emptySubRows as unknown as Array<Row<TFeatures, TData>>,
+            )
+            row._valuesCache = placeholderValuesCache
+          }
         } else {
           row = constructRow(
             table,
@@ -123,28 +150,35 @@ export function table_createSparseRowModel<
             i,
             0,
           )
-          if (process.env.NODE_ENV === 'development') {
-            if (row.id.startsWith(placeholderRowIdPrefix)) {
-              reservedId ??= row.id
-            } else if (rowModel.rowsById[row.id]) {
-              duplicateId ??= row.id
-            }
-          }
         }
 
-        rowModel.rows.push(row)
-        rowModel.flatRows.push(row)
-        rowModel.rowsById[row.id] = row
+        rows.push(row)
 
-        if (getSubRows && originalRow !== undefined) {
-          const subRowReservedId = accessSubRows(table, rowModel, row)
-          reservedId ??= subRowReservedId
+        if (getSubRows) {
+          flatRows.push(row)
+          if (originalRow !== undefined) accessSubRows(table, flatRows, row)
         }
       }
+
+      if (!getSubRows) flatRows = rows.slice()
+      previousRows = rows
 
       if (process.env.NODE_ENV === 'development') {
         const { features, manualFiltering, manualGrouping, manualSorting } =
           table.options
+        const seenIds = new Set<string>()
+        let duplicateId: string | undefined
+        let reservedId: string | undefined
+
+        for (const row of flatRows) {
+          if (row_getIsPlaceholder(row)) continue
+          if (row.id.startsWith(placeholderRowIdPrefix)) {
+            reservedId ??= row.id
+          } else if (row.depth === 0 && seenIds.has(row.id)) {
+            duplicateId ??= row.id
+          }
+          seenIds.add(row.id)
+        }
 
         if (
           hasPlaceholderRow &&
@@ -177,7 +211,7 @@ export function table_createSparseRowModel<
         lastWarnedDuplicateId = duplicateId
       }
 
-      return rowModel
+      return createLazyRowModel(rows, flatRows)
     },
   })
 }

@@ -1,10 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   cellSelectionFeature,
+  cellSpanningFeature,
+  columnFacetingFeature,
   columnFilteringFeature,
   columnGroupingFeature,
   constructTable,
   createExpandedRowModel,
+  createFacetedRowModel,
+  createFacetedUniqueValues,
   createFilteredRowModel,
   createGroupedRowModel,
   createPaginatedRowModel,
@@ -30,8 +34,11 @@ import type {
   Cell,
   CellSelectionRange,
   ColumnDef,
+  FilterFn,
   Row,
+  RowData,
   SparseRowRange,
+  StockFeatures,
   Table,
   TableOptions,
 } from '../../../../src'
@@ -159,6 +166,12 @@ describe('sparseRowsFeature types', () => {
       // @ts-expect-error - getIsPlaceholder needs sparseRowsFeature
       row.getIsPlaceholder
     expect(getIsPlaceholder).toBeTypeOf('function')
+  })
+
+  it('should keep the built-in filter functions usable for a stock table', () => {
+    const asStockFilterFns = <TData extends RowData>() =>
+      filterFns as Record<string, FilterFn<StockFeatures, TData>>
+    expect(asStockFilterFns()).toBe(filterFns)
   })
 })
 
@@ -322,13 +335,32 @@ describe('sparse core row model', () => {
 
     setData(table, makeSparseData([2, 4], [7, 8]))
     const loaded = table.getRowModel().rows
-    setData(table, makeSparseData([2, 4]))
-    const evicted = table.getRowModel().rows
 
     expect(loaded[0]).toBe(before[0])
     expect(loaded[9]).toBe(before[9])
-    expect(evicted[7]).toBe(before[7])
-    expect(evicted[7]!.getIsPlaceholder()).toBe(true)
+  })
+
+  it('should make a placeholder row when a loaded row is removed', () => {
+    const table = makeTable({ data: makeSparseData([2, 4], [7, 8]) })
+    expect(table.getRowModel().rows[7]!.getValue('name')).toBe('Person 7')
+
+    setData(table, makeSparseData([2, 4]))
+    const row = table.getRowModel().rows[7]!
+
+    expect(row.getIsPlaceholder()).toBe(true)
+    expect(row.index).toBe(7)
+    expect(row.getValue('name')).toBeUndefined()
+  })
+
+  it('should keep placeholder rows at their index when the rows were reordered in place', () => {
+    const table = makeTable()
+    table.getCoreRowModel().rows.reverse()
+
+    setData(table, makeSparseData([2, 4]))
+
+    expect(table.getCoreRowModel().rows.map((row) => row.index)).toEqual([
+      0, 1, 2, 3, 4, 5, 6, 7, 8, 9,
+    ])
   })
 
   it('should build sub rows for loaded rows only', () => {
@@ -351,6 +383,7 @@ describe('sparse core row model', () => {
       'person-100',
       'person-101',
     ])
+    expect(rows[1]!.originalSubRows).toBe(data[1]!.children)
     expect(rowsById['person-101']!.depth).toBe(1)
     expect(rowsById['person-101']!.parentId).toBe('person-1')
     expect(rowsById['person-101']!.getIsPlaceholder()).toBe(false)
@@ -696,6 +729,48 @@ describe('row pinning with placeholder rows', () => {
 
     expect(table.getTopRows().map((row) => row.id)).toEqual(['person-3'])
   })
+
+  it('should keep a placeholder row in the center when its id is in the state', () => {
+    const table = makeTable({
+      initialState: {
+        rowPinning: { top: ['__placeholder_0', 'person-2'], bottom: [] },
+      },
+    })
+
+    expect(table.getTopRows().map((row) => row.id)).toEqual(['person-2'])
+    expect(table.getCenterRows().map((row) => row.index)).toEqual([
+      0, 1, 3, 4, 5, 6, 7, 8, 9,
+    ])
+    expect(table.getRow('__placeholder_0').getIsPinned()).toBe(false)
+  })
+})
+
+describe('row pinning of a group with placeholder rows', () => {
+  it('should not store the ids of the placeholder rows in the group', () => {
+    const groupFeatures = testFeatures({
+      columnGroupingFeature,
+      rowPinningFeature,
+      sparseRowsFeature,
+      groupedRowModel: createGroupedRowModel(),
+    })
+    const table = constructTable<typeof groupFeatures, Person>({
+      features: groupFeatures,
+      columns: [
+        { accessorKey: 'name', id: 'name', getGroupingValue: () => undefined },
+      ],
+      data: makeSparseData([1, 1]),
+      rowCount: 3,
+      getRowId: (person) => person.id,
+      initialState: { grouping: ['name'] },
+    })
+
+    table.getRowModel().rows[0]!.pin('top', true)
+
+    expect(table.atoms.rowPinning.get().top).toEqual([
+      'name:undefined',
+      'person-1',
+    ])
+  })
 })
 
 describe('row expanding with placeholder rows', () => {
@@ -840,6 +915,8 @@ describe('cell selection with placeholder rows', () => {
     table.selectCellRange(rangeOf('person-7', 'name', placeholderId, 'age'), {
       additive: true,
     })
+
+    table.selectCellRange(rangeOf('person-3', 'name', placeholderId, 'age'))
 
     expect(table.atoms.cellSelection.get()).toEqual([
       rangeOf('person-3', 'name', 'person-4', 'age'),
@@ -1219,6 +1296,179 @@ describe('cell selection with placeholder rows', () => {
   })
 })
 
+describe('cell spanning with placeholder rows', () => {
+  const spanningFeatures = testFeatures({
+    cellSpanningFeature,
+    sparseRowsFeature,
+  })
+
+  function makeSpanningTable(
+    spanningColumns: Array<ColumnDef<typeof spanningFeatures, Person, any>>,
+    data: Array<Person> = makeSparseData([1, 2], [5, 5]),
+  ) {
+    return constructTable<typeof spanningFeatures, Person>({
+      features: spanningFeatures,
+      columns: spanningColumns,
+      data,
+      rowCount: 7,
+      getRowId: (person) => person.id,
+    })
+  }
+
+  it('should not pass a placeholder row to spanColumns', () => {
+    const spanColumns = vi.fn(({ row }: { row: { original: Person } }) =>
+      row.original.age === 21 ? 2 : 1,
+    )
+    const table = makeSpanningTable([
+      { accessorKey: 'name', spanColumns },
+      { accessorKey: 'age' },
+    ])
+
+    expect(
+      table
+        .getRowModel()
+        .rows.map((row) => row.getAllCells().map((cell) => cell.getColSpan())),
+    ).toEqual([
+      [1, 1],
+      [2, 0],
+      [1, 1],
+      [1, 1],
+      [1, 1],
+      [1, 1],
+      [1, 1],
+    ])
+    expect(spanColumns).toHaveBeenCalledTimes(3)
+  })
+
+  it('should keep a fixed column span in a placeholder row', () => {
+    const table = makeSpanningTable([
+      { accessorKey: 'name', spanColumns: 2 },
+      { accessorKey: 'age' },
+    ])
+
+    expect(
+      table
+        .getRowModel()
+        .rows[0]!.getAllCells()
+        .map((cell) => cell.getColSpan()),
+    ).toEqual([2, 0])
+  })
+
+  it('should not merge a placeholder row or pass it to the spanRows predicate', () => {
+    const spanRows = vi.fn(
+      ({
+        anchorRow,
+        previousRow,
+        row,
+      }: Record<'anchorRow' | 'previousRow' | 'row', { original: Person }>) =>
+        [anchorRow, previousRow, row].every(({ original }) => original.age > 0),
+    )
+    const table = makeSpanningTable([{ accessorKey: 'name', spanRows }])
+
+    expect(
+      table.getRowModel().rows.map((row) => row.getAllCells()[0]!.getRowSpan()),
+    ).toEqual([1, 2, 0, 1, 1, 1, 1])
+    expect(spanRows).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('column grouping with placeholder rows', () => {
+  const groupingFeatures = testFeatures({
+    columnGroupingFeature,
+    rowExpandingFeature,
+    sparseRowsFeature,
+    expandedRowModel: createExpandedRowModel(),
+    groupedRowModel: createGroupedRowModel(),
+  })
+
+  function makeGroupingTable(
+    options?: Partial<TableOptions<typeof groupingFeatures, Person>>,
+  ) {
+    return constructTable<typeof groupingFeatures, Person>({
+      features: groupingFeatures,
+      columns: [{ accessorKey: 'name' }],
+      data: makeSparseData([1, 1]),
+      rowCount: 3,
+      getRowId: (person) => person.id,
+      initialState: { grouping: ['name'] },
+      ...options,
+    })
+  }
+
+  it('should not pass a placeholder row to getGroupingValue', () => {
+    const getGroupingValue = vi.fn((person: Person) => person.age)
+    const groupingColumns: Array<
+      ColumnDef<typeof groupingFeatures, Person, any>
+    > = [{ accessorKey: 'name', getGroupingValue }]
+    const table = makeGroupingTable({ columns: groupingColumns })
+
+    expect(table.getRowModel().rows.map((row) => row.id)).toEqual([
+      'name:undefined',
+      'name:21',
+    ])
+    expect(getGroupingValue).toHaveBeenCalledTimes(1)
+
+    const manualTable = makeGroupingTable({
+      columns: groupingColumns,
+      manualGrouping: true,
+    })
+
+    expect(
+      manualTable.getRowModel().rows[0]!.getGroupingValue('name'),
+    ).toBeUndefined()
+    expect(getGroupingValue).toHaveBeenCalledTimes(1)
+  })
+
+  it('should not read a group with a loaded row as a placeholder row', () => {
+    const data = makeSparseData([1, 1])
+    const unnamed = { id: 'unnamed', age: 1 } as Person
+    data[2] = unnamed
+    const table = makeGroupingTable({ data })
+    const group = table.getRowModel().rows[0]!
+
+    expect(group.subRows.map((row) => row.id)).toEqual([
+      '__placeholder_0',
+      'unnamed',
+    ])
+    expect(group.original).toBe(unnamed)
+    expect(group.getIsPlaceholder()).toBe(false)
+    expect(group.getCanExpand()).toBe(true)
+  })
+
+  it('should not list the rows of a placeholder group that is not expanded', () => {
+    const table = makeGroupingTable({
+      data: makeSparseData([2, 4]),
+      rowCount: 10,
+      initialState: { grouping: ['name'], expanded: true },
+    })
+    const [placeholderGroup, nextRow] = table.getRowModel().rows
+
+    expect(placeholderGroup!.id).toBe('name:undefined')
+    expect(placeholderGroup!.getIsExpanded()).toBe(false)
+    expect(nextRow!.id).toBe('name:Person 2')
+  })
+
+  it('should remove the group from the placeholder rows when grouping becomes manual', () => {
+    const table = makeGroupingTable({
+      data: makeSparseData([2, 4]),
+      rowCount: 10,
+    })
+    table.getRowModel()
+
+    table.setOptions((old) => ({
+      ...old,
+      data: makeSparseData([2, 6]),
+      manualGrouping: true,
+    }))
+    const placeholderRow = table.getRowModel().rows[0]!
+
+    expect(placeholderRow.getIsPlaceholder()).toBe(true)
+    expect(placeholderRow.depth).toBe(0)
+    expect(placeholderRow.getParentRows()).toEqual([])
+    expect(table.getMaxSubRowDepth()).toBe(0)
+  })
+})
+
 describe('global filtering with placeholder rows', () => {
   const globalFeatures = testFeatures({
     columnFilteringFeature,
@@ -1259,6 +1509,82 @@ describe('global filtering with placeholder rows', () => {
     const table = makeGlobalTable({ data: [] })
 
     expect(table.getColumn('name')!.getCanGlobalFilter()).toBe(false)
+  })
+})
+
+describe('client-side row models with placeholder rows', () => {
+  it('should filter without calling the accessor for a placeholder row', () => {
+    const clientFeatures = testFeatures({
+      columnFilteringFeature,
+      sparseRowsFeature,
+      filteredRowModel: createFilteredRowModel(),
+      filterFns,
+    })
+    const table = constructTable<typeof clientFeatures, Person>({
+      features: clientFeatures,
+      columns: [
+        {
+          accessorFn: (person) => person.name,
+          id: 'name',
+          filterFn: 'includesString',
+        },
+      ],
+      data: makeSparseData([2, 4]),
+      rowCount: 10,
+      getRowId: (person) => person.id,
+      initialState: { columnFilters: [{ id: 'name', value: 'Person 3' }] },
+    })
+
+    expect(table.getRowModel().rows.map((row) => row.id)).toEqual(['person-3'])
+  })
+
+  it('should remove the filter result from the placeholder rows when filtering becomes manual', () => {
+    const clientFeatures = testFeatures({
+      columnFilteringFeature,
+      sparseRowsFeature,
+      filteredRowModel: createFilteredRowModel(),
+      filterFns,
+    })
+    const table = constructTable<typeof clientFeatures, Person>({
+      features: clientFeatures,
+      columns: [
+        { accessorKey: 'name', id: 'name', filterFn: 'includesString' },
+      ],
+      data: makeSparseData([2, 4]),
+      rowCount: 10,
+      getRowId: (person) => person.id,
+      initialState: { columnFilters: [{ id: 'name', value: 'Person 3' }] },
+    })
+    table.getRowModel()
+
+    table.setOptions((old) => ({
+      ...old,
+      data: makeSparseData([2, 6]),
+      manualFiltering: true,
+    }))
+
+    expect(table.getRowModel().rows[0]!.columnFilters).toEqual({})
+  })
+
+  it('should not count placeholder rows in the facets', () => {
+    const facetedFeatures = testFeatures({
+      columnFacetingFeature,
+      sparseRowsFeature,
+      facetedRowModel: createFacetedRowModel(),
+      facetedUniqueValues: createFacetedUniqueValues(),
+    })
+    const table = constructTable<typeof facetedFeatures, Person>({
+      features: facetedFeatures,
+      columns: [{ accessorKey: 'name', id: 'name' }],
+      data: makeSparseData([2, 3]),
+      rowCount: 10,
+      getRowId: (person) => person.id,
+    })
+
+    expect([...table.getColumn('name')!.getFacetedUniqueValues()]).toEqual([
+      ['Person 2', 1],
+      ['Person 3', 1],
+    ])
   })
 })
 
@@ -1354,17 +1680,6 @@ describe('sparseRowsFeature development warnings', () => {
       getRowId: (person) => person.id,
       manualFiltering: true,
       manualGrouping: true,
-      manualSorting: true,
-    })
-
-    expect(table.getRowModel().rows).toHaveLength(10)
-    expect(warn).not.toHaveBeenCalled()
-  })
-
-  it('should not warn when filtering and sorting are manual', () => {
-    const warn = spyOnDevWarnings()
-    const table = makeClientTable({
-      manualFiltering: true,
       manualSorting: true,
     })
 

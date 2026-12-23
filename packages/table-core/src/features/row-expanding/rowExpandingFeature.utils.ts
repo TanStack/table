@@ -334,8 +334,6 @@ export function row_getIsExpanded<
   TFeatures extends TableFeatures,
   TData extends RowData,
 >(row: Row<TFeatures, TData>) {
-  if (getIsPlaceholderRow(row)) return false
-
   const { atoms, options } = row.table
   return isRowExpanded(row, atoms.expanded?.get(), options)
 }

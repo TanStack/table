@@ -134,7 +134,7 @@ function table_getPinnedRows<
       // else get only visible rows that are pinned
       row = visibleRows.find((r) => r.id === rowId)
     }
-    if (!row) continue
+    if (!row || getIsPlaceholderRow(row)) continue
     // Assign position property directly to preserve prototype chain
     ;(row as any).position = position
     result.push(row)
@@ -198,7 +198,9 @@ export function table_getCenterRows<
   const allRows = table.getRowModel().rows
 
   const topAndBottom = new Set([...top, ...bottom])
-  return allRows.filter((d) => !topAndBottom.has(d.id))
+  return allRows.filter(
+    (d) => !topAndBottom.has(d.id) || getIsPlaceholderRow(d),
+  )
 }
 
 // Row Utils
@@ -242,6 +244,8 @@ export function row_getIsPinned<
   TFeatures extends TableFeatures,
   TData extends RowData,
 >(row: Row<TFeatures, TData>): RowPinningPosition {
+  if (getIsPlaceholderRow(row)) return false
+
   const { top, bottom } =
     row.table.atoms.rowPinning?.get() ?? getDefaultRowPinningState()
 
@@ -298,7 +302,10 @@ export function row_pin<TFeatures extends TableFeatures, TData extends RowData>(
   if (getIsPlaceholderRow(row)) return
 
   const leafRowIds = includeLeafRows
-    ? row.getLeafRows().map(({ id }) => id)
+    ? row
+        .getLeafRows()
+        .filter((leaf) => !getIsPlaceholderRow(leaf))
+        .map(({ id }) => id)
     : []
   const parentRowIds = includeParentRows
     ? row.getParentRows().map(({ id }) => id)

@@ -1,5 +1,5 @@
 import { hasOwn } from '../../utils'
-import { getIsPlaceholderRow } from '../featureStubs'
+import { getCanHavePlaceholderRows, getIsPlaceholderRow } from '../featureStubs'
 import type { Column } from '../../types/Column'
 import type { Row } from '../../types/Row'
 import type { TableFeatures } from '../../types/TableFeatures'
@@ -55,13 +55,15 @@ export function createValueReader<
 >(column: Column<TFeatures, TData>) {
   const { id, table } = column
   const method = (table as any)._coreGetValue
+  const canBePlaceholder = getCanHavePlaceholderRows(table)
   return (row: Row<TFeatures, TData>) => {
     // Read once, because an override can be a getter
     const { getValue } = row
     if (getValue !== method) return getValue.call(row, id)
     const cache = row._valuesCache
     if (hasOwn(cache, id)) return cache[id]
-    if (!column.accessorFn || getIsPlaceholderRow(row)) return undefined
+    if (!column.accessorFn) return undefined
+    if (canBePlaceholder && getIsPlaceholderRow(row)) return undefined
     cache[id] = column.accessorFn(row.original, row.index)
     // Read it back, because a reactive row returns its own version of an object
     return cache[id]

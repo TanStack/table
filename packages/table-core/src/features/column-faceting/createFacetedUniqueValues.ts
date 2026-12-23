@@ -1,4 +1,7 @@
-import { getIsPlaceholderRow } from '../../core/featureStubs'
+import {
+  getCanHavePlaceholderRows,
+  getIsPlaceholderRow,
+} from '../../core/featureStubs'
 import { createValueReader, uniqueValuesKey } from '../../core/rows/rowValue'
 import { tableMemo } from '../../utils'
 import { getFacetedColumnIds, getFacetedFlatRows } from './facetedValues'
@@ -56,10 +59,13 @@ function _createFacetedUniqueValues<
     )
   })
 
+  const canBePlaceholder = getCanHavePlaceholderRows(table)
+
   for (let i = 0; i < flatRows.length; i++) {
     const row = flatRows[i]!
+    if (canBePlaceholder && getIsPlaceholderRow(row)) continue
+
     const isCoreRow =
-      !getIsPlaceholderRow(row) &&
       row.getUniqueValues === (table as any)._coreGetUniqueValues &&
       row.getValue === (table as any)._coreGetValue
 

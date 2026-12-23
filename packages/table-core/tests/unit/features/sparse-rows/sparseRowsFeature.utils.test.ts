@@ -3,6 +3,7 @@ import { constructTable, sparseRowsFeature } from '../../../../src'
 import {
   row_getIsPlaceholder,
   table_getMissingRowRanges,
+  table_getRowByPlaceholderId,
 } from '../../../../src/static-functions'
 import { testFeatures } from '../../../fixtures/features'
 import type { Table, TableOptions, Table_Internal } from '../../../../src'
@@ -223,6 +224,18 @@ describe('table_getMissingRowRanges', () => {
     },
   )
 
+  it('should round a fractional blockSize down', () => {
+    const table = makeTable()
+
+    expect(
+      table.getMissingRowRanges({
+        startIndex: 25,
+        endIndex: 25,
+        blockSize: 10.5,
+      }),
+    ).toEqual([{ startIndex: 20, endIndex: 29 }])
+  })
+
   it('should not build the core row model', () => {
     const table = makeTable({
       rowCount: 100_000,
@@ -268,6 +281,29 @@ describe('row_getIsPlaceholder', () => {
     })
 
     expect(row_getIsPlaceholder(table.getRowModel().rows[0]!)).toBe(false)
+  })
+})
+
+describe('table_getRowByPlaceholderId', () => {
+  it('should find the row at the index also after it is loaded', () => {
+    const table = asInternal(makeTable())
+
+    expect(table_getRowByPlaceholderId(table, '__placeholder_9')?.index).toBe(9)
+    expect(table_getRowByPlaceholderId(table, '__placeholder_10')?.id).toBe(
+      'person-10',
+    )
+  })
+
+  it.each([
+    'person-10',
+    '__placeholder_',
+    '__placeholder_01',
+    '__placeholder_1e1',
+    '__placeholder_100',
+  ])('should return undefined for the id %s', (rowId) => {
+    expect(
+      table_getRowByPlaceholderId(asInternal(makeTable()), rowId),
+    ).toBeUndefined()
   })
 })
 

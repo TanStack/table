@@ -3,6 +3,7 @@ import {
   autoResetExpanded,
   autoResetPageIndex,
   getAggregateColumnValue,
+  getIsPlaceholderRow,
 } from '../../core/featureStubs'
 import { constructRow } from '../../core/rows/constructRow'
 import {
@@ -208,7 +209,8 @@ function _createGroupedRowModel<
       const row = constructRow(
         table,
         id,
-        leafRows[0]!.original,
+        (leafRows.find((leaf) => !getIsPlaceholderRow(leaf)) ?? leafRows[0]!)
+          .original,
         aggregatedGroupedRows.length,
         depth,
         undefined,
@@ -312,7 +314,7 @@ function createGroupingReader<
     const cache = (row as any)._groupingValuesCache as
       | Record<string, unknown>
       | undefined
-    if (!cache) return undefined
+    if (!cache || getIsPlaceholderRow(row)) return undefined
     if (hasOwn(cache, columnId)) return cache[columnId]
     return (cache[columnId] = getGroupingValue(row.original, row.index, row))
   }

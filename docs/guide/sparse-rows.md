@@ -64,7 +64,7 @@ for (const block of loadedBlocks) {
 
 - A row is missing when its entry in `data` is a hole or `undefined`, or when its index is `data.length` or more.
 - `rowCount` is the total number of rows. Without it, the table uses `data.length`. Rows in `data` at index `rowCount` or more are ignored.
-- The table builds the core row model again for each new `data` array. This work grows with `rowCount`. Placeholder rows are made only once, so a new block costs much less than the first build. Make a new array only when rows arrive or leave, not on each render.
+- The table builds the core row model again for each new `data` array. This work grows with `rowCount`. The table uses the placeholder rows again that it already has, so a new block costs much less than the first build. Make a new array only when rows arrive or leave, not on each render.
 - To limit memory, you can remove rows that are far from the viewport. They become placeholder rows again.
 
 ## Render Placeholder Rows
@@ -89,13 +89,14 @@ A placeholder row has no data:
 
 - `row.original` is `undefined`. Its type is still `TData`, so check `row.getIsPlaceholder()` before you read it.
 - `row.getValue()` and `cell.getValue()` return `undefined`. The table does not call the column accessors.
-- Do not render the `cell` templates of your columns for a placeholder row if they read `row.original`.
+- Do not render the `cell` templates of your columns for a placeholder row if they read `row.original` or use the value without a check, for example `info.getValue().toLocaleString()`. They throw an error, because both are `undefined`.
 - `row.id` is temporary. It starts with `__placeholder_`, holds only the index of the row, and changes to the `getRowId` result when the row is loaded. Do not store it.
+- `row.id` and `cell.id` change when the row is loaded, so elements with these keys are replaced. If a cell has the browser focus, for example with `cell.getTabIndex()`, the focus is then lost. To keep it, use `row.index` and `cell.column.id` as keys, and render the same elements for both types of rows.
 - The `__placeholder_` prefix is reserved. `getRowId` must not return an ID that starts with it, or the table can mistake the loaded row for a placeholder row. In development, the table logs a warning for such an ID.
 
 ## Load the Missing Ranges
 
-`table.getMissingRowRanges({ startIndex, endIndex })` returns the ranges that `data` has no rows for. Both bounds are included, and the table limits them to the rows that exist. Call it with the visible range when the user scrolls:
+`table.getMissingRowRanges({ startIndex, endIndex })` returns the ranges that `data` has no rows for. Both bounds are included, and the table limits them to the rows that exist. Call it with the visible range when that range changes, and again after you [start again](#sorting-and-filtering-change-the-index-space) with an empty `data` array:
 
 ```ts
 const BLOCK_SIZE = 50
@@ -108,7 +109,6 @@ function loadVisibleRows(startIndex: number, endIndex: number) {
   })
 
   for (const range of ranges) {
-    // Your code: request the rows, then put them into `data` by index.
     loadBlock(range.startIndex, range.endIndex)
   }
 }
@@ -122,12 +122,52 @@ A block stays missing until its rows are in `data`, so the same range can be ret
 
 `getMissingRowRanges` reads `data` directly. Its cost depends on the size of the requested range, not on `rowCount`.
 
+### Write the Load Function
+
+`loadBlock` is your code. It requests the rows and puts them into the `data` array that you keep in state. This is an example with TanStack Query in React:
+
+```tsx
+const queryClient = useQueryClient()
+const [loaded, setLoaded] = useState({
+  data: [] as Array<Person>,
+  rowCount: 0,
+})
+const resultSet = useRef(0) // add 1 when sorting or a filter changes
+
+async function loadBlock(startIndex: number, endIndex: number) {
+  const requestedFor = resultSet.current
+  const { rows, rowCount } = await queryClient.fetchQuery({
+    queryKey: ['people', sorting, columnFilters, startIndex, endIndex],
+    queryFn: () =>
+      fetchPeople({ startIndex, endIndex, sorting, columnFilters }),
+    staleTime: 60_000,
+    retry: 3,
+  })
+
+  if (requestedFor !== resultSet.current) return
+
+  setLoaded((old) => {
+    const data = old.data.slice()
+    rows.forEach((row, offset) => {
+      data[startIndex + offset] = row
+    })
+    return { data, rowCount }
+  })
+}
+```
+
+- **Load the first block yourself.** While `data` is empty and `rowCount` is not set or `0`, the table has no rows, so `getMissingRowRanges()` returns `[]`. Call `loadBlock(0, BLOCK_SIZE - 1)` to get the first rows and the total.
+- **Do not pass the ranges to `useQueries`.** A loaded range is not missing, so its query leaves the list. If `data` comes from the results of that list, the rows leave `data` too, the range is missing again, and the component renders in a loop.
+- **Ignore old responses.** A response for the old sorting or filters can arrive after you start again. Its rows are for other indexes, so do not put them into the new `data` array.
+- **Handle failed requests.** After an error, the range is still missing, but nothing calls `loadBlock` again until your code does.
+- **Set `rowCount` from each response.** If the server returns fewer rows than you requested and `rowCount` stays too high, the last rows are always missing. Code that loads again after each `data` change then never stops.
+
 ## Sorting and Filtering Change the Index Space
 
 Row 99,999 under one sort order is a different row under another sort order. The loaded rows are only correct for the sorting and filters that they were loaded with.
 
 - Sort, filter, and group on the server. Set `manualSorting`, `manualFiltering`, and `manualGrouping`, or do not register the client-side row models. A client-side row model only sees the loaded rows, so its result is wrong. The table logs a warning in development when one is active and a row is not loaded. `manualPagination` is different: client-side pagination keeps the index space, see [Pagination](#pagination).
-- When sorting or a filter changes, start again with an empty `data` array and the new `rowCount`. If you load blocks with TanStack Query, put the sorting and filter state into the query key.
+- When sorting or a filter changes, start again with an empty `data` array, and load the first block to get the new `rowCount`. If you load blocks with TanStack Query, put the sorting and filter state into the query key.
 - With this feature, the core row model does not run the `autoResetPageIndex`, `autoResetExpanded`, and other `autoReset*` behaviors when `data` changes, because a new array usually means that more rows are loaded. A client-side filtered, grouped, or sorted row model still runs its own `autoReset*` behaviors when its rows change. Reset the page index or the scroll position yourself when sorting or a filter changes.
 - Do not let the table read column behavior from row values, because placeholder rows have no values. Set `sortDescFirst` on the table or on your columns; without it, the first sort direction of a column comes from the values of the first rows. If you use `column.getCanGlobalFilter()`, set `enableGlobalFilter: true` on the columns that the server can search; without it, the table reads the loaded rows until it finds a value, and the result is `false` while no row is loaded.
 
@@ -203,3 +243,5 @@ If your data changes often, send a snapshot or cursor ID with each block request
 - A custom `coreRowModel` slot replaces the sparse row model. The table then makes no placeholder rows.
 - `getSubRows` is read for loaded rows only. Sub-rows are not part of the server index space.
 - `data` has the type `ReadonlyArray<TData>`, so build it with holes as shown above. `undefined` entries are also read as missing rows.
+- Aggregation functions also get the placeholder rows. `count` includes them, `first`, `last`, and `unique` can return `undefined` for them, and `sum` and `mean` use the loaded rows only. A custom aggregation function must check `row.getIsPlaceholder()` before it reads `row.original`. Calculate totals on the server.
+- Do not use this feature with the experimental worker row models. The table sends `data` to the worker, but not `rowCount`.

@@ -308,8 +308,11 @@ export function createSparseRowModel<
  * Whether a row stands in for a row that is not loaded; no row does without
  * the feature.
  */
-export function getIsPlaceholderRow(row: object): boolean {
-  return (row as Partial<Row_SparseRows>).getIsPlaceholder?.() ?? false
+export function getIsPlaceholderRow(row: { original: unknown }): boolean {
+  return (
+    row.original === undefined &&
+    !!(row as Partial<Row_SparseRows>).getIsPlaceholder?.()
+  )
 }
 
 /** Whether the table can have placeholder rows; it cannot without the feature. */

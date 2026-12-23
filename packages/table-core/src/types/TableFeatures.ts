@@ -23,13 +23,14 @@ import type { CellData, RowData, UnionToIntersection } from './type-utils'
  */
 export type IsAny<T> = 0 extends 1 & T ? true : false
 
+/** Built-in features that are not in `stockFeatures`. */
+type OptInOnlyFeatureKeys = 'sparseRowsFeature'
+
 /**
  * Converts a union to an intersection, returning `{}` for `never`.
  *
  * This keeps empty feature-map lookups usable as an intersection member.
  */
-type OptInOnlyFeatureKeys = 'sparseRowsFeature'
-
 type UnionToIntersectionOrEmpty<T> = [T] extends [never]
   ? {}
   : UnionToIntersection<T> & {}
@@ -43,7 +44,8 @@ type UnionToIntersectionOrEmpty<T> = [T] extends [never]
  * whose keys are present in `TFeatures` are intersected together.
  *
  * Built-in features that are not in `stockFeatures` are left out of the `any`
- * case. A stock table can then still be cast to `Table<any, any>`.
+ * case. Functions typed with `Row<any, any>`, such as the built-in filter
+ * functions, then still accept the rows of a stock table.
  */
 export type ExtractFeatureMapTypes<
   TFeatures extends TableFeatures,
