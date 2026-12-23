@@ -1,0 +1,12 @@
+# A separate workspace on purpose. The root workspace overrides
+# @tanstack/table-core with local source, which would replace the published
+# versions measured here.
+packages:
+  - .
+
+minimumReleaseAge: 1440
+minimumReleaseAgeExclude:
+  - '@tanstack/*'
+
+allowBuilds:
+  esbuild: true
