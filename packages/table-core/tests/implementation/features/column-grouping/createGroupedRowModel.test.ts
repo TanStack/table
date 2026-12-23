@@ -699,6 +699,35 @@ describe('createGroupedRowModel rows left out of the current pass', () => {
     expect(removed.depth).toBe(0)
   })
 
+  it('keeps the last rows intact when a grouping callback throws after a filter change', () => {
+    let shouldThrow = false
+    const table = constructTable<typeof filterFeatures, StatusRow>({
+      features: filterFeatures,
+      data: statusData,
+      columns: [
+        {
+          ...statusColumns[0]!,
+          getGroupingValue: (row) => {
+            if (shouldThrow) throw new Error('grouping failed')
+            return row.status
+          },
+        },
+      ],
+      getRowId: (row) => row.id,
+      // Copies the kept rows, so the callback runs again for them
+      filterFromLeafRows: true,
+      initialState: { grouping: ['status'] },
+    })
+    const removed = table.getGroupedRowModel().rowsById['row-b']!
+
+    shouldThrow = true
+    table.setColumnFilters([{ id: 'status', value: 'open' }])
+
+    expect(() => table.getGroupedRowModel()).toThrow('grouping failed')
+    expect(removed.parentId).toBe('status:closed')
+    expect(removed.depth).toBe(1)
+  })
+
   it('keeps group parents when a custom filter step renumbers and moves rows', () => {
     let filteredRowModel: RowModel<any, any> | undefined
     const customFeatures = testFeatures({
@@ -706,10 +735,11 @@ describe('createGroupedRowModel rows left out of the current pass', () => {
       columnGroupingFeature,
       groupedRowModel: createGroupedRowModel(),
       // Removes `removed`, returns `kept` as a copy at index 0, and moves the
-      // sub row `moved` to the top level
+      // sub rows `moved` and `promoted` to the top level
       filteredRowModel: (table) => () => {
         if (!filteredRowModel) {
-          const { kept, child, moved } = table.getCoreRowModel().rowsById
+          const { kept, child, moved, promoted } =
+            table.getCoreRowModel().rowsById
           const copy = constructRow<any, any>(
             table,
             kept.id,
@@ -717,11 +747,11 @@ describe('createGroupedRowModel rows left out of the current pass', () => {
             0,
             0,
           )
-          copy.subRows = kept.subRows
+          copy.subRows = [child]
           filteredRowModel = {
-            rows: [copy, moved],
-            flatRows: [copy, child, moved],
-            rowsById: { kept: copy, child, moved },
+            rows: [copy, moved, promoted],
+            flatRows: [copy, child, moved, promoted],
+            rowsById: { kept: copy, child, moved, promoted },
           }
         }
         return filteredRowModel
@@ -738,7 +768,10 @@ describe('createGroupedRowModel rows left out of the current pass', () => {
         {
           id: 'kept',
           status: 'open',
-          subRows: [{ id: 'child', status: 'open' }],
+          subRows: [
+            { id: 'child', status: 'open' },
+            { id: 'promoted', status: 'closed' },
+          ],
         },
       ],
       columns: [{ accessorKey: 'status', id: 'status' }],
@@ -747,12 +780,15 @@ describe('createGroupedRowModel rows left out of the current pass', () => {
       initialState: { grouping: ['status'] },
     })
 
-    const { child, moved } = table.getGroupedRowModel().rowsById
+    const { child, moved, promoted } = table.getGroupedRowModel().rowsById
     expect(child!.getParentRows().map((row) => row.id)).toEqual([
       'status:open',
       'kept',
     ])
     expect(moved!.getParentRows().map((row) => row.id)).toEqual(['status:open'])
+    expect(promoted!.getParentRows().map((row) => row.id)).toEqual([
+      'status:closed',
+    ])
 
     const removed = table.getCoreRowModel().rowsById['removed']!
     expect(removed.depth).toBe(0)
