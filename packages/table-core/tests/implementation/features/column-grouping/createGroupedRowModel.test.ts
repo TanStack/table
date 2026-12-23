@@ -677,7 +677,13 @@ describe('createGroupedRowModel rows left out of the current pass', () => {
       filteredRowModel: (table) => () => {
         if (!filteredRowModel) {
           const { kept, child, moved } = table.getCoreRowModel().rowsById
-          const copy = constructRow(table, kept.id, kept.original, 0, 0)
+          const copy = constructRow<any, any>(
+            table,
+            kept.id,
+            kept.original,
+            0,
+            0,
+          )
           copy.subRows = kept.subRows
           filteredRowModel = {
             rows: [copy, moved],
