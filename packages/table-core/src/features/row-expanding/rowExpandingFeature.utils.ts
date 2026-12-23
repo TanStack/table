@@ -5,6 +5,7 @@ import {
   isExpandedRowId,
   isRowExpanded,
 } from './isRowExpanded'
+import type { RowModel } from '../../core/row-models/coreRowModelsFeature.types'
 import type { Row } from '../../types/Row'
 import type { Table_Internal } from '../../types/Table'
 import type { TableFeatures } from '../../types/TableFeatures'
@@ -251,7 +252,9 @@ export function table_getExpandedDepth<
 >(table: Table_Internal<TFeatures, TData>) {
   let maxDepth = 0
 
-  getExpandedRowIds(table, table.atoms.expanded?.get()).forEach((id) => {
+  getExpandedRowIds(table.atoms.expanded?.get(), () => [
+    table.getRowModel(),
+  ]).forEach((id) => {
     maxDepth = Math.max(maxDepth, id.split('.').length)
   })
 
@@ -263,11 +266,12 @@ function getExpandedRowIds<
   TFeatures extends TableFeatures,
   TData extends RowData,
 >(
-  table: Table_Internal<TFeatures, TData>,
   expanded: ExpandedState | undefined,
+  getRowModels: () => Array<RowModel<TFeatures, TData>>,
 ): Array<string> {
   return expanded === true
-    ? Object.values(table.getRowModel().rowsById)
+    ? getRowModels()
+        .flatMap((rowModel) => Object.values(rowModel.rowsById))
         .filter((row) => row_getCanExpand(row))
         .map((row) => row.id)
     : Object.keys(expanded ?? {})
@@ -307,7 +311,12 @@ export function row_toggleExpanded<
       return Object.assign(next, old, { [row.id]: true })
     }
 
-    getExpandedRowIds(row.table, old).forEach((rowId) => {
+    // Filtering removes rows and sub-rows from the row model, while group
+    // rows only exist there, so collect expandable rows from both models.
+    getExpandedRowIds(old, () => [
+      row.table.getCoreRowModel(),
+      row.table.getRowModel(),
+    ]).forEach((rowId) => {
       if (rowId !== row.id && (old === true || old[rowId])) {
         next[rowId] = true
       }

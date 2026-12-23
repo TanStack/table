@@ -1,7 +1,10 @@
 import { describe, expect, it, vi } from 'vitest'
 import {
+  columnFilteringFeature,
   constructTable,
   createExpandedRowModel,
+  createFilteredRowModel,
+  filterFns,
   rowExpandingFeature,
 } from '../../../../src'
 import {
@@ -415,6 +418,47 @@ describe('row_toggleExpanded', () => {
     expect(result['0.1']).toBeUndefined()
     expect(result['1.0']).toBeUndefined()
     expect(result).toEqual({ '1': true, '2': true })
+  })
+
+  it('should keep filtered rows expanded when collapsing one row in the expanded-all state', () => {
+    const filteredFeatures = testFeatures({
+      rowExpandingFeature,
+      expandedRowModel: createExpandedRowModel(),
+      columnFilteringFeature,
+      filteredRowModel: createFilteredRowModel(),
+      filterFns,
+    })
+    const names = [
+      ['Ann', 'Ann Jr'],
+      ['Anna', 'Bob'],
+      ['Carl', 'Cid'],
+    ]
+    const data = generateTestData(3, 1).map((person, i) => ({
+      ...person,
+      firstName: names[i]![0]!,
+      subRows: person.subRows!.map((subRow) => ({
+        ...subRow,
+        firstName: names[i]![1]!,
+      })),
+    }))
+    const table = constructTable({
+      features: filteredFeatures,
+      data,
+      columns: generateTestColumnDefs<typeof filteredFeatures>(data),
+      getSubRows: (row) => row.subRows,
+      initialState: {
+        expanded: true,
+        columnFilters: [{ id: 'firstName', value: 'ann' }],
+      },
+    })
+
+    // Row '2' is filtered out, and row '1' is shown without its sub-row
+    expect(table.getRowModel().rowsById['2']).toBeUndefined()
+    expect(table.getRowModel().rowsById['1']!.subRows).toEqual([])
+
+    row_toggleExpanded(table.getRow('0'))
+
+    expect(table.atoms.expanded.get()).toEqual({ '1': true, '2': true })
   })
 })
 
