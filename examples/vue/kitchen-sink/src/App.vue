@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import { useTanStackTableDevtools } from '@tanstack/vue-table-devtools'
-import { computed, ref } from 'vue'
 import { faker } from '@faker-js/faker'
+import { compareItems, rankItem } from '@tanstack/match-sorter-utils'
 import {
   FlexRender,
   aggregationFn_mean,
@@ -25,11 +24,10 @@ import {
   tableFeatures,
   useTable,
 } from '@tanstack/vue-table'
-import { compareItems, rankItem } from '@tanstack/match-sorter-utils'
+import { useTanStackTableDevtools } from '@tanstack/vue-table-devtools'
+import { computed, ref } from 'vue'
 import { makeData } from './makeData'
-import type { CSSProperties } from 'vue'
 import type { RankingInfo } from '@tanstack/match-sorter-utils'
-import type { Person } from './makeData'
 import type {
   Cell,
   Column,
@@ -39,6 +37,8 @@ import type {
   SortFn,
   TableFeatures,
 } from '@tanstack/vue-table'
+import type { CSSProperties } from 'vue'
+import type { Person } from './makeData'
 
 interface MyColumnMeta {
   filterVariant?: 'text' | 'range' | 'select'
@@ -515,7 +515,8 @@ function shuffleColumns() {
                           :value="
                             (
                               header.column.getFilterValue() as
-                                [number, number] | undefined
+                                | [number, number]
+                                | undefined
                             )?.[0] ?? ''
                           "
                           :placeholder="`Min${header.column.getFacetedMinMaxValues()?.[0] !== undefined ? ` (${header.column.getFacetedMinMaxValues()?.[0]})` : ''}`"
@@ -542,7 +543,8 @@ function shuffleColumns() {
                           :value="
                             (
                               header.column.getFilterValue() as
-                                [number, number] | undefined
+                                | [number, number]
+                                | undefined
                             )?.[1] ?? ''
                           "
                           :placeholder="`Max${header.column.getFacetedMinMaxValues()?.[1] !== undefined ? ` (${header.column.getFacetedMinMaxValues()?.[1]})` : ''}`"

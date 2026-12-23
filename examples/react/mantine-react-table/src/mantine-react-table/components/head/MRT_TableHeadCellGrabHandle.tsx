@@ -1,10 +1,8 @@
 import { reorderColumn } from '../../utils/column.utils'
 import { parseFromValuesOrFunc } from '../../utils/utils'
 import { MRT_GrabHandleButton } from '../buttons/MRT_GrabHandleButton'
-import type { DragEvent, RefObject } from 'react'
-
 import type { ActionIconProps } from '@mantine/core'
-
+import type { DragEvent, RefObject } from 'react'
 import type {
   MRT_CellValue,
   MRT_Column,

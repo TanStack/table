@@ -1,9 +1,9 @@
-import type { CellData, Getter, RowData } from '../../types/type-utils'
-import type { TableFeatures } from '../../types/TableFeatures'
-import type { Table, Table_Internal } from '../../types/Table'
-import type { Row } from '../../types/Row'
 import type { Cell } from '../../types/Cell'
 import type { Column } from '../../types/Column'
+import type { Row } from '../../types/Row'
+import type { Table, Table_Internal } from '../../types/Table'
+import type { TableFeatures } from '../../types/TableFeatures'
+import type { CellData, Getter, RowData } from '../../types/type-utils'
 
 export interface CellContext<
   in out TFeatures extends TableFeatures,

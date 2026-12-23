@@ -1,7 +1,7 @@
 import type { Table_Internal } from './types/Table'
-import type { NoInfer, RowData, Updater } from './types/type-utils'
 import type { TableFeatures } from './types/TableFeatures'
 import type { TableState, TableState_All } from './types/TableState'
+import type { NoInfer, RowData, Updater } from './types/type-utils'
 
 /**
  * Applies a TanStack updater to a value.
@@ -65,9 +65,9 @@ export function copyInstancePropertiesWithoutMemos<
   for (let i = 0; i < keys.length; i++) {
     const key = keys[i]!
     // `_memo` covers the `_memos` holder and dedicated `_memo<Name>` slots.
-    if (!key.startsWith('_memo') && key !== '_cellsCache') {
-      targetRecord[key] = source[key]
-    }
+    // These keys are still declared, so the copy has the source's layout.
+    targetRecord[key] =
+      key.startsWith('_memo') || key === '_cellsCache' ? undefined : source[key]
   }
 
   return target as TTarget & TSource
@@ -84,27 +84,26 @@ export function makeObjectMap<TValue = unknown>(): Record<string, TValue> {
 }
 
 /**
- * Rewrites every own property of a throwaway instance with a different value
- * of a compatible kind.
+ * Writes a different value to every own property of an instance, then puts the
+ * original value back.
  *
- * Called once per table on a discarded instance right after its shared shape
- * is created, this pre-marks each declared field as mutable in the engine.
- * Without it, fields that hold the same value on every instance (the
- * `undefined`-declared slots) are assumed constant by V8, and the first real
- * write (a grouped row's `groupingColumnId`, a memo slot, a pinned
- * `position`) deoptimizes every function that embedded that assumption; one
- * wave per field per table.
+ * Called on the first row and the first cell of a table. V8 assumes that a
+ * field is constant while every instance holds the value it was created with,
+ * such as the slots declared as `undefined`. The first real write (a group
+ * row's `groupingColumnId`, a memo slot, a pinned `position`) would then
+ * deoptimize every function compiled with that assumption, once per field.
+ * Writing each field up front marks it as mutable before that code exists.
  */
-export function warmInstanceShape(instance: Record<string, unknown>): void {
-  const keys = Object.keys(instance)
+export function warmInstanceShape(instance: object): void {
+  const record = instance as Record<string, unknown>
+  const keys = Object.keys(record)
   for (let i = 0; i < keys.length; i++) {
     const key = keys[i]!
     // Custom features may declare read-only or accessor instance data; those
     // fields cannot be rewritten (and accessor reads could have side effects).
-    const descriptor = Object.getOwnPropertyDescriptor(instance, key)
-    if (!descriptor?.writable) continue
-    const value = instance[key]
-    instance[key] =
+    if (!Object.getOwnPropertyDescriptor(record, key)!.writable) continue
+    const value = record[key]
+    record[key] =
       typeof value === 'number'
         ? value + 1
         : typeof value === 'string'
@@ -112,6 +111,7 @@ export function warmInstanceShape(instance: Record<string, unknown>): void {
           : value === undefined
             ? null
             : makeObjectMap()
+    record[key] = value
   }
 }
 
@@ -404,14 +404,6 @@ interface TableMemoOptions<
   table: Table_Internal<TFeatures, any>
 }
 
-const pad = (str: number | string, num: number) => {
-  str = String(str)
-  while (str.length < num) {
-    str = ' ' + str
-  }
-  return str
-}
-
 /**
  * Creates a table-aware memoized function.
  *
@@ -430,15 +422,23 @@ export function tableMemo<
   table,
   ...memoOptions
 }: TableMemoOptions<TFeatures, TDeps, TDepArgs, TResult>) {
-  let beforeCompareTime: number
-  let afterCompareTime: number
-  let startCalcTime: number
-  let endCalcTime: number
-  let runCount = 0
-  let debug: boolean | undefined
-  let debugCache: boolean | undefined
+  const onAfterUpdateHandler = onAfterUpdate
+    ? () => {
+        const { schedule, untrack } = table._reactivity
+        schedule(() => untrack(() => onAfterUpdate()))
+      }
+    : undefined
 
+  // Everything only the debug logs need stays inside this branch, so that
+  // production builds drop it.
   if (process.env.NODE_ENV === 'development') {
+    let beforeCompareTime: number
+    let afterCompareTime: number
+    let startCalcTime: number
+    let endCalcTime: number
+    let runCount = 0
+    let debugCache: boolean | undefined
+
     const { debugAll } = table.options
     const { parentName } = getFunctionNameInfo(fnName, '.')
 
@@ -457,91 +457,74 @@ export function tableMemo<
         ]
       : false
 
-    debug = debugAll || debugByParent || debugByFeature
-  }
+    const debug: boolean | undefined =
+      debugAll || debugByParent || debugByFeature
 
-  function logTime(time: number, depsChanged: boolean) {
-    const runType =
-      runCount === 0
-        ? '(1st run)'
-        : depsChanged
-          ? '(rerun #' + runCount + ')'
-          : '(cache)'
-    runCount++
+    const logTime = (time: number, depsChanged: boolean) => {
+      const runType =
+        runCount === 0
+          ? '(1st run)'
+          : depsChanged
+            ? '(rerun #' + runCount + ')'
+            : '(cache)'
+      runCount++
 
-    console.groupCollapsed(
-      `%c⏱ ${pad(`${time.toFixed(1)} ms`, 12)} %c${runType}%c ${fnName}%c ${objectId ? `(${fnName.split('.')[0]}Id: ${objectId})` : ''}`,
-      `font-size: .6rem; font-weight: bold; ${
-        depsChanged
-          ? `color: hsl(
+      console.groupCollapsed(
+        `%c⏱ ${`${time.toFixed(1)} ms`.padStart(12)} %c${runType}%c ${fnName}%c ${objectId ? `(${fnName.split('.')[0]}Id: ${objectId})` : ''}`,
+        `font-size: .6rem; font-weight: bold; ${
+          depsChanged
+            ? `color: hsl(
         ${Math.max(0, Math.min(120 - Math.log10(time) * 60, 120))}deg 100% 31%);`
-          : ''
-      } `,
-      `color: ${runCount < 2 ? '#FF00FF' : '#FF1493'}`,
-      'color: #666',
-      'color: #87CEEB',
-    )
-    console.info({
-      feature,
-      state: table.store.state,
-      deps: memoOptions.memoDeps?.toString(),
-    })
-    console.trace()
-    console.groupEnd()
-  }
-
-  const onAfterUpdateHandler = () => {
-    if (!onAfterUpdate) {
-      return
+            : ''
+        } `,
+        `color: ${runCount < 2 ? '#FF00FF' : '#FF1493'}`,
+        'color: #666',
+        'color: #87CEEB',
+      )
+      console.info({
+        feature,
+        state: table.store.state,
+        deps: memoOptions.memoDeps?.toString(),
+      })
+      console.trace()
+      console.groupEnd()
     }
 
-    const { schedule, untrack } = table._reactivity
-    schedule(() => untrack(() => onAfterUpdate()))
+    return memo({
+      ...memoOptions,
+      onBeforeCompare: () => {
+        if (debugCache) {
+          beforeCompareTime = performance.now()
+        }
+      },
+      onAfterCompare: (depsChanged: boolean) => {
+        if (debugCache) {
+          afterCompareTime = performance.now()
+          const compareTime =
+            Math.round((afterCompareTime - beforeCompareTime) * 100) / 100
+          if (!depsChanged) {
+            logTime(compareTime, depsChanged)
+          }
+        }
+      },
+      onBeforeUpdate: () => {
+        if (debug) {
+          startCalcTime = performance.now()
+        }
+      },
+      onAfterUpdate: () => {
+        if (debug) {
+          endCalcTime = performance.now()
+          const executionTime =
+            Math.round((endCalcTime - startCalcTime) * 100) / 100
+          logTime(executionTime, true)
+        }
+        onAfterUpdateHandler?.()
+      },
+    })
   }
 
-  const debugOptions =
-    process.env.NODE_ENV === 'development'
-      ? {
-          onBeforeCompare: () => {
-            if (debugCache) {
-              beforeCompareTime = performance.now()
-            }
-          },
-          onAfterCompare: (depsChanged: boolean) => {
-            if (debugCache) {
-              afterCompareTime = performance.now()
-              const compareTime =
-                Math.round((afterCompareTime - beforeCompareTime) * 100) / 100
-              if (!depsChanged) {
-                logTime(compareTime, depsChanged)
-              }
-            }
-          },
-          onBeforeUpdate: () => {
-            if (debug) {
-              startCalcTime = performance.now()
-            }
-          },
-          onAfterUpdate: () => {
-            if (debug) {
-              endCalcTime = performance.now()
-              const executionTime =
-                Math.round((endCalcTime - startCalcTime) * 100) / 100
-              logTime(executionTime, true)
-            }
-            onAfterUpdateHandler()
-          },
-        }
-      : {
-          onAfterUpdate: () => {
-            onAfterUpdateHandler()
-          },
-        }
-
-  return memo({
-    ...memoOptions,
-    ...debugOptions,
-  })
+  return memo({ ...memoOptions, onAfterUpdate: onAfterUpdateHandler })
 }
 
 export interface API<_TDeps extends ReadonlyArray<any>, _TDepArgs> {
@@ -556,18 +539,22 @@ export type APIObject<TDeps extends ReadonlyArray<any>, TDepArgs> = Record<
 
 /**
  * Assumes that a function name is in the format of `parentName_fnKey` and returns the `fnKey` and `fnName` in the format of `parentName.fnKey`.
+ *
+ * Splits on the first separator only, so an internal API name such as
+ * `table__expandRows` has the `fnKey` `_expandRows`.
  */
 export function getFunctionNameInfo(
   staticFnName: string,
   splitBy: '_' | '.' = '_',
 ) {
-  const [parentName, fnKey] = staticFnName.split(splitBy)
+  // `replace` with a string pattern only replaces the first separator, and
+  // function names never contain spaces
+  const [parentName, fnKey] = staticFnName.replace(splitBy, ' ').split(' ') as [
+    string,
+    string,
+  ]
   const fnName = `${parentName}.${fnKey}`
-  return { fnKey, fnName, parentName } as {
-    fnKey: string
-    fnName: string
-    parentName: string
-  }
+  return { fnKey, fnName, parentName }
 }
 
 /**

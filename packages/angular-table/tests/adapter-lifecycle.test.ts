@@ -1,6 +1,6 @@
 import { Component, effect, signal } from '@angular/core'
-import { By } from '@angular/platform-browser'
 import { TestBed } from '@angular/core/testing'
+import { By } from '@angular/platform-browser'
 import { createAtom } from '@tanstack/angular-store'
 import { describe, expect, test, vi } from 'vitest'
 import {

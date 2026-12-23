@@ -1,10 +1,11 @@
 import { tableMemo } from '../../utils'
-import { row_getIsExpanded } from './rowExpandingFeature.utils'
-import type { TableFeatures } from '../../types/TableFeatures'
+import { isRowExpanded } from './isRowExpanded'
 import type { RowModel } from '../../core/row-models/coreRowModelsFeature.types'
-import type { Table, Table_Internal } from '../../types/Table'
 import type { Row } from '../../types/Row'
+import type { Table, Table_Internal } from '../../types/Table'
+import type { TableFeatures } from '../../types/TableFeatures'
 import type { RowData } from '../../types/type-utils'
+import type { ExpandedState } from './rowExpandingFeature.types'
 
 /**
  * Creates a memoized expanded row model factory.
@@ -64,11 +65,20 @@ export function expandRows<
   TData extends RowData = any,
 >(rowModel: RowModel<TFeatures, TData>): RowModel<TFeatures, TData> {
   const expandedRows: Array<Row<TFeatures, TData>> = []
+  // Read once per table, which is once unless a caller mixes tables' rows
+  let table: Table_Internal<TFeatures, TData> | undefined
+  let expanded: ExpandedState | undefined
+  let options: Table_Internal<TFeatures, TData>['options']
 
   const handleRow = (row: Row<TFeatures, TData>) => {
     expandedRows.push(row)
 
-    if (row.subRows.length && row_getIsExpanded(row)) {
+    if (row.table !== table) {
+      table = row.table
+      expanded = table.atoms.expanded?.get()
+      options = table.options
+    }
+    if (row.subRows.length && isRowExpanded(row, expanded, options)) {
       row.subRows.forEach(handleRow)
     }
   }

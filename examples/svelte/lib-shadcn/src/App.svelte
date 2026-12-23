@@ -1,5 +1,13 @@
 <script lang="ts">
-  import { createRawSnippet } from 'svelte'
+  import ArrowDown from '@lucide/svelte/icons/arrow-down'
+  import ArrowUp from '@lucide/svelte/icons/arrow-up'
+  import ArrowUpDown from '@lucide/svelte/icons/arrow-up-down'
+  import ChevronLeft from '@lucide/svelte/icons/chevron-left'
+  import ChevronRight from '@lucide/svelte/icons/chevron-right'
+  import ChevronsLeft from '@lucide/svelte/icons/chevrons-left'
+  import ChevronsRight from '@lucide/svelte/icons/chevrons-right'
+  import Search from '@lucide/svelte/icons/search'
+  import { debounce } from '@tanstack/pacer'
   import {
     FlexRender,
     columnFilteringFeature,
@@ -17,15 +25,7 @@
     sortFn_text,
     tableFeatures,
   } from '@tanstack/svelte-table'
-  import { debounce } from '@tanstack/pacer'
-  import ArrowDown from '@lucide/svelte/icons/arrow-down'
-  import ArrowUp from '@lucide/svelte/icons/arrow-up'
-  import ArrowUpDown from '@lucide/svelte/icons/arrow-up-down'
-  import ChevronLeft from '@lucide/svelte/icons/chevron-left'
-  import ChevronRight from '@lucide/svelte/icons/chevron-right'
-  import ChevronsLeft from '@lucide/svelte/icons/chevrons-left'
-  import ChevronsRight from '@lucide/svelte/icons/chevrons-right'
-  import Search from '@lucide/svelte/icons/search'
+  import { createRawSnippet } from 'svelte'
   import { Button } from '@/lib/components/ui/button'
   import { Input } from '@/lib/components/ui/input'
   import * as Select from '@/lib/components/ui/select'
@@ -70,7 +70,8 @@
     columnHelper.accessor((row) => row.lastName, {
       id: 'lastName',
       header: 'Last Name',
-      cell: (info) => renderSnippet(italicCell, { value: info.getValue<string>() }),
+      cell: (info) =>
+        renderSnippet(italicCell, { value: info.getValue<string>() }),
     }),
     columnHelper.accessor((row) => Number(row.age), {
       id: 'age',
@@ -223,7 +224,9 @@
           </Select.Content>
         </Select.Root>
       </div>
-      <div class="flex w-[100px] items-center justify-center text-sm font-medium">
+      <div
+        class="flex w-[100px] items-center justify-center text-sm font-medium"
+      >
         Page {pagination.pageIndex + 1} of{' '}
         {Math.max(1, table.getPageCount())}
       </div>

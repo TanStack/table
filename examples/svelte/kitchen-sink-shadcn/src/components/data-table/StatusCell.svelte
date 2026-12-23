@@ -1,12 +1,12 @@
 <script lang="ts">
   import CheckCircle from '@lucide/svelte/icons/circle-check'
-  import Clock from '@lucide/svelte/icons/clock'
   import XCircle from '@lucide/svelte/icons/circle-x'
-  import type { Component } from 'svelte'
-  import type { Person } from '@/lib/make-data'
+  import Clock from '@lucide/svelte/icons/clock'
   import { useCellContext } from '@/hooks/table.svelte'
   import { Badge } from '@/lib/components/ui/badge'
   import { toSentenceCase } from '@/lib/utils'
+  import type { Component } from 'svelte'
+  import type { Person } from '@/lib/make-data'
 
   const cell = useCellContext<Person['status'] | undefined>()
   const status = $derived(cell.getValue())

@@ -8,20 +8,21 @@
     "serve": "vite preview",
     "test:types": "svelte-check --tsconfig ./tsconfig.json",
     "test:e2e": "PLAYWRIGHT_TEST_DIR=$PWD/tests/e2e playwright test --config ../../../playwright.config.ts",
-    "lint": "eslint ./src"
+    "lint": "oxlint ./src"
   },
   "dependencies": {
-    "@tanstack/svelte-store": "^0.12.1"
+    "@tanstack/svelte-store": "^0.12.4"
   },
   "devDependencies": {
-    "@faker-js/faker": "^10.5.0",
-    "@rollup/plugin-replace": "^6.0.3",
-    "@sveltejs/vite-plugin-svelte": "^7.3.0",
-    "@tanstack/svelte-table": "^9.2.3",
-    "@tsconfig/svelte": "^5.0.8",
-    "svelte": "^5.56.8",
-    "svelte-check": "^4.7.4",
+    "@faker-js/faker": "^10.6.0",
+    "@rolldown/binding-wasm32-wasi": "~1.5.1",
+    "@rollup/plugin-replace": "^6.1.0",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@tanstack/svelte-table": "^9.3.7",
+    "@tsconfig/svelte": "^5.0.9",
+    "svelte": "^5.62.0",
+    "svelte-check": "^4.8.1",
     "typescript": "6.0.3",
-    "vite": "^8.2.1"
+    "vite": "^8.4.4"
   }
 }

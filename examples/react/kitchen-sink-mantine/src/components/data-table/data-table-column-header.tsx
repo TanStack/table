@@ -10,8 +10,8 @@ import {
   IconPinned,
 } from '@tabler/icons-react'
 import { Subscribe } from '@tanstack/react-table'
-import { useHeaderContext, useTableContext } from '@/hooks/table'
 import { SortIcon } from '@/components/data-table/shared'
+import { useHeaderContext, useTableContext } from '@/hooks/table'
 
 export function ColumnHeader({ title }: { title?: string }): React.ReactNode {
   const header = useHeaderContext()

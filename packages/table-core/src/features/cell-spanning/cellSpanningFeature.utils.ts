@@ -1,10 +1,10 @@
 import { callMemoOrStaticFn, isFunction, makeObjectMap } from '../../utils'
-import type { Table_Internal } from '../../types/Table'
-import type { Row } from '../../types/Row'
-import type { Column } from '../../types/Column'
 import type { Cell } from '../../types/Cell'
-import type { CellData, RowData } from '../../types/type-utils'
+import type { Column } from '../../types/Column'
+import type { Row } from '../../types/Row'
+import type { Table_Internal } from '../../types/Table'
 import type { TableFeatures } from '../../types/TableFeatures'
+import type { CellData, RowData } from '../../types/type-utils'
 import type {
   CellSpanIndex,
   ColSpanContext,
@@ -14,8 +14,10 @@ import type {
 
 // Span index
 
-const EMPTY_ROW_SPANS: Record<string, Int32Array> = makeObjectMap()
-const EMPTY_COLUMN_INDEXES: Record<string, number> = makeObjectMap()
+const EMPTY_ROW_SPANS: Record<string, Int32Array> =
+  /* @__PURE__ */ makeObjectMap()
+const EMPTY_COLUMN_INDEXES: Record<string, number> =
+  /* @__PURE__ */ makeObjectMap()
 const EMPTY_COL_SPANS: Array<Int32Array | undefined> = []
 const NO_SECTION_STARTS: ReadonlyArray<number> = []
 

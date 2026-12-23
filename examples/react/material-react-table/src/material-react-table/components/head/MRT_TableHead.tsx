@@ -1,10 +1,10 @@
 import TableHead from '@mui/material/TableHead'
+import { useMRTContext } from '../../hooks/mrtTableHook'
 import { parseFromValuesOrFunc } from '../../utils/utils'
 import { MRT_ToolbarAlertBanner } from '../toolbar/MRT_ToolbarAlertBanner'
-import { useMRTContext } from '../../hooks/mrtTableHook'
 import { MRT_TableHeadRow } from './MRT_TableHeadRow'
-import type { MRT_ColumnVirtualizer, MRT_RowData } from '../../types'
 import type { TableHeadProps } from '@mui/material/TableHead'
+import type { MRT_ColumnVirtualizer, MRT_RowData } from '../../types'
 
 export interface MRT_TableHeadProps extends TableHeadProps {
   columnVirtualizer?: MRT_ColumnVirtualizer

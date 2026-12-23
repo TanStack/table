@@ -1,7 +1,7 @@
 'use client'
 
-import { useEffect, useRef } from 'preact/hooks'
 import { createTableDevtoolsRegistrationManager } from '@tanstack/table-devtools'
+import { useEffect, useRef } from 'preact/hooks'
 import type { RowData, Table, TableFeatures } from '@tanstack/table-core'
 
 export interface UseTanStackTableDevtoolsOptions {
@@ -16,8 +16,9 @@ export function useTanStackTableDevtools<
   options?: UseTanStackTableDevtoolsOptions,
 ): void {
   const enabled = options?.enabled ?? true
-  const registrationRef =
-    useRef<ReturnType<typeof createTableDevtoolsRegistrationManager>>()
+  const registrationRef = useRef<
+    ReturnType<typeof createTableDevtoolsRegistrationManager> | undefined
+  >(undefined)
   registrationRef.current ??= createTableDevtoolsRegistrationManager()
   const registration = registrationRef.current
 

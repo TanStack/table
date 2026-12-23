@@ -12,6 +12,7 @@ import {
   rowPinningFeature,
   rowSortingFeature,
 } from '../../src'
+import { rebuildRowModel } from '../../src/worker/rebuildRowModel'
 import { testFeatures } from '../fixtures/features'
 import type { ColumnDef, Row, TableOptions } from '../../src'
 
@@ -101,18 +102,95 @@ describe('row shape stability with grouping, aggregation, and sorting', () => {
     expectSameOwnKeys(flatRows)
   })
 
-  it('group rows resolve getValue through the prototype, not an own closure', () => {
+  it('group rows and leaf rows both declare getValue as an own property', () => {
     const table = makeTable({ initialState: { grouping: ['status'] } })
 
-    const groupRow = table
-      .getRowModel()
-      .flatRows.find((row) => row.getIsGrouped())!
+    const flatRows = table.getRowModel().flatRows
+    const groupRow = flatRows.find((row) => row.getIsGrouped())!
+    const leafRow = flatRows.find((row) => !row.getIsGrouped())!
 
-    expect(Object.getOwnPropertyNames(groupRow)).not.toContain('getValue')
-    // The prototype override resolves for every row in the table.
-    expect(groupRow.getValue).toBe(
-      table.getRowModel().flatRows.find((row) => !row.getIsGrouped())!.getValue,
+    // Only group rows need their own reader, but a property that only they have
+    // would give them another layout.
+    expect(Object.keys(groupRow)).toContain('getValue')
+    expect(ownKeys(groupRow)).toBe(ownKeys(leafRow))
+    // Leaf rows still use the method that every row inherits.
+    expect(leafRow.getValue).toBe(Object.getPrototypeOf(leafRow).getValue)
+    expect(groupRow.getValue).not.toBe(leafRow.getValue)
+  })
+
+  it('clones made after memoized APIs ran keep the layout but not the memos', () => {
+    const table = makeTable({ initialState: { grouping: ['status'] } })
+
+    const sources = table.getRowModel().rows
+    for (const row of sources) {
+      row.getAllCells()
+      row.getAllCellsByColumnId()
+      row.getLeafRows()
+      row.getValue('amount')
+    }
+    table.setSorting([{ id: 'label', desc: true }])
+
+    const clones = table.getRowModel().rows
+    expect(clones[0]).not.toBe(sources[0])
+    expectSameOwnKeys([...sources, ...clones, ...clones[0]!.subRows])
+    expect(clones[0]!.getAllCells()[0]!.row).toBe(clones[0])
+    expect(clones[0]!.getLeafRows().map((row) => row.original.label)).toEqual([
+      'two',
+      'one',
+    ])
+  })
+
+  it('group rows and clones rebuilt from a worker share the layout', () => {
+    const makeWorkerTable = () =>
+      constructTable<typeof features, Sale>({
+        features,
+        columns,
+        getSubRows: (row: any) => row.children,
+        data: data.map((row) => ({
+          ...row,
+          children: [
+            { ...row, amount: 1 },
+            { ...row, amount: 2 },
+          ],
+        })),
+      })
+    const table = makeWorkerTable() as any
+    const child = (parent: number, index: number) =>
+      table
+        .getCoreRowModel()
+        .flatRows.indexOf(table.getCoreRowModel().rows[parent].subRows[index])
+    const parent = (index: number) =>
+      table
+        .getCoreRowModel()
+        .flatRows.indexOf(table.getCoreRowModel().rows[index])
+
+    const { flatRows, rows } = rebuildRowModel(
+      table,
+      {
+        kind: 'tree',
+        children: [
+          {
+            id: 'status:a',
+            groupingColumnId: 'status',
+            groupingValue: 'a',
+            index: 0,
+            aggregates: { status: 'a', amount: 30 },
+            children: [
+              // The reversed children make this row a clone
+              { index: parent(0), children: [child(0, 1), child(0, 0)] },
+              parent(1),
+            ],
+          },
+        ],
+      } as any,
+      'sorted',
     )
+
+    expect(rows[0]!.subRows[0]).not.toBe(table.getCoreRowModel().rows[0])
+    expectSameOwnKeys([...flatRows, ...table.getCoreRowModel().flatRows])
+    expect(rows[0]!.getValue('amount')).toBe(30)
+    // The worker leaves undefined values out, so nothing is aggregated here
+    expect(rows[0]!.getValue('label')).toBeUndefined()
   })
 
   it('grouped getValue semantics: grouping values, aggregates, and caching', () => {

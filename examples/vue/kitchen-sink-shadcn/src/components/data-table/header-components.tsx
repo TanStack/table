@@ -1,8 +1,8 @@
 import { defineComponent } from 'vue'
-import type { Component } from 'vue'
-import { useHeaderContext, useTableContext } from '@/hooks/table'
 import { Checkbox } from '@/components/ui/checkbox'
+import { useHeaderContext, useTableContext } from '@/hooks/table'
 import { cn } from '@/lib/utils'
+import type { Component } from 'vue'
 
 export const SelectAllHeader: Component = defineComponent({
   name: 'SelectAllHeader',

@@ -16,8 +16,8 @@ The single-file component below is complete. Paste it into a Vue 3 app and you w
 
 ```vue
 <script setup lang="ts">
-import { h, ref } from 'vue'
 import { FlexRender, tableFeatures, useTable } from '@tanstack/vue-table'
+import { h, ref } from 'vue'
 import type { ColumnDef } from '@tanstack/vue-table'
 
 // 1. Define the shape of your data
@@ -102,7 +102,6 @@ Features are opt-in in v9. To make columns sortable, register `rowSortingFeature
 
 ```vue
 <script setup lang="ts">
-import { h, ref } from 'vue'
 import {
   FlexRender,
   createSortedRowModel,
@@ -111,6 +110,7 @@ import {
   tableFeatures,
   useTable,
 } from '@tanstack/vue-table'
+import { h, ref } from 'vue'
 
 const features = tableFeatures({
   rowSortingFeature, // enables sorting APIs and state

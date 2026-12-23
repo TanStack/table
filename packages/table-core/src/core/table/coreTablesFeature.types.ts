@@ -1,17 +1,17 @@
-import type { TableReactivityBindings } from '../reactivity/coreReactivityFeature.types'
 import type { Atom, ReadonlyAtom, ReadonlyStore } from '@tanstack/store'
-import type { CoreFeatures } from '../coreFeatures'
+import type { CachedRowModels } from '../../types/RowModel'
 import type { RowModelFns } from '../../types/RowModelFns'
-import type { RowData, Updater } from '../../types/type-utils'
 import type {
   IsAny,
   TableFeature,
   TableFeatures,
   ValidateFeatureSlots,
 } from '../../types/TableFeatures'
-import type { CachedRowModels } from '../../types/RowModel'
 import type { TableOptions } from '../../types/TableOptions'
 import type { TableState, TableState_All } from '../../types/TableState'
+import type { RowData, Updater } from '../../types/type-utils'
+import type { CoreFeatures } from '../coreFeatures'
+import type { TableReactivityBindings } from '../reactivity/coreReactivityFeature.types'
 
 // @ts-expect-error Phantom type params: unused in this empty base declaration, but required with these exact names so user `declare module` augmentations merge correctly.
 export interface TableMeta<
@@ -216,7 +216,9 @@ export interface Table_CoreProperties<
    * Constructor cache for Row objects. Rows allocate through a per-table
    * constructor so the engine stores their fields in-object.
    */
-  _rowConstructor?: new (...args: Array<any>) => object
+  _rowConstructor?: (new (...args: Array<any>) => object) & {
+    prototype: object
+  }
   /**
    * Prototype cache for Row objects - shared by all rows in this table
    */

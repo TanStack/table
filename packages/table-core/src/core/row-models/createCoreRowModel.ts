@@ -1,14 +1,16 @@
-import { constructRow } from '../rows/constructRow'
 import { makeObjectMap, skipFirstRun, tableMemo } from '../../utils'
-import { table_autoResetCellSelection } from '../../features/cell-selection/cellSelectionFeature.utils'
-import { table_autoResetExpanded } from '../../features/row-expanding/rowExpandingFeature.utils'
-import { table_autoResetPageIndex } from '../../features/row-pagination/rowPaginationFeature.utils'
-import { table_autoResetSorting } from '../../features/row-sorting/rowSortingFeature.utils'
-import type { Table_Internal } from '../../types/Table'
-import type { RowModel } from './coreRowModelsFeature.types'
-import type { TableFeatures } from '../../types/TableFeatures'
+import {
+  autoResetCellSelection,
+  autoResetExpanded,
+  autoResetPageIndex,
+  autoResetSorting,
+} from '../featureStubs'
+import { constructRow } from '../rows/constructRow'
 import type { Row } from '../../types/Row'
+import type { Table_Internal } from '../../types/Table'
+import type { TableFeatures } from '../../types/TableFeatures'
 import type { RowData } from '../../types/type-utils'
+import type { RowModel } from './coreRowModelsFeature.types'
 
 /**
  * Creates a memoized core row model factory.
@@ -29,10 +31,10 @@ export function createCoreRowModel<
       memoDeps: () => [table.options.data],
       fn: () => _createCoreRowModel(table, table.options.data),
       onAfterUpdate: skipFirstRun(() => {
-        table_autoResetExpanded(table)
-        table_autoResetPageIndex(table)
-        table_autoResetSorting(table)
-        table_autoResetCellSelection(table)
+        autoResetExpanded(table)
+        autoResetPageIndex(table)
+        autoResetSorting(table)
+        autoResetCellSelection(table)
       }),
     })
   }
@@ -45,7 +47,8 @@ function accessRows<TFeatures extends TableFeatures, TData extends RowData>(
   depth = 0,
   parentRow?: Row<TFeatures, TData>,
 ): Array<Row<TFeatures, TData>> {
-  const rows = [] as Array<Row<TFeatures, TData>>
+  const rows: Array<Row<TFeatures, TData>> = []
+  const { options } = table
 
   for (let i = 0; i < originalRows.length; i++) {
     const originalRow = originalRows[i]!
@@ -60,16 +63,16 @@ function accessRows<TFeatures extends TableFeatures, TData extends RowData>(
       parentRow?.id,
     )
 
-    // Keep track of every row in a flat array
-    rowModel.flatRows.push(row)
-    // Also keep track of every row by its ID
+    // Keep track of every row by its ID
     rowModel.rowsById[row.id] = row
     // Push table row into parent
     rows.push(row)
 
     // Get the original subrows
-    if (table.options.getSubRows) {
-      row.originalSubRows = table.options.getSubRows(originalRow, i)
+    if (options.getSubRows) {
+      // Also keep track of every row in a flat array
+      rowModel.flatRows.push(row)
+      row.originalSubRows = options.getSubRows(originalRow, i)
 
       // Then recursively access them
       if (row.originalSubRows?.length) {
@@ -105,6 +108,10 @@ function _createCoreRowModel<
   }
 
   rowModel.rows = accessRows(table, rowModel, data)
+  if (!rowModel.flatRows.length) {
+    // Without `getSubRows`, every row is a root row
+    rowModel.flatRows = rowModel.rows.slice()
+  }
 
   return rowModel
 }

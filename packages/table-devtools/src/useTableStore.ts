@@ -1,7 +1,7 @@
 import { createEffect, createSignal, onCleanup } from 'solid-js'
 import { scheduleDevtoolsUpdate } from './devtoolsUpdateScheduler'
-import type { Accessor } from 'solid-js'
 import type { Readable } from '@tanstack/solid-store'
+import type { Accessor } from 'solid-js'
 
 interface UseTableStoreOptions<U> {
   equals?: false | ((previous: U | undefined, next: U | undefined) => boolean)

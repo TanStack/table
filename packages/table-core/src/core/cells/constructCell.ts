@@ -1,10 +1,10 @@
 import { warmInstanceShape } from '../../utils'
-import type { Table_Internal } from '../../types/Table'
-import type { CellData, RowData } from '../../types/type-utils'
-import type { TableFeatures } from '../../types/TableFeatures'
-import type { Row } from '../../types/Row'
 import type { Cell } from '../../types/Cell'
 import type { Column } from '../../types/Column'
+import type { Row } from '../../types/Row'
+import type { Table_Internal } from '../../types/Table'
+import type { TableFeatures } from '../../types/TableFeatures'
+import type { CellData, RowData } from '../../types/type-utils'
 import type { Cell_CoreProperties } from './coreCellsFeature.types'
 
 type CellConstructor<
@@ -57,17 +57,6 @@ function getCellConstructor<
       TFeatures,
       TData
     >
-
-    // Discarded warmup cell: pre-marks every declared field as mutable on
-    // the shared cell shape before any real cell exists or any code
-    // optimizes against it.
-    warmInstanceShape(
-      constructCell(
-        { id: '' } as Column<TFeatures, TData, unknown>,
-        { id: '' } as Row<TFeatures, TData>,
-        table,
-      ) as Record<string, unknown>,
-    )
   }
   return table._cellConstructor as CellConstructor<TFeatures, TData>
 }
@@ -86,6 +75,7 @@ export function constructCell<
   row: Row<TFeatures, TData>,
   table: Table_Internal<TFeatures, TData>,
 ): Cell<TFeatures, TData, TValue> {
+  const isFirstCell = !table._cellConstructor
   const CellCtor = getCellConstructor(table)
   const cell = new CellCtor(column, row, `${row.id}_${column.id}`)
 
@@ -94,6 +84,8 @@ export function constructCell<
   for (let i = 0; i < initFns.length; i++) {
     initFns[i]!(cell as Cell<TFeatures, TData, TValue>)
   }
+
+  if (isFirstCell) warmInstanceShape(cell)
 
   return cell as Cell<TFeatures, TData, TValue>
 }

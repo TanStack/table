@@ -1,7 +1,7 @@
 <script lang="ts">
   import DebouncedInput from './DebouncedInput.svelte'
-  import type { DynamicRow, features } from './features'
   import type { Column } from '@tanstack/svelte-table'
+  import type { DynamicRow, features } from './features'
 
   // A different filter UI per data type. Unlike the React example, Svelte 5 runes
   // keep these reads (getFilterValue, the faceted values) fresh on their own, so
@@ -26,9 +26,7 @@
   const uniqueValues = $derived(
     Array.from(column.getFacetedUniqueValues().keys()).map(String).sort(),
   )
-  const isEnum = $derived(
-    uniqueValues.length > 0 && uniqueValues.length <= 10,
-  )
+  const isEnum = $derived(uniqueValues.length > 0 && uniqueValues.length <= 10)
   const facetedUniqueCount = $derived(column.getFacetedUniqueValues().size)
 </script>
 

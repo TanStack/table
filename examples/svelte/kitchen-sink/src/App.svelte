@@ -1,5 +1,6 @@
 <script lang="ts">
   import { faker } from '@faker-js/faker'
+  import { compareItems, rankItem } from '@tanstack/match-sorter-utils'
   import {
     aggregationFn_mean,
     aggregationFn_median,
@@ -22,10 +23,8 @@
     stockFeatures,
     tableFeatures,
   } from '@tanstack/svelte-table'
-  import { compareItems, rankItem } from '@tanstack/match-sorter-utils'
-  import type { RankingInfo } from '@tanstack/match-sorter-utils'
   import { makeData } from './makeData'
-  import type { Person } from './makeData'
+  import type { RankingInfo } from '@tanstack/match-sorter-utils'
   import type {
     Cell,
     Column,
@@ -35,6 +34,7 @@
     SortFn,
     TableFeatures,
   } from '@tanstack/svelte-table'
+  import type { Person } from './makeData'
   import './index.css'
 
   interface MyColumnMeta {
@@ -58,11 +58,7 @@
     return itemRank.passed
   }
 
-  const fuzzySort: SortFn<FuzzyFeatures, any> = (
-    rowA,
-    rowB,
-    columnId,
-  ) => {
+  const fuzzySort: SortFn<FuzzyFeatures, any> = (rowA, rowB, columnId) => {
     let dir = 0
     if (rowA.columnFiltersMeta[columnId]) {
       dir = compareItems(
@@ -189,25 +185,23 @@
   let data = $state(makeData(1_000))
   const debounceTimers = new Map<string, ReturnType<typeof setTimeout>>()
 
-  const table = createAppTable(
-    {
-      columns,
-      get data() {
-        return data
-      },
-      getSubRows: (row) => row.subRows,
-      globalFilterFn: 'fuzzy',
-      columnResizeMode: 'onChange',
-      defaultColumn: { minSize: 200, maxSize: 800 },
-      initialState: {
-        columnOrder: columns.map((c) => c.id!),
-        columnPinning: { start: ['select'], end: [] },
-        pagination: { pageIndex: 0, pageSize: 20 },
-      },
-      keepPinnedRows: true,
-      debugTable: true,
+  const table = createAppTable({
+    columns,
+    get data() {
+      return data
     },
-  )
+    getSubRows: (row) => row.subRows,
+    globalFilterFn: 'fuzzy',
+    columnResizeMode: 'onChange',
+    defaultColumn: { minSize: 200, maxSize: 800 },
+    initialState: {
+      columnOrder: columns.map((c) => c.id!),
+      columnPinning: { start: ['select'], end: [] },
+      pagination: { pageIndex: 0, pageSize: 20 },
+    },
+    keepPinnedRows: true,
+    debugTable: true,
+  })
   const pagination = $derived(table.atoms.pagination.get())
   const globalFilter = $derived(table.atoms.globalFilter.get())
   const grouping = $derived(table.atoms.grouping.get())
@@ -236,7 +230,9 @@
         : isFirstRightPinnedColumn
           ? 'box-shadow: 4px 0 4px -4px gray inset'
           : '',
-      isPinned === 'start' ? `inset-inline-start: ${column.getStart('start')}px` : '',
+      isPinned === 'start'
+        ? `inset-inline-start: ${column.getStart('start')}px`
+        : '',
       isPinned === 'end' ? `inset-inline-end: ${column.getAfter('end')}px` : '',
       `opacity: ${isPinned ? 0.97 : 1}`,
       `position: ${isPinned ? 'sticky' : 'relative'}`,
@@ -310,10 +306,18 @@
     )
   }
 
-  const refreshData = () => { data = makeData(1_000) }
-  const nestedData = () => { data = makeData(100, 5, 3) }
-  const stress10k = () => { data = makeData(10_000) }
-  const stress100k = () => { data = makeData(100_000) }
+  const refreshData = () => {
+    data = makeData(1_000)
+  }
+  const nestedData = () => {
+    data = makeData(100, 5, 3)
+  }
+  const stress10k = () => {
+    data = makeData(10_000)
+  }
+  const stress100k = () => {
+    data = makeData(100_000)
+  }
   const shuffleColumns = () => {
     table.setColumnOrder(
       faker.helpers.shuffle(table.getAllLeafColumns().map((d) => d.id)),
@@ -336,12 +340,24 @@
       />
     </div>
     <div class="toolbar-row">
-      <button onclick={refreshData} class="demo-button demo-button-sm">Flat 1k</button>
-      <button onclick={nestedData} class="demo-button demo-button-sm">Nested 100x5x3</button>
-      <button onclick={stress10k} class="demo-button demo-button-sm">Stress 10k (flat)</button>
-      <button onclick={stress100k} class="demo-button demo-button-sm">Stress 100k (flat)</button>
-      <button onclick={() => table.reset()} class="demo-button demo-button-sm">Reset Table</button>
-      <button onclick={shuffleColumns} class="demo-button demo-button-sm">Shuffle Columns</button>
+      <button onclick={refreshData} class="demo-button demo-button-sm">
+        Flat 1k
+      </button>
+      <button onclick={nestedData} class="demo-button demo-button-sm">
+        Nested 100x5x3
+      </button>
+      <button onclick={stress10k} class="demo-button demo-button-sm">
+        Stress 10k (flat)
+      </button>
+      <button onclick={stress100k} class="demo-button demo-button-sm">
+        Stress 100k (flat)
+      </button>
+      <button onclick={() => table.reset()} class="demo-button demo-button-sm">
+        Reset Table
+      </button>
+      <button onclick={shuffleColumns} class="demo-button demo-button-sm">
+        Shuffle Columns
+      </button>
       <span class="nowrap">
         {table.getSelectedRowModel().flatRows.length.toLocaleString()} of{' '}
         {table.getCoreRowModel().flatRows.length.toLocaleString()} selected
@@ -389,18 +405,36 @@
                         {#if header.column.getCanPin()}
                           <span class="pin-actions">
                             {#if header.column.getIsPinned() !== 'start'}
-                              <button class="pin-button" onclick={() => header.column.pin('start')}>{'<'}</button>
+                              <button
+                                class="pin-button"
+                                onclick={() => header.column.pin('start')}
+                              >
+                                {'<'}
+                              </button>
                             {/if}
                             {#if header.column.getIsPinned()}
-                              <button class="pin-button" onclick={() => header.column.pin(false)}>x</button>
+                              <button
+                                class="pin-button"
+                                onclick={() => header.column.pin(false)}
+                              >
+                                x
+                              </button>
                             {/if}
                             {#if header.column.getIsPinned() !== 'end'}
-                              <button class="pin-button" onclick={() => header.column.pin('end')}>{'>'}</button>
+                              <button
+                                class="pin-button"
+                                onclick={() => header.column.pin('end')}
+                              >
+                                {'>'}
+                              </button>
                             {/if}
                           </span>
                         {/if}
                         {#if header.column.getCanGroup()}
-                          <button class="pin-button" onclick={header.column.getToggleGroupingHandler()}>
+                          <button
+                            class="pin-button"
+                            onclick={header.column.getToggleGroupingHandler()}
+                          >
                             {header.column.getIsGrouped()
                               ? `Stop (${header.column.getGroupedIndex()})`
                               : 'Group'}
@@ -420,7 +454,7 @@
                           class="sortable-header header-sort-button"
                           onclick={header.column.getToggleSortingHandler()}
                         >
-                          <FlexRender header={header} />
+                          <FlexRender {header} />
                           {header.column.getIsSorted() === 'asc'
                             ? ' ▲'
                             : header.column.getIsSorted() === 'desc'
@@ -428,7 +462,7 @@
                               : ''}
                         </button>
                       {:else}
-                        <FlexRender header={header} />
+                        <FlexRender {header} />
                       {/if}
                       {#if header.column.getCanFilter()}
                         <div>
@@ -437,9 +471,14 @@
                               <input
                                 type="number"
                                 class="filter-input"
-                                min={header.column.getFacetedMinMaxValues()?.[0] ?? ''}
-                                max={header.column.getFacetedMinMaxValues()?.[1] ?? ''}
-                                value={(header.column.getFilterValue() as [number, number] | undefined)?.[0] ?? ''}
+                                min={header.column.getFacetedMinMaxValues()?.[0] ??
+                                  ''}
+                                max={header.column.getFacetedMinMaxValues()?.[1] ??
+                                  ''}
+                                value={(
+                                  header.column.getFilterValue() as
+                                    [number, number] | undefined
+                                )?.[0] ?? ''}
                                 placeholder={`Min${header.column.getFacetedMinMaxValues()?.[0] !== undefined ? ` (${header.column.getFacetedMinMaxValues()?.[0]})` : ''}`}
                                 oninput={(event) =>
                                   debounceSet(header.column.id + '-min', () =>
@@ -453,9 +492,14 @@
                               <input
                                 type="number"
                                 class="filter-input"
-                                min={header.column.getFacetedMinMaxValues()?.[0] ?? ''}
-                                max={header.column.getFacetedMinMaxValues()?.[1] ?? ''}
-                                value={(header.column.getFilterValue() as [number, number] | undefined)?.[1] ?? ''}
+                                min={header.column.getFacetedMinMaxValues()?.[0] ??
+                                  ''}
+                                max={header.column.getFacetedMinMaxValues()?.[1] ??
+                                  ''}
+                                value={(
+                                  header.column.getFilterValue() as
+                                    [number, number] | undefined
+                                )?.[1] ?? ''}
                                 placeholder={`Max${header.column.getFacetedMinMaxValues()?.[1] !== undefined ? ` (${header.column.getFacetedMinMaxValues()?.[1]})` : ''}`}
                                 oninput={(event) =>
                                   debounceSet(header.column.id + '-max', () =>
@@ -470,7 +514,9 @@
                           {:else if header.column.columnDef.meta?.filterVariant === 'select'}
                             <select
                               class="filter-select"
-                              value={(header.column.getFilterValue() ?? '').toString()}
+                              value={(
+                                header.column.getFilterValue() ?? ''
+                              ).toString()}
                               onchange={(event) =>
                                 header.column.setFilterValue(
                                   (event.target as HTMLSelectElement).value,
@@ -478,7 +524,9 @@
                             >
                               <option value="">All</option>
                               {#each sortedUniqueValues(header.column) as value (String(value))}
-                                <option value={String(value)}>{String(value)}</option>
+                                <option value={String(value)}>
+                                  {String(value)}
+                                </option>
                               {/each}
                             </select>
                           {:else}
@@ -491,7 +539,8 @@
                               type="text"
                               class="filter-select"
                               list={header.column.id + 'list'}
-                              value={(header.column.getFilterValue() ?? '') as string}
+                              value={(header.column.getFilterValue() ??
+                                '') as string}
                               placeholder={`Search (${header.column.getFacetedUniqueValues().size})`}
                               oninput={(event) =>
                                 debounceSet(header.column.id, () =>
@@ -526,7 +575,7 @@
           <tr class="pinned-row" style={pinnedRowStyle(row)}>
             {#each row.getVisibleCells() as cell (cell.id)}
               <td style={cellStyle(cell)} class={cellClass(cell)}>
-                <FlexRender cell={cell} />
+                <FlexRender {cell} />
               </td>
             {/each}
           </tr>
@@ -566,19 +615,21 @@
                     {:else}
                       <span style="margin-right: 0.25rem">-</span>
                     {/if}
-                    <FlexRender cell={cell} />
+                    <FlexRender {cell} />
                   </div>
                 {:else if cell.getIsGrouped()}
                   <button
                     onclick={cell.row.getToggleExpandedHandler()}
-                    style:cursor={cell.row.getCanExpand() ? 'pointer' : 'normal'}
+                    style:cursor={cell.row.getCanExpand()
+                      ? 'pointer'
+                      : 'normal'}
                   >
                     {cell.row.getIsExpanded() ? 'v' : '>'}
-                    <FlexRender cell={cell} />
+                    <FlexRender {cell} />
                     ({cell.row.subRows.length.toLocaleString()})
                   </button>
                 {:else}
-                  <FlexRender cell={cell} />
+                  <FlexRender {cell} />
                 {/if}
               </td>
             {/each}
@@ -588,7 +639,7 @@
           <tr class="pinned-row" style={pinnedRowStyle(row)}>
             {#each row.getVisibleCells() as cell (cell.id)}
               <td style={cellStyle(cell)} class={cellClass(cell)}>
-                <FlexRender cell={cell} />
+                <FlexRender {cell} />
               </td>
             {/each}
           </tr>
@@ -599,10 +650,34 @@
 
   <div class="spacer-sm"></div>
   <div class="controls">
-    <button class="demo-button demo-button-sm" onclick={() => table.setPageIndex(0)} disabled={!table.getCanPreviousPage()}>{'<<'}</button>
-    <button class="demo-button demo-button-sm" onclick={() => table.previousPage()} disabled={!table.getCanPreviousPage()}>{'<'}</button>
-    <button class="demo-button demo-button-sm" onclick={() => table.nextPage()} disabled={!table.getCanNextPage()}>{'>'}</button>
-    <button class="demo-button demo-button-sm" onclick={() => table.lastPage()} disabled={!table.getCanLastPage()}>{'>>'}</button>
+    <button
+      class="demo-button demo-button-sm"
+      onclick={() => table.setPageIndex(0)}
+      disabled={!table.getCanPreviousPage()}
+    >
+      {'<<'}
+    </button>
+    <button
+      class="demo-button demo-button-sm"
+      onclick={() => table.previousPage()}
+      disabled={!table.getCanPreviousPage()}
+    >
+      {'<'}
+    </button>
+    <button
+      class="demo-button demo-button-sm"
+      onclick={() => table.nextPage()}
+      disabled={!table.getCanNextPage()}
+    >
+      {'>'}
+    </button>
+    <button
+      class="demo-button demo-button-sm"
+      onclick={() => table.lastPage()}
+      disabled={!table.getCanLastPage()}
+    >
+      {'>>'}
+    </button>
     <span class="inline-controls">
       <div>Page</div>
       <strong>

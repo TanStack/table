@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { onMount } from 'svelte'
   import { TableDevtoolsCore } from '@tanstack/table-devtools'
+  import { onMount } from 'svelte'
 
   let { theme = 'dark' }: { theme?: 'light' | 'dark' } = $props()
   let hostElement: HTMLDivElement

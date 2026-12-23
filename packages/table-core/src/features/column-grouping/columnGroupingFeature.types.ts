@@ -1,7 +1,8 @@
 import type { RowModel } from '../../core/row-models/coreRowModelsFeature.types'
-import type { OnChangeFn, RowData, Updater } from '../../types/type-utils'
-import type { TableFeatures } from '../../types/TableFeatures'
+import type { Column } from '../../types/Column'
 import type { Row } from '../../types/Row'
+import type { TableFeatures } from '../../types/TableFeatures'
+import type { OnChangeFn, RowData, Updater } from '../../types/type-utils'
 
 export type GroupingState = Array<string>
 
@@ -59,20 +60,7 @@ export interface Row_ColumnGrouping<
   in out TFeatures extends TableFeatures = TableFeatures,
   in out TData extends RowData = RowData,
 > {
-  /**
-   * Cache of aggregated values computed for this grouped row, keyed by column
-   * id. Populated lazily by grouped `row.getValue` reads.
-   * @internal
-   */
-  _aggregationValuesCache?: Record<string, unknown>
-  /**
-   * The rows the grouped row model partitioned into this group, before
-   * aggregation normalization. Grouped `row.getValue` reads resolve grouping
-   * values and aggregations from these rows.
-   * @internal
-   */
-  _groupedRows?: Array<Row<TFeatures, TData>>
-  _groupingValuesCache?: Record<string, any>
+  _groupingValuesCache: Record<string, any>
   /**
    * Reads the value used to group this row for a column id.
    */
@@ -93,7 +81,7 @@ export interface Row_ColumnGrouping<
    * If this row is grouped, the normalized unique leaf rows this group
    * aggregates over.
    */
-  leafRows?: Array<Row<TFeatures, TData>>
+  leafRows?: ReadonlyArray<Row<TFeatures, TData>>
 }
 
 export interface Cell_ColumnGrouping {
@@ -136,9 +124,18 @@ export interface TableOptions_ColumnGrouping {
 export type GroupingColumnMode = false | 'reorder' | 'remove'
 
 export interface Table_ColumnGrouping<
-  in out _TFeatures extends TableFeatures,
-  in out _TData extends RowData,
+  in out TFeatures extends TableFeatures,
+  in out TData extends RowData,
 > {
+  /**
+   * Moves grouped leaf columns as `groupedColumnMode` sets. Leaf column order
+   * falls back to it when the column ordering feature is not registered.
+   *
+   * @internal
+   */
+  _orderGroupedColumns: (
+    columns: Array<Column<TFeatures, TData, unknown>>,
+  ) => Array<Column<TFeatures, TData, unknown>>
   /**
    * Resets `grouping` to `initialState.grouping`.
    *

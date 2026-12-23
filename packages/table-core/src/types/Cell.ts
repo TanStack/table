@@ -1,10 +1,10 @@
+import type { Cell_Cell } from '../core/cells/coreCellsFeature.types'
 import type { Cell_CellSelection } from '../features/cell-selection/cellSelectionFeature.types'
 import type { Cell_CellSpanning } from '../features/cell-spanning/cellSpanningFeature.types'
 import type { Cell_ColumnGrouping } from '../features/column-grouping/columnGroupingFeature.types'
 import type { Cell_RowAggregation } from '../features/row-aggregation/rowAggregationFeature.types'
-import type { CellData, RowData } from './type-utils'
 import type { ExtractFeatureMapTypes, TableFeatures } from './TableFeatures'
-import type { Cell_Cell } from '../core/cells/coreCellsFeature.types'
+import type { CellData, RowData } from './type-utils'
 
 export interface Cell_Core<
   in out TFeatures extends TableFeatures,

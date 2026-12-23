@@ -1,9 +1,9 @@
 import { createFormCreator } from '@tanstack/svelte-form'
-import TextField from './TextField.svelte'
+import FormStateIndicator from './FormStateIndicator.svelte'
 import NumberField from './NumberField.svelte'
 import SelectField from './SelectField.svelte'
 import SubmitButton from './SubmitButton.svelte'
-import FormStateIndicator from './FormStateIndicator.svelte'
+import TextField from './TextField.svelte'
 
 export const { createAppForm } = createFormCreator({
   fieldComponents: {

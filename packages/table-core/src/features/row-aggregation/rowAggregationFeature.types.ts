@@ -1,11 +1,12 @@
-import type { BuiltInAggregationFn } from './aggregationFns'
 import type { Cell } from '../../types/Cell'
 import type { Column } from '../../types/Column'
 import type { ColumnDefTemplate } from '../../types/ColumnDef'
-import type { IsAny, TableFeatures } from '../../types/TableFeatures'
 import type { Row } from '../../types/Row'
 import type { Table } from '../../types/Table'
+import type { IsAny, TableFeatures } from '../../types/TableFeatures'
 import type { CellData, RowData } from '../../types/type-utils'
+import type { BuiltInAggregationFn } from './aggregationFns'
+import type { aggregateColumnValue } from './rowAggregationFeature.utils'
 
 /** Declaration-merging fallback for named aggregation definitions. */
 export interface AggregationFns {}
@@ -74,21 +75,6 @@ export interface AggregationFnDef<
   merge?: (
     context: AggregationMergeContext<TFeatures, TData, TValue, TResult>,
   ) => TResult
-}
-
-/**
- * Creates a typed context-based aggregation definition for a column or
- * aggregation-function registry.
- */
-export function constructAggregationFn<
-  TFeatures extends TableFeatures = any,
-  TData extends RowData = any,
-  TValue = unknown,
-  TResult = unknown,
->(
-  definition: AggregationFnDef<TFeatures, TData, TValue, TResult>,
-): AggregationFnDef<TFeatures, TData, TValue, TResult> {
-  return definition
 }
 
 /** Aggregation-definition registry carried by a table feature set. */
@@ -277,9 +263,10 @@ export interface Column_RowAggregation<
   getAggregationValue: <TResult = ColumnAggregationValue<TFeatures>>(
     options?: AggregationValueOptions<TFeatures, TData>,
   ) => TResult
-  /** Infers `sum` for a numeric first row and `extent` for a Date first row. */
+  /** Infers `sum` or `extent` when the first non-nullish value is a number or valid Date. */
   getAutoAggregationFn: () =>
-    AggregationFnDef<TFeatures, TData, any, any> | undefined
+    | AggregationFnDef<TFeatures, TData, any, any>
+    | undefined
 }
 
 /** Options for a caller-requested column aggregation value. */
@@ -303,6 +290,18 @@ export interface Cell_RowAggregation {
 export interface Row_RowAggregation {
   /** Cached aggregate results keyed by column id; created lazily on grouped rows. */
   _aggregationValuesCache?: Record<string, unknown>
+}
+
+/** Table APIs installed by `rowAggregationFeature`. */
+export interface Table_RowAggregation {
+  /**
+   * Runs a column's configured aggregations over a set of rows. The grouped
+   * row model aggregates through it, so tables that group without
+   * `rowAggregationFeature` don't bundle the aggregation executor.
+   *
+   * @internal
+   */
+  _aggregateColumnValue: typeof aggregateColumnValue
 }
 
 /** Values passed to a column-level aggregation-value provider. */

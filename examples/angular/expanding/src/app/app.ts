@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core'
+import { ReactiveFormsModule } from '@angular/forms'
 import {
   FlexRender,
   columnFilteringFeature,
@@ -14,14 +15,13 @@ import {
   rowSelectionFeature,
   tableFeatures,
 } from '@tanstack/angular-table'
-import { ReactiveFormsModule } from '@angular/forms'
-import { makeData } from './makeData'
 import {
   ExpandableCell,
   ExpandableHeaderCell,
 } from './expandable-cell/expandable-cell'
-import type { Person } from './makeData'
+import { makeData } from './makeData'
 import type { Column, ColumnDef, ExpandedState } from '@tanstack/angular-table'
+import type { Person } from './makeData'
 
 export const features = tableFeatures({
   columnFilteringFeature,

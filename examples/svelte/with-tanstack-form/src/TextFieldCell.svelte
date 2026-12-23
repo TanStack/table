@@ -1,5 +1,9 @@
 <script lang="ts">
-  const { form, rowIndex, fieldName }: {
+  const {
+    form,
+    rowIndex,
+    fieldName,
+  }: {
     form: any
     rowIndex: number
     fieldName: string

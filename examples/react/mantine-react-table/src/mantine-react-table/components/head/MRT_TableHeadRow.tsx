@@ -1,10 +1,9 @@
-import clsx from 'clsx'
-
 import { Box, TableTr } from '@mantine/core'
-
+import clsx from 'clsx'
 import { parseFromValuesOrFunc } from '../../utils/utils'
 import { MRT_TableHeadCell } from './MRT_TableHeadCell'
 import classes from './MRT_TableHeadRow.module.css'
+import type { TableTrProps } from '@mantine/core'
 import type {
   MRT_ColumnVirtualizer,
   MRT_Header,
@@ -13,7 +12,6 @@ import type {
   MRT_TableInstance,
   MRT_VirtualItem,
 } from '../../types'
-import type { TableTrProps } from '@mantine/core'
 
 interface Props<TData extends MRT_RowData> extends TableTrProps {
   columnVirtualizer?: MRT_ColumnVirtualizer
