@@ -8,7 +8,7 @@ import { chromium } from 'playwright'
 import { measureBundleSizes } from './bundle-size.ts'
 import { renderReport } from './report/render.ts'
 import { scenarios } from './scenarios/index.ts'
-import { buildIfStale, getVersions, libSource } from './versions.ts'
+import { buildLocal, getVersions, libSource } from './versions.ts'
 import type { AddressInfo } from 'node:net'
 import type { Browser } from 'playwright'
 import type { PageApi } from './page.ts'
@@ -52,7 +52,7 @@ const selected = scenarios
 if (selected.length === 0) throw new Error(`No scenario matches ${flags.only}`)
 
 const versions = getVersions(flags.local ? flags.repo : undefined)
-if (flags.local) buildIfStale(versions[2])
+if (flags.local) buildLocal(versions[2])
 
 const partial = flags.local || flags.quick || only
 const outDir = path.resolve(

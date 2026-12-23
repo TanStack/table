@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import path from 'node:path'
 
 const root = path.resolve(import.meta.dirname, '..')
@@ -42,20 +42,8 @@ export function getVersions(local?: string): [Version, Version, Version] {
   ]
 }
 
-const newestMtime = (dir: string) =>
-  Math.max(
-    ...readdirSync(dir, { recursive: true, withFileTypes: true })
-      .filter((entry) => entry.isFile())
-      .map(
-        (entry) => statSync(path.join(entry.parentPath, entry.name)).mtimeMs,
-      ),
-  )
-
-/** Rebuilds a local checkout when its source is newer than its build. */
-export function buildIfStale(version: Version) {
-  const dist = path.join(version.dir, 'dist/index.js')
-  const built = statSync(dist, { throwIfNoEntry: false })?.mtimeMs ?? 0
-  if (built > newestMtime(path.join(version.dir, 'src'))) return
+/** Builds a local checkout, so a run never measures an old build. */
+export function buildLocal(version: Version) {
   console.log(`Building ${version.dir}`)
   execFileSync('pnpm', ['build'], { cwd: version.dir, stdio: 'inherit' })
 }

@@ -23,7 +23,7 @@ Close other apps first and leave the machine alone while it runs. The report fil
 | `pnpm update-latest`               | Installs the newest release                                        |
 | `pnpm test`                        | Checks that every version returns the same output                  |
 
-`--local`, `--only` and `--quick` write to `reports/local/`, which git ignores. `--local` rebuilds `table-core` when its source is newer than its build.
+`--local`, `--only` and `--quick` write to `reports/local/`, which git ignores. `--local` builds `table-core` first.
 
 ## How it measures
 
