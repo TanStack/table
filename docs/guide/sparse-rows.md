@@ -198,7 +198,7 @@ Set `rowCount` to the exact total of the server. If the total is not known and y
 
 Row state is stored by row ID, and a placeholder row only has a temporary ID. The table keeps no state for it:
 
-- `getCanSelect()`, `getCanMultiSelect()`, `getCanPin()`, and `getCanExpand()` return `false`, and `getIsExpanded()` returns `false`. Option callbacks such as `enableRowSelection` and `getRowCanExpand` are not called with a placeholder row.
+- `getCanSelect()`, `getCanMultiSelect()`, `getCanPin()`, and `getCanExpand()` return `false`, and `getIsSelected()` and `getIsExpanded()` return `false`. Option callbacks such as `enableRowSelection` and `getRowCanExpand` are not called with a placeholder row.
 - `toggleSelected()`, `pin()`, and `toggleExpanded()` do nothing.
 - `toggleAllRowsSelected()` selects the loaded rows only, and `getIsAllRowsSelected()` is about the loaded rows.
 
@@ -236,7 +236,16 @@ A range can span rows that are not loaded. Its corners are loaded rows, and the 
 
 If rows are added or removed on the server between two requests, the blocks no longer fit together. They overlap or leave a gap, and the same row can be at two indexes. In development, the table logs a warning when `getRowId` returns the same ID for two loaded rows.
 
-If your data changes often, send a snapshot or cursor ID with each block request so that all blocks come from the same version of the data, or load the blocks again when you see the warning.
+If your data changes often, send a snapshot or cursor ID with each block request so that all blocks, and the `rowCount` in each response, come from the same version of the data. Put that ID into the query key too. Without it, an older or cached response can replace a newer `rowCount`.
+
+You can also load the blocks again when you see the warning. Cached blocks hold the old rows, so with TanStack Query, first make them stale. Then [start again](#sorting-and-filtering-change-the-index-space) with an empty `data` array:
+
+```ts
+resultSet.current += 1
+await queryClient.invalidateQueries({ queryKey: ['people'] })
+setLoaded({ data: [], rowCount: 0 })
+await loadBlock(0, BLOCK_SIZE - 1)
+```
 
 ## Constraints and Behavior
 

@@ -667,6 +667,18 @@ describe('row selection with placeholder rows', () => {
     expect(table.getGroupedSelectedRowModel().flatRows).toHaveLength(1)
   })
 
+  it('should not report a placeholder row as selected when its id is in the state', () => {
+    const table = makeTable({
+      initialState: {
+        rowSelection: { __placeholder_5: true, 'person-3': true },
+      },
+    })
+    const { rows } = table.getRowModel()
+
+    expect(rows[5]!.getIsSelected()).toBe(false)
+    expect(rows[3]!.getIsSelected()).toBe(true)
+  })
+
   it('should not report all rows selected when no row is loaded', () => {
     const table = makeTable({
       initialState: { rowSelection: { 'person-3': true } },
@@ -1200,6 +1212,25 @@ describe('cell selection with placeholder rows', () => {
     expect(table.atoms.cellSelection.get()).toEqual([
       rangeOf('person-7', 'age', 'person-7', 'age'),
     ])
+  })
+
+  it('should start a new selection when rowCount no longer includes the focused placeholder row', () => {
+    const fakeDocument = makeFakeDocument()
+    const table = makeCellTable()
+
+    table.setFocusedCell('__placeholder_9', 'name')
+    table.setOptions((old) => ({ ...old, rowCount: 6 }))
+    expect(table.getFocusedCell()).toBeUndefined()
+
+    table
+      .getRowModel()
+      .rows[3]!.getAllCells()[1]!
+      .getSelectionStartHandler(fakeDocument)({ shiftKey: true })
+
+    expect(table.atoms.cellSelection.get()).toEqual([
+      rangeOf('person-3', 'age', 'person-3', 'age'),
+    ])
+    expect(table.getSelectedCellIds()).toEqual(['person-3_age'])
   })
 
   it('should read a focused placeholder id as an index after data is replaced', () => {

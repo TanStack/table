@@ -4,6 +4,7 @@ import {
   getRowByPlaceholderId,
   getVisibleLeafColumns,
   orderByColumnPinning,
+  placeholderRowIdPrefix,
 } from '../../core/featureStubs'
 import {
   callMemoOrStaticFn,
@@ -94,7 +95,10 @@ function resolveRowId<TFeatures extends TableFeatures, TData extends RowData>(
   return getRowByPlaceholderId(table, rowId)?.id ?? rowId
 }
 
-/** Tests whether a row id is a placeholder row id, also after its row is loaded. */
+/**
+ * Tests whether a row id is a placeholder row id, also after its row is loaded
+ * or when `rowCount` is now too small for its index.
+ */
 function isPlaceholderRowId<
   TFeatures extends TableFeatures,
   TData extends RowData,
@@ -103,7 +107,9 @@ function isPlaceholderRowId<
 
   const row = table.getCoreRowModel().rowsById[rowId]
 
-  return row ? getIsPlaceholderRow(row) : !!getRowByPlaceholderId(table, rowId)
+  return row
+    ? getIsPlaceholderRow(row)
+    : rowId.startsWith(placeholderRowIdPrefix)
 }
 
 /**

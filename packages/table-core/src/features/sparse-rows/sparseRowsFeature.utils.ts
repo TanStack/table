@@ -1,3 +1,4 @@
+import { placeholderRowIdPrefix } from '../../core/featureStubs'
 import { constructRow } from '../../core/rows/constructRow'
 import { createRowValueCache } from '../../core/rows/rowValue'
 import { makeObjectMap, tableMemo } from '../../utils'
@@ -11,7 +12,6 @@ import type {
   SparseRowRange,
 } from './sparseRowsFeature.types'
 
-const placeholderRowIdPrefix = '__placeholder_'
 const emptySubRows: ReadonlyArray<never> = /* @__PURE__ */ Object.freeze([])
 
 function getSparseRowCount<

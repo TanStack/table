@@ -609,7 +609,8 @@ export function row_toggleSelected<
 /**
  * Checks whether this row id is selected in `state.rowSelection`.
  *
- * Missing row ids are treated as not selected.
+ * Missing row ids are treated as not selected. A placeholder row is never
+ * selected.
  *
  * @example
  * ```ts
@@ -620,6 +621,8 @@ export function row_getIsSelected<
   TFeatures extends TableFeatures,
   TData extends RowData,
 >(row: Row<TFeatures, TData>) {
+  if (getIsPlaceholderRow(row)) return false
+
   const rowSelection = row.table.atoms.rowSelection?.get() ?? {}
   return isRowSelected(row, rowSelection)
 }

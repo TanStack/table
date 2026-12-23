@@ -289,6 +289,8 @@ export function getAggregateColumnValue<
 
 // Sparse rows
 
+export const placeholderRowIdPrefix = '__placeholder_'
+
 /**
  * The core row model of the sparse rows feature, or `undefined` when the
  * feature is not registered.
