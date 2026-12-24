@@ -1,16 +1,16 @@
 import {
   assignPrototypeAPIs,
   assignTableAPIs,
+  callMemoOrStaticFn,
   makeStateUpdater,
 } from '../../utils'
+import { hasSelectedIds, isKnownEmpty, scanSubRows } from './rowSelectionChecks'
 import {
   getDefaultRowSelectionState,
   row_getCanMultiSelect,
   row_getCanSelect,
   row_getCanSelectSubRows,
-  row_getIsAllSubRowsSelected,
   row_getIsSelected,
-  row_getIsSomeSelected,
   row_getToggleSelectedHandler,
   row_toggleSelected,
   table_getFilteredSelectedRowModel,
@@ -18,7 +18,6 @@ import {
   table_getIsAllPageRowsSelected,
   table_getIsAllRowsSelected,
   table_getIsSomePageRowsSelected,
-  table_getIsSomeRowsSelected,
   table_getPreSelectedRowModel,
   table_getSelectedRowIds,
   table_getSelectedRowModel,
@@ -29,7 +28,49 @@ import {
   table_toggleAllPageRowsSelected,
   table_toggleAllRowsSelected,
 } from './rowSelectionFeature.utils'
+import type { Row } from '../../types/Row'
 import type { TableFeature } from '../../types/TableFeatures'
+import type { SubRowSelection } from './rowSelectionChecks'
+import type { RowSelectionState } from './rowSelectionFeature.types'
+
+// The _memo_ prefix keeps these fields off filtered, sorted and selected clones.
+type ParentRow = Row<any, any> & {
+  _memo_selection?: RowSelectionState
+  _memo_subRows?: Array<Row<any, any>>
+  _memo_enabled?: unknown
+  _memo_some?: SubRowSelection
+  _memo_all?: SubRowSelection
+}
+
+function subRowState(row: ParentRow, all = false): SubRowSelection {
+  const { subRows, table } = row
+  if (!subRows.length) return false
+
+  const selection = table.atoms.rowSelection.get()
+  const enabled = table.options.enableRowSelection
+  if (
+    row._memo_subRows !== subRows ||
+    row._memo_selection !== selection ||
+    row._memo_enabled !== enabled
+  ) {
+    row._memo_subRows = subRows
+    row._memo_selection = selection
+    row._memo_enabled = enabled
+    row._memo_some = row._memo_all = undefined
+  }
+
+  const cached = all ? row._memo_all : row._memo_some
+  if (cached !== undefined) return cached
+
+  // A predicate can read other state, such as expansion, between getters.
+  const independent = typeof enabled === 'function'
+  const result = independent
+    ? scanSubRows(row)
+    : !isKnownEmpty(table, selection) && scanSubRows(row, subRowState)
+  if (all || !independent) row._memo_all = result
+  if (!all || !independent) row._memo_some = result
+  return result
+}
 
 /**
  * Feature that adds row selection state and APIs for row and page selection.
@@ -70,47 +111,43 @@ export const rowSelectionFeature: TableFeature = {
   },
 
   assignRowPrototype: (prototype, table) => {
+    // Use the standard development diagnostics for both row methods.
+    const memoDeps =
+      process.env.NODE_ENV === 'development'
+        ? (row: ParentRow) => [
+            row.subRows,
+            row.table.atoms.rowSelection.get(),
+            row.table.options.enableRowSelection,
+          ]
+        : undefined
     assignPrototypeAPIs('rowSelectionFeature', prototype, table, {
       row_toggleSelected: {
-        fn: (row, value, opts) => row_toggleSelected(row, value, opts),
+        fn: row_toggleSelected,
       },
       row_getIsSelected: {
-        fn: (row) => row_getIsSelected(row),
+        fn: row_getIsSelected,
       },
       row_getIsSomeSelected: {
-        fn: (row) => row_getIsSomeSelected(row),
-        memoDeps: (row) => [
-          row.subRows,
-          row.table.atoms.rowSelection?.get(),
-          row.table.options.enableRowSelection,
-        ],
+        memoDeps,
+        fn: (row) => subRowState(row) === 'some',
       },
       row_getIsAllSubRowsSelected: {
-        fn: (row) => row_getIsAllSubRowsSelected(row),
-        memoDeps: (row) => [
-          row.subRows,
-          row.table.atoms.rowSelection?.get(),
-          row.table.options.enableRowSelection,
-        ],
+        memoDeps,
+        fn: (row) => subRowState(row, true) === 'all',
       },
       row_getCanSelect: {
-        fn: (row) => row_getCanSelect(row),
+        fn: row_getCanSelect,
       },
       row_getCanSelectSubRows: {
-        fn: (row) => row_getCanSelectSubRows(row),
+        fn: row_getCanSelectSubRows,
       },
       row_getCanMultiSelect: {
-        fn: (row) => row_getCanMultiSelect(row),
+        fn: row_getCanMultiSelect,
       },
       row_getToggleSelectedHandler: {
-        fn: (row, opts) => row_getToggleSelectedHandler(row, opts),
+        fn: row_getToggleSelectedHandler,
       },
     })
-    // A row without sub-rows never has a partial selection, so it needs no memo
-    const { getIsSomeSelected } = prototype
-    prototype.getIsSomeSelected = function (this: any) {
-      return this.subRows.length > 0 && getIsSomeSelected.call(this)
-    }
   },
 
   constructTableAPIs: (table) => {
@@ -175,11 +212,21 @@ export const rowSelectionFeature: TableFeature = {
         ],
       },
       table_getIsSomeRowsSelected: {
-        fn: () => table_getIsSomeRowsSelected(table),
+        fn: (selection) =>
+          hasSelectedIds(table, selection ?? {}, () =>
+            callMemoOrStaticFn(
+              table,
+              'getSelectedRowIds',
+              table_getSelectedRowIds,
+            ),
+          ),
         memoDeps: () => [table.atoms.rowSelection?.get()],
       },
       table_getIsSomePageRowsSelected: {
-        fn: () => table_getIsSomePageRowsSelected(table),
+        fn: (selection) =>
+          (typeof table.options.enableRowSelection === 'function' ||
+            !isKnownEmpty(table, selection)) &&
+          table_getIsSomePageRowsSelected(table),
         memoDeps: () => [
           table.atoms.rowSelection?.get(),
           table.getPaginatedRowModel(),
