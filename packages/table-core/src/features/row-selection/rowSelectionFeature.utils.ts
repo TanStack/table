@@ -125,9 +125,10 @@ export function table_toggleAllRowsSelected<
     }
 
     const update = new SelectionUpdate(old)
-    const { options } = table
     const model = table.getPreGroupedRowModel()
     const { flatRows, rowsById } = model
+    // Building the model can replace the options, so read them after it.
+    const { options } = table
     // Only the core index describes exactly the rows to remove. A worker
     // filter can share that index, including ids that the filter hid.
     // Read the option from a row, since `table` can be an older `useTable` copy.
