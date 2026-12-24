@@ -43,7 +43,13 @@ export function hasExpandedRowId(
   expanded: ExpandedStateList,
 ): boolean {
   const known = expandedIds.get(table)
-  if (known !== undefined && isExpandedRowId(expanded, known)) return true
+  if (
+    known !== undefined &&
+    Object.prototype.propertyIsEnumerable.call(expanded, known) &&
+    expanded[known]
+  ) {
+    return true
+  }
 
   // An id in the middle usually survives when rows expand or collapse
   const ids = Object.keys(expanded)

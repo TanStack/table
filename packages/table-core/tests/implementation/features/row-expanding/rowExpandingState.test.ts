@@ -58,7 +58,7 @@ describe('getIsSomeRowsExpanded', () => {
     expect(table.getIsSomeRowsExpanded()).toBe(false)
   })
 
-  it('ignores ids that are set to false or inherited', () => {
+  it('ignores ids that are set to false, inherited or not enumerable', () => {
     const table = makeTable(parents(3), { p0: true })
     expect(table.getIsSomeRowsExpanded()).toBe(true)
 
@@ -67,6 +67,10 @@ describe('getIsSomeRowsExpanded', () => {
     table.setExpanded({ p0: false, p1: false, p2: true } as ExpandedState)
     expect(table.getIsSomeRowsExpanded()).toBe(true)
     table.setExpanded(Object.create({ p2: true }) as ExpandedState)
+    expect(table.getIsSomeRowsExpanded()).toBe(false)
+    table.setExpanded(
+      Object.defineProperty({}, 'p2', { value: true }) as ExpandedState,
+    )
     expect(table.getIsSomeRowsExpanded()).toBe(false)
   })
 
