@@ -81,8 +81,20 @@ function _createGroupedRowModel<
 >(table: Table_Internal<TFeatures, TData>): RowModel<TFeatures, TData> {
   const rowModel = table.getPreGroupedRowModel()
   const grouping = table.atoms.grouping?.get()
+  const coreRowModel = table.getCoreRowModel()
 
-  if (!rowModel.rows.length || !grouping?.length) {
+  // Rows that filtering removed are not visited below, so clear the
+  // depth/parentId that a previous grouped pass may have left on them.
+  if (rowModel !== coreRowModel) {
+    resetRowRelationships(coreRowModel.rows, 0, undefined)
+  }
+
+  // Filter the grouping list down to columns that exist
+  const existingGrouping = grouping?.filter((columnId) =>
+    table_getColumn(table, columnId),
+  )
+
+  if (!rowModel.rows.length || !existingGrouping?.length) {
     // A previous grouped pass rewrote depth/parentId on these shared row
     // objects, shifting the whole tree down by the number of grouping levels.
     // Restore the natural relationships all the way down, not just at the
@@ -90,11 +102,6 @@ function _createGroupedRowModel<
     resetRowRelationships(rowModel.rows, 0, undefined)
     return rowModel
   }
-
-  // Filter the grouping list down to columns that exist
-  const existingGrouping = grouping.filter((columnId) =>
-    table_getColumn(table, columnId),
-  )
 
   const groupedFlatRows: Array<Row<TFeatures, TData>> = []
   const groupedRowsById = makeObjectMap<Row<TFeatures, TData>>()
@@ -273,6 +280,19 @@ function _createGroupedRowModel<
   }
 
   const groupedRows = groupUpRecursively(rowModel.rows, 0)
+
+  // Filtering copies rows that have sub rows, but parent lookups read the core
+  // row, so give the core row the same grouped position as its copy.
+  if (rowModel !== coreRowModel) {
+    for (let i = 0; i < rowModel.flatRows.length; i++) {
+      const row = rowModel.flatRows[i]!
+      const coreRow = coreRowModel.rowsById[row.id]
+      if (coreRow) {
+        coreRow.depth = row.depth
+        coreRow.parentId = row.parentId
+      }
+    }
+  }
 
   return {
     rows: groupedRows,
