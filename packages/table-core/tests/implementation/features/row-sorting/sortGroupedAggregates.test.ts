@@ -40,9 +40,10 @@ const data = [
 function makeTable(
   member: Partial<ColumnDef<typeof features, Member, any>>,
   desc = false,
+  members = data,
 ) {
   return constructTable<typeof features, Member>({
-    data,
+    data: members,
     columns: [
       { accessorKey: 'team', id: 'team' },
       { accessorKey: 'member', id: 'member', ...member } as any,
@@ -57,7 +58,7 @@ function makeTable(
 
 const byTeam = (values: Record<string, unknown>) =>
   constructAggregationFn<any, Member>({
-    aggregate: ({ rows }) => values[rows[0]!.original.team],
+    aggregate: ({ rows }) => values[rows[0]!.original.team] ?? null,
   })
 
 const groups = (table: ReturnType<typeof makeTable>) =>
@@ -109,6 +110,21 @@ describe('sorting grouped rows by an aggregated value', () => {
     })
 
     expect(groups(table).map(([, value]) => value)).toEqual(['A', 'b', 'C'])
+  })
+
+  it('chooses text when the first ten groups have no value', () => {
+    const empty = Array.from({ length: 10 }, (_, i) => `empty ${i}`)
+    const table = makeTable(
+      { aggregationFn: byTeam({ red: 'b', blue: 'A', green: 'C' }) },
+      false,
+      [...empty.flatMap((team) => makeTeam(team, 1)), ...data],
+    )
+
+    expect(
+      groups(table)
+        .map(([, value]) => value)
+        .filter(Boolean),
+    ).toEqual(['A', 'b', 'C'])
   })
 
   it('keeps an explicit sortFn', () => {

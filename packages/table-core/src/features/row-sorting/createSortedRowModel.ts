@@ -123,7 +123,12 @@ function _createSortedRowModel<
       if (isGrouped && sort.autoColumn) {
         // An aggregated value can have another type than the values it is made
         // of, such as a count of strings, so choose from the grouped rows.
-        const sortFn = column_getAutoSortFn(sort.autoColumn, rows)
+        // Skip empty values, which say nothing about the type.
+        const sample: Array<Row<TFeatures, TData>> = []
+        for (let j = 0; j < rows.length && sample.length < 10; j++) {
+          if (rows[j]!.getValue(sort.id) != null) sample.push(rows[j]!)
+        }
+        const sortFn = column_getAutoSortFn(sort.autoColumn, sample)
         sort = { ...sort, sortFn, isConstructed: isConstructedSortFn(sortFn) }
       }
       sorts.push(sort)
