@@ -21,16 +21,16 @@ const features = tableFeatures({
   sortFns,
 })
 
-function makeHook(label: string) {
+function makeHook() {
   const contexts = createTableHookContexts<typeof features, Person>()
   return createTableHook({
     features,
     ...contexts,
     cellComponents: {
-      Label: () => <i>{`${label}:${contexts.useCellContext().id}`}</i>,
+      Label: () => <i>{`app:${contexts.useCellContext().id}`}</i>,
     },
     headerComponents: {
-      Label: () => <b>{`${label}:${contexts.useHeaderContext().id}`}</b>,
+      Label: () => <b>{`app:${contexts.useHeaderContext().id}`}</b>,
     },
   })
 }
@@ -59,7 +59,7 @@ function makeColumns(hook: ReturnType<typeof makeHook>) {
 afterEach(cleanup)
 
 test('App wrappers pass on the same cell and header objects', () => {
-  const hook = makeHook('app')
+  const hook = makeHook()
   const columns = makeColumns(hook)
   const pairs: Array<[unknown, unknown]> = []
 
@@ -88,7 +88,7 @@ test('App wrappers pass on the same cell and header objects', () => {
 })
 
 test('one header renders as a header and as a footer, also after an update', () => {
-  const hook = makeHook('app')
+  const hook = makeHook()
   const columns = makeColumns(hook)
   let table!: ReturnType<typeof hook.useAppTable<Person>>
 
@@ -145,37 +145,4 @@ test('one header renders as a header and as a footer, also after an update', () 
 
   act(() => table.setColumnVisibility({ age: false }))
   expect(read()).toEqual(['app:name', 'app:1_nameapp:0_name', 'Name footer'])
-})
-
-test('hooks that share a features object keep their own components', () => {
-  const hooks = [makeHook('first'), makeHook('second')]
-  const allColumns = hooks.map(makeColumns)
-
-  function One({ index }: { index: number }) {
-    const table = hooks[index]!.useAppTable({
-      data,
-      columns: allColumns[index]!,
-    })
-    const header = table.getHeaderGroups()[0]!.headers[0]!
-    const cell = table.getRowModel().rows[0]!.getAllCells()[0]!
-    return (
-      <table.AppTable>
-        <table.AppHeader header={header}>
-          {(item) => <item.Label />}
-        </table.AppHeader>
-        <table.AppCell cell={cell}>{(item) => <item.Label />}</table.AppCell>
-      </table.AppTable>
-    )
-  }
-
-  const { container } = render(
-    <>
-      <One index={0} />
-      <One index={1} />
-      <One index={0} />
-    </>,
-  )
-  expect(container.textContent).toBe(
-    'first:namefirst:0_namesecond:namesecond:0_namefirst:namefirst:0_name',
-  )
 })

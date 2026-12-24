@@ -4,7 +4,7 @@ import { stockFeatures } from '@tanstack/table-core'
 import { expect, test } from 'vitest'
 import { createTable } from '../../src/createTable'
 
-test('rows, columns, cells and contexts refer back to the table', () => {
+test('instances and options return the same reactive objects', () => {
   const table = createTable({
     data: [{ name: 'Ada' }],
     columns: [{ accessorKey: 'name' }],
@@ -18,4 +18,5 @@ test('rows, columns, cells and contexts refer back to the table', () => {
   expect(cell.getContext().table === table).toBe(true)
   expect(cell.getContext() === cell.getContext()).toBe(true)
   expect(row.getAllCells()[0] === cell).toBe(true)
+  expect(table.options.data[0] === row.original).toBe(true)
 })

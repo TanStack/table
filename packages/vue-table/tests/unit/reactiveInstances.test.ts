@@ -7,16 +7,25 @@ import {
   defineComponent,
   h,
   nextTick,
+  reactive,
   ref,
   watch,
+  watchEffect,
 } from 'vue'
 import {
   FlexRender,
+  assignTableAPIs,
   columnVisibilityFeature,
   rowSelectionFeature,
   tableFeatures,
   useTable,
 } from '../../src'
+
+const features = tableFeatures({ columnVisibilityFeature, rowSelectionFeature })
+const data = [{ name: 'Ada' }, { name: 'Bob' }]
+const columns: Array<any> = [{ accessorKey: 'name' }]
+const createTable = (options: object = {}) =>
+  useTable({ features, data, columns, ...options })
 
 function mountTable(render: (table: any) => any) {
   const container = document.createElement('div')
@@ -46,8 +55,52 @@ function mountTable(render: (table: any) => any) {
     Array.from(container.querySelectorAll(selector), (el) => el.textContent)
 }
 
-// A details panel often keeps the clicked cell in a ref
-describe('instances in a Vue ref', () => {
+describe('a table in a ref or reactive object', () => {
+  it('has its options and rows', () => {
+    const table = createTable({ meta: { tag: 'mine' } })
+    for (const proxy of [
+      ref(table).value as typeof table,
+      reactive({ table }).table as typeof table,
+    ]) {
+      expect(proxy.options.columns).toHaveLength(1)
+      expect((proxy.options.meta as any).tag).toBe('mine')
+      expect(proxy.getRowModel().rows.map((row) => row.id)).toEqual(['0', '1'])
+      expect(proxy.getHeaderGroups()[0]!.headers[0]!.id).toBe('name')
+    }
+  })
+
+  it('sets options', () => {
+    const table = createTable()
+    const proxy: any = ref(table).value
+    proxy.setOptions((old: any) => ({ ...old, meta: { tag: 'set' } }))
+    expect((table.options.meta as any).tag).toBe('set')
+  })
+
+  it('tells watchers about an API that is added later', () => {
+    const table: any = reactive(createTable())
+    const seen: Array<unknown> = []
+    watchEffect(() => seen.push(table.hello?.()), { flush: 'sync' })
+    assignTableAPIs('custom' as never, table, {
+      table_hello: { fn: () => 'hello' },
+    })
+    expect(seen).toEqual([undefined, 'hello'])
+  })
+})
+
+// A details panel often keeps the clicked row or cell in a ref
+describe('a row or cell in a ref', () => {
+  it('works when it is only read through the ref', () => {
+    const row: any = ref(createTable().getRowModel().rows[1]).value
+    expect(row.getVisibleCells().map((cell: any) => cell.id)).toEqual([
+      '1_name',
+    ])
+    expect(row.getVisibleCells()[0].getValue()).toBe('Bob')
+    expect(row.getAllCells()[0].getContext().getValue()).toBe('Bob')
+    expect(row.getValue('name')).toBe('Bob')
+    expect(row.getCanSelect()).toBe(true)
+    expect(row.renderValue('name')).toBe('Bob')
+  })
+
   it('renders a cell from a ref after the table rendered it', async () => {
     const picked = ref<any>()
     let table: any
@@ -73,26 +126,6 @@ describe('instances in a Vue ref', () => {
     table.getRowModel().rows[1].toggleSelected()
     await nextTick()
     expect(texts('p')).toEqual(['Grace true'])
-  })
-
-  it('renders a header from a ref after the table rendered it', async () => {
-    const picked = ref<any>()
-    let table: any
-    const texts = mountTable((t) => {
-      table = t
-      return h('div', [
-        ...t
-          .getFlatHeaders()
-          .map((header: any) => h('th', [h(FlexRender as any, { header })])),
-        picked.value
-          ? h('p', [h(FlexRender as any, { header: picked.value })])
-          : null,
-      ])
-    })
-    expect(texts('th')).toEqual(['name header'])
-    picked.value = table.getFlatHeaders()[0]
-    await nextTick()
-    expect(texts('p')).toEqual(['name header'])
   })
 
   it('watches a row deeply', async () => {

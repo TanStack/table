@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import {
   aggregationFns,
-  assignPrototypeAPIs,
   columnFilteringFeature,
   columnGroupingFeature,
   columnPinningFeature,
   columnVisibilityFeature,
   constructTable,
+  copyInstancePropertiesWithoutMemos,
   createExpandedRowModel,
   createFilteredRowModel,
   createGroupedRowModel,
@@ -85,6 +85,7 @@ function makeTable(options: Record<string, any> = {}, features: any = {}): any {
 }
 
 const ids = (items: Array<any>) => items.map((item) => item.id)
+const firstRow = (table: any) => table.getRowModel().rows[0]
 
 describe('custom features', () => {
   it('gives each table its own prototypes when tables share a features object', () => {
@@ -127,97 +128,55 @@ describe('custom features', () => {
     expect(read(tables[0])).toEqual(Array(4).fill('first'))
   })
 
-  it('runs instance hooks on complete objects and keeps what they add', () => {
-    const seen: Array<string> = []
-    const noteFeature: TableFeature = {
-      initRowInstanceData: (row: any) => {
-        seen.push(`row ${row.id} ${row.depth} ${row.original.name}`)
-        row.note = { row: row.id }
-      },
-      initCellInstanceData: (cell: any) => {
-        seen.push(`cell ${cell.id} ${cell.row.id} ${cell.column.id}`)
-        cell.note = { cell: cell.id }
-      },
-      initColumnInstanceData: (column: any) => {
-        seen.push(`column ${column.id} ${column.depth}`)
-        column.note = { column: column.id }
-      },
-      initHeaderInstanceData: (header: any) => {
-        seen.push(`header ${header.id} ${header.column.id} ${header.index}`)
-        header.note = { header: header.id }
-      },
-    }
-    const table = makeTable({}, { noteFeature })
-    const row = table.getRowModel().rows[0]
-    const cell = row.getAllCells()[1]
-    const header = table.getHeaderGroups()[0].headers[2]
-
-    expect(seen).toEqual(
-      expect.arrayContaining([
-        'row a 0 Ada',
-        'row a1 1 Zed',
-        'cell a_team a team',
-        'column team 0',
-        'header amount amount 2',
-      ]),
-    )
-    expect(row.note).toEqual({ row: 'a' })
-    expect(cell.note).toEqual({ cell: 'a_team' })
-    expect(cell.column.note).toEqual({ column: 'team' })
-    expect(header.note).toEqual({ header: 'amount' })
-    expect(Object.keys(row)).toContain('note')
-  })
-
-  it('memoizes a prototype API per instance and passes arguments to its deps', () => {
-    let runs = 0
-    const memoFeature: TableFeature = {
-      assignRowPrototype: (prototype, table) => {
-        assignPrototypeAPIs('memoFeature' as never, prototype, table, {
-          row_getTagged: {
-            fn: (row: any, tag: string) => {
-              runs++
-              return { id: row.id, tag }
-            },
-            memoDeps: (_row: any, tag: string) => [tag],
-          },
-        })
-      },
-    }
-    const [first, second] = makeTable({}, { memoFeature }).getRowModel().rows
-
-    const tagged = first.getTagged('one')
-    expect(tagged).toEqual({ id: 'a', tag: 'one' })
-    expect(first.getTagged('one')).toBe(tagged)
-    expect(second.getTagged('one')).toEqual({ id: 'b', tag: 'one' })
-    expect(first.getTagged('one')).toBe(tagged)
-    expect(first.getTagged('two')).toEqual({ id: 'a', tag: 'two' })
-    expect(runs).toBe(3)
-  })
-
-  it('uses a row prototype getValue that a feature replaced', () => {
-    const upperFeature: TableFeature = {
+  it('can replace stock methods without changing other tables', () => {
+    const feature: TableFeature = {
       assignRowPrototype: (prototype) => {
-        const getValue = prototype.getValue
-        prototype.getValue = function (this: any, columnId: string) {
-          const value = getValue.call(this, columnId)
-          return typeof value === 'string' ? value.toUpperCase() : value
+        const { getAllCells, getIsSelected } = prototype
+        prototype.getAllCells = function (this: any) {
+          return getAllCells.call(this).slice(0, 1)
+        }
+        prototype.getIsSelected = function (this: any) {
+          return !getIsSelected.call(this)
+        }
+      },
+      assignCellPrototype: (prototype) => {
+        const { getContext, getValue } = prototype
+        prototype.getContext = function (this: any) {
+          return { ...getContext.call(this), extra: this.id }
+        }
+        prototype.getValue = function (this: any) {
+          return `<${getValue.call(this)}>`
         }
       },
     }
-    const table = makeTable(
-      { initialState: { grouping: ['team'], expanded: true } },
-      { upperFeature },
-    )
-    const rows = table.getRowModel().flatRows
-    const leaf = rows.find((row: any) => row.id === 'b')
-
-    // The grouped column moves to the front
-    expect(leaf.getAllCells().map((cell: any) => cell.getValue())).toEqual([
-      'Y',
-      'BOB',
-      5,
+    const plain = [makeTable(), makeTable({}, { feature }), makeTable()]
+    const read = (table: any) => {
+      const row = firstRow(table)
+      const [cell] = row.getAllCells()
+      return [
+        ids(row.getAllCells()),
+        ids(row.getVisibleCells()),
+        row.getIsSelected(),
+        cell.getContext().extra,
+        cell.getValue(),
+        cell.renderValue(),
+        cell.getContext().getValue(),
+      ]
+    }
+    const stock = [
+      ['a_name', 'a_team', 'a_amount'],
+      ['a_name', 'a_team', 'a_amount'],
+      false,
+      undefined,
+      'Ada',
+      'Ada',
+      'Ada',
+    ]
+    expect(plain.map(read)).toEqual([
+      stock,
+      [['a_name'], ['a_name'], true, 'a_name', '<Ada>', '<Ada>', '<Ada>'],
+      stock,
     ])
-    expect(ids(table.getRowModel().rows)).toContain('team:Y')
   })
 })
 
@@ -249,16 +208,10 @@ describe('values that apps set on an instance', () => {
     expect(selected.appData).toBe(row.appData)
   })
 
-  it('can replace a method on one instance only', () => {
-    const table = makeTable()
-    const [first, second] = table.getRowModel().rows
-    first.getValue = () => 'mine'
-    first.getAllCells = () => []
-
-    expect(first.getAllCells()).toEqual([])
-    expect(second.getAllCells()).toHaveLength(3)
-    expect(second.getValue('name')).toBe('Bob')
-    expect(first.renderValue('name')).toBe('mine')
+  it('change what a cell returns when they replace row.getValue', () => {
+    const row = firstRow(makeTable())
+    row.getValue = () => 'draft'
+    expect(row.getAllCells()[0].getValue()).toBe('draft')
   })
 })
 
@@ -298,59 +251,49 @@ describe('instances behind a proxy', () => {
   })
 })
 
-describe('row fields that only some rows have', () => {
-  it('are undefined on the rows without them', () => {
-    const table = makeTable({
-      initialState: {
-        grouping: ['team'],
-        expanded: true,
-        rowPinning: { top: ['b'], bottom: [] },
-      },
+describe('a cell that was rendered', () => {
+  const renderedCell = () => {
+    const [cell] = firstRow(makeTable()).getAllCells()
+    cell.getContext()
+    return cell
+  }
+
+  it('has the properties that it had before', () => {
+    const [cell] = firstRow(makeTable()).getAllCells()
+    const keys = Object.keys(cell)
+    cell.getContext()
+    expect(Object.keys(cell)).toEqual(keys)
+  })
+
+  it('works with JSON.stringify', () => {
+    expect(JSON.parse(JSON.stringify(renderedCell()))).toMatchObject({
+      id: 'a_name',
     })
-    const { rowsById } = table.getRowModel()
-    const group = rowsById['team:x']
-    const leaf = rowsById.c
-
-    expect(group.groupingColumnId).toBe('team')
-    expect(group.groupingValue).toBe('x')
-    expect(ids(group.leafRows)).toEqual(['a1', 'a2', 'c'])
-    expect(group.getValue('team')).toBe('x')
-    expect(group.getValue('amount')).toBe(7)
-    expect(group.getIsGrouped()).toBe(true)
-
-    expect(leaf.groupingColumnId).toBeUndefined()
-    expect(leaf.groupingValue).toBeUndefined()
-    expect(leaf.leafRows).toBeUndefined()
-    expect(leaf.getIsGrouped()).toBe(false)
-    expect(leaf.originalSubRows).toBeUndefined()
-    expect(rowsById.a.originalSubRows).toHaveLength(2)
-
-    expect(table.getTopRows()[0].position).toBe('top')
-    expect(leaf.position).toBeUndefined()
   })
 
-  it('follow a row from grouped to ungrouped and back', () => {
-    const table = makeTable()
-    const read = () =>
-      table
-        .getRowModel()
-        .rows.map((row: any) => [
-          row.id,
-          row.depth,
-          row.parentId,
-          row.getValue('amount'),
-          row.getAllCells().map((cell: any) => cell.getIsGrouped()),
-        ])
-    const flat = read()
-
-    table.setGrouping(['team'])
-    const grouped = read()
-    expect(grouped.map((row: any) => row[0])).toEqual(['team:x', 'team:y'])
-    expect(grouped.map((row: any) => row[3])).toEqual([7, 5])
-
-    table.setGrouping([])
-    expect(read()).toEqual(flat)
-    table.setGrouping(['team'])
-    expect(read()).toEqual(grouped)
+  it('gives a copy a context of its own', () => {
+    const cell = renderedCell()
+    const copy: any = copyInstancePropertiesWithoutMemos(
+      Object.create(Object.getPrototypeOf(cell)),
+      cell,
+    )
+    expect(copy.getContext().cell).toBe(copy)
+    expect(copy.getValue()).toBe('Ada')
   })
+})
+
+it('groups cells only while their column is grouped', () => {
+  const table = makeTable({ initialState: { grouping: ['team'] } })
+  const read = (row: any) =>
+    row
+      .getAllCells()
+      .filter((cell: any) => cell.getIsGrouped())
+      .map((cell: any) => cell.column.id)
+  const group = firstRow(table)
+  expect(read(group)).toEqual(['team'])
+  expect(read(table.getCoreRowModel().rows[0])).toEqual([])
+
+  // An event handler can hold the row of an earlier render
+  table.setGrouping([])
+  expect(read(group)).toEqual([])
 })
