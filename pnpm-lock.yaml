@@ -2589,8 +2589,8 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/angular-table
       '@tanstack/angular-virtual':
-        specifier: 6.2.3
-        version: 6.2.3(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))
+        specifier: ^6.2.4
+        version: 6.2.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))
       rxjs:
         specifier: ~7.8.2
         version: 7.8.2
@@ -3045,8 +3045,8 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/angular-table
       '@tanstack/angular-virtual':
-        specifier: 6.2.3
-        version: 6.2.3(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))
+        specifier: ^6.2.4
+        version: 6.2.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))
       rxjs:
         specifier: ~7.8.2
         version: 7.8.2
@@ -3094,8 +3094,8 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/angular-table
       '@tanstack/angular-virtual':
-        specifier: 6.2.3
-        version: 6.2.3(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))
+        specifier: ^6.2.4
+        version: 6.2.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))
       rxjs:
         specifier: ~7.8.2
         version: 7.8.2
@@ -3143,8 +3143,8 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/angular-table
       '@tanstack/angular-virtual':
-        specifier: 6.2.3
-        version: 6.2.3(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))
+        specifier: ^6.2.4
+        version: 6.2.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))
       rxjs:
         specifier: ~7.8.2
         version: 7.8.2
@@ -23011,8 +23011,8 @@ packages:
       '@angular/common': '>=19.0.0'
       '@angular/core': '>=19.0.0'
 
-  '@tanstack/angular-virtual@6.2.3':
-    resolution: {integrity: sha512-ADLTT/WfY9T/riIrvjADqg6rLnUGN4StpAPB1/hOlecz3h0LbMPUAzttNkwQPrsfsSAaFPGrpar6iid9O6ZzAQ==}
+  '@tanstack/angular-virtual@6.2.4':
+    resolution: {integrity: sha512-UQ5a1PQ6RDfkFp985yycSN1sb6NevNe0KOGobgfCKHq4xnNQHy2xHnWrrZptxO5YMz1ZsW2c7Gvt4JFTPbwpCg==}
     peerDependencies:
       '@angular/core': '>=20.0.0'
 
@@ -37368,10 +37368,10 @@ snapshots:
       '@tanstack/store': 0.9.3
       tslib: 2.9.1
 
-  '@tanstack/angular-virtual@6.2.3(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))':
+  '@tanstack/angular-virtual@6.2.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))':
     dependencies:
       '@angular/core': 22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)
-      '@tanstack/virtual-core': 3.22.1
+      '@tanstack/virtual-core': 3.22.2
 
   '@tanstack/devtools-client@0.0.8':
     dependencies:
