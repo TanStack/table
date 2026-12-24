@@ -267,7 +267,7 @@ function selectRowsIfAny<
       for (const id of ids) {
         const row = rowsById[id]
         if (!row) continue
-        if (rows[row.index] !== row || row.id !== id || row.subRows.length) {
+        if (rows[row.index] !== row || row.subRows.length) {
           indexedLengths.set(rowModel, 0)
           return selectRowsFn(rowModel, table)
         }
@@ -463,9 +463,8 @@ export function table_getIsSomeRowsSelected<
   TFeatures extends TableFeatures,
   TData extends RowData,
 >(table: Table_Internal<TFeatures, TData>) {
-  return (
-    callMemoOrStaticFn(table, 'getSelectedRowIds', table_getSelectedRowIds)
-      .length > 0
+  return hasSelectedIds(table, table.atoms.rowSelection?.get() ?? {}, () =>
+    callMemoOrStaticFn(table, 'getSelectedRowIds', table_getSelectedRowIds),
   )
 }
 

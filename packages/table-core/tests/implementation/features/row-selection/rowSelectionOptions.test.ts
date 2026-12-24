@@ -149,6 +149,10 @@ it('debugRows logs the sub-row state in development', () => {
     for (const name of ['getIsSomeSelected', 'getIsAllSubRowsSelected']) {
       expect(lines.some((line) => line.includes(name))).toBe(true)
     }
+
+    group.mockClear()
+    expect(table.getRow('c').getIsSomeSelected()).toBe(false)
+    expect(group).not.toHaveBeenCalled()
   } finally {
     vi.unstubAllEnvs()
     vi.restoreAllMocks()

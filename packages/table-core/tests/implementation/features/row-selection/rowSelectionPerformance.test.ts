@@ -165,26 +165,6 @@ it('does not probe each child after the header has found an empty selection', ()
   expect(table.getRow('0').getIsSomeSelected()).toBe(true)
 })
 
-it('keeps the two parent getter results independent for a predicate', () => {
-  let allowSecond = false
-  const table = constructTable({
-    features,
-    data: [{ id: 'root' }],
-    columns: [],
-    getSubRows: (row) =>
-      row.id === 'root' ? [{ id: 'child' }, { id: 'second' }] : undefined,
-    enableRowSelection: (row) => row.index === 0 || allowSecond,
-    initialState: { rowSelection: { '0.0': true } },
-  })
-  const row = table.getRow('0')
-  expect(row.getIsAllSubRowsSelected()).toBe(true)
-  allowSecond = true
-  expect(row.getIsSomeSelected()).toBe(true)
-  expect(row.getIsAllSubRowsSelected()).toBe(true)
-  table.setOptions((old) => ({ ...old, enableRowSelection: true }))
-  expect(row.getIsAllSubRowsSelected()).toBe(false)
-})
-
 it('retains off-table ids in key order when the selection is out of row order', () => {
   const table = constructTable({
     features,
@@ -208,27 +188,27 @@ it('retains off-table ids in key order when the selection is out of row order', 
 })
 
 it('rechecks sparse selection eligibility when the data or selection changes', () => {
-  const data = Array.from({ length: 100 }, (_, i) => ({ id: 'r' + i }))
+  const data = Array.from({ length: 1000 }, (_, i) => ({ id: 'r' + i }))
   const table = constructTable({
     features,
     columns: [],
     data,
     getRowId: (row) => row.id,
   })
-  table.setRowSelection({ r7: true })
-  expect(table.getSelectedRowModel().rows.map((row) => row.id)).toEqual(['r7'])
+  const select = (...ids: Array<string>) => {
+    table.setRowSelection(Object.fromEntries(ids.map((id) => [id, true])))
+    return table.getSelectedRowModel().rows.map((row) => row.id)
+  }
+  // The first read checks the rows, and the second one looks them up by id
+  expect(select('r7')).toEqual(['r7'])
+  expect(select('r7', 'r1')).toEqual(['r1', 'r7'])
   table.toggleAllRowsSelected(true)
-  expect(table.getSelectedRowModel().rows).toHaveLength(100)
-  table.setRowSelection({ r7: true, r1: true })
-  expect(table.getSelectedRowModel().rows.map((row) => row.id)).toEqual([
-    'r1',
-    'r7',
-  ])
+  expect(table.getSelectedRowModel().rows).toHaveLength(1000)
+  expect(select('r8', 'r2')).toEqual(['r2', 'r8'])
+  expect(select('r7', 'r1')).toEqual(['r1', 'r7'])
   table.setOptions((old) => ({ ...old, data: [...data].reverse() }))
-  expect(table.getSelectedRowModel().rows.map((row) => row.id)).toEqual([
-    'r7',
-    'r1',
-  ])
+  expect(select('r1', 'r7')).toEqual(['r7', 'r1'])
+  expect(select('r2', 'r8')).toEqual(['r8', 'r2'])
 })
 
 it('stops listing a selection that is much larger than the loaded rows', () => {
@@ -312,4 +292,36 @@ it('reuses a nested selection scan while keeping the static read independent', (
   expect(reads).toBe(1)
   expect(isSubRowSelected(parent)).toBe('all')
   expect(reads).toBe(2)
+})
+
+it('does not keep old selections on parents that a scan did not reach', () => {
+  const table = constructTable({
+    features,
+    data: [{ id: 'root' }],
+    columns: [],
+    getRowId: (row) => row.id,
+    getSubRows: (row): Array<{ id: string }> | undefined =>
+      row.id === 'root'
+        ? [{ id: 'p0' }, { id: 'p1' }, { id: 'p2' }]
+        : row.id.startsWith('p')
+          ? [{ id: 'leaf-' + row.id }]
+          : undefined,
+  })
+  const root = table.getRow('root')
+  table.toggleAllRowsSelected(true)
+  expect(root.getIsAllSubRowsSelected()).toBe(true)
+  // The scan stops at the deselected parent, so it reaches one less each time
+  for (const id of ['p2', 'p1', 'p0']) {
+    table.getRow(id).toggleSelected(false)
+    root.getIsAllSubRowsSelected()
+  }
+  for (const parent of root.subRows) {
+    const values = Object.entries(parent)
+      .filter(([key]) => key.startsWith('_memo_'))
+      .map(([, value]) => value)
+    expect(values.length).toBeGreaterThan(0)
+    for (const value of values) {
+      expect(typeof value !== 'object' || Array.isArray(value)).toBe(true)
+    }
+  }
 })

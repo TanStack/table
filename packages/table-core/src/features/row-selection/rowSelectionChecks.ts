@@ -106,3 +106,56 @@ export function scanSubRows<
   // A row with no selectable descendants can never be in a selected state
   return someSelected && allSelected ? 'all' : false
 }
+
+// The _memo_ prefix keeps these fields off filtered, sorted and selected clones.
+type ParentRow = Row<any, any> & {
+  _memo_scan?: number
+  _memo_subRows?: Array<Row<any, any>>
+  _memo_some?: SubRowSelection
+  _memo_all?: SubRowSelection
+}
+
+interface Scan {
+  id: number
+  selection: RowSelectionState
+  enabled: unknown
+}
+
+// Each new selection or `enableRowSelection` starts a new scan of a table. Rows
+// keep the scan id, because a scan can stop before it reaches every parent. A
+// parent that kept the selection itself would hold on to an old map.
+const scans = new WeakMap<object, Scan>()
+
+/**
+ * Scans the sub-rows of a parent once for each selection. The two getters share
+ * the result, and so do the parents above.
+ */
+export function subRowState(row: ParentRow, all = false): SubRowSelection {
+  const { subRows, table } = row
+  if (!subRows.length) return false
+
+  const selection = table.atoms.rowSelection.get()
+  const enabled = table.options.enableRowSelection
+  let scan = scans.get(table)
+  if (scan?.selection !== selection || scan.enabled !== enabled) {
+    scan = { id: (scan?.id ?? 0) + 1, selection, enabled }
+    scans.set(table, scan)
+  }
+  if (row._memo_scan !== scan.id || row._memo_subRows !== subRows) {
+    row._memo_scan = scan.id
+    row._memo_subRows = subRows
+    row._memo_some = row._memo_all = undefined
+  }
+
+  const cached = all ? row._memo_all : row._memo_some
+  if (cached !== undefined) return cached
+
+  // A predicate can read other state, such as expansion, between getters.
+  const independent = typeof enabled === 'function'
+  const result =
+    !isKnownEmpty(table, selection) &&
+    scanSubRows(row, independent ? undefined : subRowState)
+  if (all || !independent) row._memo_all = result
+  if (!all || !independent) row._memo_some = result
+  return result
+}

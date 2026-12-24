@@ -23,6 +23,7 @@ import {
   row_getIsAllSubRowsSelected,
   row_getIsSelected,
   row_getIsSomeSelected,
+  selectRowsFn,
   table_getIsAllPageRowsSelected,
   table_getIsAllRowsSelected,
   table_getIsSomePageRowsSelected,
@@ -632,6 +633,22 @@ describe('selected row models', () => {
 
     expect(ids(table.getSelectedRowModel().rows)).toEqual(['b'])
     expect(table.getRow('a').getIsSelected()).toBe(false)
+  })
+
+  it('lists a sub-row at each place it has in a displayed row model', () => {
+    const table = makeTable(tree(), {
+      initialState: { expanded: true, rowSelection: select('a1') },
+    })
+    for (const rowModel of [
+      table.getExpandedRowModel(),
+      table.getPaginatedRowModel(),
+    ]) {
+      const { rows, flatRows, rowsById } = selectRowsFn(rowModel, table)
+      expect(ids(rows)).toEqual(['a1'])
+      // `a1` is displayed as a row, and is a sub-row of `a`
+      expect(ids(flatRows)).toEqual(['a1', 'a1'])
+      expect(Object.keys(rowsById)).toEqual(['a1'])
+    }
   })
 
   it('returns the same results until something changes', () => {

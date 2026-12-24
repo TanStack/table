@@ -1,10 +1,9 @@
 import {
   assignPrototypeAPIs,
   assignTableAPIs,
-  callMemoOrStaticFn,
   makeStateUpdater,
 } from '../../utils'
-import { hasSelectedIds, isKnownEmpty, scanSubRows } from './rowSelectionChecks'
+import { isKnownEmpty, subRowState } from './rowSelectionChecks'
 import {
   getDefaultRowSelectionState,
   row_getCanMultiSelect,
@@ -18,6 +17,7 @@ import {
   table_getIsAllPageRowsSelected,
   table_getIsAllRowsSelected,
   table_getIsSomePageRowsSelected,
+  table_getIsSomeRowsSelected,
   table_getPreSelectedRowModel,
   table_getSelectedRowIds,
   table_getSelectedRowModel,
@@ -30,47 +30,6 @@ import {
 } from './rowSelectionFeature.utils'
 import type { Row } from '../../types/Row'
 import type { TableFeature } from '../../types/TableFeatures'
-import type { SubRowSelection } from './rowSelectionChecks'
-import type { RowSelectionState } from './rowSelectionFeature.types'
-
-// The _memo_ prefix keeps these fields off filtered, sorted and selected clones.
-type ParentRow = Row<any, any> & {
-  _memo_selection?: RowSelectionState
-  _memo_subRows?: Array<Row<any, any>>
-  _memo_enabled?: unknown
-  _memo_some?: SubRowSelection
-  _memo_all?: SubRowSelection
-}
-
-function subRowState(row: ParentRow, all = false): SubRowSelection {
-  const { subRows, table } = row
-  if (!subRows.length) return false
-
-  const selection = table.atoms.rowSelection.get()
-  const enabled = table.options.enableRowSelection
-  if (
-    row._memo_subRows !== subRows ||
-    row._memo_selection !== selection ||
-    row._memo_enabled !== enabled
-  ) {
-    row._memo_subRows = subRows
-    row._memo_selection = selection
-    row._memo_enabled = enabled
-    row._memo_some = row._memo_all = undefined
-  }
-
-  const cached = all ? row._memo_all : row._memo_some
-  if (cached !== undefined) return cached
-
-  // A predicate can read other state, such as expansion, between getters.
-  const independent = typeof enabled === 'function'
-  const result = independent
-    ? scanSubRows(row)
-    : !isKnownEmpty(table, selection) && scanSubRows(row, subRowState)
-  if (all || !independent) row._memo_all = result
-  if (!all || !independent) row._memo_some = result
-  return result
-}
 
 /**
  * Feature that adds row selection state and APIs for row and page selection.
@@ -114,7 +73,7 @@ export const rowSelectionFeature: TableFeature = {
     // Use the standard development diagnostics for both row methods.
     const memoDeps =
       process.env.NODE_ENV === 'development'
-        ? (row: ParentRow) => [
+        ? (row: Row<any, any>) => [
             row.subRows,
             row.table.atoms.rowSelection.get(),
             row.table.options.enableRowSelection,
@@ -148,6 +107,14 @@ export const rowSelectionFeature: TableFeature = {
         fn: row_getToggleSelectedHandler,
       },
     })
+    if (process.env.NODE_ENV === 'development') {
+      // A row without sub-rows never has a partial selection, so it needs no
+      // memo and no log
+      const { getIsSomeSelected } = prototype
+      prototype.getIsSomeSelected = function (this: any) {
+        return this.subRows.length > 0 && getIsSomeSelected.call(this)
+      }
+    }
   },
 
   constructTableAPIs: (table) => {
@@ -212,20 +179,12 @@ export const rowSelectionFeature: TableFeature = {
         ],
       },
       table_getIsSomeRowsSelected: {
-        fn: (selection) =>
-          hasSelectedIds(table, selection ?? {}, () =>
-            callMemoOrStaticFn(
-              table,
-              'getSelectedRowIds',
-              table_getSelectedRowIds,
-            ),
-          ),
+        fn: () => table_getIsSomeRowsSelected(table),
         memoDeps: () => [table.atoms.rowSelection?.get()],
       },
       table_getIsSomePageRowsSelected: {
         fn: (selection) =>
-          (typeof table.options.enableRowSelection === 'function' ||
-            !isKnownEmpty(table, selection)) &&
+          !isKnownEmpty(table, selection) &&
           table_getIsSomePageRowsSelected(table),
         memoDeps: () => [
           table.atoms.rowSelection?.get(),

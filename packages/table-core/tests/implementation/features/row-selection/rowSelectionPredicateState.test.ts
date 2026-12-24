@@ -44,6 +44,8 @@ describe('a predicate that reads the expanded state', () => {
     expect(parent.getIsAllSubRowsSelected()).toBe(true)
     parent.toggleExpanded(true)
     expect(parent.getIsSomeSelected()).toBe(true)
+    // The getter that was read keeps its answer until the selection changes
+    expect(parent.getIsAllSubRowsSelected()).toBe(true)
   })
 
   it('is asked again when a row above is first read', () => {
