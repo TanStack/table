@@ -134,9 +134,12 @@ describe('a selection of null, such as an empty localStorage entry', () => {
   })
 })
 
-it.each([true, () => true])(
-  'reads an undefined initial selection as empty',
-  (enableRowSelection) => {
+it.each([
+  ['a boolean', true],
+  ['a predicate', () => true],
+])(
+  'reads an undefined initial selection as empty when enableRowSelection is %s',
+  (_, enableRowSelection) => {
     const table = makeTable([{ id: 'p', subRows: [{ id: 'c' }] }], {
       enableRowSelection,
       initialState: { rowSelection: undefined },
