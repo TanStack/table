@@ -14,7 +14,11 @@ import {
   table_getRowId,
   table_getRowsInDisplayOrder,
 } from './coreRowsFeature.utils'
-import { assignLazyRowValueCache, uniqueValuesKey } from './rowValue'
+import {
+  assignLazyRowValueCache,
+  uniqueValuesAccessorKey,
+  uniqueValuesKey,
+} from './rowValue'
 import type { TableFeature } from '../../types/TableFeatures'
 
 /**
@@ -23,6 +27,11 @@ import type { TableFeature } from '../../types/TableFeatures'
 export const coreRowsFeature: TableFeature = {
   assignRowPrototype: (prototype, table) => {
     assignLazyRowValueCache(prototype, '_uniqueValuesCache', uniqueValuesKey)
+    assignLazyRowValueCache(
+      prototype,
+      '_uniqueValuesAccessorCache',
+      uniqueValuesAccessorKey,
+    )
     assignPrototypeAPIs('coreRowsFeature', prototype, table, {
       row_getDisplayIndex: {
         fn: (row) => row_getDisplayIndex(row),

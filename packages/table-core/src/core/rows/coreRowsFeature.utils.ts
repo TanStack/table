@@ -1,6 +1,7 @@
 import { flattenBy, hasOwn, makeObjectMap } from '../../utils'
 import { constructCell } from '../cells/constructCell'
 import { expandRowModel } from '../featureStubs'
+import { getAccessorIdentities, getAccessorIdentity } from './rowValue'
 import type { Cell } from '../../types/Cell'
 import type { Row } from '../../types/Row'
 import type { Table_Internal } from '../../types/Table'
@@ -67,30 +68,36 @@ export function row_getValue<
   TData extends RowData,
 >(row: Row<TFeatures, TData>, columnId: string) {
   const cache = row._valuesCache
-  const column = row.table.getColumn(columnId)
-
-  if (!column?.accessorFn) {
-    return undefined
-  }
 
   // Rows are rebuilt when `data` changes, but column definitions can be
   // replaced independently. Compare the accessor identity so a value cached
   // under a previous accessor is recomputed instead of served stale. An
   // entry with no recorded accessor was written directly to the cache
   // (editing UIs do this), so it is honored as-is.
-  if (
-    hasOwn(cache, columnId) &&
-    (!hasOwn(row._accessorFnsCache, columnId) ||
-      row._accessorFnsCache[columnId] === column.accessorFn)
-  ) {
-    return cache[columnId]
+  if (hasOwn(cache, columnId)) {
+    const recorded = row._accessorFnsCache[columnId]
+    if (
+      recorded === undefined
+        ? !hasOwn(row._accessorFnsCache, columnId)
+        : recorded === getAccessorIdentities(row.table)[columnId]
+    ) {
+      return cache[columnId]
+    }
   }
+
+  const column = row.table.getColumn(columnId)
+
+  if (!column?.accessorFn) {
+    return undefined
+  }
+
+  const accessorIdentity = getAccessorIdentity(column)
 
   // Evaluate the accessor before touching either cache entry: if it throws,
   // both entries keep their previous state so a later call retries the
   // accessor instead of serving a stale value.
   const value = column.accessorFn(row.original, row.index)
-  row._accessorFnsCache[columnId] = column.accessorFn
+  row._accessorFnsCache[columnId] = accessorIdentity
   cache[columnId] = value
 
   // Read it back, because a reactive row returns its own version of an object
@@ -112,21 +119,41 @@ export function row_getUniqueValues<
   TFeatures extends TableFeatures,
   TData extends RowData,
 >(row: Row<TFeatures, TData>, columnId: string) {
-  const cache = row._uniqueValuesCache
-
-  if (hasOwn(cache, columnId)) {
-    return cache[columnId]
-  }
-
   const column = row.table.getColumn(columnId)
 
   if (!column?.accessorFn) {
     return undefined
   }
 
-  cache[columnId] = column.columnDef.getUniqueValues
-    ? column.columnDef.getUniqueValues(row.original, row.index)
+  const cache = row._uniqueValuesCache
+  const accessorCache = row._uniqueValuesAccessorCache
+  const { getUniqueValues } = column.columnDef
+  const accessorIdentity = getAccessorIdentity(column)
+  const recorded = accessorCache[columnId] as
+    | readonly [unknown, unknown]
+    | undefined
+
+  // The cached entry is only reused while the accessor and the
+  // `getUniqueValues` function that produced it are unchanged, matching
+  // the invalidation in `row_getValue`. Otherwise faceting would keep
+  // reading values from a replaced accessor. An entry with no recorded
+  // identities was written directly to the cache, so it is honored as-is.
+  if (
+    hasOwn(cache, columnId) &&
+    (recorded === undefined ||
+      (recorded[0] === accessorIdentity && recorded[1] === getUniqueValues))
+  ) {
+    return cache[columnId]
+  }
+
+  // Evaluate before touching either cache entry, so a throw leaves the
+  // previous state in place and a later call retries.
+  // Called as a method so a `getUniqueValues` using `this` sees the def.
+  const values = getUniqueValues
+    ? column.columnDef.getUniqueValues!(row.original, row.index)
     : [row.getValue(columnId)]
+  accessorCache[columnId] = [accessorIdentity, getUniqueValues]
+  cache[columnId] = values
 
   return cache[columnId]
 }
