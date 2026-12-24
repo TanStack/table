@@ -5,9 +5,11 @@ import type { TableFeatures } from '../../types/TableFeatures'
 import type { RowData } from '../../types/type-utils'
 import type { RowSelectionState } from './rowSelectionFeature.types'
 
-// A single enumerable id proves that a selection is nonempty, even when
-// its value is false or the id belongs to a different server page. Otherwise
-// remember the empty map so parent rows can skip their sub-trees.
+// Remembers one id of each table's selection, or the selection itself if it was
+// empty. Every change creates a new map, and apps can pass their own, so a
+// stored boolean could be wrong for the next map. An id can be checked against
+// that map. If it is still there, the map is not empty, even when the value is
+// false or the row is on another server page. If it is gone, list the ids again.
 const hints = new WeakMap<object, string | RowSelectionState>()
 
 export function hasSelectedIds(
