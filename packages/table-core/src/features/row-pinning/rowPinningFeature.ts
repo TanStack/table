@@ -41,21 +41,20 @@ export const rowPinningFeature: TableFeature = {
   assignRowPrototype: (prototype, table) => {
     assignPrototypeAPIs('rowPinningFeature', prototype, table, {
       row_getCanPin: {
-        fn: (row) => row_getCanPin(row),
+        fn: row_getCanPin,
       },
       row_getIsPinned: {
-        fn: (row) => row_getIsPinned(row),
+        fn: row_getIsPinned,
       },
       row_getPinnedIndex: {
-        fn: (row) => row_getPinnedIndex(row),
+        fn: row_getPinnedIndex,
         memoDeps: (row) => [
           row.table.getRowModel().rows,
           row.table.atoms.rowPinning?.get(),
         ],
       },
       row_pin: {
-        fn: (row, position, includeLeafRows, includeParentRows) =>
-          row_pin(row, position, includeLeafRows, includeParentRows),
+        fn: row_pin,
       },
     })
   },

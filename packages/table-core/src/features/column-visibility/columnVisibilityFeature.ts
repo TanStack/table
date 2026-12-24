@@ -42,7 +42,7 @@ export const columnVisibilityFeature: TableFeature = {
   assignColumnPrototype: (prototype, table) => {
     assignPrototypeAPIs('columnVisibilityFeature', prototype, table, {
       column_getIsVisible: {
-        fn: (column) => column_getIsVisible(column),
+        fn: column_getIsVisible,
         memoDeps: (column) => [
           table.options.columns,
           table.atoms.columnVisibility?.get(),
@@ -50,13 +50,13 @@ export const columnVisibilityFeature: TableFeature = {
         ],
       },
       column_getCanHide: {
-        fn: (column) => column_getCanHide(column),
+        fn: column_getCanHide,
       },
       column_getToggleVisibilityHandler: {
-        fn: (column) => column_getToggleVisibilityHandler(column),
+        fn: column_getToggleVisibilityHandler,
       },
       column_toggleVisibility: {
-        fn: (column, visible) => column_toggleVisibility(column, visible),
+        fn: column_toggleVisibility,
       },
     })
   },
@@ -64,7 +64,7 @@ export const columnVisibilityFeature: TableFeature = {
   assignRowPrototype: (prototype, table) => {
     assignPrototypeAPIs('columnVisibilityFeature', prototype, table, {
       row_getVisibleCells: {
-        fn: (row) => row_getVisibleCells(row),
+        fn: row_getVisibleCells,
         memoDeps: (row) => [
           row.getAllCells(),
           table.atoms.columnPinning?.get(),
@@ -72,7 +72,7 @@ export const columnVisibilityFeature: TableFeature = {
         ],
       },
       row_getVisibleCellsByColumnId: {
-        fn: (row) => row_getVisibleCellsByColumnId(row),
+        fn: row_getVisibleCellsByColumnId,
         memoDeps: (row) => [
           row.getAllCells(),
           table.atoms.columnVisibility?.get(),

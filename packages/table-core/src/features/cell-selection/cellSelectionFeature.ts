@@ -92,26 +92,25 @@ export const cellSelectionFeature: TableFeature = {
     // table-level bounds cache.
     assignPrototypeAPIs('cellSelectionFeature', prototype, table, {
       cell_getCanSelect: {
-        fn: (cell) => cell_getCanSelect(cell),
+        fn: cell_getCanSelect,
       },
       cell_getIsSelected: {
-        fn: (cell) => cell_getIsSelected(cell),
+        fn: cell_getIsSelected,
       },
       cell_getIsFocused: {
-        fn: (cell) => cell_getIsFocused(cell),
+        fn: cell_getIsFocused,
       },
       cell_getTabIndex: {
-        fn: (cell) => cell_getTabIndex(cell),
+        fn: cell_getTabIndex,
       },
       cell_getSelectionEdges: {
-        fn: (cell) => cell_getSelectionEdges(cell),
+        fn: cell_getSelectionEdges,
       },
       cell_getSelectionStartHandler: {
-        fn: (cell, contextDocument) =>
-          cell_getSelectionStartHandler(cell, contextDocument),
+        fn: cell_getSelectionStartHandler,
       },
       cell_getSelectionExtendHandler: {
-        fn: (cell) => cell_getSelectionExtendHandler(cell),
+        fn: cell_getSelectionExtendHandler,
       },
     })
   },
