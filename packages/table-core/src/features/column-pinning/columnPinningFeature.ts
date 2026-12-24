@@ -69,16 +69,16 @@ export const columnPinningFeature: TableFeature = {
   assignColumnPrototype: (prototype, table) => {
     assignPrototypeAPIs('columnPinningFeature', prototype, table, {
       column_pin: {
-        fn: (column, position) => column_pin(column, position),
+        fn: column_pin,
       },
       column_getCanPin: {
-        fn: (column) => column_getCanPin(column),
+        fn: column_getCanPin,
       },
       column_getPinnedIndex: {
-        fn: (column) => column_getPinnedIndex(column),
+        fn: column_getPinnedIndex,
       },
       column_getIsPinned: {
-        fn: (column) => column_getIsPinned(column),
+        fn: column_getIsPinned,
       },
     })
   },
@@ -86,7 +86,7 @@ export const columnPinningFeature: TableFeature = {
   assignRowPrototype: (prototype, table) => {
     assignPrototypeAPIs('columnPinningFeature', prototype, table, {
       row_getCenterVisibleCells: {
-        fn: (row) => row_getCenterVisibleCells(row),
+        fn: row_getCenterVisibleCells,
         memoDeps: (row) => [
           row.getAllCells(),
           row.table.atoms.columnPinning?.get(),
@@ -94,7 +94,7 @@ export const columnPinningFeature: TableFeature = {
         ],
       },
       row_getStartVisibleCells: {
-        fn: (row) => row_getStartVisibleCells(row),
+        fn: row_getStartVisibleCells,
         memoDeps: (row) => [
           row.getAllCells(),
           row.table.atoms.columnPinning?.get()?.start,
@@ -102,7 +102,7 @@ export const columnPinningFeature: TableFeature = {
         ],
       },
       row_getEndVisibleCells: {
-        fn: (row) => row_getEndVisibleCells(row),
+        fn: row_getEndVisibleCells,
         memoDeps: (row) => [
           row.getAllCells(),
           row.table.atoms.columnPinning?.get()?.end,

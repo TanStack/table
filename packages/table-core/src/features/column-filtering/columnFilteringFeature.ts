@@ -49,25 +49,25 @@ export const columnFilteringFeature: TableFeature = {
   assignColumnPrototype: (prototype, table) => {
     assignPrototypeAPIs('columnFilteringFeature', prototype, table, {
       column_getAutoFilterFn: {
-        fn: (column) => column_getAutoFilterFn(column),
+        fn: column_getAutoFilterFn,
       },
       column_getFilterFn: {
-        fn: (column) => column_getFilterFn(column),
+        fn: column_getFilterFn,
       },
       column_getCanFilter: {
-        fn: (column) => column_getCanFilter(column),
+        fn: column_getCanFilter,
       },
       column_getIsFiltered: {
-        fn: (column) => column_getIsFiltered(column),
+        fn: column_getIsFiltered,
       },
       column_getFilterValue: {
-        fn: (column) => column_getFilterValue(column),
+        fn: column_getFilterValue,
       },
       column_getFilterIndex: {
-        fn: (column) => column_getFilterIndex(column),
+        fn: column_getFilterIndex,
       },
       column_setFilterValue: {
-        fn: (column, value) => column_setFilterValue(column, value),
+        fn: column_setFilterValue,
       },
     })
   },
