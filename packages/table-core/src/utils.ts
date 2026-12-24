@@ -550,19 +550,18 @@ export function assignTableAPIs<
           feature,
         })
       : fn
-    if (fnKey in table) {
-      // Assigning runs a setter that another feature put on the table
-      ;(table as Record<string, any>)[fnKey] = method
-    } else {
-      // V8 turns an object into a slow dictionary when code assigns this many
-      // properties under computed names, but not when it defines them
+    if (!(fnKey in table)) {
+      // V8 turns an object into a slow dictionary when code adds this many
+      // properties by assigning them, but not when it defines them first
       Object.defineProperty(table, fnKey, {
         configurable: true,
         enumerable: true,
-        value: method,
+        value: undefined,
         writable: true,
       })
     }
+    // Assigning runs setters and tells reactive proxies about the new API
+    ;(table as Record<string, any>)[fnKey] = method
   }
 }
 
