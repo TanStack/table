@@ -46,7 +46,8 @@ export function constructCell<
     TValue
   > & { _memo_getContext?: unknown }
 
-  // A feature setter may call getContext while assigning the fields below.
+  // Only assign instance-specific properties. `cell.getContext` fills in the
+  // first one, which is there from the start so that cells keep one layout.
   cell._memo_getContext = undefined
   cell.column = column
   cell.id = `${row.id}_${column.id}`

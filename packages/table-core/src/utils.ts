@@ -291,10 +291,10 @@ interface MemoOptions<TDeps extends ReadonlyArray<any>, TDepArgs, TResult> {
   onBeforeUpdate?: () => void
 }
 
-function dependenciesChanged(previous?: Array<any>, next?: Array<any>) {
-  if (!next || next.length !== previous?.length) return true
-  for (let i = 0; i < next.length; i++) {
-    if (next[i] !== previous[i]) return true
+function haveDepsChanged(deps?: Array<any>, newDeps?: Array<any>): boolean {
+  if (!newDeps || newDeps.length !== deps?.length) return true
+  for (let i = 0; i < newDeps.length; i++) {
+    if (newDeps[i] !== deps[i]) return true
   }
   return false
 }
@@ -320,7 +320,7 @@ export const memo = <TDeps extends ReadonlyArray<any>, TDepArgs, TResult>({
   const memoizedFn = (depArgs?: TDepArgs): TResult => {
     onBeforeCompare?.()
     const newDeps = memoDeps?.(depArgs)
-    const depsChanged = dependenciesChanged(deps, newDeps)
+    const depsChanged = haveDepsChanged(deps, newDeps)
     onAfterCompare?.(depsChanged)
 
     if (!depsChanged) {
@@ -550,16 +550,17 @@ export function assignTableAPIs<
           feature,
         })
       : fn
-    // Defining new methods keeps large tables on fast properties in V8.
-    // Assign existing keys normally so feature setters still run.
     if (fnKey in table) {
-      ;(table as any)[fnKey] = method
+      // Assigning runs a setter that another feature put on the table
+      ;(table as Record<string, any>)[fnKey] = method
     } else {
+      // V8 turns an object into a slow dictionary when code assigns this many
+      // properties under computed names, but not when it defines them
       Object.defineProperty(table, fnKey, {
-        value: method,
-        writable: true,
         configurable: true,
         enumerable: true,
+        value: method,
+        writable: true,
       })
     }
   }
@@ -575,8 +576,11 @@ export type PrototypeAPIObject<
   TDepArgs,
 > = Record<string, PrototypeAPI<TDeps, TDepArgs>>
 
-// Capture the first receiver, even if later calls go through a proxy.
-// One closure per instance method avoids wrapping both callbacks.
+/**
+ * Does what `tableMemo` does for an API of one instance when there is nothing to
+ * log, with one closure instead of three. Tables have many instances, so the
+ * closures add up.
+ */
 function instanceMemo(
   self: any,
   fn: PrototypeAPI<any, any>['fn'],
@@ -584,11 +588,11 @@ function instanceMemo(
 ) {
   let deps: Array<any> | undefined = []
   let result: any
-  return (arg?: any) => {
-    const next = memoDeps(self, arg)
-    if (dependenciesChanged(deps, next)) {
-      deps = next
-      result = fn(self, ...(next ?? []))
+  return (depArgs?: any) => {
+    const newDeps = memoDeps(self, depArgs)
+    if (haveDepsChanged(deps, newDeps)) {
+      deps = newDeps
+      result = fn(self, ...(newDeps ?? []))
     }
     return result
   }
@@ -616,12 +620,15 @@ export function assignPrototypeAPIs<
     const { fnKey, fnName } = getFunctionNameInfo(staticFnName)
 
     if (memoDeps) {
+      // For memoized methods, create a function that lazily initializes
+      // the memo on first access and stores it on the instance
       const memoKey = `_memo_${fnKey}`
 
-      prototype[fnKey] = function (this: any, arg?: any) {
+      prototype[fnKey] = function (this: any, depArgs?: any) {
+        // Lazily create memo on first access for this instance
         if (!this[memoKey]) {
-          // Only development builds need tableMemo's debug timings.
           const self = this
+          // Only development builds log the timings of the debug options
           this[memoKey] =
             process.env.NODE_ENV === 'development'
               ? tableMemo({
@@ -634,7 +641,7 @@ export function assignPrototypeAPIs<
                 })
               : instanceMemo(self, fn, memoDeps)
         }
-        return this[memoKey](arg)
+        return this[memoKey](depArgs)
       }
     } else {
       // Non-memoized methods just call the static function with `this`

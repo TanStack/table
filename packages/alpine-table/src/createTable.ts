@@ -195,7 +195,8 @@ export function createTable<
     })
 
     proxyCache.set(value, proxy)
-    // An accessor can return a proxy it read through its receiver.
+    // A getter such as `table.options` reads through the proxy and can return
+    // one, which must not get a second proxy
     proxyCache.set(proxy, proxy)
     return proxy
   }

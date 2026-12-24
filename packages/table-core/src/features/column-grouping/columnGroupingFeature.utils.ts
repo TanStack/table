@@ -246,6 +246,7 @@ export function cell_getIsGrouped<
   TValue extends CellData = CellData,
 >(cell: Cell<TFeatures, TData, TValue>) {
   const row = cell.row as Row<TFeatures, TData> & Partial<Row_ColumnGrouping>
+  // Compare the ids first, so that only group rows read the grouping state
   return (
     cell.column.id === row.groupingColumnId && column_getIsGrouped(cell.column)
   )

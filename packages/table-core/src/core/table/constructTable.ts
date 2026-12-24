@@ -10,9 +10,10 @@ import type { TableOptions } from '../../types/TableOptions'
 import type { TableState, TableState_All } from '../../types/TableState'
 import type { RowData } from '../../types/type-utils'
 
-// Reuse the accessor across tables so they follow the same property
-// transitions. A function keeps reactive proxies from unwrapping the atom.
-const optionsDescriptor: PropertyDescriptor &
+// All tables share this accessor. With one of its own, every table after the
+// first would turn into a slow dictionary in V8. A function returns the store,
+// because `this` can be a reactive proxy, which would unwrap a store.
+const optionsAccessor: PropertyDescriptor &
   ThisType<{ _getOptionsStore: () => Atom<any> }> = {
   configurable: true,
   enumerable: true,
@@ -124,7 +125,7 @@ export function constructTable<
     table.optionsStore = _reactivity.createWritableAtom<
       TableOptions<TFeatures, TData>
     >(mergedOptions, { debugName: 'table/optionsStore' })
-    Object.defineProperty(table, 'options', optionsDescriptor)
+    Object.defineProperty(table, 'options', optionsAccessor)
   } else {
     table.options = mergedOptions
   }
