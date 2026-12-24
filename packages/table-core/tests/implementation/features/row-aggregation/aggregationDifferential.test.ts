@@ -229,7 +229,6 @@ const mergeReference: Partial<
     return [min, max]
   },
   first: (results) => results[0],
-  last: (results) => results[results.length - 1],
 }
 
 function rangeKind(value: unknown) {
