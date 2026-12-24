@@ -1,14 +1,12 @@
-import { useState } from 'react'
 import { MultiSelect, Select, TextInput } from '@mantine/core'
+import { useState } from 'react'
 import { parseFromValuesOrFunc } from '../../utils/utils'
-import type { FocusEvent, KeyboardEvent } from 'react'
-
 import type {
   MultiSelectProps,
   SelectProps,
   TextInputProps,
 } from '@mantine/core'
-
+import type { FocusEvent, KeyboardEvent } from 'react'
 import type {
   HTMLPropsRef,
   MRT_Cell,

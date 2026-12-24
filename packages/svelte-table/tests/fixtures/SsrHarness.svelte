@@ -1,7 +1,7 @@
 <script lang="ts">
   import { stockFeatures } from '@tanstack/table-core'
-  import { createTable } from '../../src/createTable.svelte'
   import FlexRender from '../../src/FlexRender.svelte'
+  import { createTable } from '../../src/createTable.svelte'
   import type { ColumnDef } from '@tanstack/table-core'
 
   type Data = { id: string; name: string }
@@ -45,13 +45,13 @@
   }
 </script>
 
-<output aria-label="Server selected rows"
-  >{JSON.stringify(table.atoms.rowSelection.get())}</output
->
+<output aria-label="Server selected rows">
+  {JSON.stringify(table.atoms.rowSelection.get())}
+</output>
 <output aria-label="Server cell"><FlexRender {cell} /></output>
-<output aria-label="Server aggregate"
-  ><FlexRender cell={aggregatedCell as any} /></output
->
-<output aria-label="Server placeholder"
-  ><FlexRender cell={placeholderCell as any} /></output
->
+<output aria-label="Server aggregate">
+  <FlexRender cell={aggregatedCell as any} />
+</output>
+<output aria-label="Server placeholder">
+  <FlexRender cell={placeholderCell as any} />
+</output>

@@ -1,11 +1,11 @@
 import { flattenBy, hasOwn, makeObjectMap } from '../../utils'
 import { constructCell } from '../cells/constructCell'
-import type { Table_Internal } from '../../types/Table'
-import type { RowData } from '../../types/type-utils'
-import type { TableFeatures } from '../../types/TableFeatures'
-import type { Row } from '../../types/Row'
+import { expandRowModel } from '../featureStubs'
 import type { Cell } from '../../types/Cell'
-import type { Row_RowExpanding } from '../../features/row-expanding/rowExpandingFeature.types'
+import type { Row } from '../../types/Row'
+import type { Table_Internal } from '../../types/Table'
+import type { TableFeatures } from '../../types/TableFeatures'
+import type { RowData } from '../../types/type-utils'
 
 /**
  * Returns this row's zero-based position in the current pre-pagination row
@@ -33,29 +33,14 @@ export function table_getRowsInDisplayOrder<
   TFeatures extends TableFeatures,
   TData extends RowData,
 >(table: Table_Internal<TFeatures, TData>) {
-  const rows = table.getPrePaginatedRowModel().rows
+  const rowModel = table.getPrePaginatedRowModel()
 
-  if (table.options.paginateExpandedRows === false) {
-    const displayRows: Array<Row<TFeatures, TData>> = []
-
-    const handleRow = (row: Row<TFeatures, TData>) => {
-      row._displayIndexCache = displayRows.length
-      displayRows.push(row)
-
-      if (
-        row.subRows.length &&
-        (
-          row as Row<TFeatures, TData> & Partial<Row_RowExpanding>
-        ).getIsExpanded?.()
-      ) {
-        row.subRows.forEach(handleRow)
-      }
-    }
-
-    rows.forEach(handleRow)
-
-    return displayRows
-  }
+  // With `paginateExpandedRows: false`, expanded sub-rows are not in the
+  // pre-paginated rows; they display inline below their parents.
+  const rows =
+    table.options.paginateExpandedRows === false
+      ? expandRowModel(table, rowModel).rows
+      : rowModel.rows
 
   for (let i = 0; i < rows.length; i++) {
     rows[i]!._displayIndexCache = i
@@ -79,8 +64,10 @@ export function row_getValue<
   TFeatures extends TableFeatures,
   TData extends RowData,
 >(row: Row<TFeatures, TData>, columnId: string) {
-  if (hasOwn(row._valuesCache, columnId)) {
-    return row._valuesCache[columnId]
+  const cache = row._valuesCache
+
+  if (hasOwn(cache, columnId)) {
+    return cache[columnId]
   }
 
   const column = row.table.getColumn(columnId)
@@ -89,9 +76,10 @@ export function row_getValue<
     return undefined
   }
 
-  row._valuesCache[columnId] = column.accessorFn(row.original, row.index)
+  cache[columnId] = column.accessorFn(row.original, row.index)
 
-  return row._valuesCache[columnId]
+  // Read it back, because a reactive row returns its own version of an object
+  return cache[columnId]
 }
 
 /**
@@ -109,13 +97,10 @@ export function row_getUniqueValues<
   TFeatures extends TableFeatures,
   TData extends RowData,
 >(row: Row<TFeatures, TData>, columnId: string) {
-  // Allocated on first use: only faceting/grouping paths read unique values,
-  // so most rows never pay for the map. The slot itself is declared at
-  // construction, keeping this a value write.
-  const uniqueValuesCache = (row._uniqueValuesCache ??= makeObjectMap())
+  const cache = row._uniqueValuesCache
 
-  if (hasOwn(uniqueValuesCache, columnId)) {
-    return uniqueValuesCache[columnId]
+  if (hasOwn(cache, columnId)) {
+    return cache[columnId]
   }
 
   const column = row.table.getColumn(columnId)
@@ -124,17 +109,11 @@ export function row_getUniqueValues<
     return undefined
   }
 
-  if (!column.columnDef.getUniqueValues) {
-    uniqueValuesCache[columnId] = [row.getValue(columnId)]
-    return uniqueValuesCache[columnId]
-  }
+  cache[columnId] = column.columnDef.getUniqueValues
+    ? column.columnDef.getUniqueValues(row.original, row.index)
+    : [row.getValue(columnId)]
 
-  uniqueValuesCache[columnId] = column.columnDef.getUniqueValues(
-    row.original,
-    row.index,
-  )
-
-  return uniqueValuesCache[columnId]
+  return cache[columnId]
 }
 
 /**

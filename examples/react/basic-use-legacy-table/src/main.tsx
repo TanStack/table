@@ -1,3 +1,19 @@
+import { TanStackDevtools } from '@tanstack/react-devtools'
+import { useDebouncedCallback } from '@tanstack/react-pacer/debouncer'
+import { flexRender } from '@tanstack/react-table'
+import './index.css'
+import {
+  tableDevtoolsPlugin,
+  useTanStackTableDevtools,
+} from '@tanstack/react-table-devtools'
+import {
+  getCoreRowModel,
+  getFilteredRowModel,
+  getPaginationRowModel,
+  getSortedRowModel,
+  legacyCreateColumnHelper,
+  useLegacyTable,
+} from '@tanstack/react-table/legacy'
 /**
  * This example demonstrates the useLegacyTable hook which provides
  * a v8-style API for easier migration from TanStack Table v8 to v9.
@@ -11,23 +27,7 @@
  * New code should use useTable with explicit features and rowModels.
  */
 import React from 'react'
-import { TanStackDevtools } from '@tanstack/react-devtools'
 import ReactDOM from 'react-dom/client'
-import './index.css'
-import { flexRender } from '@tanstack/react-table'
-import {
-  tableDevtoolsPlugin,
-  useTanStackTableDevtools,
-} from '@tanstack/react-table-devtools'
-import { useDebouncedCallback } from '@tanstack/react-pacer/debouncer'
-import {
-  getCoreRowModel,
-  getFilteredRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
-  legacyCreateColumnHelper,
-  useLegacyTable,
-} from '@tanstack/react-table/legacy'
 import { makeData } from './makeData'
 import type {
   CellData,

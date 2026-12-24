@@ -1,0 +1,38 @@
+{
+  "name": "tanstack-angular-table-example-realtime-trading",
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve --port 7777",
+    "dev": "ng serve --port 7777",
+    "build": "ng build",
+    "watch": "ng build --watch --configuration development",
+    "lint": "oxlint ./src",
+    "test:types": "tsc -p tsconfig.app.json --noEmit",
+    "test:e2e": "PLAYWRIGHT_TEST_DIR=$PWD/tests/e2e playwright test --config ../../../playwright.config.ts"
+  },
+  "nx": {
+    "targets": {
+      "test:e2e": {
+        "parallelism": false
+      }
+    }
+  },
+  "private": true,
+  "packageManager": "pnpm@12.30.1",
+  "dependencies": {
+    "@angular/common": "^22.3.4",
+    "@angular/compiler": "^22.3.4",
+    "@angular/core": "^22.3.4",
+    "@angular/platform-browser": "^22.3.4",
+    "@tanstack/angular-table": "^9.3.7",
+    "@tanstack/angular-virtual": "^6.2.4",
+    "rxjs": "~7.8.2",
+    "tslib": "^2.9.1"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.3.2",
+    "@angular/cli": "^22.3.2",
+    "@angular/compiler-cli": "^22.3.4",
+    "typescript": "6.0.3"
+  }
+}

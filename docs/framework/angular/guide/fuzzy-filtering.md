@@ -77,8 +77,8 @@ First, define the filter meta shape and the features type that includes it:
 
 ```typescript
 import { rankItem } from '@tanstack/match-sorter-utils'
-import type { RankingInfo } from '@tanstack/match-sorter-utils'
 import type { FilterFn, TableFeatures, RowData } from '@tanstack/angular-table'
+import type { RankingInfo } from '@tanstack/match-sorter-utils'
 
 interface FuzzyFilterMeta {
   itemRank?: RankingInfo
@@ -183,8 +183,8 @@ In this example, we're applying the fuzzy filter to a column that combines the f
 When using fuzzy filtering with column filtering, you might also want to sort the data based on the ranking information. You can do this by defining a custom sorting function:
 
 ```typescript
-import { compareItems } from '@tanstack/match-sorter-utils'
 import { sortFn_alphanumeric } from '@tanstack/angular-table'
+import { compareItems } from '@tanstack/match-sorter-utils'
 import type { SortFn } from '@tanstack/angular-table'
 
 const fuzzySort: SortFn<FuzzyFeatures, Person> = (rowA, rowB, columnId) => {

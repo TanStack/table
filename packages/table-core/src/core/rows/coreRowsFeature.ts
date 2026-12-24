@@ -14,6 +14,7 @@ import {
   table_getRowId,
   table_getRowsInDisplayOrder,
 } from './coreRowsFeature.utils'
+import { assignLazyRowValueCache, uniqueValuesKey } from './rowValue'
 import type { TableFeature } from '../../types/TableFeatures'
 
 /**
@@ -21,42 +22,43 @@ import type { TableFeature } from '../../types/TableFeatures'
  */
 export const coreRowsFeature: TableFeature = {
   assignRowPrototype: (prototype, table) => {
+    assignLazyRowValueCache(prototype, '_uniqueValuesCache', uniqueValuesKey)
     assignPrototypeAPIs('coreRowsFeature', prototype, table, {
       row_getDisplayIndex: {
-        fn: (row) => row_getDisplayIndex(row),
+        fn: row_getDisplayIndex,
       },
       row_getAllCellsByColumnId: {
-        fn: (row) => row_getAllCellsByColumnId(row),
+        fn: row_getAllCellsByColumnId,
         memoDeps: (row) => [row.getAllCells()],
-        // Called per row by pinned-region cell reads; dedicated slots keep
-        // these render-hot memo loads monomorphic. Declared in constructRow.
-        memoSlot: '_memoGetAllCellsByColumnId',
       },
       row_getAllCells: {
-        fn: (row) => row_getAllCells(row),
+        fn: row_getAllCells,
         memoDeps: (row) => [row.table.getAllLeafColumns()],
-        memoSlot: '_memoGetAllCells',
       },
       row_getLeafRows: {
-        fn: (row) => row_getLeafRows(row),
+        fn: row_getLeafRows,
         memoDeps: (row) => [row.subRows],
       },
       row_getParentRow: {
-        fn: (row) => row_getParentRow(row),
+        fn: row_getParentRow,
       },
       row_getParentRows: {
-        fn: (row) => row_getParentRows(row),
+        fn: row_getParentRows,
       },
       row_getUniqueValues: {
-        fn: (row, columnId) => row_getUniqueValues(row, columnId),
+        fn: row_getUniqueValues,
       },
       row_getValue: {
-        fn: (row, columnId) => row_getValue(row, columnId),
+        fn: row_getValue,
       },
       row_renderValue: {
-        fn: (row, columnId) => row_renderValue(row, columnId),
+        fn: row_renderValue,
       },
     })
+    // Save the table-specific core methods before optional features replace them.
+    // Aggregation and faceting can then honor foreign rows and custom overrides.
+    ;(table as any)._coreGetValue = prototype.getValue
+    ;(table as any)._coreGetUniqueValues = prototype.getUniqueValues
   },
   constructTableAPIs: (table) => {
     assignTableAPIs('coreRowsFeature', table, {
@@ -83,5 +85,7 @@ export const coreRowsFeature: TableFeature = {
         memoDeps: () => [table.getCoreRowModel()],
       },
     })
+    // Lets row selection notice when `table.getRow` was replaced
+    ;(table as any)._coreGetRow = table.getRow
   },
 }

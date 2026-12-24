@@ -62,6 +62,6 @@ vite.config.ts.timestamp-*
 .claude/*
 .cursor/*
 
-Agents.md
 .agents/*
 terminalOutput
+.tasks

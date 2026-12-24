@@ -6,5 +6,5 @@
     "moduleResolution": "Bundler",
     "types": ["vue/jsx"]
   },
-  "include": ["src", "eslint.config.js", "vite.config.ts", "tests"]
+  "include": ["src", "vite.config.ts", "tests"]
 }

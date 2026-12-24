@@ -1,22 +1,22 @@
-import type { CellData, RowData, UnionToIntersection } from './type-utils'
-import type {
-  ExtractFeatureMapTypes,
-  IsAny,
-  TableFeatures,
-} from './TableFeatures'
 import type { CellContext } from '../core/cells/coreCellsFeature.types'
 import type { HeaderContext } from '../core/headers/coreHeadersFeature.types'
-import type { ColumnDef_ColumnFiltering } from '../features/column-filtering/columnFilteringFeature.types'
-import type { ColumnDef_RowAggregation } from '../features/row-aggregation/rowAggregationFeature.types'
 import type { ColumnDef_CellSelection } from '../features/cell-selection/cellSelectionFeature.types'
 import type { ColumnDef_CellSpanning } from '../features/cell-spanning/cellSpanningFeature.types'
+import type { ColumnDef_ColumnFiltering } from '../features/column-filtering/columnFilteringFeature.types'
 import type { ColumnDef_ColumnGrouping } from '../features/column-grouping/columnGroupingFeature.types'
 import type { ColumnDef_ColumnPinning } from '../features/column-pinning/columnPinningFeature.types'
 import type { ColumnDef_ColumnResizing } from '../features/column-resizing/columnResizingFeature.types'
 import type { ColumnDef_ColumnSizing } from '../features/column-sizing/columnSizingFeature.types'
 import type { ColumnDef_ColumnVisibility } from '../features/column-visibility/columnVisibilityFeature.types'
 import type { ColumnDef_GlobalFiltering } from '../features/global-filtering/globalFilteringFeature.types'
+import type { ColumnDef_RowAggregation } from '../features/row-aggregation/rowAggregationFeature.types'
 import type { ColumnDef_RowSorting } from '../features/row-sorting/rowSortingFeature.types'
+import type {
+  ExtractFeatureMapTypes,
+  IsAny,
+  TableFeatures,
+} from './TableFeatures'
+import type { CellData, RowData, UnionToIntersection } from './type-utils'
 
 // @ts-expect-error Phantom type params: unused in this empty base declaration, but required with these exact names so user `declare module` augmentations merge correctly.
 export interface ColumnMeta<
@@ -62,7 +62,8 @@ export type AccessorFn<
  * and can return framework-specific render output.
  */
 export type ColumnDefTemplate<TProps extends object> =
-  string | ((props: TProps) => any)
+  | string
+  | ((props: TProps) => any)
 
 export type StringOrTemplateHeader<
   TFeatures extends TableFeatures,

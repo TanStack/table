@@ -1,14 +1,14 @@
 import { computed, shallowRef, watch } from 'vue'
 import type {
-  TableAtomOptions,
-  TableReactivityBindings,
-} from '@tanstack/table-core/reactivity'
-import type {
   Atom,
   Observer,
   ReadonlyAtom,
   Subscription,
 } from '@tanstack/store'
+import type {
+  TableAtomOptions,
+  TableReactivityBindings,
+} from '@tanstack/table-core/reactivity'
 import type { ComputedRef, ShallowRef } from 'vue'
 
 function observerToCallback<T>(

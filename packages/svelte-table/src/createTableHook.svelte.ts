@@ -1,18 +1,16 @@
-import { getContext, setContext } from 'svelte'
 import { createColumnHelper as coreCreateColumnHelper } from '@tanstack/table-core'
-import { createTable } from './createTable.svelte'
-import { mergeObjects } from './merge-objects'
+import { getContext } from 'svelte'
+import AppCellSvelte from './AppCell.svelte'
+import AppHeaderSvelte from './AppHeader.svelte'
+import AppTableSvelte from './AppTable.svelte'
+import FlexRenderSvelte from './FlexRender.svelte'
 import {
   cellContextKey,
   headerContextKey,
   tableContextKey,
 } from './context-keys.js'
-import AppTableSvelte from './AppTable.svelte'
-import AppCellSvelte from './AppCell.svelte'
-import AppHeaderSvelte from './AppHeader.svelte'
-import FlexRenderSvelte from './FlexRender.svelte'
-import type { SvelteTable } from './createTable.svelte'
-import type { Component, Snippet } from 'svelte'
+import { createTable } from './createTable.svelte'
+import { mergeObjects } from './merge-objects'
 import type {
   AccessorFn,
   AccessorFnColumnDef,
@@ -35,6 +33,8 @@ import type {
   TableFeatures,
   TableOptions,
 } from '@tanstack/table-core'
+import type { Component, Snippet } from 'svelte'
+import type { SvelteTable } from './createTable.svelte'
 
 export type ComponentType<T extends Record<string, any>> = Component<T>
 
@@ -85,7 +85,8 @@ export type AppHeaderContext<
  * Template type for column definitions that can be a string or a function.
  */
 export type AppColumnDefTemplate<TProps extends object> =
-  string | ((props: TProps) => any)
+  | string
+  | ((props: TProps) => any)
 
 /**
  * Enhanced column definition base with pre-bound components in cell/header/footer contexts.
@@ -577,8 +578,8 @@ export function createTableHook<
     }
 
     // `<table.AppCell>` Object.assign-es `cellComponents` and `FlexRender` onto
-    // the same cell instance it puts in context, so this asserts the runtime
-    // shape.
+    // its cell and puts a live view of the current cell in context, so this
+    // asserts the runtime shape.
     return cell as unknown as Cell<TFeatures, any, TValue> &
       TCellComponents & { FlexRender: typeof FlexRenderSvelte }
   }
@@ -603,7 +604,7 @@ export function createTableHook<
     }
 
     // `<table.AppHeader>` / `<table.AppFooter>` Object.assign `headerComponents`
-    // and `FlexRender` onto the same header instance they put in context.
+    // and `FlexRender` onto their header and put a live view of it in context.
     return header as unknown as Header<TFeatures, any, TValue> &
       THeaderComponents & { FlexRender: typeof FlexRenderSvelte }
   }
@@ -647,33 +648,44 @@ export function createTableHook<
     }
 
     // Create wrapper components using the svelte-form (internal, props) => pattern.
-    // setContext is called in the closure — this runs during component
-    // initialization, so Svelte's context API works correctly.
-    // With keyed {#each} blocks, components are recreated on reorder,
-    // so context is always fresh.
+    // They only add props: each App*Svelte component sets its own context while
+    // it initializes. Calling setContext here would run before that component
+    // exists and write into the context of the component rendering it.
+    // Props are forwarded through getters: Svelte props are getters, and reading
+    // them here would pass the first value to the inner component forever.
     const AppTable = ((internal: any, props: any) => {
-      setContext(tableContextKey, table)
-      return AppTableSvelte(internal, { ...props })
+      return AppTableSvelte(internal, {
+        get children() {
+          return props.children
+        },
+        table,
+      })
     }) as Component<{ children: Snippet }>
 
-    const AppCell = ((internal: any, { children, cell }: any) => {
-      setContext(cellContextKey, cell)
+    const AppCell = ((internal: any, props: any) => {
       return AppCellSvelte(internal, {
-        cell,
+        get cell() {
+          return props.cell
+        },
         cellComponents: cellComponentsWithFlexRender,
-        children,
+        get children() {
+          return props.children
+        },
       })
     }) as Component<{
       cell: Cell<TFeatures, TData, any>
       children: Snippet<[any]>
     }>
 
-    const AppHeader = ((internal: any, { children, header }: any) => {
-      setContext(headerContextKey, header)
+    const AppHeader = ((internal: any, props: any) => {
       return AppHeaderSvelte(internal, {
-        header,
+        get header() {
+          return props.header
+        },
         headerComponents: headerComponentsWithFlexRender,
-        children,
+        get children() {
+          return props.children
+        },
       })
     }) as Component<{
       header: Header<TFeatures, TData, any>
@@ -681,12 +693,15 @@ export function createTableHook<
     }>
 
     // AppFooter reuses AppHeaderSvelte (footers use Header type in table-core)
-    const AppFooter = ((internal: any, { children, header }: any) => {
-      setContext(headerContextKey, header)
+    const AppFooter = ((internal: any, props: any) => {
       return AppHeaderSvelte(internal, {
-        header,
+        get header() {
+          return props.header
+        },
         headerComponents: headerComponentsWithFlexRender,
-        children,
+        get children() {
+          return props.children
+        },
       })
     }) as Component<{
       header: Header<TFeatures, TData, any>

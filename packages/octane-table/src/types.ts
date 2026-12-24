@@ -90,7 +90,10 @@ export type FlexRenderProps<
 
 /** Any atom or store that `Subscribe` can read and subscribe to. */
 export type SubscribeSource<TValue> =
-  Atom<TValue> | ReadonlyAtom<TValue> | Store<TValue> | ReadonlyStore<TValue>
+  | Atom<TValue>
+  | ReadonlyAtom<TValue>
+  | Store<TValue>
+  | ReadonlyStore<TValue>
 
 /**
  * A non-render-prop child accepted by Subscribe. This stays concrete instead
@@ -373,7 +376,8 @@ export interface AppHeaderContext<
  * Template type for column definitions that can be a string or a function.
  */
 export type AppColumnDefTemplate<TProps extends object> =
-  string | ((props: TProps) => any)
+  | string
+  | ((props: TProps) => any)
 
 /**
  * Enhanced column definition base with pre-bound components in

@@ -15,53 +15,53 @@
     <table [style]="tableStyle()">
       <thead style="display: grid">
         @for (headerGroup of table.getHeaderGroups(); track headerGroup.id) {
-          <tr style="display: flex; width: 100%; height: 30px">
-            @for (header of headerGroup.headers; track header.id) {
-              <!-- use CSS variables for widths so cells never update -->
-              <th
-                [attr.colspan]="header.colSpan"
-                style="display: flex; flex-shrink: 0"
-                [style.width]="'calc(var(--header-' + header.id + '-size) * 1px)'"
-              >
-                @if (!header.isPlaceholder) {
-                  <ng-container *flexRenderHeader="header; let headerContent">
-                    <div [innerHTML]="headerContent"></div>
-                  </ng-container>
-                }
-
-                <div
-                  class="resizer"
-                  [class.isResizing]="header.column.getIsResizing()"
-                  (dblclick)="header.column.resetSize()"
-                  (mousedown)="header.getResizeHandler()($event)"
-                  (touchstart)="header.getResizeHandler()($event)"
-                ></div>
-              </th>
+        <tr style="display: flex; width: 100%; height: 30px">
+          @for (header of headerGroup.headers; track header.id) {
+          <!-- use CSS variables for widths so cells never update -->
+          <th
+            [attr.colspan]="header.colSpan"
+            style="display: flex; flex-shrink: 0"
+            [style.width]="'calc(var(--header-' + header.id + '-size) * 1px)'"
+          >
+            @if (!header.isPlaceholder) {
+            <ng-container *flexRenderHeader="header; let headerContent">
+              <div [innerHTML]="headerContent"></div>
+            </ng-container>
             }
-          </tr>
+
+            <div
+              class="resizer"
+              [class.isResizing]="header.column.getIsResizing()"
+              (dblclick)="header.column.resetSize()"
+              (mousedown)="header.getResizeHandler()($event)"
+              (touchstart)="header.getResizeHandler()($event)"
+            ></div>
+          </th>
+          }
+        </tr>
         }
       </thead>
       <!-- No memoization needed: nothing in the body reads resize state -->
       <tbody style="display: grid">
         @for (row of table.getRowModel().rows; track row.id) {
-          <tr
-            style="
-              display: flex;
-              width: 100%;
-              height: 30px;
-              content-visibility: auto;
-              contain-intrinsic-height: auto 30px;
-            "
+        <tr
+          style="
+            display: flex;
+            width: 100%;
+            height: 30px;
+            content-visibility: auto;
+            contain-intrinsic-height: auto 30px;
+          "
+        >
+          @for (cell of row.getAllCells(); track cell.id) {
+          <td
+            style="display: flex; flex-shrink: 0"
+            [style.width]="'calc(var(--col-' + cell.column.id + '-size) * 1px)'"
           >
-            @for (cell of row.getAllCells(); track cell.id) {
-              <td
-                style="display: flex; flex-shrink: 0"
-                [style.width]="'calc(var(--col-' + cell.column.id + '-size) * 1px)'"
-              >
-                {{ cell.renderValue() }}
-              </td>
-            }
-          </tr>
+            {{ cell.renderValue() }}
+          </td>
+          }
+        </tr>
         }
       </tbody>
     </table>

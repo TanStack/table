@@ -36,10 +36,10 @@
   })
 </script>
 
-<output aria-label="Paginated row ids"
-  >{table
+<output aria-label="Paginated row ids">
+  {table
     .getRowModel()
     .rows.map((row) => row.id)
-    .join(',')}</output
->
+    .join(',')}
+</output>
 <button onclick={() => table.setPageSize(3)}>Show three rows</button>

@@ -1,17 +1,17 @@
-import type { TableReactivityBindings } from '../reactivity/coreReactivityFeature.types'
 import type { Atom, ReadonlyAtom, ReadonlyStore } from '@tanstack/store'
-import type { CoreFeatures } from '../coreFeatures'
+import type { CachedRowModels } from '../../types/RowModel'
 import type { RowModelFns } from '../../types/RowModelFns'
-import type { RowData, Updater } from '../../types/type-utils'
 import type {
   IsAny,
   TableFeature,
   TableFeatures,
   ValidateFeatureSlots,
 } from '../../types/TableFeatures'
-import type { CachedRowModels } from '../../types/RowModel'
 import type { TableOptions } from '../../types/TableOptions'
 import type { TableState, TableState_All } from '../../types/TableState'
+import type { RowData, Updater } from '../../types/type-utils'
+import type { CoreFeatures } from '../coreFeatures'
+import type { TableReactivityBindings } from '../reactivity/coreReactivityFeature.types'
 
 // @ts-expect-error Phantom type params: unused in this empty base declaration, but required with these exact names so user `declare module` augmentations merge correctly.
 export interface TableMeta<
@@ -166,11 +166,6 @@ export interface Table_CoreProperties<
    */
   _cellInstanceInitFns: Array<NonNullable<TableFeature['initCellInstanceData']>>
   /**
-   * Constructor cache for Cell objects. Cells allocate through a per-table
-   * constructor so the engine stores their fields in-object.
-   */
-  _cellConstructor?: new (...args: Array<any>) => object
-  /**
    * Monotonic write epoch. Bumped synchronously on every table state,
    * options, or external-atom write. Memoized APIs use it as a fast path:
    * when the epoch has not moved since a memo last validated, its cached
@@ -220,11 +215,6 @@ export interface Table_CoreProperties<
    * The row models that are enabled for the table.
    */
   readonly _rowModels: CachedRowModels<TFeatures, TData>
-  /**
-   * Constructor cache for Row objects. Rows allocate through a per-table
-   * constructor so the engine stores their fields in-object.
-   */
-  _rowConstructor?: new (...args: Array<any>) => object
   /**
    * Prototype cache for Row objects - shared by all rows in this table
    */

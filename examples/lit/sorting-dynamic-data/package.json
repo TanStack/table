@@ -11,13 +11,14 @@
     "test:e2e": "PLAYWRIGHT_TEST_DIR=$PWD/tests/e2e playwright test --config ../../../playwright.config.ts"
   },
   "dependencies": {
-    "@faker-js/faker": "^10.5.0",
-    "@tanstack/lit-table": "^9.1.2",
+    "@faker-js/faker": "^10.6.0",
+    "@tanstack/lit-table": "^9.3.7",
     "lit": "^3.3.3"
   },
   "devDependencies": {
-    "@rollup/plugin-replace": "^6.0.3",
+    "@rolldown/binding-wasm32-wasi": "~1.5.1",
+    "@rollup/plugin-replace": "^6.1.0",
     "typescript": "6.0.3",
-    "vite": "^8.2.1"
+    "vite": "^8.4.4"
   }
 }

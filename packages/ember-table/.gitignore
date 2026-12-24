@@ -14,7 +14,6 @@ ember-cli-build.cjs
 # deps & caches
 node_modules/
 .eslintcache
-.prettiercache
 
 # potentially containing secrets
 *.local

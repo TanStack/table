@@ -1,9 +1,8 @@
 <script setup lang="ts">
-import { computed } from 'vue'
 import { ChevronsUpDown, Settings2 } from '@lucide/vue'
 import { DragDropProvider } from 'dnd-kit-vue'
-import { useTableContext } from '@/hooks/table'
-
+import { computed } from 'vue'
+import DataTableViewOptionsItem from '@/components/data-table/DataTableViewOptionsItem.vue'
 import { Button } from '@/components/ui/button'
 import {
   Command,
@@ -19,9 +18,11 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover'
-import DataTableViewOptionsItem from '@/components/data-table/DataTableViewOptionsItem.vue'
+import { useTableContext } from '@/hooks/table'
+import type { RowData, VueTable } from '@tanstack/vue-table'
+import type { features } from '@/hooks/features'
 
-const table = useTableContext()
+const table: VueTable<typeof features, RowData> = useTableContext()
 const columnOrder = computed(() => table.atoms.columnOrder.get())
 
 const orderedToggleableColumns = computed(() =>

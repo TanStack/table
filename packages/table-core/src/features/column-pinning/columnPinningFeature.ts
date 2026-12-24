@@ -1,10 +1,10 @@
+import { getVisibleLeafColumns } from '../../core/featureStubs'
 import {
   assignPrototypeAPIs,
   assignTableAPIs,
   callMemoOrStaticFn,
   makeStateUpdater,
 } from '../../utils'
-import { table_getVisibleLeafColumns } from '../column-visibility/columnVisibilityFeature.utils'
 import {
   column_getCanPin,
   column_getIsPinned,
@@ -38,6 +38,7 @@ import {
   table_resetColumnPinning,
   table_setColumnPinning,
 } from './columnPinningFeature.utils'
+import { orderByColumnPinning } from './orderByColumnPinning'
 import type { TableFeature } from '../../types/TableFeatures'
 
 /**
@@ -68,16 +69,16 @@ export const columnPinningFeature: TableFeature = {
   assignColumnPrototype: (prototype, table) => {
     assignPrototypeAPIs('columnPinningFeature', prototype, table, {
       column_pin: {
-        fn: (column, position) => column_pin(column, position),
+        fn: column_pin,
       },
       column_getCanPin: {
-        fn: (column) => column_getCanPin(column),
+        fn: column_getCanPin,
       },
       column_getPinnedIndex: {
-        fn: (column) => column_getPinnedIndex(column),
+        fn: column_getPinnedIndex,
       },
       column_getIsPinned: {
-        fn: (column) => column_getIsPinned(column),
+        fn: column_getIsPinned,
       },
     })
   },
@@ -85,7 +86,7 @@ export const columnPinningFeature: TableFeature = {
   assignRowPrototype: (prototype, table) => {
     assignPrototypeAPIs('columnPinningFeature', prototype, table, {
       row_getCenterVisibleCells: {
-        fn: (row) => row_getCenterVisibleCells(row),
+        fn: row_getCenterVisibleCells,
         memoDeps: (row) => [
           row.getAllCells(),
           row.table.atoms.columnPinning?.get(),
@@ -93,7 +94,7 @@ export const columnPinningFeature: TableFeature = {
         ],
       },
       row_getStartVisibleCells: {
-        fn: (row) => row_getStartVisibleCells(row),
+        fn: row_getStartVisibleCells,
         memoDeps: (row) => [
           row.getAllCells(),
           row.table.atoms.columnPinning?.get()?.start,
@@ -101,7 +102,7 @@ export const columnPinningFeature: TableFeature = {
         ],
       },
       row_getEndVisibleCells: {
-        fn: (row) => row_getEndVisibleCells(row),
+        fn: row_getEndVisibleCells,
         memoDeps: (row) => [
           row.getAllCells(),
           row.table.atoms.columnPinning?.get()?.end,
@@ -109,12 +110,6 @@ export const columnPinningFeature: TableFeature = {
         ],
       },
     })
-  },
-
-  initCellInstanceData: (cell) => {
-    // Declared up front so marking a cell with its pinned region never
-    // changes its hidden class.
-    ;(cell as any).position = undefined
   },
 
   constructTableAPIs: (table) => {
@@ -128,16 +123,18 @@ export const columnPinningFeature: TableFeature = {
       table_getIsSomeColumnsPinned: {
         fn: (position) => table_getIsSomeColumnsPinned(table, position),
       },
+      // Internal: the core headers, row visible cells, and cell selection
+      // order by pinning through this
+      table__orderByColumnPinning: {
+        fn: (items, getColumnId, getItemsByColumnId) =>
+          orderByColumnPinning(table, items, getColumnId, getItemsByColumnId),
+      },
       // header groups
       table_getStartHeaderGroups: {
         fn: () => table_getStartHeaderGroups(table),
         memoDeps: () => [
           table.getAllColumns(),
-          callMemoOrStaticFn(
-            table,
-            'getVisibleLeafColumns',
-            table_getVisibleLeafColumns,
-          ),
+          getVisibleLeafColumns(table),
           table.atoms.columnPinning?.get()?.start,
           table.atoms.columnOrder?.get(),
         ],
@@ -146,11 +143,7 @@ export const columnPinningFeature: TableFeature = {
         fn: () => table_getCenterHeaderGroups(table),
         memoDeps: () => [
           table.getAllColumns(),
-          callMemoOrStaticFn(
-            table,
-            'getVisibleLeafColumns',
-            table_getVisibleLeafColumns,
-          ),
+          getVisibleLeafColumns(table),
           table.atoms.columnPinning?.get(),
           table.atoms.columnOrder?.get(),
         ],
@@ -159,11 +152,7 @@ export const columnPinningFeature: TableFeature = {
         fn: () => table_getEndHeaderGroups(table),
         memoDeps: () => [
           table.getAllColumns(),
-          callMemoOrStaticFn(
-            table,
-            'getVisibleLeafColumns',
-            table_getVisibleLeafColumns,
-          ),
+          getVisibleLeafColumns(table),
           table.atoms.columnPinning?.get()?.end,
           table.atoms.columnOrder?.get(),
         ],

@@ -9,11 +9,11 @@ import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
 import { useTheme } from '@mui/material/styles'
 import useMediaQuery from '@mui/material/useMediaQuery'
+import { useMRTContext } from '../../hooks/mrtTableHook'
 import { flipIconStyles, getCommonTooltipProps } from '../../utils/style.utils'
 import { parseFromValuesOrFunc } from '../../utils/utils'
-import { useMRTContext } from '../../hooks/mrtTableHook'
-import type { SelectProps } from '@mui/material/Select'
 import type { PaginationProps } from '@mui/material/Pagination'
+import type { SelectProps } from '@mui/material/Select'
 
 const defaultRowsPerPage = [5, 10, 15, 20, 25, 30, 50, 100]
 

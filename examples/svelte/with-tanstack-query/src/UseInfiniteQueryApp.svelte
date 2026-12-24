@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { onDestroy } from 'svelte'
   import { createInfiniteQuery } from '@tanstack/svelte-query'
   import { createTable } from '@tanstack/svelte-table'
   import { createTableDevtoolsRegistrationManager } from '@tanstack/table-devtools'
+  import { onDestroy } from 'svelte'
   import PageSizeSelect from './PageSizeSelect.svelte'
   import PersonTable from './PersonTable.svelte'
   import { fetchInfiniteData } from './fetchData'
@@ -104,30 +104,37 @@
     <button
       class="demo-button demo-button-sm"
       onclick={() => table.firstPage()}
-      disabled={!table.getCanPreviousPage()}>{'<<'}</button
+      disabled={!table.getCanPreviousPage()}
     >
+      {'<<'}
+    </button>
     <button
       class="demo-button demo-button-sm"
       onclick={() => table.previousPage()}
-      disabled={!table.getCanPreviousPage()}>{'<'}</button
+      disabled={!table.getCanPreviousPage()}
     >
+      {'<'}
+    </button>
     <button
       class="demo-button demo-button-sm"
       onclick={goToNextPage}
-      disabled={!canNextPage || dataQuery.isFetchingNextPage}>{'>'}</button
+      disabled={!canNextPage || dataQuery.isFetchingNextPage}
     >
+      {'>'}
+    </button>
     <button
       class="demo-button demo-button-sm"
       onclick={() => table.lastPage()}
       disabled={!table.getCanLastPage()}
       title="The last page is unavailable when the page count is unknown"
-      >{'>>'}</button
     >
-    <span class="inline-controls"
-      ><span>Page</span><strong data-testid="cursor-page-number"
-        >{(pagination.pageIndex + 1).toLocaleString()}</strong
-      ></span
-    >
+      {'>>'}
+    </button>
+    <span class="inline-controls">
+      <span>Page</span><strong data-testid="cursor-page-number">
+        {(pagination.pageIndex + 1).toLocaleString()}
+      </strong>
+    </span>
     <PageSizeSelect
       pageSize={pagination.pageSize}
       onPageSizeChange={(pageSize) => {

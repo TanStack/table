@@ -1,6 +1,6 @@
+import { TanStackRouterVite } from '@tanstack/router-vite-plugin'
 import { defineConfig } from 'vite'
 import solidPlugin from 'vite-plugin-solid'
-import { TanStackRouterVite } from '@tanstack/router-vite-plugin'
 
 export default defineConfig({
   server: {

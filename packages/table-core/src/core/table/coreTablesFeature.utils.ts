@@ -1,9 +1,9 @@
 import { cloneState, functionalUpdate } from '../../utils'
-import type { RowData, Updater } from '../../types/type-utils'
-import type { TableFeatures } from '../../types/TableFeatures'
 import type { Table_Internal } from '../../types/Table'
+import type { TableFeatures } from '../../types/TableFeatures'
 import type { TableOptions } from '../../types/TableOptions'
 import type { TableState } from '../../types/TableState'
+import type { RowData, Updater } from '../../types/type-utils'
 
 /**
  * Synchronizes externally controlled state slices into the table's base atoms.

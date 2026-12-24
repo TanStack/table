@@ -1,9 +1,9 @@
-import type { Table_Internal } from '../../types/Table'
-import type { RowData } from '../../types/type-utils'
-import type { TableFeatures } from '../../types/TableFeatures'
-import type { Row } from '../../types/Row'
 import type { Cell } from '../../types/Cell'
 import type { Column } from '../../types/Column'
+import type { Row } from '../../types/Row'
+import type { Table_Internal } from '../../types/Table'
+import type { TableFeatures } from '../../types/TableFeatures'
+import type { RowData } from '../../types/type-utils'
 
 export interface Row_CoreProperties<
   in out TFeatures extends TableFeatures,
@@ -23,24 +23,7 @@ export interface Row_CoreProperties<
    * @internal
    */
   _displayIndexCache: number
-  /**
-   * Dedicated memo slot for the render-hot `getAllCells` API. Declared at
-   * construction so creating the memo never changes the row's hidden class.
-   * @internal
-   */
-  _memoGetAllCells?: (...args: Array<any>) => any
-  /**
-   * Dedicated memo slot for the `getAllCellsByColumnId` API.
-   * @internal
-   */
-  _memoGetAllCellsByColumnId?: (...args: Array<any>) => any
-  /**
-   * Holder for lazily created memoized API state. Declared at construction so
-   * creating a memo never changes the row's hidden class.
-   * @internal
-   */
-  _memos?: Record<string, (...args: Array<any>) => any>
-  _uniqueValuesCache?: Record<string, unknown>
+  _uniqueValuesCache: Record<string, unknown>
   _valuesCache: Record<string, unknown>
   /**
    * The depth of the row (if nested or grouped) relative to the root row array.

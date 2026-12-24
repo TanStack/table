@@ -1,4 +1,3 @@
-import React from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
 import { useTable } from '@tanstack/react-table'
@@ -6,6 +5,7 @@ import {
   createTableWorker,
   createWorkerRowModel,
 } from '@tanstack/react-table/experimental-worker-plugin'
+import React from 'react'
 import { makeData } from '../makeData'
 import { columnHelper, columns, sharedFeatures } from '../tableConfig'
 import type { HTMLProps } from 'react'

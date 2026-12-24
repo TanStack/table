@@ -1,36 +1,36 @@
 <!-- Advanced filter builder popover: per-column filters with operators,
   and/or join logic, and variant-specific value inputs. -->
 <script lang="ts">
-  import CalendarIcon from '@lucide/svelte/icons/calendar'
-  import Check from '@lucide/svelte/icons/check'
-  import ChevronsUpDown from '@lucide/svelte/icons/chevrons-up-down'
-  import ListFilter from '@lucide/svelte/icons/list-filter'
-  import Trash2 from '@lucide/svelte/icons/trash-2'
   import {
     getLocalTimeZone,
     parseAbsoluteToLocal,
     toCalendarDate,
   } from '@internationalized/date'
+  import CalendarIcon from '@lucide/svelte/icons/calendar'
+  import Check from '@lucide/svelte/icons/check'
+  import ChevronsUpDown from '@lucide/svelte/icons/chevrons-up-down'
+  import ListFilter from '@lucide/svelte/icons/list-filter'
+  import Trash2 from '@lucide/svelte/icons/trash-2'
+  import { useTableContext } from '@/hooks/table.svelte'
+  import { Badge } from '@/lib/components/ui/badge'
+  import { Button } from '@/lib/components/ui/button'
+  import { Calendar } from '@/lib/components/ui/calendar'
+  import * as Command from '@/lib/components/ui/command'
+  import * as Faceted from '@/lib/components/ui/faceted'
+  import { Input } from '@/lib/components/ui/input'
+  import * as Popover from '@/lib/components/ui/popover'
+  import { RangeCalendar } from '@/lib/components/ui/range-calendar'
+  import * as Select from '@/lib/components/ui/select'
+  import { getFilterOperators } from '@/lib/data-table'
+  import { cn, formatDate } from '@/lib/utils'
   import type { CalendarDate, DateValue } from '@internationalized/date'
+  import type { Column, RowData } from '@tanstack/svelte-table'
+  import type { features } from '@/hooks/features'
   import type {
     ExtendedColumnFilter,
     FilterOperator,
     JoinOperator,
   } from '@/types'
-  import type { Column, RowData } from '@tanstack/svelte-table'
-  import type { features } from '@/hooks/features'
-  import { useTableContext } from '@/hooks/table.svelte'
-  import { Badge } from '@/lib/components/ui/badge'
-  import { Button } from '@/lib/components/ui/button'
-  import { Input } from '@/lib/components/ui/input'
-  import { Calendar } from '@/lib/components/ui/calendar'
-  import { RangeCalendar } from '@/lib/components/ui/range-calendar'
-  import * as Command from '@/lib/components/ui/command'
-  import * as Popover from '@/lib/components/ui/popover'
-  import * as Select from '@/lib/components/ui/select'
-  import * as Faceted from '@/lib/components/ui/faceted'
-  import { getFilterOperators } from '@/lib/data-table'
-  import { cn, formatDate } from '@/lib/utils'
 
   type AppColumn = Column<typeof features, RowData>
 
@@ -147,7 +147,10 @@
           const column = filterableColumns.find((col) => col.id === filter.id)
           if (column && getColumnFilterVariant(column) === 'date') {
             const currentValue = filter.value
-            if (updates.operator === 'inRange' && !Array.isArray(currentValue)) {
+            if (
+              updates.operator === 'inRange' &&
+              !Array.isArray(currentValue)
+            ) {
               return {
                 ...filter,
                 ...updates,

@@ -1,9 +1,8 @@
 import { For, Show, createMemo } from 'solid-js'
 import { useTableDevtoolsContext } from '../TableContextProvider'
-import { useTableStore } from '../useTableStore'
 import { useStyles } from '../styles/use-styles'
+import { useTableStore } from '../useTableStore'
 import { NoTableConnected } from './NoTableConnected'
-
 import type { Column, RowData, TableFeatures } from '@tanstack/table-core'
 
 type AnyColumn = Column<TableFeatures, RowData, unknown>

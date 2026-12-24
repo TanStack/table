@@ -1,7 +1,7 @@
 // @vitest-environment node
 
-import { describe, expect, test } from 'vitest'
 import { render } from 'svelte/server'
+import { describe, expect, test } from 'vitest'
 import SsrHarness from './fixtures/SsrHarness.svelte'
 
 describe('Svelte adapter SSR', () => {

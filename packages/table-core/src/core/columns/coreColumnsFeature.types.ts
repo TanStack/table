@@ -1,20 +1,14 @@
-import type { Table_Internal } from '../../types/Table'
-import type { CellData, RowData } from '../../types/type-utils'
-import type { TableFeatures } from '../../types/TableFeatures'
-import type { AccessorFn, ColumnDef } from '../../types/ColumnDef'
 import type { Column } from '../../types/Column'
+import type { AccessorFn, ColumnDef } from '../../types/ColumnDef'
+import type { Table_Internal } from '../../types/Table'
+import type { TableFeatures } from '../../types/TableFeatures'
+import type { CellData, RowData } from '../../types/type-utils'
 
 export interface Column_CoreProperties<
   in out TFeatures extends TableFeatures,
   in out TData extends RowData,
   TValue extends CellData = CellData,
 > {
-  /**
-   * Holder for lazily created memoized API state. Declared at construction so
-   * creating a memo never changes the column's hidden class.
-   * @internal
-   */
-  _memos?: Record<string, (...args: Array<any>) => any>
   /**
    * The resolved accessor function to use when extracting the value for the column from each row. Will only be defined if the column def has a valid accessor key or function defined.
    */

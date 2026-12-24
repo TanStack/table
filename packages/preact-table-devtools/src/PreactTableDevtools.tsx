@@ -1,7 +1,7 @@
-import { h } from 'preact'
-import { useMemo } from 'preact/hooks'
 import { createPreactPanel } from '@tanstack/devtools-utils/preact'
 import { TableDevtoolsCore } from '@tanstack/table-devtools'
+import { h } from 'preact'
+import { useMemo } from 'preact/hooks'
 import type { DevtoolsPanelProps } from '@tanstack/devtools-utils/preact'
 import type { JSX } from 'preact'
 

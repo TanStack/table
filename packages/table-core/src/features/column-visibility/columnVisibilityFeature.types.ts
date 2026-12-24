@@ -1,7 +1,7 @@
-import type { OnChangeFn, RowData, Updater } from '../../types/type-utils'
-import type { TableFeatures } from '../../types/TableFeatures'
 import type { Cell } from '../../types/Cell'
 import type { Column } from '../../types/Column'
+import type { TableFeatures } from '../../types/TableFeatures'
+import type { OnChangeFn, RowData, Updater } from '../../types/type-utils'
 
 export type ColumnVisibilityState = Record<string, boolean>
 
@@ -79,18 +79,6 @@ export interface Row_ColumnVisibility<
   in out TFeatures extends TableFeatures,
   in out TData extends RowData,
 > {
-  /**
-   * Dedicated memo slot for the render-hot `getVisibleCells` API. Declared in
-   * `initRowInstanceData` so creating the memo never changes the row's hidden
-   * class.
-   * @internal
-   */
-  _memoGetVisibleCells?: (...args: Array<any>) => any
-  /**
-   * Dedicated memo slot for the `getVisibleCellsByColumnId` API.
-   * @internal
-   */
-  _memoGetVisibleCellsByColumnId?: (...args: Array<any>) => any
   /**
    * Gets this row's cells for currently visible columns.
    */

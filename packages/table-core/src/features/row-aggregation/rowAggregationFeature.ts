@@ -1,5 +1,6 @@
-import { assignPrototypeAPIs } from '../../utils'
+import { assignPrototypeAPIs, assignTableAPIs } from '../../utils'
 import {
+  aggregateColumnValue,
   cell_getIsAggregated,
   column_getAggregationFns,
   column_getAggregationValue,
@@ -26,7 +27,7 @@ export const rowAggregationFeature: TableFeature = {
   assignCellPrototype: (prototype, table) => {
     assignPrototypeAPIs('rowAggregationFeature', prototype, table, {
       cell_getIsAggregated: {
-        fn: (cell) => cell_getIsAggregated(cell),
+        fn: cell_getIsAggregated,
       },
     })
   },
@@ -34,13 +35,13 @@ export const rowAggregationFeature: TableFeature = {
   assignColumnPrototype: (prototype, table) => {
     assignPrototypeAPIs('rowAggregationFeature', prototype, table, {
       column_getAggregationFns: {
-        fn: (column) => column_getAggregationFns(column),
+        fn: column_getAggregationFns,
       },
       column_getAggregationValue: {
-        fn: (column, options) => column_getAggregationValue(column, options),
+        fn: column_getAggregationValue,
       },
       column_getAutoAggregationFn: {
-        fn: (column) => column_getAutoAggregationFn(column),
+        fn: column_getAutoAggregationFn,
         memoDeps: (column) => [
           column.table.getCoreRowModel(),
           column.table._rowModelFns.aggregationFns,
@@ -52,5 +53,15 @@ export const rowAggregationFeature: TableFeature = {
   initColumnInstanceData: (column) => {
     ;(column as any)._aggregationValueCache = undefined
     ;(column as any)._resolvedAggregationFnsCache = undefined
+  },
+
+  constructTableAPIs: (table) => {
+    assignTableAPIs('rowAggregationFeature', table, {
+      // Internal: the grouped row model aggregates through this, so tables
+      // that group without this feature don't bundle the executor
+      table__aggregateColumnValue: {
+        fn: aggregateColumnValue,
+      },
+    })
   },
 }

@@ -1,7 +1,7 @@
 import type { Table_Internal } from './types/Table'
-import type { NoInfer, RowData, Updater } from './types/type-utils'
 import type { TableFeatures } from './types/TableFeatures'
 import type { TableState, TableState_All } from './types/TableState'
+import type { NoInfer, RowData, Updater } from './types/type-utils'
 
 /**
  * Applies a TanStack updater to a value.
@@ -51,8 +51,8 @@ export function cloneState<T>(value: T): T {
 }
 
 /**
- * Copies prototype-instance own properties without carrying over the memo
- * holder or the per-row cell cache, both of which are bound to the source
+ * Copies prototype-instance own properties without carrying over lazy memo
+ * closures or the per-row cell cache, both of which are bound to the source
  * instance (cached cells reference the source row).
  */
 export function copyInstancePropertiesWithoutMemos<
@@ -64,8 +64,7 @@ export function copyInstancePropertiesWithoutMemos<
 
   for (let i = 0; i < keys.length; i++) {
     const key = keys[i]!
-    // `_memo` covers the `_memos` holder and dedicated `_memo<Name>` slots.
-    if (!key.startsWith('_memo') && key !== '_cellsCache') {
+    if (!key.startsWith('_memo_') && key !== '_cellsCache') {
       targetRecord[key] = source[key]
     }
   }
@@ -81,38 +80,6 @@ export function copyInstancePropertiesWithoutMemos<
  */
 export function makeObjectMap<TValue = unknown>(): Record<string, TValue> {
   return Object.create(null) as Record<string, TValue>
-}
-
-/**
- * Rewrites every own property of a throwaway instance with a different value
- * of a compatible kind.
- *
- * Called once per table on a discarded instance right after its shared shape
- * is created, this pre-marks each declared field as mutable in the engine.
- * Without it, fields that hold the same value on every instance (the
- * `undefined`-declared slots) are assumed constant by V8, and the first real
- * write (a grouped row's `groupingColumnId`, a memo slot, a pinned
- * `position`) deoptimizes every function that embedded that assumption; one
- * wave per field per table.
- */
-export function warmInstanceShape(instance: Record<string, unknown>): void {
-  const keys = Object.keys(instance)
-  for (let i = 0; i < keys.length; i++) {
-    const key = keys[i]!
-    // Custom features may declare read-only or accessor instance data; those
-    // fields cannot be rewritten (and accessor reads could have side effects).
-    const descriptor = Object.getOwnPropertyDescriptor(instance, key)
-    if (!descriptor?.writable) continue
-    const value = instance[key]
-    instance[key] =
-      typeof value === 'number'
-        ? value + 1
-        : typeof value === 'string'
-          ? `${value}~`
-          : value === undefined
-            ? null
-            : makeObjectMap()
-  }
 }
 
 /**
@@ -330,6 +297,14 @@ interface MemoOptions<TDeps extends ReadonlyArray<any>, TDepArgs, TResult> {
   onBeforeUpdate?: () => void
 }
 
+function haveDepsChanged(deps?: Array<any>, newDeps?: Array<any>): boolean {
+  if (!newDeps || newDeps.length !== deps?.length) return true
+  for (let i = 0; i < newDeps.length; i++) {
+    if (newDeps[i] !== deps[i]) return true
+  }
+  return false
+}
+
 /**
  * Creates a dependency-tracked memoized function for table internals.
  *
@@ -372,15 +347,7 @@ export const memo = <TDeps extends ReadonlyArray<any>, TDepArgs, TResult>({
 
     onBeforeCompare?.()
     const newDeps = memoDeps?.(depArgs)
-    let depsChanged = !newDeps || newDeps.length !== deps?.length
-    if (!depsChanged && newDeps) {
-      for (let i = 0; i < newDeps.length; i++) {
-        if (newDeps[i] !== deps![i]) {
-          depsChanged = true
-          break
-        }
-      }
-    }
+    const depsChanged = haveDepsChanged(deps, newDeps)
     onAfterCompare?.(depsChanged)
 
     if (epochSource) {
@@ -423,6 +390,16 @@ export function skipFirstRun(fn: () => void): () => void {
   }
 }
 
+/**
+ * Returns the table when its reactivity binding opts in to the epoch fast path.
+ * See `TableReactivityBindings.supportsWriteEpoch`.
+ */
+function getEpochSource(
+  table: Table_Internal<any, any>,
+): { _epoch?: number } | undefined {
+  return table._reactivity.supportsWriteEpoch ? table : undefined
+}
+
 interface TableMemoOptions<
   TFeatures extends TableFeatures,
   TDeps extends ReadonlyArray<any>,
@@ -434,14 +411,6 @@ interface TableMemoOptions<
   objectId?: string
   onAfterUpdate?: () => void
   table: Table_Internal<TFeatures, any>
-}
-
-const pad = (str: number | string, num: number) => {
-  str = String(str)
-  while (str.length < num) {
-    str = ' ' + str
-  }
-  return str
 }
 
 /**
@@ -462,15 +431,24 @@ export function tableMemo<
   table,
   ...memoOptions
 }: TableMemoOptions<TFeatures, TDeps, TDepArgs, TResult>) {
-  let beforeCompareTime: number
-  let afterCompareTime: number
-  let startCalcTime: number
-  let endCalcTime: number
-  let runCount = 0
-  let debug: boolean | undefined
-  let debugCache: boolean | undefined
+  const onAfterUpdateHandler = onAfterUpdate
+    ? () => {
+        const { schedule, untrack } = table._reactivity
+        schedule(() => untrack(() => onAfterUpdate()))
+      }
+    : undefined
+  const epochSource = getEpochSource(table)
 
+  // Everything only the debug logs need stays inside this branch, so that
+  // production builds drop it.
   if (process.env.NODE_ENV === 'development') {
+    let beforeCompareTime: number
+    let afterCompareTime: number
+    let startCalcTime: number
+    let endCalcTime: number
+    let runCount = 0
+    let debugCache: boolean | undefined
+
     const { debugAll } = table.options
     const { parentName } = getFunctionNameInfo(fnName, '.')
 
@@ -489,93 +467,78 @@ export function tableMemo<
         ]
       : false
 
-    debug = debugAll || debugByParent || debugByFeature
-  }
+    const debug: boolean | undefined =
+      debugAll || debugByParent || debugByFeature
 
-  function logTime(time: number, depsChanged: boolean) {
-    const runType =
-      runCount === 0
-        ? '(1st run)'
-        : depsChanged
-          ? '(rerun #' + runCount + ')'
-          : '(cache)'
-    runCount++
+    const logTime = (time: number, depsChanged: boolean) => {
+      const runType =
+        runCount === 0
+          ? '(1st run)'
+          : depsChanged
+            ? '(rerun #' + runCount + ')'
+            : '(cache)'
+      runCount++
 
-    console.groupCollapsed(
-      `%c⏱ ${pad(`${time.toFixed(1)} ms`, 12)} %c${runType}%c ${fnName}%c ${objectId ? `(${fnName.split('.')[0]}Id: ${objectId})` : ''}`,
-      `font-size: .6rem; font-weight: bold; ${
-        depsChanged
-          ? `color: hsl(
+      console.groupCollapsed(
+        `%c⏱ ${`${time.toFixed(1)} ms`.padStart(12)} %c${runType}%c ${fnName}%c ${objectId ? `(${fnName.split('.')[0]}Id: ${objectId})` : ''}`,
+        `font-size: .6rem; font-weight: bold; ${
+          depsChanged
+            ? `color: hsl(
         ${Math.max(0, Math.min(120 - Math.log10(time) * 60, 120))}deg 100% 31%);`
-          : ''
-      } `,
-      `color: ${runCount < 2 ? '#FF00FF' : '#FF1493'}`,
-      'color: #666',
-      'color: #87CEEB',
-    )
-    console.info({
-      feature,
-      state: table.store.state,
-      deps: memoOptions.memoDeps?.toString(),
-    })
-    console.trace()
-    console.groupEnd()
-  }
-
-  const onAfterUpdateHandler = () => {
-    if (!onAfterUpdate) {
-      return
+            : ''
+        } `,
+        `color: ${runCount < 2 ? '#FF00FF' : '#FF1493'}`,
+        'color: #666',
+        'color: #87CEEB',
+      )
+      console.info({
+        feature,
+        state: table.store.state,
+        deps: memoOptions.memoDeps?.toString(),
+      })
+      console.trace()
+      console.groupEnd()
     }
 
-    const { schedule, untrack } = table._reactivity
-    schedule(() => untrack(() => onAfterUpdate()))
+    return memo({
+      ...memoOptions,
+      epochSource,
+      onBeforeCompare: () => {
+        if (debugCache) {
+          beforeCompareTime = performance.now()
+        }
+      },
+      onAfterCompare: (depsChanged: boolean) => {
+        if (debugCache) {
+          afterCompareTime = performance.now()
+          const compareTime =
+            Math.round((afterCompareTime - beforeCompareTime) * 100) / 100
+          if (!depsChanged) {
+            logTime(compareTime, depsChanged)
+          }
+        }
+      },
+      onBeforeUpdate: () => {
+        if (debug) {
+          startCalcTime = performance.now()
+        }
+      },
+      onAfterUpdate: () => {
+        if (debug) {
+          endCalcTime = performance.now()
+          const executionTime =
+            Math.round((endCalcTime - startCalcTime) * 100) / 100
+          logTime(executionTime, true)
+        }
+        onAfterUpdateHandler?.()
+      },
+    })
   }
-
-  const debugOptions =
-    process.env.NODE_ENV === 'development'
-      ? {
-          onBeforeCompare: () => {
-            if (debugCache) {
-              beforeCompareTime = performance.now()
-            }
-          },
-          onAfterCompare: (depsChanged: boolean) => {
-            if (debugCache) {
-              afterCompareTime = performance.now()
-              const compareTime =
-                Math.round((afterCompareTime - beforeCompareTime) * 100) / 100
-              if (!depsChanged) {
-                logTime(compareTime, depsChanged)
-              }
-            }
-          },
-          onBeforeUpdate: () => {
-            if (debug) {
-              startCalcTime = performance.now()
-            }
-          },
-          onAfterUpdate: () => {
-            if (debug) {
-              endCalcTime = performance.now()
-              const executionTime =
-                Math.round((endCalcTime - startCalcTime) * 100) / 100
-              logTime(executionTime, true)
-            }
-            onAfterUpdateHandler()
-          },
-        }
-      : {
-          onAfterUpdate: () => {
-            onAfterUpdateHandler()
-          },
-        }
 
   return memo({
     ...memoOptions,
-    ...debugOptions,
-    // The epoch fast path is opt-in per reactivity binding; see
-    // TableReactivityBindings.supportsWriteEpoch.
-    epochSource: table._reactivity.supportsWriteEpoch ? table : undefined,
+    epochSource,
+    onAfterUpdate: onAfterUpdateHandler,
   })
 }
 
@@ -591,18 +554,22 @@ export type APIObject<TDeps extends ReadonlyArray<any>, TDepArgs> = Record<
 
 /**
  * Assumes that a function name is in the format of `parentName_fnKey` and returns the `fnKey` and `fnName` in the format of `parentName.fnKey`.
+ *
+ * Splits on the first separator only, so an internal API name such as
+ * `table__expandRows` has the `fnKey` `_expandRows`.
  */
 export function getFunctionNameInfo(
   staticFnName: string,
   splitBy: '_' | '.' = '_',
 ) {
-  const [parentName, fnKey] = staticFnName.split(splitBy)
+  // `replace` with a string pattern only replaces the first separator, and
+  // function names never contain spaces
+  const [parentName, fnKey] = staticFnName.replace(splitBy, ' ').split(' ') as [
+    string,
+    string,
+  ]
   const fnName = `${parentName}.${fnKey}`
-  return { fnKey, fnName, parentName } as {
-    fnKey: string
-    fnName: string
-    parentName: string
-  }
+  return { fnKey, fnName, parentName }
 }
 
 /**
@@ -622,7 +589,7 @@ export function assignTableAPIs<
   for (const [staticFnName, { fn, memoDeps }] of Object.entries(apis)) {
     const { fnKey, fnName } = getFunctionNameInfo(staticFnName)
 
-    ;(table as Record<string, any>)[fnKey] = memoDeps
+    const method = memoDeps
       ? tableMemo({
           memoDeps,
           fn,
@@ -631,21 +598,24 @@ export function assignTableAPIs<
           feature,
         })
       : fn
+    if (!(fnKey in table)) {
+      // V8 turns an object into a slow dictionary when code adds this many
+      // properties by assigning them, but not when it defines them first
+      Object.defineProperty(table, fnKey, {
+        configurable: true,
+        enumerable: true,
+        value: undefined,
+        writable: true,
+      })
+    }
+    // Assigning runs setters, and a reactive proxy updates what reads this API
+    ;(table as Record<string, any>)[fnKey] = method
   }
 }
 
 export interface PrototypeAPI<_TDeps extends ReadonlyArray<any>, _TDepArgs> {
   fn: (self: any, ...args: any) => any
   memoDeps?: (self: any, depArgs?: any) => [...any] | undefined
-  /**
-   * Own-property slot name for this API's memo state, for render-hot APIs
-   * where the `_memos` holder's per-call dictionary lookup is measurable.
-   * The declaring feature must pre-declare the slot as `undefined` at
-   * construction (in the constructor's fixed property list for core features,
-   * or in `init*InstanceData` for plugins) so first calls stay shape-neutral.
-   * Slot names must start with `_memo` so instance-copy helpers skip them.
-   */
-  memoSlot?: `_memo${string}`
 }
 
 export type PrototypeAPIObject<
@@ -654,12 +624,55 @@ export type PrototypeAPIObject<
 > = Record<string, PrototypeAPI<TDeps, TDepArgs>>
 
 /**
+ * Does what `tableMemo` does for an API of one instance when there is nothing to
+ * log, with one closure instead of three. Tables have many instances, so the
+ * closures add up.
+ */
+function instanceMemo(
+  self: any,
+  fn: PrototypeAPI<any, any>['fn'],
+  memoDeps: NonNullable<PrototypeAPI<any, any>['memoDeps']>,
+  epochSource: { _epoch?: number } | undefined,
+) {
+  let deps: Array<any> | undefined = []
+  let result: any
+  let lastValidatedEpoch: number | undefined = -1
+  let lastDepArgs: any
+  return (depArgs?: any) => {
+    // The same epoch fast path as in `memo`
+    let epoch: number | undefined
+    if (epochSource) {
+      epoch = epochSource._epoch
+      if (
+        epoch === lastValidatedEpoch &&
+        depArgs === lastDepArgs &&
+        epoch !== undefined
+      ) {
+        return result
+      }
+    }
+
+    const newDeps = memoDeps(self, depArgs)
+
+    if (epochSource) {
+      lastValidatedEpoch = epoch
+      lastDepArgs = depArgs
+    }
+
+    if (haveDepsChanged(deps, newDeps)) {
+      deps = newDeps
+      result = fn(self, ...(newDeps ?? []))
+    }
+    return result
+  }
+}
+
+/**
  * Assigns API methods to a prototype object for memory-efficient method sharing.
  * All instances created with this prototype will share the same method references.
  *
- * For memoized methods, the memo state is lazily created and stored in the
- * instance's pre-declared `_memos` holder. This provides shared method code +
- * per-instance caching without hidden-class transitions after construction.
+ * For memoized methods, the memo state is lazily created and stored on each instance.
+ * This provides the best of both worlds: shared method code + per-instance caching.
  */
 export function assignPrototypeAPIs<
   TFeatures extends TableFeatures,
@@ -672,40 +685,32 @@ export function assignPrototypeAPIs<
   table: Table_Internal<TFeatures, TData>,
   apis: PrototypeAPIObject<TDeps, NoInfer<TDepArgs>>,
 ): void {
-  for (const [staticFnName, { fn, memoDeps, memoSlot }] of Object.entries(
-    apis,
-  )) {
+  for (const [staticFnName, { fn, memoDeps }] of Object.entries(apis)) {
     const { fnKey, fnName } = getFunctionNameInfo(staticFnName)
 
     if (memoDeps) {
-      const makeMemo = (self: any) =>
-        tableMemo({
-          memoDeps: (depArgs) => memoDeps(self, depArgs),
-          fn: (...deps) => fn(self, ...deps),
-          fnName,
-          objectId: self.id,
-          table,
-          feature,
-        })
+      // For memoized methods, create a function that lazily initializes
+      // the memo on first access and stores it on the instance
+      const memoKey = `_memo_${fnKey}`
 
-      // Memoized methods keep their memo state in pre-declared instance
-      // storage, so first calls never add own properties (adding one would
-      // fork the instance's hidden class). Memo closures themselves are still
-      // created lazily; untouched instances only pay for the declared slots.
-      if (memoSlot) {
-        // Render-hot APIs read the memo from a dedicated own slot, keeping
-        // the per-call load monomorphic.
-        prototype[fnKey] = function (this: any, ...args: Array<any>) {
-          const memoizedFn = this[memoSlot] ?? (this[memoSlot] = makeMemo(this))
-          return memoizedFn(...args)
+      prototype[fnKey] = function (this: any, depArgs?: any) {
+        // Lazily create memo on first access for this instance
+        if (!this[memoKey]) {
+          const self = this
+          // Only development builds log the timings of the debug options
+          this[memoKey] =
+            process.env.NODE_ENV === 'development'
+              ? tableMemo({
+                  memoDeps: (depArgs) => memoDeps(self, depArgs),
+                  fn: (...deps) => fn(self, ...deps),
+                  fnName,
+                  objectId: self.id,
+                  table,
+                  feature,
+                })
+              : instanceMemo(self, fn, memoDeps, getEpochSource(table))
         }
-      } else {
-        prototype[fnKey] = function (this: any, ...args: Array<any>) {
-          const memos = (this._memos ??=
-            makeObjectMap<(...fnArgs: Array<any>) => any>())
-          const memoizedFn = memos[fnKey] ?? (memos[fnKey] = makeMemo(this))
-          return memoizedFn(...args)
-        }
+        return this[memoKey](depArgs)
       }
     } else {
       // Non-memoized methods just call the static function with `this`

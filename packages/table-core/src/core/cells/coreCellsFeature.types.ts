@@ -1,9 +1,9 @@
-import type { CellData, Getter, RowData } from '../../types/type-utils'
-import type { TableFeatures } from '../../types/TableFeatures'
-import type { Table, Table_Internal } from '../../types/Table'
-import type { Row } from '../../types/Row'
 import type { Cell } from '../../types/Cell'
 import type { Column } from '../../types/Column'
+import type { Row } from '../../types/Row'
+import type { Table, Table_Internal } from '../../types/Table'
+import type { TableFeatures } from '../../types/TableFeatures'
+import type { CellData, Getter, RowData } from '../../types/type-utils'
 
 export interface CellContext<
   in out TFeatures extends TableFeatures,
@@ -23,18 +23,6 @@ export interface Cell_CoreProperties<
   in out TData extends RowData,
   TValue extends CellData = CellData,
 > {
-  /**
-   * Dedicated memo slot for the render-hot `getContext` API. Declared at
-   * construction so creating the memo never changes the cell's hidden class.
-   * @internal
-   */
-  _memoGetContext?: (...args: Array<any>) => any
-  /**
-   * Holder for lazily created memoized API state. Declared at construction so
-   * creating a memo never changes the cell's hidden class.
-   * @internal
-   */
-  _memos?: Record<string, (...args: Array<any>) => any>
   /**
    * The associated Column object for the cell.
    */

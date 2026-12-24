@@ -1,88 +1,68 @@
-import { makeObjectMap, warmInstanceShape } from '../../utils'
-import type { Table_Internal } from '../../types/Table'
-import type { RowData } from '../../types/type-utils'
-import type { TableFeatures } from '../../types/TableFeatures'
+import { createRowValueCache } from './rowValue'
 import type { Row } from '../../types/Row'
+import type { Table_Internal } from '../../types/Table'
+import type { TableFeatures } from '../../types/TableFeatures'
+import type { RowData } from '../../types/type-utils'
 import type { Row_CoreProperties } from './coreRowsFeature.types'
 
-type RowConstructor<
+interface RowConstructor<
   TFeatures extends TableFeatures,
   TData extends RowData,
-> = new (
-  id: string,
-  original: TData,
-  rowIndex: number,
-  depth: number,
-  parentId: string | undefined,
-  subRows: Array<Row<TFeatures, TData>>,
-) => Row_CoreProperties<TFeatures, TData>
+> {
+  new (
+    id: string,
+    original: TData,
+    index: number,
+    depth: number,
+    subRows: Array<Row<TFeatures, TData>>,
+    parentId?: string,
+  ): Row<TFeatures, TData>
+  prototype: object
+}
 
 /**
- * Creates or retrieves the row constructor for a table.
- *
- * Rows are allocated through a per-table constructor function (rather than
- * `Object.create`) so the engine learns the exact number of fields a row
- * needs and stores them in-object, instead of spilling into an out-of-line
- * property backing store that reallocates as fields are assigned. The
- * constructor's prototype carries the feature APIs and is shared by all rows.
+ * Caches one constructor per table so that all its rows share a prototype.
  */
 function getRowConstructor<
   TFeatures extends TableFeatures,
   TData extends RowData,
->(table: Table_Internal<TFeatures, TData>): RowConstructor<TFeatures, TData> {
-  if (!table._rowConstructor) {
-    const rowPrototype: Record<string, unknown> = { table }
+>(
+  table: Table_Internal<TFeatures, TData> & {
+    _rowConstructor?: RowConstructor<TFeatures, TData>
+  },
+) {
+  if (!table._rowPrototype) {
+    table._rowPrototype = { table }
     const features = Object.values(table._features)
     for (let i = 0; i < features.length; i++) {
-      features[i]!.assignRowPrototype?.(rowPrototype, table)
+      features[i]!.assignRowPrototype?.(table._rowPrototype, table)
     }
-
-    // Every core own property is declared here (as `undefined` when it has no
-    // value yet) so later writes are value writes that never change the row's
-    // hidden class.
-    function TableRow(
-      this: any,
+  }
+  if (table._rowConstructor?.prototype !== table._rowPrototype) {
+    // Assigning every field here lets engines store them together on the row.
+    // It still invokes setters installed by features.
+    const RowConstructor = function (
+      this: Row_CoreProperties<TFeatures, TData>,
       id: string,
       original: TData,
-      rowIndex: number,
+      index: number,
       depth: number,
-      parentId: string | undefined,
       subRows: Array<Row<TFeatures, TData>>,
+      parentId?: string,
     ) {
-      this._cellsCache = undefined
       this._displayIndexCache = -1
-      this._memoGetAllCells = undefined
-      this._memoGetAllCellsByColumnId = undefined
-      this._memos = undefined
-      this._uniqueValuesCache = undefined
-      this._valuesCache = makeObjectMap()
+      this._valuesCache = createRowValueCache()
       this.depth = depth
       this.id = id
-      this.index = rowIndex
+      this.index = index
       this.original = original
-      this.originalSubRows = undefined
       this.parentId = parentId
       this.subRows = subRows
-    }
-    TableRow.prototype = rowPrototype
-
-    table._rowPrototype = rowPrototype
-    table._rowConstructor = TableRow as unknown as RowConstructor<
-      TFeatures,
-      TData
-    >
-
-    // Discarded warmup row: pre-marks every declared field as mutable on the
-    // shared row shape before any real row exists or any code optimizes
-    // against it.
-    warmInstanceShape(
-      constructRow(table, '', undefined as unknown as TData, -1, -1) as Record<
-        string,
-        unknown
-      >,
-    )
+    } as unknown as RowConstructor<TFeatures, TData>
+    RowConstructor.prototype = table._rowPrototype
+    table._rowConstructor = RowConstructor
   }
-  return table._rowConstructor as RowConstructor<TFeatures, TData>
+  return table._rowConstructor
 }
 
 /**
@@ -102,21 +82,20 @@ export const constructRow = <
   subRows?: Array<Row<TFeatures, TData>>,
   parentId?: string,
 ): Row<TFeatures, TData> => {
-  const RowCtor = getRowConstructor(table)
-  const row = new RowCtor(
+  const row = new (getRowConstructor(table))(
     id,
     original,
     rowIndex,
     depth,
-    parentId,
     subRows ?? [],
+    parentId,
   )
 
   // Initialize instance-specific data (e.g., caches) for features that need it
   const initFns = table._rowInstanceInitFns
   for (let i = 0; i < initFns.length; i++) {
-    initFns[i]!(row as Row<TFeatures, TData>)
+    initFns[i]!(row)
   }
 
-  return row as Row<TFeatures, TData>
+  return row
 }

@@ -1,6 +1,6 @@
-import type { OnChangeFn, RowData, Updater } from '../../types/type-utils'
-import type { TableFeatures } from '../../types/TableFeatures'
 import type { Row } from '../../types/Row'
+import type { TableFeatures } from '../../types/TableFeatures'
+import type { OnChangeFn, RowData, Updater } from '../../types/type-utils'
 
 export type RowPinningPosition = false | 'top' | 'bottom'
 
@@ -60,11 +60,6 @@ export interface Row_RowPinning {
     includeLeafRows?: boolean,
     includeParentRows?: boolean,
   ) => void
-  /**
-   * If this row was returned by `getTopRows`/`getBottomRows`, the region it
-   * was collected for. Managed by those APIs; `undefined` otherwise.
-   */
-  position?: 'top' | 'bottom'
 }
 
 export interface Table_RowPinning<

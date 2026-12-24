@@ -1,12 +1,12 @@
-import type { Table_Internal } from '../../types/Table'
-import type { CellData, RowData } from '../../types/type-utils'
-import type { TableFeatures } from '../../types/TableFeatures'
+import type { Column } from '../../types/Column'
 import type {
   AccessorFn,
   ColumnDef,
   ColumnDefResolved,
 } from '../../types/ColumnDef'
-import type { Column } from '../../types/Column'
+import type { Table_Internal } from '../../types/Table'
+import type { TableFeatures } from '../../types/TableFeatures'
+import type { CellData, RowData } from '../../types/type-utils'
 import type { Column_CoreProperties } from './coreColumnsFeature.types'
 
 /**
@@ -108,9 +108,7 @@ export function constructColumn<
     TValue
   >
 
-  // Only assign instance-specific properties. `_memos` is declared up front
-  // so memoized API calls never change the column's hidden class.
-  column._memos = undefined
+  // Only assign instance-specific properties
   column.accessorFn = accessorFn
   column.columnDef = resolvedColumnDef as ColumnDef<TFeatures, TData, TValue>
   column.columns = []

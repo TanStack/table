@@ -1,9 +1,10 @@
+import { assignLazyRowValueCache } from '../../core/rows/rowValue'
 import {
   assignPrototypeAPIs,
   assignTableAPIs,
   makeStateUpdater,
 } from '../../utils'
-import { row_getValue } from '../../core/rows/coreRowsFeature.utils'
+import { orderColumns } from '../column-ordering/columnOrderingFeature.utils'
 import {
   cell_getIsGrouped,
   cell_getIsPlaceholder,
@@ -13,7 +14,6 @@ import {
   column_getToggleGroupingHandler,
   column_toggleGrouping,
   getDefaultGroupingState,
-  row_getGroupedValue,
   row_getGroupingValue,
   row_getIsGrouped,
   table_resetGrouping,
@@ -42,10 +42,10 @@ export const columnGroupingFeature: TableFeature = {
   assignCellPrototype: (prototype, table) => {
     assignPrototypeAPIs('columnGroupingFeature', prototype, table, {
       cell_getIsGrouped: {
-        fn: (cell) => cell_getIsGrouped(cell),
+        fn: cell_getIsGrouped,
       },
       cell_getIsPlaceholder: {
-        fn: (cell) => cell_getIsPlaceholder(cell),
+        fn: cell_getIsPlaceholder,
       },
     })
   },
@@ -53,56 +53,33 @@ export const columnGroupingFeature: TableFeature = {
   assignColumnPrototype: (prototype, table) => {
     assignPrototypeAPIs('columnGroupingFeature', prototype, table, {
       column_toggleGrouping: {
-        fn: (column) => column_toggleGrouping(column),
+        fn: column_toggleGrouping,
       },
       column_getCanGroup: {
-        fn: (column) => column_getCanGroup(column),
+        fn: column_getCanGroup,
       },
       column_getIsGrouped: {
-        fn: (column) => column_getIsGrouped(column),
+        fn: column_getIsGrouped,
       },
       column_getGroupedIndex: {
-        fn: (column) => column_getGroupedIndex(column),
+        fn: column_getGroupedIndex,
       },
       column_getToggleGroupingHandler: {
-        fn: (column) => column_getToggleGroupingHandler(column),
+        fn: column_getToggleGroupingHandler,
       },
     })
   },
 
   assignRowPrototype: (prototype, table) => {
+    assignLazyRowValueCache(prototype, '_groupingValuesCache', Symbol())
     assignPrototypeAPIs('columnGroupingFeature', prototype, table, {
       row_getIsGrouped: {
-        fn: (row) => row_getIsGrouped(row),
+        fn: row_getIsGrouped,
       },
       row_getGroupingValue: {
-        fn: (row, columnId) => row_getGroupingValue(row, columnId),
+        fn: row_getGroupingValue,
       },
     })
-
-    // Overrides the core `row.getValue` (core features assign first) so
-    // grouped rows resolve grouping and aggregated values through the shared
-    // prototype instead of a per-row closure, which would fork the row's
-    // hidden class. Assigned directly with fixed arity: `getValue` is the
-    // hottest row API in grouped pipelines (groupBy and every aggregation
-    // read it), so it skips the generic rest-args wrapper.
-    prototype.getValue = function (this: any, columnId: string) {
-      return this.groupingColumnId === undefined
-        ? row_getValue(this, columnId)
-        : row_getGroupedValue(this, columnId)
-    }
-  },
-
-  initRowInstanceData: (row) => {
-    // Declared up front (`undefined` until the grouped row model assigns
-    // them) so grouped rows share the leaf rows' hidden class.
-    const groupingRow = row as any
-    groupingRow._aggregationValuesCache = undefined
-    groupingRow._groupedRows = undefined
-    groupingRow._groupingValuesCache = undefined
-    groupingRow.groupingColumnId = undefined
-    groupingRow.groupingValue = undefined
-    groupingRow.leafRows = undefined
   },
 
   constructTableAPIs: (table) => {
@@ -112,6 +89,11 @@ export const columnGroupingFeature: TableFeature = {
       },
       table_resetGrouping: {
         fn: (defaultState) => table_resetGrouping(table, defaultState),
+      },
+      // Internal: leaf column ordering falls back to this when the column
+      // ordering feature is not registered
+      table__orderGroupedColumns: {
+        fn: (columns) => orderColumns(table, columns),
       },
     })
   },

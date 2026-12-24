@@ -1,8 +1,8 @@
-import type { Table_Internal } from '../../types/Table'
-import type { CellData, RowData } from '../../types/type-utils'
-import type { TableFeatures } from '../../types/TableFeatures'
-import type { Header } from '../../types/Header'
 import type { Column } from '../../types/Column'
+import type { Header } from '../../types/Header'
+import type { Table_Internal } from '../../types/Table'
+import type { TableFeatures } from '../../types/TableFeatures'
+import type { CellData, RowData } from '../../types/type-utils'
 import type { Header_CoreProperties } from './coreHeadersFeature.types'
 
 /**
@@ -51,9 +51,7 @@ export function constructHeader<
     TValue
   >
 
-  // Only assign instance-specific properties. `_memos` is declared up front
-  // so memoized API calls never change the header's hidden class.
-  header._memos = undefined
+  // Only assign instance-specific properties
   header.colSpan = 0
   header.column = column
   header.depth = options.depth

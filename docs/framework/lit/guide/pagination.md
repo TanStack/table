@@ -13,14 +13,14 @@ Want to skip to the implementation? Check out these Lit examples:
 Here's how you set up your table to use pagination features. Adding the pagination feature enables the related APIs. If you use client-side pagination, also set up `paginatedRowModel` after its feature, since row model slots are type-checked.
 
 ```ts
-import { LitElement, html } from 'lit'
-import { customElement, state } from 'lit/decorators.js'
 import {
   TableController,
   tableFeatures,
   rowPaginationFeature,
   createPaginatedRowModel,
 } from '@tanstack/lit-table'
+import { LitElement, html } from 'lit'
+import { customElement, state } from 'lit/decorators.js'
 
 const features = tableFeatures({
   rowPaginationFeature,
@@ -137,13 +137,13 @@ For reads in your `render` method, use `table.state.pagination` (the state selec
 If you need access to the `pagination` state outside of the table (a server-side query key is the most common case), you can own the slice yourself. The recommended way in v9 is an external atom passed through the `atoms` table option. Atoms preserve fine-grained subscriptions, and the pagination value can be read or subscribed to from any module (such as a data-fetching module) without going through the component that owns the table.
 
 ```ts
-import { createAtom } from '@tanstack/store'
 import {
   TableController,
   tableFeatures,
   rowPaginationFeature,
   createPaginatedRowModel,
 } from '@tanstack/lit-table'
+import { createAtom } from '@tanstack/store'
 import type { PaginationState } from '@tanstack/lit-table'
 
 const features = tableFeatures({ rowPaginationFeature })

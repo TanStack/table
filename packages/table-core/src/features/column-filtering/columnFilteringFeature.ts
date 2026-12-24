@@ -1,7 +1,6 @@
 import {
   assignPrototypeAPIs,
   assignTableAPIs,
-  makeObjectMap,
   makeStateUpdater,
 } from '../../utils'
 import {
@@ -16,16 +15,11 @@ import {
   table_resetColumnFilters,
   table_setColumnFilters,
 } from './columnFilteringFeature.utils'
+import {
+  assignRowFilterResults,
+  initRowFilterResults,
+} from './rowFilterResults'
 import type { TableFeature } from '../../types/TableFeatures'
-
-// Shared initial values for the per-row filter maps: rows keep one hidden
-// class and `row.columnFilters(Meta)` stays always-defined for userland
-// readers (fuzzy-sort reads meta directly), without paying for two map
-// allocations per row at construction. Frozen because every filter pass
-// assigns fresh maps before writing; a stray write to the shared map would
-// throw instead of leaking across rows.
-const initialColumnFilters = Object.freeze(makeObjectMap<boolean>())
-const initialColumnFiltersMeta = Object.freeze(makeObjectMap())
 
 /**
  * Feature that adds per-column filtering state, options, and column/table filter APIs.
@@ -55,33 +49,33 @@ export const columnFilteringFeature: TableFeature = {
   assignColumnPrototype: (prototype, table) => {
     assignPrototypeAPIs('columnFilteringFeature', prototype, table, {
       column_getAutoFilterFn: {
-        fn: (column) => column_getAutoFilterFn(column),
+        fn: column_getAutoFilterFn,
       },
       column_getFilterFn: {
-        fn: (column) => column_getFilterFn(column),
+        fn: column_getFilterFn,
       },
       column_getCanFilter: {
-        fn: (column) => column_getCanFilter(column),
+        fn: column_getCanFilter,
       },
       column_getIsFiltered: {
-        fn: (column) => column_getIsFiltered(column),
+        fn: column_getIsFiltered,
       },
       column_getFilterValue: {
-        fn: (column) => column_getFilterValue(column),
+        fn: column_getFilterValue,
       },
       column_getFilterIndex: {
-        fn: (column) => column_getFilterIndex(column),
+        fn: column_getFilterIndex,
       },
       column_setFilterValue: {
-        fn: (column, value) => column_setFilterValue(column, value),
+        fn: column_setFilterValue,
       },
     })
   },
 
-  initRowInstanceData: (row) => {
-    ;(row as any).columnFilters = initialColumnFilters
-    ;(row as any).columnFiltersMeta = initialColumnFiltersMeta
-  },
+  assignRowPrototype: assignRowFilterResults,
+
+  initRowInstanceData:
+    initRowFilterResults as TableFeature['initRowInstanceData'],
 
   constructTableAPIs: (table) => {
     assignTableAPIs('columnFilteringFeature', table, {
