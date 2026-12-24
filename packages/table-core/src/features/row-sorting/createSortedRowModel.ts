@@ -2,13 +2,18 @@ import { autoResetPageIndex } from '../../core/featureStubs'
 import { cloneRowWithSubRows } from '../../core/rows/cloneRow'
 import { skipFirstRun, tableMemo } from '../../utils'
 import { isConstructedSortFn } from './constructedSortFns'
-import { column_getCanSort, column_getSortFn } from './rowSortingFeature.utils'
+import {
+  column_getAutoSortFn,
+  column_getCanSort,
+  column_getSortFn,
+} from './rowSortingFeature.utils'
 import type { RowModel } from '../../core/row-models/coreRowModelsFeature.types'
 import type { Column_Internal } from '../../types/Column'
 import type { Row } from '../../types/Row'
 import type { Table, Table_Internal } from '../../types/Table'
 import type { TableFeatures } from '../../types/TableFeatures'
 import type { RowData } from '../../types/type-utils'
+import type { Row_ColumnGrouping } from '../column-grouping/columnGroupingFeature.types'
 import type { SortFn, SortFnDef } from './rowSortingFeature.types'
 
 /**
@@ -45,6 +50,8 @@ export function createSortedRowModel<
 
 interface ResolvedSort<TFeatures extends TableFeatures, TData extends RowData> {
   id: string
+  /** The column, when its `sortFn` is chosen from the values */
+  autoColumn?: Column_Internal<TFeatures, TData>
   desc?: boolean
   sortUndefined?: false | -1 | 1 | 'first' | 'last'
   invertSorting?: boolean
@@ -83,6 +90,7 @@ function _createSortedRowModel<
       const sortFn = column_getSortFn(column)
       resolvedSorting.push({
         id,
+        autoColumn: column.columnDef.sortFn === 'auto' ? column : undefined,
         desc,
         sortUndefined,
         invertSorting,
@@ -105,9 +113,20 @@ function _createSortedRowModel<
   ): Array<Row<TFeatures, TData>> => {
     if (rows.length < 2) return rows.slice()
 
+    const sorts: Array<ResolvedSort<TFeatures, TData>> = []
+    const isGrouped = !!(rows[0] as Partial<Row_ColumnGrouping>)
+      .groupingColumnId
+
     // A sort compares each row many times. Remember what it reads, by position.
     for (let i = 0; i < resolvedSorting.length; i++) {
-      const sort = resolvedSorting[i]!
+      let sort = resolvedSorting[i]!
+      if (isGrouped && sort.autoColumn) {
+        // An aggregated value can have another type than the values it is made
+        // of, such as a count of strings, so choose from the grouped rows.
+        const sortFn = column_getAutoSortFn(sort.autoColumn, rows)
+        sort = { ...sort, sortFn, isConstructed: isConstructedSortFn(sortFn) }
+      }
+      sorts.push(sort)
       sort.values = new Array(rows.length)
       sort.resolvedValues = new Array(rows.length)
     }
@@ -116,8 +135,8 @@ function _createSortedRowModel<
       const rowA = rows[a]!
       const rowB = rows[b]!
 
-      for (let i = 0; i < resolvedSorting.length; i++) {
-        const sort = resolvedSorting[i]!
+      for (let i = 0; i < sorts.length; i++) {
+        const sort = sorts[i]!
         const {
           id,
           isConstructed,

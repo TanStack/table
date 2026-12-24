@@ -1,6 +1,7 @@
 import { cloneState, isFunction, setStateSlice } from '../../utils'
 import { reSplitAlphaNumeric, sortFn_basic } from './sortFns'
 import type { Column_Internal } from '../../types/Column'
+import type { Row } from '../../types/Row'
 import type { Table_Internal } from '../../types/Table'
 import type { TableFeatures } from '../../types/TableFeatures'
 import type { CellData, RowData, Updater } from '../../types/type-utils'
@@ -102,6 +103,9 @@ export function table_autoResetSorting<
  * `alphanumeric`, plain strings use `text`, and unknown values fall back to
  * `basic`.
  *
+ * Pass `rows` to sample those rows instead, such as grouped rows whose
+ * aggregated values have another type than the column's own values.
+ *
  * @example
  * ```ts
  * const sortFn = column_getAutoSortFn(column)
@@ -111,11 +115,16 @@ export function column_getAutoSortFn<
   TFeatures extends TableFeatures,
   TData extends RowData,
   TValue extends CellData = CellData,
->(column: Column_Internal<TFeatures, TData, TValue>): SortFn<TFeatures, TData> {
+>(
+  column: Column_Internal<TFeatures, TData, TValue>,
+  rows: ReadonlyArray<
+    Row<TFeatures, TData>
+  > = column.table.getFilteredRowModel().flatRows,
+): SortFn<TFeatures, TData> {
   const sortFns: Record<string, SortFn<TFeatures, TData>> | undefined =
     column.table._rowModelFns.sortFns
 
-  const firstRows = column.table.getFilteredRowModel().flatRows.slice(0, 10)
+  const firstRows = rows.slice(0, 10)
 
   let sortFnName: string | undefined
   let isString = false
