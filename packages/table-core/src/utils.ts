@@ -560,7 +560,7 @@ export function assignTableAPIs<
         writable: true,
       })
     }
-    // Assigning runs setters and tells reactive proxies about the new API
+    // Assigning runs setters, and a reactive proxy updates what reads this API
     ;(table as Record<string, any>)[fnKey] = method
   }
 }
