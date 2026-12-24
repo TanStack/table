@@ -1,5 +1,15 @@
 # @tanstack/table-core
 
+## 9.3.8
+
+### Patch Changes
+
+- [#6739](https://github.com/TanStack/table/pull/6739) [`ec6de7c`](https://github.com/TanStack/table/commit/ec6de7ce0f1036c105c284fb285f1d13c4c1f635) - Speed up rendering and updating tables, and use less memory for each rendered cell.
+
+- [#6738](https://github.com/TanStack/table/pull/6738) [`6d7fd3e`](https://github.com/TanStack/table/commit/6d7fd3e6c8ca6e0b42b5908bd15cf4ea4ecf219e) - Speed up `getIsSomeRowsExpanded` and `getIsAllRowsExpanded` for tables with many expanded rows, and use less memory for each table.
+
+- [#6738](https://github.com/TanStack/table/pull/6738) [`6d7fd3e`](https://github.com/TanStack/table/commit/6d7fd3e6c8ca6e0b42b5908bd15cf4ea4ecf219e) - Speed up row selection. Checking whether any rows are selected, building the selected row models when few rows are selected, rendering parent rows with checkboxes, and selecting or deselecting many rows at once all take less time, and rendered rows use less memory.
+
 ## 9.3.7
 
 ### Patch Changes
