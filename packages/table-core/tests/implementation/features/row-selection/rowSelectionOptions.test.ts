@@ -134,6 +134,22 @@ describe('a selection of null, such as an empty localStorage entry', () => {
   })
 })
 
+it.each([true, () => true])(
+  'reads an undefined initial selection as empty',
+  (enableRowSelection) => {
+    const table = makeTable([{ id: 'p', subRows: [{ id: 'c' }] }], {
+      enableRowSelection,
+      initialState: { rowSelection: undefined },
+    })
+    const parent = table.getRow('p')
+    expect(parent.getIsSomeSelected()).toBe(false)
+    expect(parent.getIsAllSubRowsSelected()).toBe(false)
+
+    parent.toggleSelected(true)
+    expect(parent.getIsAllSubRowsSelected()).toBe(true)
+  },
+)
+
 it('debugRows logs the sub-row state in development', () => {
   const group = vi.spyOn(console, 'groupCollapsed').mockReturnValue()
   vi.spyOn(console, 'info').mockReturnValue()

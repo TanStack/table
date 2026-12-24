@@ -137,7 +137,8 @@ export function subRowState(row: ParentRow, all = false): SubRowSelection {
   const selection = table.atoms.rowSelection.get()
   const enabled = table.options.enableRowSelection
   let scan = scans.get(table)
-  if (scan?.selection !== selection || scan.enabled !== enabled) {
+  // An app can start with an undefined selection, so check the scan itself too.
+  if (!scan || scan.selection !== selection || scan.enabled !== enabled) {
     scan = { id: (scan?.id ?? 0) + 1, selection, enabled }
     scans.set(table, scan)
   }

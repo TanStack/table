@@ -308,20 +308,19 @@ it('does not keep old selections on parents that a scan did not reach', () => {
           : undefined,
   })
   const root = table.getRow('root')
+  const oldSelections: Array<unknown> = []
   table.toggleAllRowsSelected(true)
   expect(root.getIsAllSubRowsSelected()).toBe(true)
   // The scan stops at the deselected parent, so it reaches one less each time
   for (const id of ['p2', 'p1', 'p0']) {
+    oldSelections.push(table.atoms.rowSelection.get())
     table.getRow(id).toggleSelected(false)
-    root.getIsAllSubRowsSelected()
+    expect(root.getIsAllSubRowsSelected()).toBe(false)
   }
   for (const parent of root.subRows) {
-    const values = Object.entries(parent)
-      .filter(([key]) => key.startsWith('_memo_'))
-      .map(([, value]) => value)
-    expect(values.length).toBeGreaterThan(0)
-    for (const value of values) {
-      expect(typeof value !== 'object' || Array.isArray(value)).toBe(true)
+    const values: Array<unknown> = Object.values(parent)
+    for (const selection of oldSelections) {
+      expect(values.includes(selection)).toBe(false)
     }
   }
 })
