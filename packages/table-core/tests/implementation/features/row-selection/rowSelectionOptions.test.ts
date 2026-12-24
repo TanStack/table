@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from 'vitest'
 import { constructTable, rowSelectionFeature } from '../../../../src'
+import {
+  table_getIsSomePageRowsSelected,
+  table_toggleAllRowsSelected,
+} from '../../../../src/static-functions'
 import { testFeatures } from '../../../fixtures/features'
 import type { RowSelectionState, TableOptions, Updater } from '../../../../src'
 
@@ -152,6 +156,31 @@ it.each([
     expect(parent.getIsAllSubRowsSelected()).toBe(true)
   },
 )
+
+// React useTable returns a copy of the table for each render, so an older copy
+// can still have the options from before a change.
+describe('static functions called with an older copy of the table', () => {
+  const setup = () => {
+    const table = makeTable([{ id: 'a' }], {
+      enableRowSelection: true,
+      initialState: { rowSelection: { a: true } },
+    })
+    const older = { ...table, options: table.options } as any
+    table.setOptions((old) => ({ ...old, enableRowSelection: () => false }))
+    return { table, older }
+  }
+
+  it('do not count a page row that can no longer be selected', () => {
+    const { older } = setup()
+    expect(table_getIsSomePageRowsSelected(older)).toBe(false)
+  })
+
+  it('do not deselect a row that can no longer be selected', () => {
+    const { table, older } = setup()
+    table_toggleAllRowsSelected(older, false)
+    expect(table.getSelectedRowIds()).toEqual(['a'])
+  })
+})
 
 it('debugRows logs the sub-row state in development', () => {
   const group = vi.spyOn(console, 'groupCollapsed').mockReturnValue()

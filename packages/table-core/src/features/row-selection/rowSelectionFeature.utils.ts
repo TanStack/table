@@ -130,9 +130,10 @@ export function table_toggleAllRowsSelected<
     const { flatRows, rowsById } = model
     // Only the core index describes exactly the rows to remove. A worker
     // filter can share that index, including ids that the filter hid.
+    // Read the option from a row, since `table` can be an older `useTable` copy.
     if (
       !value &&
-      options.enableRowSelection === true &&
+      flatRows[0]?.table.options.enableRowSelection === true &&
       model === table.getCoreRowModel()
     ) {
       const remaining: RowSelectionState = makeObjectMap()
@@ -490,17 +491,15 @@ export function table_getIsSomePageRowsSelected<
   for (let i = 0; i < flatRows.length; i++) {
     const row = flatRows[i]!
     const local = row.table === table
-    if (
-      !allSelectable &&
-      !canSelect(row, local ? options : row.table.options)
-    ) {
+    const selectable = local && allSelectable
+    if (!selectable && !canSelect(row, local ? options : row.table.options)) {
       continue
     }
     if (
       (local
         ? selectedInMap(row, selection, direct)
         : row_getIsSelected(row)) ||
-      (!allSelectable &&
+      (!selectable &&
         callMemoOrStaticFn(row, 'getIsSomeSelected', row_getIsSomeSelected))
     ) {
       return true
