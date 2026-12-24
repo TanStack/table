@@ -72,7 +72,6 @@ export function injectTradingRowVirtualizer<TRow extends TradingVirtualRow>(
       getItemKey: (index) => rows()[index]?.id ?? index,
       overscan: TANSTACK_OVERSCAN,
       enabled: mode() === 'tanstack',
-      useCachedMeasurements: true,
       useApplicationRefTick: false,
       onChange: scheduleLocalDomFlush,
     }),
