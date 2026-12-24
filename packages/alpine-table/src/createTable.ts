@@ -195,6 +195,8 @@ export function createTable<
     })
 
     proxyCache.set(value, proxy)
+    // An accessor can return a proxy it read through its receiver.
+    proxyCache.set(proxy, proxy)
     return proxy
   }
 

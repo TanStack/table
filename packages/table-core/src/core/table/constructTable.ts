@@ -10,6 +10,20 @@ import type { TableOptions } from '../../types/TableOptions'
 import type { TableState, TableState_All } from '../../types/TableState'
 import type { RowData } from '../../types/type-utils'
 
+// Reuse the accessor across tables so they follow the same property
+// transitions. A function keeps reactive proxies from unwrapping the atom.
+const optionsDescriptor: PropertyDescriptor &
+  ThisType<{ _getOptionsStore: () => Atom<any> }> = {
+  configurable: true,
+  enumerable: true,
+  get() {
+    return this._getOptionsStore().get()
+  },
+  set(value) {
+    this._getOptionsStore().set(() => value)
+  },
+}
+
 /**
  * Builds the initial table state from registered features and user initial state.
  *
@@ -60,6 +74,7 @@ export function constructTable<
 
   // pre-compute the init functions to make the other constructors faster
   const table = {
+    _getOptionsStore: () => table.optionsStore!,
     _cellInstanceInitFns: [],
     _columnInstanceInitFns: [],
     _features: { ...coreFeatures, ...features },
@@ -109,16 +124,7 @@ export function constructTable<
     table.optionsStore = _reactivity.createWritableAtom<
       TableOptions<TFeatures, TData>
     >(mergedOptions, { debugName: 'table/optionsStore' })
-    Object.defineProperty(table, 'options', {
-      configurable: true,
-      enumerable: true,
-      get() {
-        return table.optionsStore!.get()
-      },
-      set(value) {
-        table.optionsStore!.set(() => value) // or your real update shape
-      },
-    })
+    Object.defineProperty(table, 'options', optionsDescriptor)
   } else {
     table.options = mergedOptions
   }
