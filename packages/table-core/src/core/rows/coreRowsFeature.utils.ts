@@ -1,6 +1,6 @@
 import { flattenBy, hasOwn, makeObjectMap } from '../../utils'
 import { constructCell } from '../cells/constructCell'
-import { expandRowModel } from '../featureStubs'
+import { expandRowModel, getIsPlaceholderRow } from '../featureStubs'
 import type { Cell } from '../../types/Cell'
 import type { Row } from '../../types/Row'
 import type { Table_Internal } from '../../types/Table'
@@ -70,6 +70,8 @@ export function row_getValue<
     return cache[columnId]
   }
 
+  if (getIsPlaceholderRow(row)) return undefined
+
   const column = row.table.getColumn(columnId)
 
   if (!column?.accessorFn) {
@@ -102,6 +104,8 @@ export function row_getUniqueValues<
   if (hasOwn(cache, columnId)) {
     return cache[columnId]
   }
+
+  if (getIsPlaceholderRow(row)) return []
 
   const column = row.table.getColumn(columnId)
 

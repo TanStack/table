@@ -1,3 +1,4 @@
+import { getIsPlaceholderRow } from '../../core/featureStubs'
 import { cloneState, makeObjectMap, setStateSlice } from '../../utils'
 import {
   hasExpandedRowId,
@@ -293,6 +294,8 @@ export function row_toggleExpanded<
   TFeatures extends TableFeatures,
   TData extends RowData,
 >(row: Row<TFeatures, TData>, expanded?: boolean) {
+  if (getIsPlaceholderRow(row)) return
+
   const currentExists = isExpandedRowId(row.table.atoms.expanded?.get(), row.id)
   const targetExpanded = expanded ?? !currentExists
 
@@ -350,6 +353,8 @@ export function row_getCanExpand<
   TFeatures extends TableFeatures,
   TData extends RowData,
 >(row: Row<TFeatures, TData>) {
+  if (getIsPlaceholderRow(row)) return false
+
   return (
     row.table.options.getRowCanExpand?.(row) ??
     ((row.table.options.enableExpanding ?? true) && !!row.subRows.length)

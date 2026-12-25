@@ -302,7 +302,7 @@ Data processing and rendering solve different problems:
 - Pagination limits how many rows appear at once and can be performed on either the client or server.
 - Virtualization renders only the visible portion of the rows already loaded in the browser.
 
-Virtualization can make a large client-side dataset inexpensive to render, but it does not reduce the amount of data fetched or the work needed to filter and sort that dataset. If the complete dataset is too large to load, use server-side operations or incremental fetching; then add virtualization if the loaded result is still large enough to make rendering expensive.
+Virtualization can make a large client-side dataset inexpensive to render, but it does not reduce the amount of data fetched or the work needed to filter and sort that dataset. If the complete dataset is too large to load, use server-side operations or incremental fetching; then add virtualization if the loaded result is still large enough to make rendering expensive. If users must also be able to jump to any row of a virtualized table, the opt-in [Sparse Rows](./sparse-rows) feature shows placeholder rows for the rows that are not loaded.
 
 ## Choosing an Approach
 

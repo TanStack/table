@@ -1,3 +1,4 @@
+import { getIsPlaceholderRow } from '../../core/featureStubs'
 import { callMemoOrStaticFn, isFunction, makeObjectMap } from '../../utils'
 import type { Cell } from '../../types/Cell'
 import type { Column } from '../../types/Column'
@@ -181,15 +182,16 @@ export function table_getCellSpanIndex<
   // A row breaks the run above it when it opens a new pinned section, when it
   // sits at a different place in the row tree than its predecessor (a parent
   // and its sub-rows render at different indent levels, so merging them
-  // swallows the tree), or when it is a grouped row (its accessor value comes
+  // swallows the tree), when it is a grouped row (its accessor value comes
   // from an arbitrary leaf's original object and is not meaningful to
-  // compare).
+  // compare), or when it or its predecessor is a placeholder row.
   const breaks = new Uint8Array(rowCount)
   for (let s = 0; s < sectionStarts.length; s++) {
     const start = sectionStarts[s]!
     if (start < rowCount) breaks[start] = 1
   }
 
+  let isPrevPlaceholder = false
   for (let r = 0; r < rowCount; r++) {
     const row = rows[r]! as Row<TFeatures, TData> & {
       _cellSpanRowIndex?: number
@@ -197,12 +199,16 @@ export function table_getCellSpanIndex<
     }
     row._cellSpanRowIndex = r
     const prev = r > 0 ? rows[r - 1]! : undefined
+    const isPlaceholder = getIsPlaceholderRow(row)
     if (
+      isPlaceholder ||
+      isPrevPlaceholder ||
       (prev && (row.depth !== prev.depth || row.parentId !== prev.parentId)) ||
       row.getIsGrouped?.() === true
     ) {
       breaks[r] = 1
     }
+    isPrevPlaceholder = isPlaceholder
   }
 
   // Pass 1: column spans (explicit, per row). Runs first because a
@@ -227,6 +233,9 @@ export function table_getCellSpanIndex<
     for (let r = 0; r < rowCount; r++) {
       const existing = colSpans[r]
       if (existing && existing[c] === 0) continue
+
+      // A fixed count still applies, so a skeleton keeps the column layout.
+      if (isFunction(spanColumns) && getIsPlaceholderRow(rows[r]!)) continue
 
       const requested = isFunction(spanColumns)
         ? spanColumns({

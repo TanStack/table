@@ -28,6 +28,7 @@ import type { Table_RowPagination } from '../features/row-pagination/rowPaginati
 import type { Table_RowPinning } from '../features/row-pinning/rowPinningFeature.types'
 import type { Table_RowSelection } from '../features/row-selection/rowSelectionFeature.types'
 import type { Table_RowSorting } from '../features/row-sorting/rowSortingFeature.types'
+import type { Table_SparseRows } from '../features/sparse-rows/sparseRowsFeature.types'
 import type { CachedRowModel_All } from './RowModel'
 import type { RowModelFns_All } from './RowModelFns'
 import type { ExtractFeatureMapTypes, TableFeatures } from './TableFeatures'
@@ -71,6 +72,7 @@ export interface Table_FeatureMap<
   rowPinningFeature: Table_RowPinning<TFeatures, TData>
   rowSelectionFeature: Table_RowSelection<TFeatures, TData>
   rowSortingFeature: Table_RowSorting<TFeatures, TData>
+  sparseRowsFeature: Table_SparseRows<TFeatures, TData>
 }
 
 /**

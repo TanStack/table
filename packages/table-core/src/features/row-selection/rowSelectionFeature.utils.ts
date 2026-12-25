@@ -1,3 +1,7 @@
+import {
+  getCanHavePlaceholderRows,
+  getIsPlaceholderRow,
+} from '../../core/featureStubs'
 import { cloneRowWithSubRows } from '../../core/rows/cloneRow'
 import { callMemoOrStaticFn, hasOwn, makeObjectMap } from '../../utils'
 import {
@@ -126,7 +130,7 @@ export function table_toggleAllRowsSelected<
 
     const update = new SelectionUpdate(old)
     const model = table.getPreGroupedRowModel()
-    const { flatRows, rowsById } = model
+    const { flatRows } = model
     // Building the model can replace the options, so read them after it.
     const { options } = table
     // Only the core index describes exactly the rows to remove. A worker
@@ -137,9 +141,16 @@ export function table_toggleAllRowsSelected<
       flatRows[0]?.table.options.enableRowSelection === true &&
       model === table.getCoreRowModel()
     ) {
+      const { rowsById } = model
+      const canHavePlaceholders = getCanHavePlaceholderRows(table)
       const remaining: RowSelectionState = makeObjectMap()
       for (const id of Object.keys(update.old)) {
-        if (!hasOwn(rowsById, id)) remaining[id] = old[id]!
+        if (
+          !hasOwn(rowsById, id) ||
+          (canHavePlaceholders && getIsPlaceholderRow(rowsById[id]!))
+        ) {
+          remaining[id] = old[id]!
+        }
       }
       return remaining
     }
@@ -233,7 +244,8 @@ export function table_getPreSelectedRowModel<
 }
 
 // Store the verified length for flat rows in original index order, or zero
-// if the model cannot be projected by id. Weak keys let old models go.
+// if the model cannot be projected by id. -1 means that a sparse model was read
+// once. Weak keys let old models go.
 const indexedLengths = new WeakMap<object, number>()
 
 function selectRowsIfAny<
@@ -257,7 +269,7 @@ function selectRowsIfAny<
     }
   }
 
-  const { rows, flatRows, rowsById } = rowModel
+  const { rows, flatRows } = rowModel
   // Sorting k matches costs O(k log k). Switch back to a scan for dense maps.
   const limit = rows.length / Math.log2(rows.length + 2)
   const indexed = indexedLengths.get(rowModel)
@@ -265,6 +277,7 @@ function selectRowsIfAny<
     const selection = table.atoms.rowSelection?.get() ?? {}
     const ids = Object.getOwnPropertyNames(selection)
     if (ids.length < limit) {
+      const { rowsById } = rowModel
       const selected: Array<Row<TFeatures, TData>> = []
       for (const id of ids) {
         const row = rowsById[id]
@@ -284,13 +297,18 @@ function selectRowsIfAny<
     else indexedLengths.delete(rowModel)
   }
   const result = selectRowsFn(rowModel, table)
-  if (
-    indexed === undefined &&
+  // A sparse table makes `rowsById` only when something reads it. Wait for the
+  // second read of the same rows, so that a data load does not make it.
+  if (indexed === undefined && getCanHavePlaceholderRows(table)) {
+    indexedLengths.set(rowModel, -1)
+  } else if (
+    (indexed === undefined || indexed === -1) &&
     rows.length === flatRows.length &&
     // On short pages a row scan is cheaper than building a sparse index.
     rows.length >= 256 &&
     result.rows.length < limit
   ) {
+    const { rowsById } = rowModel
     indexedLengths.set(
       rowModel,
       rows.every(
@@ -438,9 +456,11 @@ function allRowsSelected<
   // Single pass, cheap map lookup first: an unselected row only matters if
   // select-all could have reached it, and once one selected eligible row is
   // seen the remaining selected rows skip the capability checks entirely.
-  let sawSelectableRow = !requireSelectable
+  let sawSelectableRow = false
   for (let i = 0; i < rows.length; i++) {
     const row = rows[i]!
+    if (getIsPlaceholderRow(row)) continue
+    sawSelectableRow ||= !requireSelectable
     if (!selectedInMap(row, rowSelection, direct)) {
       if (isSelectable(row)) return false
     } else {
@@ -491,6 +511,7 @@ export function table_getIsSomePageRowsSelected<
   const allSelectable = options.enableRowSelection === true
   for (let i = 0; i < flatRows.length; i++) {
     const row = flatRows[i]!
+    if (getIsPlaceholderRow(row)) continue
     const local = row.table === table
     const selectable = local && allSelectable
     if (!selectable && !canSelect(row, local ? options : row.table.options)) {
@@ -578,6 +599,8 @@ export function row_toggleSelected<
   TFeatures extends TableFeatures,
   TData extends RowData,
 >(row: Row<TFeatures, TData>, value?: boolean, opts?: ToggleSelectedOptions) {
+  if (getIsPlaceholderRow(row)) return
+
   const selected = value === undefined ? !row_getIsSelected(row) : value
 
   table_setRowSelection(row.table, (old) => {
@@ -601,7 +624,8 @@ export function row_toggleSelected<
 /**
  * Checks whether this row id is selected in `state.rowSelection`.
  *
- * Missing row ids are treated as not selected.
+ * Missing row ids are treated as not selected. A placeholder row is never
+ * selected.
  *
  * @example
  * ```ts
@@ -612,6 +636,8 @@ export function row_getIsSelected<
   TFeatures extends TableFeatures,
   TData extends RowData,
 >(row: Row<TFeatures, TData>) {
+  if (getIsPlaceholderRow(row)) return false
+
   const rowSelection = row.table.atoms.rowSelection?.get() ?? {}
   return isRowSelected(row, rowSelection)
 }
@@ -693,6 +719,8 @@ function canSelectSubRows<
   row: Row<TFeatures, TData>,
   options: Table_Internal<TFeatures, TData>['options'],
 ) {
+  if (getIsPlaceholderRow(row)) return false
+
   return typeof options.enableSubRowSelection === 'function'
     ? options.enableSubRowSelection(row)
     : (options.enableSubRowSelection ?? true)
@@ -720,6 +748,8 @@ function canMultiSelect<TFeatures extends TableFeatures, TData extends RowData>(
   row: Row<TFeatures, TData>,
   options: Table_Internal<TFeatures, TData>['options'],
 ) {
+  if (getIsPlaceholderRow(row)) return false
+
   return typeof options.enableMultiRowSelection === 'function'
     ? options.enableMultiRowSelection(row)
     : (options.enableMultiRowSelection ?? true)
@@ -913,6 +943,8 @@ function createRowSelector<
   const selectRow = (rowId: string) => {
     const row = rowsById?.[rowId] ?? table.getRow(rowId, true)
 
+    if (getIsPlaceholderRow(row)) return
+
     const rowOptions = row.table === table ? options : row.table.options
     if (value) {
       if (!canMultiSelect(row, rowOptions)) {
@@ -1012,7 +1044,8 @@ function selectRowsRecursively<
 
   for (let i = 0; i < rows.length; i++) {
     const row = rows[i]!
-    const isSelected = selectedInMap(row, rowSelection, direct)
+    const isSelected =
+      !getIsPlaceholderRow(row) && selectedInMap(row, rowSelection, direct)
 
     if (isSelected) {
       selectedFlatRows.push(row)
