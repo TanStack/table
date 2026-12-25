@@ -1,6 +1,6 @@
 {
   "name": "@tanstack/preact-table",
-  "version": "9.3.7",
+  "version": "9.3.8",
   "description": "Headless UI for building powerful tables & datagrids for Preact.",
   "author": "Tanner Linsley",
   "license": "MIT",

@@ -1,5 +1,13 @@
 # @tanstack/alpine-table
 
+## 9.3.8
+
+### Patch Changes
+
+- [#6739](https://github.com/TanStack/table/pull/6739) [`ec6de7c`](https://github.com/TanStack/table/commit/ec6de7ce0f1036c105c284fb285f1d13c4c1f635) - Speed up rendering and updating tables, and use less memory for each rendered cell.
+- Updated dependencies [[`ec6de7c`](https://github.com/TanStack/table/commit/ec6de7ce0f1036c105c284fb285f1d13c4c1f635), [`6d7fd3e`](https://github.com/TanStack/table/commit/6d7fd3e6c8ca6e0b42b5908bd15cf4ea4ecf219e), [`6d7fd3e`](https://github.com/TanStack/table/commit/6d7fd3e6c8ca6e0b42b5908bd15cf4ea4ecf219e)]:
+  - @tanstack/table-core@9.3.8
+
 ## 9.3.7
 
 ### Patch Changes
