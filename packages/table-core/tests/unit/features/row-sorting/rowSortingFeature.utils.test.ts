@@ -101,6 +101,17 @@ describe('column_getAutoSortFn', () => {
     expect(column_getAutoSortFn(column)).toBe(sortFn_basic)
   })
 
+  it('skips leading nullish values when sampling', () => {
+    const emptyRows = Array.from({ length: 10 }, () => ({ plainText: null }))
+    const table = generateAutoSortTestTable([
+      ...emptyRows,
+      ...data,
+    ] as Array<Sample>)
+    const column = table.getColumn('plainText')!
+
+    expect(column_getAutoSortFn(column)).toBe(sortFn_text)
+  })
+
   it('falls back to basic when no rows exist', () => {
     const table = generateAutoSortTestTable([])
     const column = table.getColumn('plainText')!
@@ -344,6 +355,17 @@ describe('column_getAutoSortDir', () => {
     expect(column_getAutoSortDir(table.getColumn('firstName')!)).toBe('asc')
   })
 
+  it('should return asc for a string that follows 10 nullish values', () => {
+    const emptyRows = Array.from({ length: 10 }, () => ({ firstName: null }))
+    const table = constructTable<typeof features, Person>({
+      data: [...emptyRows, ...people] as Array<Person>,
+      columns: personColumns,
+      features,
+    })
+
+    expect(column_getAutoSortDir(table.getColumn('firstName')!)).toBe('asc')
+  })
+
   it('should return desc when all sampled values are nullish', () => {
     const data = [
       { firstName: null, lastName: 'young', age: 40 },
@@ -365,6 +387,24 @@ describe('column_getFirstSortDir', () => {
 
     expect(column_getFirstSortDir(table.getColumn('firstName')!)).toBe('asc')
     expect(column_getFirstSortDir(table.getColumn('age')!)).toBe('desc')
+  })
+
+  it('should only sample the column again when the rows change', () => {
+    const table = constructTable<typeof features, Person>({
+      data: [{ firstName: null }] as unknown as Array<Person>,
+      columns: personColumns,
+      features,
+    })
+    const column = table.getColumn('firstName')!
+    const getValue = vi.spyOn(table.getRow('0'), 'getValue')
+
+    expect(column_getFirstSortDir(column)).toBe('desc')
+    expect(column_getFirstSortDir(column)).toBe('desc')
+    expect(getValue).toHaveBeenCalledTimes(1)
+
+    table.setOptions((old) => ({ ...old, data: people }))
+
+    expect(column_getFirstSortDir(column)).toBe('asc')
   })
 
   it('should respect the table-level sortDescFirst option', () => {

@@ -4,6 +4,7 @@ import {
   createSortedRowModel,
   rowSortingFeature,
   sortFn_datetime,
+  sortFn_text,
 } from '../../../../src'
 import { testFeatures } from '../../../fixtures/features'
 import type { ColumnDef, Row } from '../../../../src'
@@ -303,6 +304,45 @@ describe('createSortedRowModel', () => {
     expect(sortedRowModel.rows[0]!.subRows[1]).not.toBe(
       preSortedRowModel.rows[0]!.subRows[0],
     )
+  })
+
+  it('auto sorts a string column whose first 10 values are null', () => {
+    const notes = [
+      ...Array<null>(10).fill(null),
+      'delta',
+      'alpha',
+      'Charlie',
+      'bravo',
+    ]
+    const table = constructTable({
+      features: testFeatures({
+        rowSortingFeature,
+        sortedRowModel: createSortedRowModel(),
+        sortFns: { text: sortFn_text },
+      }),
+      data: notes.map((note) => ({ note })),
+      columns: [{ accessorKey: 'note' }],
+    })
+    const sortedNotes = (desc: boolean) => {
+      table.setSorting([{ id: 'note', desc }])
+      return table.getSortedRowModel().rows.map((row) => row.original.note)
+    }
+    const empty = Array<null>(10).fill(null)
+
+    expect(sortedNotes(false)).toEqual([
+      ...empty,
+      'alpha',
+      'bravo',
+      'Charlie',
+      'delta',
+    ])
+    expect(sortedNotes(true)).toEqual([
+      'delta',
+      'Charlie',
+      'bravo',
+      'alpha',
+      ...empty,
+    ])
   })
 
   describe('sortUndefined', () => {
