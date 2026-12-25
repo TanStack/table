@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   columnResizingFeature,
   columnSizingFeature,
+  columnVisibilityFeature,
   constructTable,
 } from '../../../../src'
 import {
@@ -130,6 +131,70 @@ describe('column_getCanResize', () => {
     const result = column_getCanResize(column)
 
     expect(result).toBe(false)
+  })
+
+  it('should return true for a group column when at least one leaf column can resize', () => {
+    const columns: Array<ColumnDef<typeof features, Person, any>> = [
+      {
+        id: 'person',
+        header: 'Person',
+        columns: [
+          { accessorKey: 'firstName', size: 40, enableResizing: false },
+          { accessorKey: 'lastName', size: 160 },
+        ],
+      },
+    ]
+    const table = constructTable({
+      features,
+      data: generateTestData(1),
+      columns,
+    })
+    const groupColumn = table.getColumn('person')!
+
+    expect(column_getCanResize(groupColumn)).toBe(true)
+  })
+
+  it('should return false for a group column when all leaf columns disable resizing', () => {
+    const columns: Array<ColumnDef<typeof features, Person, any>> = [
+      {
+        id: 'person',
+        header: 'Person',
+        columns: [
+          { accessorKey: 'firstName', size: 40, enableResizing: false },
+          { accessorKey: 'lastName', size: 160, enableResizing: false },
+        ],
+      },
+    ]
+    const table = constructTable({
+      features,
+      data: generateTestData(1),
+      columns,
+    })
+    const groupColumn = table.getColumn('person')!
+
+    expect(column_getCanResize(groupColumn)).toBe(false)
+  })
+
+  it('should return false for a group column that disables resizing directly', () => {
+    const columns: Array<ColumnDef<typeof features, Person, any>> = [
+      {
+        id: 'person',
+        header: 'Person',
+        enableResizing: false,
+        columns: [
+          { accessorKey: 'firstName', size: 40 },
+          { accessorKey: 'lastName', size: 160 },
+        ],
+      },
+    ]
+    const table = constructTable({
+      features,
+      data: generateTestData(1),
+      columns,
+    })
+    const groupColumn = table.getColumn('person')!
+
+    expect(column_getCanResize(groupColumn)).toBe(false)
   })
 })
 
@@ -659,6 +724,308 @@ describe('header_getResizeHandler', () => {
     expect(sizingUpdates).toHaveLength(updatesAfterCancel)
 
     removeEventListenerSpy.mockRestore()
+  })
+
+  it('should not resize child columns with enableResizing: false when resizing a group header', () => {
+    const columns: Array<ColumnDef<typeof features, Person, any>> = [
+      {
+        header: 'Person',
+        columns: [
+          { accessorKey: 'firstName', size: 40, enableResizing: false },
+          { accessorKey: 'lastName', size: 160 },
+        ],
+      },
+    ]
+    const table = constructTable({
+      features,
+      data: [],
+      columns,
+    })
+
+    const groupHeader = table.getHeaderGroups()[0]!.headers[0]!
+    expect(groupHeader.getSize()).toBe(200)
+
+    const handler = groupHeader.getResizeHandler(document)
+    handler({ type: 'mousedown', clientX: 0 })
+    document.dispatchEvent(new MouseEvent('mouseup', { clientX: 200 }))
+
+    expect(table.getColumn('firstName')!.getSize()).toBe(40)
+    expect(table.getColumn('lastName')!.getSize()).toBe(360)
+    expect(groupHeader.getSize()).toBe(400)
+    expect(table.atoms.columnSizing.get()).toEqual({ lastName: 360 })
+  })
+
+  it('should distribute group resize delta proportionally across resizable leaves only', () => {
+    const columns: Array<ColumnDef<typeof features, Person, any>> = [
+      {
+        header: 'Person',
+        columns: [
+          { accessorKey: 'age', size: 40, enableResizing: false },
+          { accessorKey: 'firstName', size: 100 },
+          { accessorKey: 'lastName', size: 200 },
+        ],
+      },
+    ]
+    const table = constructTable({
+      features,
+      data: [],
+      columns,
+    })
+
+    const groupHeader = table.getHeaderGroups()[0]!.headers[0]!
+    expect(groupHeader.getSize()).toBe(340)
+
+    groupHeader.getResizeHandler(document)({ type: 'mousedown', clientX: 0 })
+    document.dispatchEvent(new MouseEvent('mouseup', { clientX: 150 }))
+
+    expect(table.getColumn('age')!.getSize()).toBe(40)
+    expect(table.getColumn('firstName')!.getSize()).toBe(150)
+    expect(table.getColumn('lastName')!.getSize()).toBe(300)
+    expect(groupHeader.getSize()).toBe(490)
+    expect(table.atoms.columnSizing.get()).toEqual({
+      firstName: 150,
+      lastName: 300,
+    })
+  })
+
+  it('should keep fixed child columns unchanged when shrinking a group header and in onChange/rtl modes', () => {
+    const columns: Array<ColumnDef<typeof features, Person, any>> = [
+      {
+        header: 'Person',
+        columns: [
+          { accessorKey: 'firstName', size: 40, enableResizing: false },
+          { accessorKey: 'lastName', size: 160 },
+        ],
+      },
+    ]
+    const table = constructTable({
+      features,
+      data: [],
+      columns,
+      columnResizeMode: 'onChange',
+      columnResizeDirection: 'rtl',
+    })
+
+    const groupHeader = table.getHeaderGroups()[0]!.headers[0]!
+    groupHeader.getResizeHandler(document)({ type: 'mousedown', clientX: 200 })
+
+    // In RTL, moving right by 60px shrinks the column by 60px
+    document.dispatchEvent(new MouseEvent('mousemove', { clientX: 260 }))
+    expect(table.getColumn('firstName')!.getSize()).toBe(40)
+    expect(table.getColumn('lastName')!.getSize()).toBe(100)
+    expect(groupHeader.getSize()).toBe(140)
+
+    document.dispatchEvent(new MouseEvent('mouseup', { clientX: 260 }))
+    expect(table.getColumn('firstName')!.getSize()).toBe(40)
+    expect(table.getColumn('lastName')!.getSize()).toBe(100)
+    expect(groupHeader.getSize()).toBe(140)
+  })
+
+  it('should respect enableResizing: false across nested header groups', () => {
+    const columns: Array<ColumnDef<typeof features, Person, any>> = [
+      {
+        header: 'Outer',
+        columns: [
+          {
+            header: 'Inner',
+            columns: [
+              { accessorKey: 'age', size: 40, enableResizing: false },
+              { accessorKey: 'firstName', size: 100 },
+            ],
+          },
+          { accessorKey: 'lastName', size: 200 },
+        ],
+      },
+    ]
+    const table = constructTable({
+      features,
+      data: [],
+      columns,
+    })
+
+    const outerHeader = table.getHeaderGroups()[0]!.headers[0]!
+    expect(outerHeader.getSize()).toBe(340)
+
+    outerHeader.getResizeHandler(document)({ type: 'mousedown', clientX: 0 })
+    document.dispatchEvent(new MouseEvent('mouseup', { clientX: 150 }))
+
+    expect(table.getColumn('age')!.getSize()).toBe(40)
+    expect(table.getColumn('firstName')!.getSize()).toBe(150)
+    expect(table.getColumn('lastName')!.getSize()).toBe(300)
+    expect(outerHeader.getSize()).toBe(490)
+    expect(table.atoms.columnSizing.get()).toEqual({
+      firstName: 150,
+      lastName: 300,
+    })
+  })
+
+  it('should not resize leaves inside a child group that sets enableResizing: false', () => {
+    const columns: Array<ColumnDef<typeof features, Person, any>> = [
+      {
+        header: 'Outer',
+        columns: [
+          {
+            header: 'FixedInner',
+            enableResizing: false,
+            columns: [
+              { accessorKey: 'age', size: 40 },
+              { accessorKey: 'firstName', size: 60 },
+            ],
+          },
+          { accessorKey: 'lastName', size: 100 },
+        ],
+      },
+    ]
+    const table = constructTable({
+      features,
+      data: [],
+      columns,
+    })
+
+    const outerHeader = table.getHeaderGroups()[0]!.headers[0]!
+    outerHeader.getResizeHandler(document)({ type: 'mousedown', clientX: 0 })
+    document.dispatchEvent(new MouseEvent('mouseup', { clientX: 50 }))
+
+    expect(table.getColumn('age')!.getSize()).toBe(40)
+    expect(table.getColumn('firstName')!.getSize()).toBe(60)
+    expect(table.getColumn('lastName')!.getSize()).toBe(150)
+    expect(outerHeader.getSize()).toBe(250)
+    expect(table.atoms.columnSizing.get()).toEqual({ lastName: 150 })
+
+    // Resizing a leaf column directly still works when the leaf itself allows resizing
+    const ageLeafHeader = table.getHeaderGroups()[2]!.headers[0]!
+    ageLeafHeader.getResizeHandler(document)({ type: 'mousedown', clientX: 0 })
+    document.dispatchEvent(new MouseEvent('mouseup', { clientX: 20 }))
+    expect(table.getColumn('age')!.getSize()).toBe(60)
+  })
+
+  it('should preserve all-resizable group header resizing without writing group column ids', () => {
+    const columns: Array<ColumnDef<typeof features, Person, any>> = [
+      {
+        header: 'Person',
+        columns: [
+          { accessorKey: 'firstName', size: 40 },
+          { accessorKey: 'lastName', size: 160 },
+        ],
+      },
+    ]
+    const table = constructTable({
+      features,
+      data: [],
+      columns,
+    })
+
+    const groupHeader = table.getHeaderGroups()[0]!.headers[0]!
+    groupHeader.getResizeHandler(document)({ type: 'mousedown', clientX: 0 })
+    document.dispatchEvent(new MouseEvent('mouseup', { clientX: 200 }))
+
+    expect(table.getColumn('firstName')!.getSize()).toBe(80)
+    expect(table.getColumn('lastName')!.getSize()).toBe(320)
+    expect(groupHeader.getSize()).toBe(400)
+    expect(table.atoms.columnSizing.get()).toEqual({
+      firstName: 80,
+      lastName: 320,
+    })
+  })
+
+  it('should not start a resize when a group header has no visible resizable leaves', () => {
+    const featuresWithVisibility = testFeatures({
+      columnResizingFeature,
+      columnSizingFeature,
+      columnVisibilityFeature,
+    })
+    const columns: Array<
+      ColumnDef<typeof featuresWithVisibility, Person, any>
+    > = [
+      {
+        header: 'Person',
+        columns: [
+          { accessorKey: 'firstName', size: 40, enableResizing: false },
+          { accessorKey: 'lastName', size: 160 },
+        ],
+      },
+    ]
+    const table = constructTable({
+      features: featuresWithVisibility,
+      data: [],
+      columns,
+      initialState: {
+        columnVisibility: { lastName: false },
+      },
+    })
+
+    const addEventListenerSpy = vi.spyOn(document, 'addEventListener')
+    const groupHeader = table.getHeaderGroups()[0]!.headers[0]!
+    groupHeader.getResizeHandler(document)({ type: 'mousedown', clientX: 0 })
+
+    expect(addEventListenerSpy).not.toHaveBeenCalled()
+    expect(table.atoms.columnResizing.get().isResizingColumn).toBe(false)
+    expect(table.getColumn('firstName')!.getSize()).toBe(40)
+    expect(table.atoms.columnSizing.get()).toEqual({})
+
+    addEventListenerSpy.mockRestore()
+  })
+
+  it('should not start a resize when all leaves in a group disable resizing', () => {
+    const columns: Array<ColumnDef<typeof features, Person, any>> = [
+      {
+        header: 'Person',
+        columns: [
+          { accessorKey: 'firstName', size: 40, enableResizing: false },
+          { accessorKey: 'lastName', size: 60, enableResizing: false },
+        ],
+      },
+    ]
+    const table = constructTable({
+      features,
+      data: [],
+      columns,
+    })
+
+    const addEventListenerSpy = vi.spyOn(document, 'addEventListener')
+    const groupHeader = table.getHeaderGroups()[0]!.headers[0]!
+    groupHeader.getResizeHandler(document)({ type: 'mousedown', clientX: 0 })
+
+    expect(addEventListenerSpy).not.toHaveBeenCalled()
+    expect(table.atoms.columnResizing.get().isResizingColumn).toBe(false)
+    expect(table.getColumn('firstName')!.getSize()).toBe(40)
+    expect(table.getColumn('lastName')!.getSize()).toBe(60)
+    expect(table.atoms.columnSizing.get()).toEqual({})
+
+    addEventListenerSpy.mockRestore()
+  })
+
+  it('should resize a placeholder header for a shallow leaf column without duplicate entries', () => {
+    const columns: Array<ColumnDef<typeof features, Person, any>> = [
+      { accessorKey: 'age', size: 50 },
+      {
+        header: 'Person',
+        columns: [
+          { accessorKey: 'firstName', size: 40, enableResizing: false },
+          { accessorKey: 'lastName', size: 160 },
+        ],
+      },
+    ]
+    const table = constructTable({
+      features,
+      data: [],
+      columns,
+    })
+
+    const placeholderHeader = table.getHeaderGroups()[0]!.headers[0]!
+    expect(placeholderHeader.isPlaceholder).toBe(true)
+
+    placeholderHeader.getResizeHandler(document)({
+      type: 'mousedown',
+      clientX: 0,
+    })
+    expect(table.atoms.columnResizing.get().columnSizingStart).toEqual([
+      ['age', 50],
+    ])
+    expect(table.atoms.columnResizing.get().startSize).toBe(50)
+
+    document.dispatchEvent(new MouseEvent('mouseup', { clientX: 30 }))
+    expect(table.getColumn('age')!.getSize()).toBe(80)
   })
 })
 

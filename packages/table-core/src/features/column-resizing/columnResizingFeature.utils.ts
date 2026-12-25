@@ -1,7 +1,6 @@
 import { cloneState, makeObjectMap } from '../../utils'
 import {
   column_getSize,
-  header_getSize,
   table_setColumnSizing,
 } from '../column-sizing/columnSizingFeature.utils'
 import type { Column_Internal } from '../../types/Column'
@@ -34,11 +33,37 @@ export function getDefaultColumnResizingState(): columnResizingState {
   }
 }
 
+function hasResizableAncestors<
+  TFeatures extends TableFeatures,
+  TData extends RowData,
+  TValue extends CellData,
+>(
+  leafColumn: Column_Internal<TFeatures, TData, TValue>,
+  stopColumnId: string,
+): boolean {
+  if (leafColumn.id === stopColumnId) {
+    return true
+  }
+
+  let current = leafColumn.parent
+  while (current && current.id !== stopColumnId) {
+    if (
+      (current as Column_Internal<TFeatures, TData, TValue>).columnDef
+        .enableResizing === false
+    ) {
+      return false
+    }
+    current = current.parent
+  }
+
+  return true
+}
+
 /**
  * Checks whether this column can start a resize interaction.
  *
  * Both `columnDef.enableResizing` and table `enableColumnResizing` default to
- * `true`.
+ * `true`. Group columns also require at least one resizable child column.
  *
  * @example
  * ```ts
@@ -49,11 +74,28 @@ export function column_getCanResize<
   TFeatures extends TableFeatures,
   TData extends RowData,
   TValue extends CellData = CellData,
->(column: Column_Internal<TFeatures, TData, TValue>) {
-  return (
+>(column: Column_Internal<TFeatures, TData, TValue>): boolean {
+  if (!(
     (column.columnDef.enableResizing ?? true) &&
     (column.table.options.enableColumnResizing ?? true)
-  )
+  )) {
+    return false
+  }
+
+  if (column.columns.length) {
+    for (let i = 0; i < column.columns.length; i++) {
+      if (
+        column_getCanResize(
+          column.columns[i] as Column_Internal<TFeatures, TData, TValue>,
+        )
+      ) {
+        return true
+      }
+    }
+    return false
+  }
+
+  return true
 }
 
 /**
@@ -79,9 +121,9 @@ export function column_getIsResizing<
 /**
  * Creates the pointer/touch start handler for resizing a header.
  *
- * The handler records starting sizes for all leaf headers, tracks drag deltas,
- * writes transient resize info, and commits column sizes on change or drag end
- * depending on `columnResizeMode`.
+ * The handler records starting sizes for all resizable leaf headers, tracks
+ * drag deltas, writes transient resize info, and commits column sizes on change
+ * or drag end depending on `columnResizeMode`.
  *
  * @example
  * ```ts
@@ -108,14 +150,29 @@ export function header_getResizeHandler<
       }
     }
 
-    const startSize = header_getSize(header)
+    const leafHeaders = header.getLeafHeaders()
+    const columnSizingStart: Array<[string, number]> = []
+    let startSize = 0
 
-    const columnSizingStart: Array<[string, number]> = header
-      .getLeafHeaders()
-      .map((leafHeader) => [
-        leafHeader.column.id,
-        column_getSize(leafHeader.column),
-      ])
+    for (let i = 0; i < leafHeaders.length; i++) {
+      const leafHeader = leafHeaders[i]!
+      // header.getLeafHeaders() includes ancestor/placeholder headers, so keep
+      // only terminal resizable leaf headers and base startSize on them so the
+      // group edge still tracks the pointer delta.
+      if (
+        !leafHeader.subHeaders.length &&
+        column_getCanResize(leafHeader.column) &&
+        hasResizableAncestors(leafHeader.column, column.id)
+      ) {
+        const size = column_getSize(leafHeader.column)
+        columnSizingStart.push([leafHeader.column.id, size])
+        startSize += size
+      }
+    }
+
+    if (!columnSizingStart.length) {
+      return
+    }
 
     const clientX = isTouchStartEvent(event)
       ? Math.round(event.touches[0]!.clientX)
