@@ -18,7 +18,7 @@ export const sparseRowsFeature: TableFeature = {
   assignRowPrototype: (prototype, table) => {
     assignPrototypeAPIs('sparseRowsFeature', prototype, table, {
       row_getIsPlaceholder: {
-        fn: (row) => row_getIsPlaceholder(row),
+        fn: row_getIsPlaceholder,
       },
     })
   },

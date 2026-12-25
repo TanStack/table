@@ -1,4 +1,7 @@
-import { getIsPlaceholderRow } from '../../core/featureStubs'
+import {
+  getCanHavePlaceholderRows,
+  getIsPlaceholderRow,
+} from '../../core/featureStubs'
 import { cloneRowWithSubRows } from '../../core/rows/cloneRow'
 import { callMemoOrStaticFn, hasOwn, makeObjectMap } from '../../utils'
 import {
@@ -127,7 +130,7 @@ export function table_toggleAllRowsSelected<
 
     const update = new SelectionUpdate(old)
     const model = table.getPreGroupedRowModel()
-    const { flatRows, rowsById } = model
+    const { flatRows } = model
     // Building the model can replace the options, so read them after it.
     const { options } = table
     // Only the core index describes exactly the rows to remove. A worker
@@ -138,9 +141,14 @@ export function table_toggleAllRowsSelected<
       flatRows[0]?.table.options.enableRowSelection === true &&
       model === table.getCoreRowModel()
     ) {
+      const { rowsById } = model
+      const canHavePlaceholders = getCanHavePlaceholderRows(table)
       const remaining: RowSelectionState = makeObjectMap()
       for (const id of Object.keys(update.old)) {
-        if (!hasOwn(rowsById, id) || getIsPlaceholderRow(rowsById[id]!)) {
+        if (
+          !hasOwn(rowsById, id) ||
+          (canHavePlaceholders && getIsPlaceholderRow(rowsById[id]!))
+        ) {
           remaining[id] = old[id]!
         }
       }
@@ -236,7 +244,8 @@ export function table_getPreSelectedRowModel<
 }
 
 // Store the verified length for flat rows in original index order, or zero
-// if the model cannot be projected by id. Weak keys let old models go.
+// if the model cannot be projected by id. -1 means that a sparse model was read
+// once. Weak keys let old models go.
 const indexedLengths = new WeakMap<object, number>()
 
 function selectRowsIfAny<
@@ -260,7 +269,7 @@ function selectRowsIfAny<
     }
   }
 
-  const { rows, flatRows, rowsById } = rowModel
+  const { rows, flatRows } = rowModel
   // Sorting k matches costs O(k log k). Switch back to a scan for dense maps.
   const limit = rows.length / Math.log2(rows.length + 2)
   const indexed = indexedLengths.get(rowModel)
@@ -268,6 +277,7 @@ function selectRowsIfAny<
     const selection = table.atoms.rowSelection?.get() ?? {}
     const ids = Object.getOwnPropertyNames(selection)
     if (ids.length < limit) {
+      const { rowsById } = rowModel
       const selected: Array<Row<TFeatures, TData>> = []
       for (const id of ids) {
         const row = rowsById[id]
@@ -287,13 +297,18 @@ function selectRowsIfAny<
     else indexedLengths.delete(rowModel)
   }
   const result = selectRowsFn(rowModel, table)
-  if (
-    indexed === undefined &&
+  // A sparse table makes `rowsById` only when something reads it. Wait for the
+  // second read of the same rows, so that a data load does not make it.
+  if (indexed === undefined && getCanHavePlaceholderRows(table)) {
+    indexedLengths.set(rowModel, -1)
+  } else if (
+    (indexed === undefined || indexed === -1) &&
     rows.length === flatRows.length &&
     // On short pages a row scan is cheaper than building a sparse index.
     rows.length >= 256 &&
     result.rows.length < limit
   ) {
+    const { rowsById } = rowModel
     indexedLengths.set(
       rowModel,
       rows.every(

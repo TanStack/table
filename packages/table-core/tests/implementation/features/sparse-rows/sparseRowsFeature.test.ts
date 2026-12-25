@@ -695,6 +695,53 @@ describe('row selection with placeholder rows', () => {
     expect(table.getIsAllPageRowsSelected()).toBe(false)
     expect(table.getIsSomeRowsSelected()).toBe(true)
   })
+
+  it('should keep a placeholder id in the state when all rows are deselected', () => {
+    const table = makeTable({
+      enableRowSelection: true,
+      initialState: {
+        rowSelection: { __placeholder_0: true, 'person-2': true, other: true },
+      },
+    })
+
+    table.toggleAllRowsSelected(false)
+
+    expect(table.atoms.rowSelection.get()).toEqual({
+      __placeholder_0: true,
+      other: true,
+    })
+  })
+
+  it('should not build rowsById when a data load updates the selected rows', () => {
+    const table = makeTable({
+      rowCount: 1_000,
+      initialState: { rowSelection: { 'person-2': true } },
+    })
+    table.getSelectedRowModel()
+
+    setData(table, makeSparseData([2, 4], [10, 12]))
+    const readRowsById = vi.spyOn(table.getCoreRowModel(), 'rowsById', 'get')
+
+    expect(table.getSelectedRowModel().rows.map((row) => row.id)).toEqual([
+      'person-2',
+    ])
+    expect(readRowsById).not.toHaveBeenCalled()
+  })
+
+  it('should return the selected rows in order after repeated selection changes', () => {
+    const table = makeTable({ rowCount: 1_000 })
+    const selections = [['person-3'], ['person-4', 'person-2'], ['person-4']]
+
+    for (const ids of selections) {
+      table.setRowSelection({
+        __placeholder_0: true,
+        ...Object.fromEntries(ids.map((id) => [id, true])),
+      })
+      expect(table.getSelectedRowModel().rows.map((row) => row.id)).toEqual(
+        [...ids].sort(),
+      )
+    }
+  })
 })
 
 describe('row pinning with placeholder rows', () => {
