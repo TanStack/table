@@ -1,4 +1,9 @@
-import { cloneState, isFunction, setStateSlice } from '../../utils'
+import {
+  callMemoOrStaticFn,
+  cloneState,
+  isFunction,
+  setStateSlice,
+} from '../../utils'
 import { reSplitAlphaNumeric, sortFn_basic } from './sortFns'
 import type { Column_Internal } from '../../types/Column'
 import type { Table_Internal } from '../../types/Table'
@@ -98,6 +103,9 @@ export function table_autoResetSorting<
 /**
  * Chooses a built-in sorting function from sampled filtered row values.
  *
+ * The sample is the first 10 non-nullish values, so leading empty cells do not
+ * hide the column type.
+ *
  * Date-like values use `datetime`, mixed text/numeric strings use
  * `alphanumeric`, plain strings use `text`, and unknown values fall back to
  * `basic`.
@@ -115,13 +123,19 @@ export function column_getAutoSortFn<
   const sortFns: Record<string, SortFn<TFeatures, TData>> | undefined =
     column.table._rowModelFns.sortFns
 
-  const firstRows = column.table.getFilteredRowModel().flatRows.slice(0, 10)
+  const rows = column.table.getFilteredRowModel().flatRows
 
   let sortFnName: string | undefined
   let isString = false
+  let sampleSize = 0
 
-  for (let i = 0; i < firstRows.length; i++) {
-    const value = firstRows[i]!.getValue(column.id)
+  for (let i = 0; sampleSize < 10 && i < rows.length; i++) {
+    const value = rows[i]!.getValue(column.id)
+
+    if (value == null) {
+      continue
+    }
+    sampleSize++
 
     if (Object.prototype.toString.call(value) === '[object Date]') {
       sortFnName = 'datetime'
@@ -167,13 +181,13 @@ export function column_getAutoSortFn<
 }
 
 /**
- * Chooses the default first sort direction from sampled filtered row values.
+ * Chooses the default first sort direction from filtered row values.
  *
- * The first non-nullish value among the sampled rows decides: string columns
- * start ascending so alphabetical order is natural; other value types (or
- * columns with no non-nullish sample) start descending. Sampling past leading
- * nullish values keeps the toggle cycle stable when sorting or a data swap
- * moves an empty value into the first row.
+ * The first non-nullish value decides: string columns start ascending so
+ * alphabetical order is natural; other value types (or columns with no
+ * non-nullish value) start descending. Reading past leading nullish values
+ * keeps the toggle cycle stable when sorting or a data swap moves empty values
+ * to the top.
  *
  * @example
  * ```ts
@@ -185,10 +199,10 @@ export function column_getAutoSortDir<
   TData extends RowData,
   TValue extends CellData = CellData,
 >(column: Column_Internal<TFeatures, TData, TValue>) {
-  const firstRows = column.table.getFilteredRowModel().flatRows.slice(0, 10)
+  const rows = column.table.getFilteredRowModel().flatRows
 
-  for (let i = 0; i < firstRows.length; i++) {
-    const value = firstRows[i]!.getValue(column.id)
+  for (let i = 0; i < rows.length; i++) {
+    const value = rows[i]!.getValue(column.id)
 
     if (value == null) {
       continue
@@ -373,7 +387,8 @@ export function column_getFirstSortDir<
   const sortDescFirst =
     column.columnDef.sortDescFirst ??
     column.table.options.sortDescFirst ??
-    column_getAutoSortDir(column) === 'desc'
+    callMemoOrStaticFn(column, 'getAutoSortDir', column_getAutoSortDir) ===
+      'desc'
   return sortDescFirst ? 'desc' : 'asc'
 }
 
