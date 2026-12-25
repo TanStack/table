@@ -158,6 +158,15 @@ export interface Table_CoreProperties<
   in out TData extends RowData,
 > {
   /**
+   * Accessor identities by column id for the current `options.columns`,
+   * rebuilt when that reference changes. Lets row value reads validate
+   * their cache without a column lookup on every read.
+   *
+   * @internal
+   */
+  _accessorIdentitiesById?: Record<string, unknown>
+  _accessorIdentitiesColumns?: unknown
+  /**
    * Table reactivity bindings for interacting with TanStack Store.
    */
   readonly _reactivity: TableReactivityBindings

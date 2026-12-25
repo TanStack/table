@@ -24,7 +24,29 @@ export interface Row_CoreProperties<
    */
   _displayIndexCache: number
   _uniqueValuesCache: Record<string, unknown>
+  /**
+   * Records the accessor and `getUniqueValues` identities that produced
+   * each entry in `_uniqueValuesCache`, so replacing either one
+   * invalidates the cached unique values.
+   *
+   * @internal
+   */
+  _uniqueValuesAccessorCache: Record<string, unknown>
   _valuesCache: Record<string, unknown>
+  /**
+   * Records the accessor identity that produced each entry in
+   * `_valuesCache`: the `accessorFn` itself, or the `accessorKey` for a
+   * generated accessor.
+   *
+   * Rows are rebuilt when `data` changes, but column definitions can be
+   * replaced independently. A cached value is only served while the
+   * column's current accessor identity matches the recorded one, so
+   * replacing an `accessorFn` invalidates stale values, while rebuilding
+   * an unchanged `accessorKey` column keeps them.
+   *
+   * @internal
+   */
+  _accessorFnsCache: Record<string, unknown>
   /**
    * The depth of the row (if nested or grouped) relative to the root row array.
    */
