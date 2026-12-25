@@ -56,6 +56,10 @@ const table = useTable({
 > [!NOTE]
 > In some features like grouping and expanding, the `row.id` will have an additional string appended to it.
 
+Use a stable `getRowId` when keeping row selection across data refreshes that can return rows in a different order. For example, with this [four-row service request CSV](https://spreadsheettoapp.ai/examples/service-requests.csv), selecting `SR-104` with the default IDs stores the key `0`. If you replace `data` with the CSV rows in reverse order, key `0` now points to `SR-107`. With `getRowId: (row) => row.RequestID`, the selection stays on `SR-104`.
+
+Sorting the same input rows with TanStack Table's sorting feature changes their display order while keeping their original row IDs.
+
 ### Row Numbers and Display Indexes
 
 When displaying a row-number column, use `row.getDisplayIndex()` instead of `row.index`. The display index follows the table's current logical display order, including filtering, grouping, sorting, and expansion. `row.index` is the row's position within its parent array when the row is created, so it does not change to reflect the current display pipeline.
