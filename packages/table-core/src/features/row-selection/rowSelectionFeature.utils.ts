@@ -90,7 +90,8 @@ export function table_resetRowSelection<
  *
  * Omitting `value` toggles based on `table_getIsAllRowsSelected(table)`.
  * Selecting skips sub-rows whose ancestors block descent via
- * `enableSubRowSelection`. Deselecting removes matching selectable ids from the
+ * `enableSubRowSelection`. When `enableMultiRowSelection` is `false`, at most
+ * one row stays selected. Deselecting removes matching selectable ids from the
  * existing selection map; rows that cannot be selected keep their selection
  * unless `opts.deselectAll` is `true`.
  *
@@ -145,10 +146,17 @@ export function table_toggleAllRowsSelected<
     }
     if (value) {
       const isSelectable = createSelectAllPredicate(table)
-      const selection = update.get()
+      let selection = update.get()
       for (let i = 0; i < flatRows.length; i++) {
         const row = flatRows[i]!
-        if (isSelectable(row)) selection[row.id] = true
+        if (!isSelectable(row)) continue
+        // With multi-selection off, each row replaces the one before it, as in
+        // `table_toggleAllPageRowsSelected`. Row predicates don't apply here.
+        const rowOptions = row.table === table ? options : row.table.options
+        if (rowOptions.enableMultiRowSelection === false) {
+          selection = update.selection = makeObjectMap()
+        }
+        selection[row.id] = true
       }
     } else {
       for (let i = 0; i < flatRows.length; i++) {
