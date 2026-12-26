@@ -145,10 +145,13 @@ export function table_toggleAllRowsSelected<
     }
     if (value) {
       const isSelectable = createSelectAllPredicate(table)
-      const selection = update.get()
       for (let i = 0; i < flatRows.length; i++) {
         const row = flatRows[i]!
-        if (isSelectable(row)) selection[row.id] = true
+        if (!isSelectable(row)) continue
+        if (!row_getCanMultiSelect(row)) {
+          update.selection = makeObjectMap()
+        }
+        update.get()[row.id] = true
       }
     } else {
       for (let i = 0; i < flatRows.length; i++) {

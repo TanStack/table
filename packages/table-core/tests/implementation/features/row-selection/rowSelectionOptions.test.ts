@@ -74,8 +74,9 @@ describe('option predicates written as methods', () => {
     expect(table.getRow('q').getCanMultiSelect()).toBe(false)
 
     table.toggleAllRowsSelected(true)
-    expect(table.getSelectedRowIds()).toEqual(['p', 'p1', 'q'])
+    expect(table.getSelectedRowIds()).toEqual(['q'])
 
+    table.setRowSelection({ p: true })
     table.getRow('q').toggleSelected(true)
     expect(table.getSelectedRowIds()).toEqual(['q'])
   })

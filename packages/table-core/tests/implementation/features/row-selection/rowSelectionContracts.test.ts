@@ -277,6 +277,27 @@ describe('sub-row selection', () => {
     expect(selected(table)).toEqual([])
   })
 
+  it('keeps only the last selectable row when selecting all in single-select mode', () => {
+    const table = makeTable([{ id: 'a' }, { id: 'b' }, { id: 'c' }], {
+      enableMultiRowSelection: false,
+      enableRowSelection: (row) => row.id !== 'c',
+      initialState: { rowSelection: select('a') },
+    })
+    table.toggleAllRowsSelected(true)
+    expect(selected(table)).toEqual(['b'])
+
+    table.toggleAllRowsSelected(false)
+    expect(selected(table)).toEqual([])
+  })
+
+  it('applies per-row multi-selection rules in visit order when selecting all', () => {
+    const table = makeTable([{ id: 'a' }, { id: 'b' }, { id: 'c' }], {
+      enableMultiRowSelection: (row) => row.id !== 'b',
+    })
+    table.toggleAllRowsSelected()
+    expect(selected(table)).toEqual(['b', 'c'])
+  })
+
   it('does not cascade from a row that only allows single selection', () => {
     const table = makeTable(tree(), {
       enableMultiRowSelection: (row) => row.id !== 'a',
