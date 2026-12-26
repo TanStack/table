@@ -311,6 +311,22 @@ describe('sub-row selection', () => {
     expect(selected(table)).toEqual([])
   })
 
+  it('never selects more than one row with select-all when multi-selection is off', () => {
+    const rows = [{ id: 'a' }, { id: 'b' }, { id: 'c' }]
+    const table = makeTable(rows, {
+      enableMultiRowSelection: false,
+      initialState: { rowSelection: select('b') },
+    })
+
+    table.toggleAllRowsSelected(true)
+    const all = selected(table)
+    table.setRowSelection(select('b'))
+    table.toggleAllPageRowsSelected(true)
+
+    expect(all).toHaveLength(1)
+    expect(all).toEqual(selected(table))
+  })
+
   it('selects the filtered sub-rows of a parent, and reports on those', () => {
     const table = makeTable(tree(), {
       initialState: { columnFilters: [{ id: 'id', value: 'a' }] },
