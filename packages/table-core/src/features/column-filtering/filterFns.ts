@@ -1,3 +1,4 @@
+import { isDev } from '../../isDev'
 import {
   FILTER_TAG_ARR_HAS,
   FILTER_TAG_CUSTOM,
@@ -484,7 +485,7 @@ function toRange(val: any, filterFnName: string): [any, any] {
     return val as [any, any]
   }
 
-  if (process.env.NODE_ENV === 'development') {
+  if (isDev()) {
     console.warn(
       `filterFn '${filterFnName}' expects a [min, max] tuple, received:`,
       val,

@@ -1,3 +1,4 @@
+import { isDev } from '../../isDev'
 import {
   assignPrototypeAPIs,
   assignTableAPIs,
@@ -71,14 +72,13 @@ export const rowSelectionFeature: TableFeature = {
 
   assignRowPrototype: (prototype, table) => {
     // Use the standard development diagnostics for both row methods.
-    const memoDeps =
-      process.env.NODE_ENV === 'development'
-        ? (row: Row<any, any>) => [
-            row.subRows,
-            row.table.atoms.rowSelection.get(),
-            row.table.options.enableRowSelection,
-          ]
-        : undefined
+    const memoDeps = isDev()
+      ? (row: Row<any, any>) => [
+          row.subRows,
+          row.table.atoms.rowSelection.get(),
+          row.table.options.enableRowSelection,
+        ]
+      : undefined
     assignPrototypeAPIs('rowSelectionFeature', prototype, table, {
       row_toggleSelected: {
         fn: row_toggleSelected,
@@ -107,7 +107,7 @@ export const rowSelectionFeature: TableFeature = {
         fn: row_getToggleSelectedHandler,
       },
     })
-    if (process.env.NODE_ENV === 'development') {
+    if (isDev()) {
       // A row without sub-rows never has a partial selection, so it needs no
       // memo and no log
       const { getIsSomeSelected } = prototype

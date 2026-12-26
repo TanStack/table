@@ -1,3 +1,4 @@
+import { isDev } from '../../isDev'
 import { cloneState, isFunction } from '../../utils'
 import { filterFn_includesString } from '../column-filtering/filterFns'
 import type { Column_Internal } from '../../types/Column'
@@ -74,11 +75,7 @@ export function table_getGlobalFilterFn<
       ? table_getGlobalAutoFilterFn()
       : filterFns?.[globalFilterFn as string]
 
-  if (
-    process.env.NODE_ENV === 'development' &&
-    !filterFn &&
-    globalFilterFn != null
-  ) {
+  if (isDev() && !filterFn && globalFilterFn != null) {
     console.warn(`globalFilterFn '${String(globalFilterFn)}' is not registered`)
   }
 
