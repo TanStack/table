@@ -118,11 +118,34 @@ export const rowSelectionFeature: TableFeature = {
   },
 
   constructTableAPIs: (table) => {
-    // A stable predicate can read other options through `this`, e.g. meta.
-    const multiSelectionDep = () =>
-      typeof table.options.enableMultiRowSelection === 'function'
-        ? table.options
-        : table.options.enableMultiRowSelection
+    const headerDeps = (model: unknown, cascade = false) => {
+      const selection = table.atoms.rowSelection?.get()
+      const { options } = table
+      const {
+        enableRowSelection,
+        enableMultiRowSelection,
+        enableSubRowSelection,
+      } = options
+      // A stable predicate can read other options through `this` or state
+      // through the row, even when the row model itself does not change.
+      if (
+        typeof enableRowSelection === 'function' ||
+        (cascade &&
+          (typeof enableMultiRowSelection === 'function' ||
+            typeof enableSubRowSelection === 'function'))
+      ) {
+        return [selection, model, options, table.store.state]
+      }
+      return cascade
+        ? [
+            selection,
+            model,
+            enableRowSelection,
+            enableMultiRowSelection,
+            enableSubRowSelection,
+          ]
+        : [selection, model, enableRowSelection]
+    }
 
     assignTableAPIs('rowSelectionFeature', table, {
       table_setRowSelection: {
@@ -168,23 +191,11 @@ export const rowSelectionFeature: TableFeature = {
       },
       table_getIsAllRowsSelected: {
         fn: () => table_getIsAllRowsSelected(table),
-        memoDeps: () => [
-          table.atoms.rowSelection?.get(),
-          table.getFilteredRowModel(),
-          table.options.enableRowSelection,
-          multiSelectionDep(),
-          table.options.enableSubRowSelection,
-        ],
+        memoDeps: () => headerDeps(table.getFilteredRowModel(), true),
       },
       table_getIsAllPageRowsSelected: {
         fn: () => table_getIsAllPageRowsSelected(table),
-        memoDeps: () => [
-          table.atoms.rowSelection?.get(),
-          table.getPaginatedRowModel(),
-          table.options.enableRowSelection,
-          multiSelectionDep(),
-          table.options.enableSubRowSelection,
-        ],
+        memoDeps: () => headerDeps(table.getPaginatedRowModel(), true),
       },
       table_getIsSomeRowsSelected: {
         fn: () => table_getIsSomeRowsSelected(table),
@@ -194,11 +205,7 @@ export const rowSelectionFeature: TableFeature = {
         fn: (selection) =>
           !isKnownEmpty(table, selection) &&
           table_getIsSomePageRowsSelected(table),
-        memoDeps: () => [
-          table.atoms.rowSelection?.get(),
-          table.getPaginatedRowModel(),
-          table.options.enableRowSelection,
-        ],
+        memoDeps: () => headerDeps(table.getPaginatedRowModel()),
       },
       table_getToggleAllRowsSelectedHandler: {
         fn: () => table_getToggleAllRowsSelectedHandler(table),

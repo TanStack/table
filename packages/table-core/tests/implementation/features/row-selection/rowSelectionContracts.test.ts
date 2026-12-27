@@ -645,6 +645,50 @@ describe('grouped row selection', () => {
 })
 
 describe('expanded row selection', () => {
+  it.each(['all', 'page'])(
+    'refreshes the %s header when a predicate reads expansion without a model change',
+    (scope) => {
+      const table = makeTable(
+        [{ id: 'a' }, { id: 'p', subRows: [{ id: 'c' }] }],
+        {
+          manualExpanding: true,
+          enableMultiRowSelection: (row) =>
+            row.id !== 'p' || row.getIsExpanded(),
+          initialState: { rowSelection: select('p', 'c') },
+        },
+      )
+      const checked =
+        scope === 'all'
+          ? table.getIsAllRowsSelected
+          : table.getIsAllPageRowsSelected
+      expect(checked()).toBe(true)
+      table.setExpanded(true)
+      expect(table_getIsAllRowsSelected(table)).toBe(false)
+      expect(table_getIsAllPageRowsSelected(table)).toBe(false)
+      expect(checked()).toBe(false)
+      if (scope === 'all') table.toggleAllRowsSelected()
+      else table.toggleAllPageRowsSelected()
+      expect(selected(table).sort()).toEqual(['a', 'c', 'p'])
+    },
+  )
+
+  it('checks partial page selection independently of a cached parent', () => {
+    const table = makeTable(
+      [{ id: 'p', subRows: [{ id: 'c' }, { id: 'd' }] }],
+      {
+        manualExpanding: true,
+        enableRowSelection: (row) =>
+          row.id !== 'c' || !row.table.getRow('p').getIsExpanded(),
+        initialState: { rowSelection: select('c') },
+      },
+    )
+    expect(table.getRow('p').getIsSomeSelected()).toBe(true)
+    expect(table.getIsSomePageRowsSelected()).toBe(true)
+    table.setExpanded(true)
+    expect(table_getIsSomePageRowsSelected(table)).toBe(false)
+    expect(table.getIsSomePageRowsSelected()).toBe(false)
+  })
+
   it('skips the constrained page cascade for an empty selection', () => {
     let visits = 0
     const table = makeTable(tree(), {

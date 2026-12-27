@@ -533,8 +533,8 @@ export function table_getIsSomePageRowsSelected<
   const { options } = table
   const selection = table.atoms.rowSelection?.get() ?? {}
   const direct = Object.getPrototypeOf(selection) === null
-  // The page includes collapsed descendants in flatRows. With every row
-  // selectable, a partial parent cannot add another match.
+  // flatRows includes collapsed descendants. Check each row directly so a
+  // cached partial parent cannot hide a change in its children's eligibility.
   const allSelectable = options.enableRowSelection === true
   for (let i = 0; i < flatRows.length; i++) {
     const row = flatRows[i]!
@@ -544,11 +544,7 @@ export function table_getIsSomePageRowsSelected<
       continue
     }
     if (
-      (local
-        ? selectedInMap(row, selection, direct)
-        : row_getIsSelected(row)) ||
-      (!selectable &&
-        callMemoOrStaticFn(row, 'getIsSomeSelected', row_getIsSomeSelected))
+      local ? selectedInMap(row, selection, direct) : row_getIsSelected(row)
     ) {
       return true
     }
