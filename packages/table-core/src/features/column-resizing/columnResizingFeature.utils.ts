@@ -122,6 +122,7 @@ export function header_getResizeHandler<
       : (event as MouseEvent).clientX
 
     const newColumnSizing: ColumnSizingState = makeObjectMap()
+    let hasCommitted = false
 
     const updateOffset = (eventType: 'move' | 'end', clientXPos?: number) => {
       if (typeof clientXPos !== 'number') {
@@ -130,7 +131,9 @@ export function header_getResizeHandler<
 
       const table = column.table
       const isCommit =
-        table.options.columnResizeMode === 'onChange' || eventType === 'end'
+        (table.options.columnResizeMode === 'onChange' ||
+          eventType === 'end') &&
+        (clientXPos !== clientX || hasCommitted)
 
       // one notification flush per tick instead of two
       table._reactivity.batch(() => {
@@ -172,6 +175,7 @@ export function header_getResizeHandler<
         })
 
         if (isCommit) {
+          hasCommitted = true
           table_setColumnSizing(table, (old) =>
             Object.assign(makeObjectMap<number>(), old, newColumnSizing),
           )
