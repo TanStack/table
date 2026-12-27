@@ -1,4 +1,4 @@
-import { isDev } from '../../isDev'
+import { canReadNodeEnv } from '../../canReadNodeEnv'
 import { assignPrototypeAPIs } from '../../utils'
 import {
   cell_getContext,
@@ -21,7 +21,7 @@ export const coreCellsFeature: TableFeature = {
       return cell_renderValue(this)
     }
 
-    if (isDev()) {
+    if (canReadNodeEnv() && process.env.NODE_ENV === 'development') {
       // The general memo logs the timings of the debug options
       assignPrototypeAPIs('coreCellsFeature', prototype, table, {
         cell_getContext: { fn: cell_getContext, memoDeps: (cell) => [cell] },

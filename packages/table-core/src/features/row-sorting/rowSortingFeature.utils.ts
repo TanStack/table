@@ -1,4 +1,4 @@
-import { isDev } from '../../isDev'
+import { canReadNodeEnv } from '../../canReadNodeEnv'
 import { cloneState, isFunction, setStateSlice } from '../../utils'
 import { reSplitAlphaNumeric, sortFn_basic } from './sortFns'
 import type { Column_Internal } from '../../types/Column'
@@ -147,7 +147,7 @@ export function column_getAutoSortFn<
     let sortFn = sortFns?.[sortFnName]
 
     if (!sortFn) {
-      if (isDev()) {
+      if (canReadNodeEnv() && process.env.NODE_ENV === 'development') {
         console.warn(
           `sortFn '${sortFnName}' (auto) for column '${column.id}' is not registered`,
         )
@@ -231,7 +231,7 @@ export function column_getSortFn<
 
   const sortFn = sortFns?.[column.columnDef.sortFn as string]
 
-  if (isDev() && !sortFn) {
+  if (canReadNodeEnv() && process.env.NODE_ENV === 'development' && !sortFn) {
     console.warn(
       `sortFn '${String(column.columnDef.sortFn)}' for column '${column.id}' is not registered`,
     )

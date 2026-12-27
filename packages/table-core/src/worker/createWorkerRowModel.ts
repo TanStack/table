@@ -1,4 +1,4 @@
-import { isDev } from '../isDev'
+import { canReadNodeEnv } from '../canReadNodeEnv'
 import { tableMemo } from '../utils'
 import { getTableWorkerBridge, syncTableWorker } from './createTableWorker'
 import { rebuildRowModel } from './rebuildRowModel'
@@ -61,7 +61,11 @@ export function createWorkerRowModel(
     let warned = false
 
     const warnOnce = (message: string) => {
-      if (isDev() && !warned) {
+      if (
+        canReadNodeEnv() &&
+        process.env.NODE_ENV === 'development' &&
+        !warned
+      ) {
         warned = true
         console.warn(`[table-worker] ${message}`)
       }

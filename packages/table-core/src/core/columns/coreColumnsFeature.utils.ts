@@ -1,4 +1,4 @@
-import { isDev } from '../../isDev'
+import { canReadNodeEnv } from '../../canReadNodeEnv'
 import { makeObjectMap } from '../../utils'
 import { orderLeafColumns } from '../featureStubs'
 import { constructColumn } from './constructColumn'
@@ -273,7 +273,7 @@ export function table_getColumn<
 ): Column<TFeatures, TData, unknown> | undefined {
   const column = table.getAllFlatColumnsById()[columnId]
 
-  if (isDev() && !column) {
+  if (canReadNodeEnv() && process.env.NODE_ENV === 'development' && !column) {
     console.warn(`[Table] Column with id '${columnId}' does not exist.`)
   }
 

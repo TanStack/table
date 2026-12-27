@@ -1,5 +1,5 @@
 import { shallow } from '@tanstack/store'
-import { isDev } from '../../isDev'
+import { canReadNodeEnv } from '../../canReadNodeEnv'
 import { cloneState, hasOwn } from '../../utils'
 import { coreFeatures } from '../coreFeatures'
 import { atomToStore } from '../reactivity/coreReactivityFeature.utils'
@@ -231,7 +231,11 @@ export function constructTable<
     feature.constructTableAPIs?.(table)
   }
 
-  if (isDev() && (tableOptions.debugAll || tableOptions.debugTable)) {
+  if (
+    canReadNodeEnv() &&
+    process.env.NODE_ENV === 'development' &&
+    (tableOptions.debugAll || tableOptions.debugTable)
+  ) {
     const features = Object.keys(table._features)
     const rowModels = Object.entries({
       coreRowModel,
