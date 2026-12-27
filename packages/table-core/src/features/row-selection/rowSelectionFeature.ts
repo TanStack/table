@@ -166,6 +166,7 @@ export const rowSelectionFeature: TableFeature = {
           table.atoms.rowSelection?.get(),
           table.getFilteredRowModel(),
           table.options.enableRowSelection,
+          table.options.enableMultiRowSelection,
           table.options.enableSubRowSelection,
         ],
       },

@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { constructTable, rowSelectionFeature } from '../../../../src'
 import {
+  table_getIsAllRowsSelected,
   table_getIsSomePageRowsSelected,
   table_toggleAllRowsSelected,
 } from '../../../../src/static-functions'
@@ -75,6 +76,7 @@ describe('option predicates written as methods', () => {
 
     table.toggleAllRowsSelected(true)
     expect(table.getSelectedRowIds()).toEqual(['q'])
+    expect(table.getIsAllRowsSelected()).toBe(true)
 
     table.setRowSelection({ p: true })
     table.getRow('q').toggleSelected(true)
@@ -180,6 +182,16 @@ describe('static functions called with an older copy of the table', () => {
     const { table, older } = setup()
     table_toggleAllRowsSelected(older, false)
     expect(table.getSelectedRowIds()).toEqual(['a'])
+  })
+
+  it('use the current multi-selection rule when checking select-all', () => {
+    const table = makeTable([{ id: 'a' }, { id: 'b' }])
+    const older = { ...table, options: table.options } as any
+    table.setOptions((old) => ({ ...old, enableMultiRowSelection: false }))
+
+    table_toggleAllRowsSelected(older, true)
+    expect(table.getSelectedRowIds()).toEqual(['b'])
+    expect(table_getIsAllRowsSelected(older)).toBe(true)
   })
 })
 

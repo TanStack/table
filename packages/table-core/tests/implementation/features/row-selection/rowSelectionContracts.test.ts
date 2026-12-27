@@ -296,6 +296,47 @@ describe('sub-row selection', () => {
     })
     table.toggleAllRowsSelected()
     expect(selected(table)).toEqual(['b', 'c'])
+    expect(table.getIsAllRowsSelected()).toBe(true)
+
+    table.toggleAllRowsSelected()
+    expect(selected(table)).toEqual([])
+    expect(table.getIsAllRowsSelected()).toBe(false)
+  })
+
+  it('toggles the last eligible single-select row on and off', () => {
+    const table = makeTable([{ id: 'a' }, { id: 'b' }, { id: 'c' }], {
+      enableMultiRowSelection: false,
+      enableRowSelection: (row) => row.id !== 'c',
+    })
+    table.toggleAllRowsSelected()
+    expect(selected(table)).toEqual(['b'])
+    expect(table.getIsAllRowsSelected()).toBe(true)
+    expect(table.getIsSomeRowsSelected()).toBe(true)
+
+    table.toggleAllRowsSelected()
+    expect(selected(table)).toEqual([])
+    expect(table.getIsAllRowsSelected()).toBe(false)
+    expect(table.getIsSomeRowsSelected()).toBe(false)
+  })
+
+  it('keeps the header in sync when multi-selection rules change', () => {
+    const table = makeTable([{ id: 'a' }, { id: 'b' }, { id: 'c' }], {
+      initialState: { rowSelection: select('b', 'c') },
+    })
+    expect(table.getIsAllRowsSelected()).toBe(false)
+    table.setOptions((old) => ({
+      ...old,
+      enableMultiRowSelection: (row) => row.id !== 'b',
+    }))
+    expect(table.getIsAllRowsSelected()).toBe(true)
+    const toggle = table.getToggleAllRowsSelectedHandler()
+    toggle({ target: { checked: !table.getIsAllRowsSelected() } })
+    expect(selected(table)).toEqual([])
+
+    table.setRowSelection(select('b'))
+    expect(table.getIsAllRowsSelected()).toBe(false)
+    toggle({ target: { checked: !table.getIsAllRowsSelected() } })
+    expect(selected(table)).toEqual(['b', 'c'])
   })
 
   it('does not cascade from a row that only allows single selection', () => {

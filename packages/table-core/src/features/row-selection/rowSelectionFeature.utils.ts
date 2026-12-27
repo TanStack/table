@@ -379,11 +379,11 @@ export function table_getSelectedRowIds<
 }
 
 /**
- * Checks whether every selectable filtered row is selected.
+ * Checks whether every filtered row retained by select-all is selected.
  *
  * The result is false when there are no filtered rows or when selection state is
  * empty. Sub-rows whose ancestors block descent via `enableSubRowSelection` are
- * ignored, matching the rows that `table_toggleAllRowsSelected` selects.
+ * ignored, as are rows cleared by a later single-select row.
  *
  * @example
  * ```ts
@@ -398,6 +398,21 @@ export function table_getIsAllRowsSelected<
   const rowSelection = table.atoms.rowSelection?.get() ?? {}
   if (!flatRows.length || !hasSelectedIds(table, rowSelection)) {
     return false
+  }
+
+  // Read the option from a row because an older useTable copy can be stale.
+  if (flatRows[0]!.table.options.enableMultiRowSelection !== true) {
+    // Selecting a single-select row clears earlier ids. Walk backwards so
+    // we only require the rows that survive the last such reset.
+    const isSelectable = createSelectAllPredicate(table)
+    const direct = Object.getPrototypeOf(rowSelection) === null
+    for (let i = flatRows.length - 1; i >= 0; i--) {
+      const row = flatRows[i]!
+      if (!isSelectable(row)) continue
+      if (!selectedInMap(row, rowSelection, direct)) return false
+      if (!row_getCanMultiSelect(row)) break
+    }
+    return true
   }
 
   return allRowsSelected(table, flatRows, rowSelection, false)

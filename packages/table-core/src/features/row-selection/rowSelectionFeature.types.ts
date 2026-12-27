@@ -154,8 +154,8 @@ export interface Table_RowSelection<
    */
   getIsAllPageRowsSelected: () => boolean
   /**
-   * Checks whether every selectable filtered row is selected.
-   * Sub-rows whose ancestors block sub-row selection are ignored.
+   * Checks whether every filtered row retained by select-all is selected.
+   * Ignores blocked sub-rows and rows cleared by a later single-select row.
    */
   getIsAllRowsSelected: () => boolean
   /**
