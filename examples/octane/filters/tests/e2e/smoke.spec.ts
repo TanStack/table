@@ -305,7 +305,9 @@ test('filters a date column by range', async ({ page }) => {
     { id: 'birthDate', value: [minDate, maxDate] },
   ])
 
-  for (const date of await readBodyColumn(page, 'birthDate')) {
+  const filteredDates = await readBodyColumn(page, 'birthDate')
+  expect(filteredDates).toContain(maxDate)
+  for (const date of filteredDates) {
     expect(date >= minDate).toBe(true)
     expect(date <= maxDate).toBe(true)
   }

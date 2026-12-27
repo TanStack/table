@@ -20,6 +20,10 @@ const range = (len: number) => {
 }
 
 const newPerson = (): Person => {
+  const birthDate = faker.date.birthdate({ min: 18, max: 65, mode: 'age' })
+  // Match the UTC midnight used by the date inputs so the upper bound is inclusive.
+  birthDate.setUTCHours(0, 0, 0, 0)
+
   return {
     firstName: faker.person.firstName(),
     lastName: faker.person.lastName(),
@@ -31,7 +35,7 @@ const newPerson = (): Person => {
       'complicated',
       'single',
     ])[0],
-    birthDate: faker.date.birthdate({ min: 18, max: 65, mode: 'age' }),
+    birthDate,
   }
 }
 
