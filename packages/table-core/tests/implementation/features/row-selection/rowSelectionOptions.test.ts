@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { constructTable, rowSelectionFeature } from '../../../../src'
 import {
+  table_getIsAllPageRowsSelected,
   table_getIsAllRowsSelected,
   table_getIsSomePageRowsSelected,
   table_toggleAllRowsSelected,
@@ -30,6 +31,29 @@ const makeTable = (data: Array<Item>, options: Partial<Options> = {}) =>
   })
 
 describe('option predicates written as methods', () => {
+  it.each(['all', 'page'])(
+    'rechecks the %s header when a stable multi-selection predicate reads new options',
+    (scope) => {
+      const table = makeTable([{ id: 'a' }, { id: 'b' }, { id: 'c' }], {
+        meta: { single: 'b' },
+        enableMultiRowSelection(this: Options, row) {
+          return row.id !== (this.meta as { single: string }).single
+        },
+        initialState: { rowSelection: { b: true, c: true } },
+      })
+      const checked =
+        scope === 'all'
+          ? table.getIsAllRowsSelected
+          : table.getIsAllPageRowsSelected
+      expect(checked()).toBe(true)
+      table.setOptions((old) => ({ ...old, meta: { single: 'none' } }))
+      expect(checked()).toBe(false)
+      if (scope === 'all') table.toggleAllRowsSelected()
+      else table.toggleAllPageRowsSelected()
+      expect(table.getSelectedRowIds().sort()).toEqual(['a', 'b', 'c'])
+    },
+  )
+
   it('can read the table options from enableRowSelection', () => {
     const table = makeTable([{ id: 'a' }, { id: 'b' }], {
       meta: { locked: 'b' },
@@ -192,6 +216,7 @@ describe('static functions called with an older copy of the table', () => {
     table_toggleAllRowsSelected(older, true)
     expect(table.getSelectedRowIds()).toEqual(['b'])
     expect(table_getIsAllRowsSelected(older)).toBe(true)
+    expect(table_getIsAllPageRowsSelected(older)).toBe(true)
   })
 })
 

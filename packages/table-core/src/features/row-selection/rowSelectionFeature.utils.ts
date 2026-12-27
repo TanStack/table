@@ -202,19 +202,23 @@ export function table_toggleAllPageRowsSelected<
       return makeObjectMap<true>()
     }
 
-    const update = new SelectionUpdate(old)
-    const { rows } = table.getRowModel()
-    const selectRow = createRowSelector(
-      table,
-      update,
-      resolvedValue,
-      true,
-      true,
-    )
-    for (let i = 0; i < rows.length; i++) selectRow(rows[i]!.id)
-
-    return update.get()
+    return getPageSelection(table, table.getRowModel().rows, resolvedValue, old)
   })
+}
+
+function getPageSelection<
+  TFeatures extends TableFeatures,
+  TData extends RowData,
+>(
+  table: Table_Internal<TFeatures, TData>,
+  rows: Array<Row<TFeatures, TData>>,
+  value: boolean,
+  old?: RowSelectionState,
+) {
+  const update = new SelectionUpdate(old)
+  const selectRow = createRowSelector(table, update, value, true, true)
+  for (let i = 0; i < rows.length; i++) selectRow(rows[i]!.id)
+  return update.get()
 }
 
 /**
@@ -419,10 +423,8 @@ export function table_getIsAllRowsSelected<
 }
 
 /**
- * Checks whether every selectable row on the current page is selected.
- *
- * Non-selectable rows are ignored for this calculation, as are sub-rows whose
- * ancestors block descent via `enableSubRowSelection`.
+ * Checks whether page select-all retains at least one row and every retained
+ * row is selected, including reachable sub-rows.
  *
  * @example
  * ```ts
@@ -433,12 +435,18 @@ export function table_getIsAllPageRowsSelected<
   TFeatures extends TableFeatures,
   TData extends RowData,
 >(table: Table_Internal<TFeatures, TData>) {
-  return allRowsSelected(
-    table,
-    table.getPaginatedRowModel().flatRows,
-    table.atoms.rowSelection?.get() ?? {},
-    true,
-  )
+  const { rows, flatRows } = table.getPaginatedRowModel()
+  const selection = table.atoms.rowSelection?.get() ?? {}
+  if (rows.length && rows[0]!.table.options.enableMultiRowSelection !== true) {
+    // Replay the page cascade on an empty map. Even a non-selectable row
+    // can reset earlier selections before its children are visited.
+    const ids = Object.keys(getPageSelection(table, rows, true))
+    return (
+      ids.length > 0 &&
+      ids.every((id) => hasOwn(selection, id) && !!selection[id])
+    )
+  }
+  return allRowsSelected(table, flatRows, selection, true)
 }
 
 function allRowsSelected<

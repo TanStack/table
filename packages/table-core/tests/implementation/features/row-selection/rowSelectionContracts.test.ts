@@ -339,6 +339,51 @@ describe('sub-row selection', () => {
     expect(selected(table)).toEqual(['b', 'c'])
   })
 
+  it('toggles the last single-select row on the current page', () => {
+    const table = makeTable([{ id: 'a' }, { id: 'b' }, { id: 'c' }], {
+      enableMultiRowSelection: false,
+      initialState: { pagination: { pageIndex: 0, pageSize: 2 } },
+    })
+    table.toggleAllPageRowsSelected()
+    expect(selected(table)).toEqual(['b'])
+    expect(table.getIsAllPageRowsSelected()).toBe(true)
+    expect(table.getIsAllRowsSelected()).toBe(false)
+    table.toggleAllPageRowsSelected()
+    expect(selected(table)).toEqual([])
+    expect(table.getIsAllPageRowsSelected()).toBe(false)
+  })
+
+  it('respects page resets even when the resetting row is not selectable', () => {
+    const table = makeTable([{ id: 'a' }, { id: 'b' }, { id: 'c' }], {
+      enableMultiRowSelection: (row) => row.id !== 'b',
+      enableRowSelection: (row) => row.id !== 'b',
+    })
+    const toggle = table.getToggleAllPageRowsSelectedHandler()
+    toggle({ target: { checked: true } })
+    expect(selected(table)).toEqual(['c'])
+    expect(table.getIsAllPageRowsSelected()).toBe(true)
+    expect(table.getIsAllRowsSelected()).toBe(false)
+    toggle({ target: { checked: !table.getIsAllPageRowsSelected() } })
+    expect(selected(table)).toEqual([])
+
+    table.setPageSize(2)
+    table.setRowSelection(select('a', 'c'))
+    expect(table.getIsAllPageRowsSelected()).toBe(false)
+    expect(selected(table)).toEqual(['a', 'c'])
+  })
+
+  it('uses the page traversal when a child resets selection', () => {
+    const table = makeTable(tree(), {
+      enableMultiRowSelection: (row) => row.id !== 'a2x',
+      enableSubRowSelection: (row) => row.id !== 'c',
+    })
+    table.toggleAllPageRowsSelected()
+    expect(selected(table)).toEqual(['a2x', 'a2y', 'b', 'c'])
+    expect(table.getIsAllPageRowsSelected()).toBe(true)
+    table.toggleAllPageRowsSelected()
+    expect(selected(table)).toEqual([])
+  })
+
   it('does not cascade from a row that only allows single selection', () => {
     const table = makeTable(tree(), {
       enableMultiRowSelection: (row) => row.id !== 'a',

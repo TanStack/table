@@ -118,6 +118,12 @@ export const rowSelectionFeature: TableFeature = {
   },
 
   constructTableAPIs: (table) => {
+    // A stable predicate can read other options through `this`, e.g. meta.
+    const multiSelectionDep = () =>
+      typeof table.options.enableMultiRowSelection === 'function'
+        ? table.options
+        : table.options.enableMultiRowSelection
+
     assignTableAPIs('rowSelectionFeature', table, {
       table_setRowSelection: {
         fn: (updater) => table_setRowSelection(table, updater),
@@ -166,7 +172,7 @@ export const rowSelectionFeature: TableFeature = {
           table.atoms.rowSelection?.get(),
           table.getFilteredRowModel(),
           table.options.enableRowSelection,
-          table.options.enableMultiRowSelection,
+          multiSelectionDep(),
           table.options.enableSubRowSelection,
         ],
       },
@@ -176,6 +182,7 @@ export const rowSelectionFeature: TableFeature = {
           table.atoms.rowSelection?.get(),
           table.getPaginatedRowModel(),
           table.options.enableRowSelection,
+          multiSelectionDep(),
           table.options.enableSubRowSelection,
         ],
       },
