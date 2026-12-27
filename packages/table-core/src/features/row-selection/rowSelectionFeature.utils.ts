@@ -389,6 +389,7 @@ export function table_getSelectedRowIds<
  * The result is false when there are no filtered rows or when selection state is
  * empty. Sub-rows whose ancestors block descent via `enableSubRowSelection` are
  * ignored, matching the rows that `table_toggleAllRowsSelected` selects.
+ * When `enableMultiRowSelection` is `false`, one selected row is enough.
  *
  * @example
  * ```ts
@@ -412,7 +413,8 @@ export function table_getIsAllRowsSelected<
  * Checks whether every selectable row on the current page is selected.
  *
  * Non-selectable rows are ignored for this calculation, as are sub-rows whose
- * ancestors block descent via `enableSubRowSelection`.
+ * ancestors block descent via `enableSubRowSelection`. When
+ * `enableMultiRowSelection` is `false`, one selected row is enough.
  *
  * @example
  * ```ts
@@ -442,6 +444,14 @@ function allRowsSelected<
 ) {
   const direct = Object.getPrototypeOf(rowSelection) === null
   const isSelectable = createSelectAllPredicate(table)
+
+  // With multi-selection off, one row is all that can be selected. Read the
+  // option from a row, since `table` can be an older `useTable` copy.
+  if (rows[0]?.table.options.enableMultiRowSelection === false) {
+    return rows.some(
+      (row) => selectedInMap(row, rowSelection, direct) && isSelectable(row),
+    )
+  }
 
   // Single pass, cheap map lookup first: an unselected row only matters if
   // select-all could have reached it, and once one selected eligible row is

@@ -2,4 +2,4 @@
 '@tanstack/table-core': patch
 ---
 
-`toggleAllRowsSelected` respects `enableMultiRowSelection: false`, so it no longer selects every row when only one row can be selected.
+Select-all respects `enableMultiRowSelection: false`. `toggleAllRowsSelected` keeps one row instead of selecting every row, and `getIsAllRowsSelected` and `getIsAllPageRowsSelected` are true while one row is selected, so toggling again clears it.

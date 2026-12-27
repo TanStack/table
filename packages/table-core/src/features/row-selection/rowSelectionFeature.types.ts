@@ -150,12 +150,14 @@ export interface Table_RowSelection<
   getSelectedRowIds: () => Array<string>
   /**
    * Checks whether every selectable row on the current page is selected.
-   * Sub-rows whose ancestors block sub-row selection are ignored.
+   * Sub-rows whose ancestors block sub-row selection are ignored. When
+   * `enableMultiRowSelection` is `false`, one selected row is enough.
    */
   getIsAllPageRowsSelected: () => boolean
   /**
    * Checks whether every selectable filtered row is selected.
-   * Sub-rows whose ancestors block sub-row selection are ignored.
+   * Sub-rows whose ancestors block sub-row selection are ignored. When
+   * `enableMultiRowSelection` is `false`, one selected row is enough.
    */
   getIsAllRowsSelected: () => boolean
   /**
