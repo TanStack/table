@@ -721,6 +721,32 @@ describe('header_getResizeHandler', () => {
     expect(sizingUpdates[1]!['firstName']).toBe(150)
     expect(table.atoms.columnResizing.get().isResizingColumn).toBe(false)
   })
+
+  it.each(['onEnd', 'onChange'] as const)(
+    'should not commit columnSizing for a stationary touch with fractional clientX in %s mode',
+    (columnResizeMode) => {
+      const table = makeTable(1, { columnResizeMode })
+      const onColumnSizingChange = vi.fn()
+      table.options.onColumnSizingChange = onColumnSizingChange
+
+      const header = createTestResizeHeader(table)
+      const handler = header_getResizeHandler(header as any, document)
+
+      handler({ type: 'touchstart', touches: [{ clientX: 100.4 }] })
+      document.dispatchEvent(
+        Object.assign(new Event('touchmove'), {
+          touches: [{ clientX: 100.4 }],
+        }),
+      )
+      document.dispatchEvent(
+        Object.assign(new Event('touchend'), { touches: [] }),
+      )
+
+      expect(onColumnSizingChange).not.toHaveBeenCalled()
+      expect(table.atoms.columnSizing.get()).toEqual({})
+      expect(table.atoms.columnResizing.get().isResizingColumn).toBe(false)
+    },
+  )
 })
 
 describe('passiveEventSupported', () => {

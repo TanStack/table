@@ -261,7 +261,7 @@ export function header_getResizeHandler<
           touchEvent.preventDefault()
           touchEvent.stopPropagation()
         }
-        onMove(touchEvent.touches[0]!.clientX)
+        onMove(Math.round(touchEvent.touches[0]!.clientX))
         return false
       },
       upHandler: (e: TouchEvent) => {
@@ -270,7 +270,7 @@ export function header_getResizeHandler<
           e.preventDefault()
           e.stopPropagation()
         }
-        onEnd(e.touches[0]?.clientX)
+        onEnd(e.touches[0] ? Math.round(e.touches[0].clientX) : undefined)
       },
       // the browser fires touchcancel instead of touchend when it takes over
       // the gesture (system gesture, scroll takeover, tab switch); without
