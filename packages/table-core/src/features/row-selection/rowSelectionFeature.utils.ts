@@ -214,10 +214,15 @@ function getPageSelection<
   rows: Array<Row<TFeatures, TData>>,
   value: boolean,
   old?: RowSelectionState,
+  pending?: Set<string>,
 ) {
   const update = new SelectionUpdate(old)
-  const selectRow = createRowSelector(table, update, value, true, true)
-  for (let i = 0; i < rows.length; i++) selectRow(rows[i]!.id)
+  const selectRow = createRowSelector(table, update, value, true, true, pending)
+  for (let i = 0; i < rows.length; i++) {
+    const id = rows[i]!.id
+    pending?.delete(id)
+    selectRow(id)
+  }
   return update.get()
 }
 
@@ -438,9 +443,25 @@ export function table_getIsAllPageRowsSelected<
   const { rows, flatRows } = table.getPaginatedRowModel()
   const selection = table.atoms.rowSelection?.get() ?? {}
   if (rows.length && rows[0]!.table.options.enableMultiRowSelection !== true) {
-    // Replay the page cascade on an empty map. Even a non-selectable row
-    // can reset earlier selections before its children are visited.
-    const ids = Object.keys(getPageSelection(table, rows, true))
+    // Page checks also recognize non-enumerable own ids in controlled maps.
+    if (
+      !hasSelectedIds(table, selection, () =>
+        Object.getOwnPropertyNames(selection),
+      )
+    ) {
+      return false
+    }
+    // Expanded children can appear both in a cascade and later on the page.
+    // Defer their subtrees to that later visit, which repeats any resets
+    // (even on disabled rows) and restores all ids that survive them.
+    const pending =
+      rows.some((row) => row.parentId !== undefined) &&
+      rows.some((row) => row.subRows.length)
+        ? new Set(rows.map((row) => row.id))
+        : undefined
+    const ids = Object.keys(
+      getPageSelection(table, rows, true, undefined, pending),
+    )
     return (
       ids.length > 0 &&
       ids.every((id) => hasOwn(selection, id) && !!selection[id])
@@ -927,6 +948,7 @@ function createRowSelector<
   value: boolean,
   includeChildren: boolean,
   respectCanSelectOnDeselect?: boolean,
+  pending?: Set<string>,
 ): (rowId: string) => void {
   // Resolving these once keeps a selection of many rows from checking the
   // whole row model pipeline for every row.
@@ -956,7 +978,10 @@ function createRowSelector<
       row.subRows.length &&
       canSelectSubRows(row, rowOptions)
     ) {
-      for (let i = 0; i < row.subRows.length; i++) selectRow(row.subRows[i]!.id)
+      for (let i = 0; i < row.subRows.length; i++) {
+        const id = row.subRows[i]!.id
+        if (!pending?.has(id)) selectRow(id)
+      }
     }
   }
   return selectRow

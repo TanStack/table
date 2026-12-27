@@ -645,6 +645,46 @@ describe('grouped row selection', () => {
 })
 
 describe('expanded row selection', () => {
+  it('skips the constrained page cascade for an empty selection', () => {
+    let visits = 0
+    const table = makeTable(tree(), {
+      initialState: { expanded: true },
+      enableMultiRowSelection: () => {
+        visits++
+        return false
+      },
+    })
+    expect(table.getIsAllPageRowsSelected()).toBe(false)
+    expect(visits).toBe(0)
+
+    table.setRowSelection(Object.defineProperty({}, 'c2', { value: true }))
+    expect(table.getIsAllPageRowsSelected()).toBe(true)
+    // The shared hint must not change the global check's Object.keys semantics.
+    expect(table.getIsSomeRowsSelected()).toBe(false)
+  })
+
+  it('checks each expanded page row at its last visit', () => {
+    let visits = 0
+    const table = makeTable(tree(), {
+      initialState: {
+        expanded: true,
+        pagination: { pageIndex: 0, pageSize: 2 },
+        rowSelection: select('a2', 'a2x', 'a2y'),
+      },
+      enableMultiRowSelection: (row) => {
+        visits++
+        return row.id !== 'a2'
+      },
+    })
+    // The page lists a and a1. The cascade from a reaches a2 and resets
+    // the selection before the page visits a1 again.
+    expect(table.getIsAllPageRowsSelected()).toBe(false)
+    expect(visits).toBeLessThanOrEqual(5)
+    table.toggleAllPageRowsSelected(true)
+    expect(selected(table)).toEqual(['a2', 'a2x', 'a2y', 'a1'])
+    expect(table.getIsAllPageRowsSelected()).toBe(true)
+  })
+
   it('reports the same page whether its sub-rows are expanded or not', () => {
     for (const paginateExpandedRows of [true, false]) {
       const table = makeTable(tree(), {
