@@ -149,13 +149,13 @@ export interface Table_RowSelection<
    */
   getSelectedRowIds: () => Array<string>
   /**
-   * Checks whether every selectable row on the current page is selected.
-   * Sub-rows whose ancestors block sub-row selection are ignored.
+   * Checks whether page select-all retains at least one row and every
+   * retained row is selected, including reachable sub-rows.
    */
   getIsAllPageRowsSelected: () => boolean
   /**
-   * Checks whether every selectable filtered row is selected.
-   * Sub-rows whose ancestors block sub-row selection are ignored.
+   * Checks whether every filtered row retained by select-all is selected.
+   * Ignores blocked sub-rows and rows cleared by a later single-select row.
    */
   getIsAllRowsSelected: () => boolean
   /**

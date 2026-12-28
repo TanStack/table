@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from 'vitest'
 import { constructTable, rowSelectionFeature } from '../../../../src'
 import {
+  table_getIsAllPageRowsSelected,
+  table_getIsAllRowsSelected,
   table_getIsSomePageRowsSelected,
   table_toggleAllRowsSelected,
 } from '../../../../src/static-functions'
@@ -29,6 +31,100 @@ const makeTable = (data: Array<Item>, options: Partial<Options> = {}) =>
   })
 
 describe('option predicates written as methods', () => {
+  it.each(['all', 'page'])(
+    'rechecks the %s header when a stable multi-selection predicate reads new options',
+    (scope) => {
+      const table = makeTable([{ id: 'a' }, { id: 'b' }, { id: 'c' }], {
+        meta: { single: 'b' },
+        enableMultiRowSelection(this: Options, row) {
+          return row.id !== (this.meta as { single: string }).single
+        },
+        initialState: { rowSelection: { b: true, c: true } },
+      })
+      const checked =
+        scope === 'all'
+          ? table.getIsAllRowsSelected
+          : table.getIsAllPageRowsSelected
+      expect(checked()).toBe(true)
+      table.setOptions((old) => ({ ...old, meta: { single: 'none' } }))
+      expect(checked()).toBe(false)
+      if (scope === 'all') table.toggleAllRowsSelected()
+      else table.toggleAllPageRowsSelected()
+      expect(table.getSelectedRowIds().sort()).toEqual(['a', 'b', 'c'])
+    },
+  )
+
+  it.each(['all', 'page'])(
+    'rechecks the %s header when a row becomes selectable',
+    (scope) => {
+      const table = makeTable([{ id: 'a' }, { id: 'b' }], {
+        meta: { locked: 'a' },
+        enableRowSelection(this: Options, row) {
+          return row.id !== (this.meta as { locked: string }).locked
+        },
+        initialState: { rowSelection: { b: true } },
+      })
+      const checked =
+        scope === 'all'
+          ? table.getIsAllRowsSelected
+          : table.getIsAllPageRowsSelected
+      expect(checked()).toBe(true)
+      table.setOptions((old) => ({ ...old, meta: { locked: 'none' } }))
+      expect(checked()).toBe(false)
+      if (scope === 'all') table.toggleAllRowsSelected()
+      else table.toggleAllPageRowsSelected()
+      expect(table.getSelectedRowIds().sort()).toEqual(['a', 'b'])
+    },
+  )
+
+  it.each(['all', 'page'])(
+    'selects the parent when the %s header can no longer reach its child',
+    (scope) => {
+      const table = makeTable([{ id: 'p', subRows: [{ id: 'c' }] }], {
+        meta: { descend: true },
+        enableMultiRowSelection: false,
+        enableSubRowSelection(this: Options) {
+          return (this.meta as { descend: boolean }).descend
+        },
+        initialState: { rowSelection: { c: true } },
+      })
+      const checked =
+        scope === 'all'
+          ? table.getIsAllRowsSelected
+          : table.getIsAllPageRowsSelected
+      expect(checked()).toBe(true)
+      table.setOptions((old) => ({ ...old, meta: { descend: false } }))
+      expect(checked()).toBe(false)
+      if (scope === 'all') table.toggleAllRowsSelected()
+      else table.toggleAllPageRowsSelected()
+      expect(table.getSelectedRowIds()).toEqual(['p'])
+    },
+  )
+
+  it('refreshes a partial page when the selected child becomes disabled', () => {
+    let visits = 0
+    const table = makeTable(
+      [{ id: 'p', subRows: [{ id: 'c' }, { id: 'd' }] }],
+      {
+        meta: { locked: 'none' },
+        enableRowSelection(this: Options, row) {
+          visits++
+          return row.id !== (this.meta as { locked: string }).locked
+        },
+        initialState: { rowSelection: { c: true } },
+      },
+    )
+    const parent = table.getRow('p')
+    expect(table.getIsSomePageRowsSelected()).toBe(true)
+    expect(parent.getIsSomeSelected()).toBe(true)
+    table.setOptions((old) => ({ ...old, meta: { locked: 'c' } }))
+    visits = 0
+    expect(table.getIsSomePageRowsSelected()).toBe(false)
+    expect(visits).toBeLessThanOrEqual(3)
+    expect(table_getIsSomePageRowsSelected(table)).toBe(false)
+    expect(table.getIsSomeRowsSelected()).toBe(true)
+  })
+
   it('can read the table options from enableRowSelection', () => {
     const table = makeTable([{ id: 'a' }, { id: 'b' }], {
       meta: { locked: 'b' },
@@ -74,8 +170,10 @@ describe('option predicates written as methods', () => {
     expect(table.getRow('q').getCanMultiSelect()).toBe(false)
 
     table.toggleAllRowsSelected(true)
-    expect(table.getSelectedRowIds()).toEqual(['p', 'p1', 'q'])
+    expect(table.getSelectedRowIds()).toEqual(['q'])
+    expect(table.getIsAllRowsSelected()).toBe(true)
 
+    table.setRowSelection({ p: true })
     table.getRow('q').toggleSelected(true)
     expect(table.getSelectedRowIds()).toEqual(['q'])
   })
@@ -179,6 +277,17 @@ describe('static functions called with an older copy of the table', () => {
     const { table, older } = setup()
     table_toggleAllRowsSelected(older, false)
     expect(table.getSelectedRowIds()).toEqual(['a'])
+  })
+
+  it('use the current multi-selection rule when checking select-all', () => {
+    const table = makeTable([{ id: 'a' }, { id: 'b' }])
+    const older = { ...table, options: table.options } as any
+    table.setOptions((old) => ({ ...old, enableMultiRowSelection: false }))
+
+    table_toggleAllRowsSelected(older, true)
+    expect(table.getSelectedRowIds()).toEqual(['b'])
+    expect(table_getIsAllRowsSelected(older)).toBe(true)
+    expect(table_getIsAllPageRowsSelected(older)).toBe(true)
   })
 })
 

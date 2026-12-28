@@ -145,10 +145,13 @@ export function table_toggleAllRowsSelected<
     }
     if (value) {
       const isSelectable = createSelectAllPredicate(table)
-      const selection = update.get()
       for (let i = 0; i < flatRows.length; i++) {
         const row = flatRows[i]!
-        if (isSelectable(row)) selection[row.id] = true
+        if (!isSelectable(row)) continue
+        if (!row_getCanMultiSelect(row)) {
+          update.selection = makeObjectMap()
+        }
+        update.get()[row.id] = true
       }
     } else {
       for (let i = 0; i < flatRows.length; i++) {
@@ -199,19 +202,28 @@ export function table_toggleAllPageRowsSelected<
       return makeObjectMap<true>()
     }
 
-    const update = new SelectionUpdate(old)
-    const { rows } = table.getRowModel()
-    const selectRow = createRowSelector(
-      table,
-      update,
-      resolvedValue,
-      true,
-      true,
-    )
-    for (let i = 0; i < rows.length; i++) selectRow(rows[i]!.id)
-
-    return update.get()
+    return getPageSelection(table, table.getRowModel().rows, resolvedValue, old)
   })
+}
+
+function getPageSelection<
+  TFeatures extends TableFeatures,
+  TData extends RowData,
+>(
+  table: Table_Internal<TFeatures, TData>,
+  rows: Array<Row<TFeatures, TData>>,
+  value: boolean,
+  old?: RowSelectionState,
+  pending?: Set<string>,
+) {
+  const update = new SelectionUpdate(old)
+  const selectRow = createRowSelector(table, update, value, true, true, pending)
+  for (let i = 0; i < rows.length; i++) {
+    const id = rows[i]!.id
+    pending?.delete(id)
+    selectRow(id)
+  }
+  return update.get()
 }
 
 /**
@@ -376,11 +388,11 @@ export function table_getSelectedRowIds<
 }
 
 /**
- * Checks whether every selectable filtered row is selected.
+ * Checks whether every filtered row retained by select-all is selected.
  *
  * The result is false when there are no filtered rows or when selection state is
  * empty. Sub-rows whose ancestors block descent via `enableSubRowSelection` are
- * ignored, matching the rows that `table_toggleAllRowsSelected` selects.
+ * ignored, as are rows cleared by a later single-select row.
  *
  * @example
  * ```ts
@@ -397,14 +409,27 @@ export function table_getIsAllRowsSelected<
     return false
   }
 
+  // Read the option from a row because an older useTable copy can be stale.
+  if (flatRows[0]!.table.options.enableMultiRowSelection !== true) {
+    // Selecting a single-select row clears earlier ids. Walk backwards so
+    // we only require the rows that survive the last such reset.
+    const isSelectable = createSelectAllPredicate(table)
+    const direct = Object.getPrototypeOf(rowSelection) === null
+    for (let i = flatRows.length - 1; i >= 0; i--) {
+      const row = flatRows[i]!
+      if (!isSelectable(row)) continue
+      if (!selectedInMap(row, rowSelection, direct)) return false
+      if (!row_getCanMultiSelect(row)) break
+    }
+    return true
+  }
+
   return allRowsSelected(table, flatRows, rowSelection, false)
 }
 
 /**
- * Checks whether every selectable row on the current page is selected.
- *
- * Non-selectable rows are ignored for this calculation, as are sub-rows whose
- * ancestors block descent via `enableSubRowSelection`.
+ * Checks whether page select-all retains at least one row and every retained
+ * row is selected, including reachable sub-rows.
  *
  * @example
  * ```ts
@@ -415,12 +440,34 @@ export function table_getIsAllPageRowsSelected<
   TFeatures extends TableFeatures,
   TData extends RowData,
 >(table: Table_Internal<TFeatures, TData>) {
-  return allRowsSelected(
-    table,
-    table.getPaginatedRowModel().flatRows,
-    table.atoms.rowSelection?.get() ?? {},
-    true,
-  )
+  const { rows, flatRows } = table.getPaginatedRowModel()
+  const selection = table.atoms.rowSelection?.get() ?? {}
+  if (rows.length && rows[0]!.table.options.enableMultiRowSelection !== true) {
+    // Page checks also recognize non-enumerable own ids in controlled maps.
+    if (
+      !hasSelectedIds(table, selection, () =>
+        Object.getOwnPropertyNames(selection),
+      )
+    ) {
+      return false
+    }
+    // Expanded children can appear both in a cascade and later on the page.
+    // Defer their subtrees to that later visit, which repeats any resets
+    // (even on disabled rows) and restores all ids that survive them.
+    const pending =
+      rows.some((row) => row.parentId !== undefined) &&
+      rows.some((row) => row.subRows.length)
+        ? new Set(rows.map((row) => row.id))
+        : undefined
+    const ids = Object.keys(
+      getPageSelection(table, rows, true, undefined, pending),
+    )
+    return (
+      ids.length > 0 &&
+      ids.every((id) => hasOwn(selection, id) && !!selection[id])
+    )
+  }
+  return allRowsSelected(table, flatRows, selection, true)
 }
 
 function allRowsSelected<
@@ -486,8 +533,8 @@ export function table_getIsSomePageRowsSelected<
   const { options } = table
   const selection = table.atoms.rowSelection?.get() ?? {}
   const direct = Object.getPrototypeOf(selection) === null
-  // The page includes collapsed descendants in flatRows. With every row
-  // selectable, a partial parent cannot add another match.
+  // flatRows includes collapsed descendants. Check each row directly so a
+  // cached partial parent cannot hide a change in its children's eligibility.
   const allSelectable = options.enableRowSelection === true
   for (let i = 0; i < flatRows.length; i++) {
     const row = flatRows[i]!
@@ -497,11 +544,7 @@ export function table_getIsSomePageRowsSelected<
       continue
     }
     if (
-      (local
-        ? selectedInMap(row, selection, direct)
-        : row_getIsSelected(row)) ||
-      (!selectable &&
-        callMemoOrStaticFn(row, 'getIsSomeSelected', row_getIsSomeSelected))
+      local ? selectedInMap(row, selection, direct) : row_getIsSelected(row)
     ) {
       return true
     }
@@ -901,6 +944,7 @@ function createRowSelector<
   value: boolean,
   includeChildren: boolean,
   respectCanSelectOnDeselect?: boolean,
+  pending?: Set<string>,
 ): (rowId: string) => void {
   // Resolving these once keeps a selection of many rows from checking the
   // whole row model pipeline for every row.
@@ -930,7 +974,10 @@ function createRowSelector<
       row.subRows.length &&
       canSelectSubRows(row, rowOptions)
     ) {
-      for (let i = 0; i < row.subRows.length; i++) selectRow(row.subRows[i]!.id)
+      for (let i = 0; i < row.subRows.length; i++) {
+        const id = row.subRows[i]!.id
+        if (!pending?.has(id)) selectRow(id)
+      }
     }
   }
   return selectRow

@@ -277,6 +277,113 @@ describe('sub-row selection', () => {
     expect(selected(table)).toEqual([])
   })
 
+  it('keeps only the last selectable row when selecting all in single-select mode', () => {
+    const table = makeTable([{ id: 'a' }, { id: 'b' }, { id: 'c' }], {
+      enableMultiRowSelection: false,
+      enableRowSelection: (row) => row.id !== 'c',
+      initialState: { rowSelection: select('a') },
+    })
+    table.toggleAllRowsSelected(true)
+    expect(selected(table)).toEqual(['b'])
+
+    table.toggleAllRowsSelected(false)
+    expect(selected(table)).toEqual([])
+  })
+
+  it('applies per-row multi-selection rules in visit order when selecting all', () => {
+    const table = makeTable([{ id: 'a' }, { id: 'b' }, { id: 'c' }], {
+      enableMultiRowSelection: (row) => row.id !== 'b',
+    })
+    table.toggleAllRowsSelected()
+    expect(selected(table)).toEqual(['b', 'c'])
+    expect(table.getIsAllRowsSelected()).toBe(true)
+
+    table.toggleAllRowsSelected()
+    expect(selected(table)).toEqual([])
+    expect(table.getIsAllRowsSelected()).toBe(false)
+  })
+
+  it('toggles the last eligible single-select row on and off', () => {
+    const table = makeTable([{ id: 'a' }, { id: 'b' }, { id: 'c' }], {
+      enableMultiRowSelection: false,
+      enableRowSelection: (row) => row.id !== 'c',
+    })
+    table.toggleAllRowsSelected()
+    expect(selected(table)).toEqual(['b'])
+    expect(table.getIsAllRowsSelected()).toBe(true)
+    expect(table.getIsSomeRowsSelected()).toBe(true)
+
+    table.toggleAllRowsSelected()
+    expect(selected(table)).toEqual([])
+    expect(table.getIsAllRowsSelected()).toBe(false)
+    expect(table.getIsSomeRowsSelected()).toBe(false)
+  })
+
+  it('keeps the header in sync when multi-selection rules change', () => {
+    const table = makeTable([{ id: 'a' }, { id: 'b' }, { id: 'c' }], {
+      initialState: { rowSelection: select('b', 'c') },
+    })
+    expect(table.getIsAllRowsSelected()).toBe(false)
+    table.setOptions((old) => ({
+      ...old,
+      enableMultiRowSelection: (row) => row.id !== 'b',
+    }))
+    expect(table.getIsAllRowsSelected()).toBe(true)
+    const toggle = table.getToggleAllRowsSelectedHandler()
+    toggle({ target: { checked: !table.getIsAllRowsSelected() } })
+    expect(selected(table)).toEqual([])
+
+    table.setRowSelection(select('b'))
+    expect(table.getIsAllRowsSelected()).toBe(false)
+    toggle({ target: { checked: !table.getIsAllRowsSelected() } })
+    expect(selected(table)).toEqual(['b', 'c'])
+  })
+
+  it('toggles the last single-select row on the current page', () => {
+    const table = makeTable([{ id: 'a' }, { id: 'b' }, { id: 'c' }], {
+      enableMultiRowSelection: false,
+      initialState: { pagination: { pageIndex: 0, pageSize: 2 } },
+    })
+    table.toggleAllPageRowsSelected()
+    expect(selected(table)).toEqual(['b'])
+    expect(table.getIsAllPageRowsSelected()).toBe(true)
+    expect(table.getIsAllRowsSelected()).toBe(false)
+    table.toggleAllPageRowsSelected()
+    expect(selected(table)).toEqual([])
+    expect(table.getIsAllPageRowsSelected()).toBe(false)
+  })
+
+  it('respects page resets even when the resetting row is not selectable', () => {
+    const table = makeTable([{ id: 'a' }, { id: 'b' }, { id: 'c' }], {
+      enableMultiRowSelection: (row) => row.id !== 'b',
+      enableRowSelection: (row) => row.id !== 'b',
+    })
+    const toggle = table.getToggleAllPageRowsSelectedHandler()
+    toggle({ target: { checked: true } })
+    expect(selected(table)).toEqual(['c'])
+    expect(table.getIsAllPageRowsSelected()).toBe(true)
+    expect(table.getIsAllRowsSelected()).toBe(false)
+    toggle({ target: { checked: !table.getIsAllPageRowsSelected() } })
+    expect(selected(table)).toEqual([])
+
+    table.setPageSize(2)
+    table.setRowSelection(select('a', 'c'))
+    expect(table.getIsAllPageRowsSelected()).toBe(false)
+    expect(selected(table)).toEqual(['a', 'c'])
+  })
+
+  it('uses the page traversal when a child resets selection', () => {
+    const table = makeTable(tree(), {
+      enableMultiRowSelection: (row) => row.id !== 'a2x',
+      enableSubRowSelection: (row) => row.id !== 'c',
+    })
+    table.toggleAllPageRowsSelected()
+    expect(selected(table)).toEqual(['a2x', 'a2y', 'b', 'c'])
+    expect(table.getIsAllPageRowsSelected()).toBe(true)
+    table.toggleAllPageRowsSelected()
+    expect(selected(table)).toEqual([])
+  })
+
   it('does not cascade from a row that only allows single selection', () => {
     const table = makeTable(tree(), {
       enableMultiRowSelection: (row) => row.id !== 'a',
@@ -538,6 +645,90 @@ describe('grouped row selection', () => {
 })
 
 describe('expanded row selection', () => {
+  it.each(['all', 'page'])(
+    'refreshes the %s header when a predicate reads expansion without a model change',
+    (scope) => {
+      const table = makeTable(
+        [{ id: 'a' }, { id: 'p', subRows: [{ id: 'c' }] }],
+        {
+          manualExpanding: true,
+          enableMultiRowSelection: (row) =>
+            row.id !== 'p' || row.getIsExpanded(),
+          initialState: { rowSelection: select('p', 'c') },
+        },
+      )
+      const checked =
+        scope === 'all'
+          ? table.getIsAllRowsSelected
+          : table.getIsAllPageRowsSelected
+      expect(checked()).toBe(true)
+      table.setExpanded(true)
+      expect(table_getIsAllRowsSelected(table)).toBe(false)
+      expect(table_getIsAllPageRowsSelected(table)).toBe(false)
+      expect(checked()).toBe(false)
+      if (scope === 'all') table.toggleAllRowsSelected()
+      else table.toggleAllPageRowsSelected()
+      expect(selected(table).sort()).toEqual(['a', 'c', 'p'])
+    },
+  )
+
+  it('checks partial page selection independently of a cached parent', () => {
+    const table = makeTable(
+      [{ id: 'p', subRows: [{ id: 'c' }, { id: 'd' }] }],
+      {
+        manualExpanding: true,
+        enableRowSelection: (row) =>
+          row.id !== 'c' || !row.table.getRow('p').getIsExpanded(),
+        initialState: { rowSelection: select('c') },
+      },
+    )
+    expect(table.getRow('p').getIsSomeSelected()).toBe(true)
+    expect(table.getIsSomePageRowsSelected()).toBe(true)
+    table.setExpanded(true)
+    expect(table_getIsSomePageRowsSelected(table)).toBe(false)
+    expect(table.getIsSomePageRowsSelected()).toBe(false)
+  })
+
+  it('skips the constrained page cascade for an empty selection', () => {
+    let visits = 0
+    const table = makeTable(tree(), {
+      initialState: { expanded: true },
+      enableMultiRowSelection: () => {
+        visits++
+        return false
+      },
+    })
+    expect(table.getIsAllPageRowsSelected()).toBe(false)
+    expect(visits).toBe(0)
+
+    table.setRowSelection(Object.defineProperty({}, 'c2', { value: true }))
+    expect(table.getIsAllPageRowsSelected()).toBe(true)
+    // The shared hint must not change the global check's Object.keys semantics.
+    expect(table.getIsSomeRowsSelected()).toBe(false)
+  })
+
+  it('checks each expanded page row at its last visit', () => {
+    let visits = 0
+    const table = makeTable(tree(), {
+      initialState: {
+        expanded: true,
+        pagination: { pageIndex: 0, pageSize: 2 },
+        rowSelection: select('a2', 'a2x', 'a2y'),
+      },
+      enableMultiRowSelection: (row) => {
+        visits++
+        return row.id !== 'a2'
+      },
+    })
+    // The page lists a and a1. The cascade from a reaches a2 and resets
+    // the selection before the page visits a1 again.
+    expect(table.getIsAllPageRowsSelected()).toBe(false)
+    expect(visits).toBeLessThanOrEqual(5)
+    table.toggleAllPageRowsSelected(true)
+    expect(selected(table)).toEqual(['a2', 'a2x', 'a2y', 'a1'])
+    expect(table.getIsAllPageRowsSelected()).toBe(true)
+  })
+
   it('reports the same page whether its sub-rows are expanded or not', () => {
     for (const paginateExpandedRows of [true, false]) {
       const table = makeTable(tree(), {
