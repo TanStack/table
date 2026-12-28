@@ -283,6 +283,12 @@ export function flattenBy<TNode>(
 }
 
 interface MemoOptions<TDeps extends ReadonlyArray<any>, TDepArgs, TResult> {
+  /**
+   * Write-epoch source (the table). When provided and the epoch has not
+   * moved since this memo last validated (for the same depArgs identity),
+   * the cached result is returned without running `memoDeps`.
+   */
+  epochSource?: { _epoch?: number }
   fn: (...args: NoInfer<TDeps>) => TResult
   memoDeps?: (depArgs?: TDepArgs) => [...TDeps] | undefined
   onAfterCompare?: (depsChanged: boolean) => void
@@ -305,6 +311,7 @@ function haveDepsChanged(deps?: Array<any>, newDeps?: Array<any>): boolean {
  * The memo recomputes only when its dependency tuple changes and can emit debug timing information.
  */
 export const memo = <TDeps extends ReadonlyArray<any>, TDepArgs, TResult>({
+  epochSource,
   fn,
   memoDeps,
   onAfterCompare,
@@ -316,12 +323,37 @@ export const memo = <TDeps extends ReadonlyArray<any>, TDepArgs, TResult>({
 ) => TResult) => {
   let deps: Array<any> | undefined = []
   let result: TResult | undefined
+  let lastValidatedEpoch: number | undefined = -1
+  let lastDepArgs: TDepArgs | undefined
 
   const memoizedFn = (depArgs?: TDepArgs): TResult => {
+    // Epoch fast path: no table write since this memo last validated means
+    // no dependency can have changed, so skip the dependency check entirely
+    // (it may cascade through other memoized APIs and allocates a deps
+    // array). The epoch is captured before validating so a bump landing
+    // during a recompute forces revalidation on the next call. Sources
+    // without an epoch (mock tables in tests) always validate.
+    let epoch: number | undefined
+    if (epochSource) {
+      epoch = epochSource._epoch
+      if (
+        epoch === lastValidatedEpoch &&
+        depArgs === lastDepArgs &&
+        epoch !== undefined
+      ) {
+        return result!
+      }
+    }
+
     onBeforeCompare?.()
     const newDeps = memoDeps?.(depArgs)
     const depsChanged = haveDepsChanged(deps, newDeps)
     onAfterCompare?.(depsChanged)
+
+    if (epochSource) {
+      lastValidatedEpoch = epoch
+      lastDepArgs = depArgs
+    }
 
     if (!depsChanged) {
       return result!
@@ -356,6 +388,16 @@ export function skipFirstRun(fn: () => void): () => void {
     }
     fn()
   }
+}
+
+/**
+ * Returns the table when its reactivity binding opts in to the epoch fast path.
+ * See `TableReactivityBindings.supportsWriteEpoch`.
+ */
+function getEpochSource(
+  table: Table_Internal<any, any>,
+): { _epoch?: number } | undefined {
+  return table._reactivity.supportsWriteEpoch ? table : undefined
 }
 
 interface TableMemoOptions<
@@ -395,6 +437,7 @@ export function tableMemo<
         schedule(() => untrack(() => onAfterUpdate()))
       }
     : undefined
+  const epochSource = getEpochSource(table)
 
   // Everything only the debug logs need stays inside this branch, so that
   // production builds drop it.
@@ -459,6 +502,7 @@ export function tableMemo<
 
     return memo({
       ...memoOptions,
+      epochSource,
       onBeforeCompare: () => {
         if (debugCache) {
           beforeCompareTime = performance.now()
@@ -491,7 +535,11 @@ export function tableMemo<
     })
   }
 
-  return memo({ ...memoOptions, onAfterUpdate: onAfterUpdateHandler })
+  return memo({
+    ...memoOptions,
+    epochSource,
+    onAfterUpdate: onAfterUpdateHandler,
+  })
 }
 
 export interface API<_TDeps extends ReadonlyArray<any>, _TDepArgs> {
@@ -584,11 +632,33 @@ function instanceMemo(
   self: any,
   fn: PrototypeAPI<any, any>['fn'],
   memoDeps: NonNullable<PrototypeAPI<any, any>['memoDeps']>,
+  epochSource: { _epoch?: number } | undefined,
 ) {
   let deps: Array<any> | undefined = []
   let result: any
+  let lastValidatedEpoch: number | undefined = -1
+  let lastDepArgs: any
   return (depArgs?: any) => {
+    // The same epoch fast path as in `memo`
+    let epoch: number | undefined
+    if (epochSource) {
+      epoch = epochSource._epoch
+      if (
+        epoch === lastValidatedEpoch &&
+        depArgs === lastDepArgs &&
+        epoch !== undefined
+      ) {
+        return result
+      }
+    }
+
     const newDeps = memoDeps(self, depArgs)
+
+    if (epochSource) {
+      lastValidatedEpoch = epoch
+      lastDepArgs = depArgs
+    }
+
     if (haveDepsChanged(deps, newDeps)) {
       deps = newDeps
       result = fn(self, ...(newDeps ?? []))
@@ -638,7 +708,7 @@ export function assignPrototypeAPIs<
                   table,
                   feature,
                 })
-              : instanceMemo(self, fn, memoDeps)
+              : instanceMemo(self, fn, memoDeps, getEpochSource(table))
         }
         return this[memoKey](depArgs)
       }

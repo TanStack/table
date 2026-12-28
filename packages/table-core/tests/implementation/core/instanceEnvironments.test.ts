@@ -66,6 +66,9 @@ describe.each(['development', 'production'])('memos in %s', (mode) => {
     expect(row.getLabel('a')).toBe('0 1 a 0')
     expect(row.getLabel('b')).toBe('0 1 b 0')
     version = 2
+    // Memoized APIs revalidate once per table write epoch, so a dependency from
+    // outside the table surfaces after the next table write.
+    table.setOptions((old: any) => old)
     expect(row.getLabel('b')).toBe('0 2 b 0')
     expect(calls).toEqual([
       [1, 'a', '0'],
