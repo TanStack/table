@@ -75,8 +75,8 @@ function getRenderedRows<
  *
  * Read off a rendered row's visible cells rather than re-derived, so the
  * ordering is the renderer's own by construction. `getVisibleCells` only
- * exists when `columnVisibilityFeature` is registered; without it, the pinned
- * order that `getHeaderGroups` uses is applied to `row.getAllCells()`.
+ * exists when `columnVisibilityFeature` is registered; without it, the columns
+ * of `row.getAllCells()` are put in pinned order, as `getHeaderGroups` does.
  */
 function getRenderedColumns<
   TFeatures extends TableFeatures,
@@ -85,17 +85,15 @@ function getRenderedColumns<
   const visibleRow = firstRow as Row<TFeatures, TData> & {
     getVisibleCells?: () => Array<Cell<TFeatures, TData, unknown>>
   }
-  const cells =
-    visibleRow.getVisibleCells?.() ??
-    orderByColumnPinning(
-      table,
-      firstRow.getAllCells(),
-      (cell) => cell.column.id,
-    )
-  const columns: Array<Column<TFeatures, TData, unknown>> = new Array(
+  const visibleCells = visibleRow.getVisibleCells?.()
+  const cells = visibleCells ?? firstRow.getAllCells()
+  let columns: Array<Column<TFeatures, TData, unknown>> = new Array(
     cells.length,
   )
   for (let i = 0; i < cells.length; i++) columns[i] = cells[i]!.column
+  if (!visibleCells) {
+    columns = orderByColumnPinning(table, columns, (column) => column.id)
+  }
 
   const pinning = table.atoms.columnPinning?.get()
   let centerStart = 0
