@@ -7,7 +7,7 @@ metadata:
   type: framework
   library: '@tanstack/angular-table'
   framework: angular
-  library_version: '9.3.8'
+  library_version: '9.3.9'
 requires:
   - '@tanstack/table-core#table-state'
 sources:

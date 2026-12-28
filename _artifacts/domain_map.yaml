@@ -8,6 +8,7 @@ library:
   primary_framework: 'framework-agnostic'
   monorepo: true
   package_version_overrides:
+    '@tanstack/angular-table': '9.3.9'
     '@tanstack/match-sorter-utils': '9.2.6'
     '@tanstack/preact-table-devtools': '9.3.3'
     '@tanstack/react-table-devtools': '9.3.3'

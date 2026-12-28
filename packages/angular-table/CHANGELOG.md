@@ -1,5 +1,11 @@
 # @tanstack/angular-table
 
+## 9.3.9
+
+### Patch Changes
+
+- [#6690](https://github.com/TanStack/table/pull/6690) [`fd32d8e`](https://github.com/TanStack/table/commit/fd32d8eaf8140fc2c1eba45fa923d50c171a0cf4) - Remove the `sourceMappingURL` comment from the published `tanstack-angular-table.mjs` bundle. The package ships no source maps, so tools such as the Vite dev server failed to load the referenced `.map` file.
+
 ## 9.3.8
 
 ### Patch Changes
