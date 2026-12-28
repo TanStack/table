@@ -1,9 +1,13 @@
 import { describe, expect, it, vi } from 'vitest'
 import {
+  columnFilteringFeature,
   columnGroupingFeature,
   constructTable,
+  createFilteredRowModel,
   createGroupedRowModel,
   createPaginatedRowModel,
+  filterFn_includesString,
+  rowExpandingFeature,
   rowPaginationFeature,
   rowPinningFeature,
 } from '../../../../src'
@@ -170,6 +174,41 @@ describe('table methods', () => {
       table.setGrouping(['status'])
 
       expect(table.getTopRows().map((row) => row.id)).toEqual([groupedRow.id])
+    })
+
+    it('keeps a pinned row that filtering removed from a grouped table', () => {
+      const table = constructTable({
+        features: testFeatures({
+          columnFilteringFeature,
+          columnGroupingFeature,
+          rowExpandingFeature,
+          rowPinningFeature,
+          filteredRowModel: createFilteredRowModel(),
+          groupedRowModel: createGroupedRowModel(),
+        }),
+        data: [
+          { team: 'red', name: 'Ann' },
+          { team: 'blue', name: 'Bo' },
+        ],
+        columns: [
+          { accessorKey: 'team' },
+          { accessorKey: 'name', filterFn: filterFn_includesString },
+        ],
+        initialState: { expanded: true, grouping: ['team'] },
+      })
+      table.getRow('0').pin('top')
+      table.getRowModel()
+
+      // removes every row of the pinned row's group
+      table.setColumnFilters([{ id: 'name', value: 'Bo' }])
+
+      expect(table.getTopRows().map((row) => row.id)).toEqual(['0'])
+      expect(table.getRow('0', true).parentId).toBeUndefined()
+      expect(table.getRow('0', true).depth).toBe(0)
+
+      table.setGrouping([])
+
+      expect(table.getTopRows().map((row) => row.id)).toEqual(['0'])
     })
 
     it('should return correct rows for each section', () => {

@@ -1,9 +1,12 @@
 import { describe, expect, it, vi } from 'vitest'
 import {
   aggregationFns,
+  columnFilteringFeature,
   columnGroupingFeature,
   constructTable,
+  createFilteredRowModel,
   createGroupedRowModel,
+  filterFn_includesString,
   rowAggregationFeature,
 } from '../../../../src'
 import { generateTestData } from '../../../fixtures/data/generateTestData'
@@ -511,6 +514,96 @@ describe('createGroupedRowModel ungrouping reset', () => {
     expect(ungrouped.rowsById['0.0.0']!.depth).toBe(2)
     expect(ungrouped.rowsById['0.0.0']!.parentId).toBe('0.0')
   })
+})
+
+describe('createGroupedRowModel filtered tree data', () => {
+  it('should keep the group in getParentRows for sub rows that pass the filter', () => {
+    const table = constructTable({
+      features: testFeatures({
+        columnFilteringFeature,
+        columnGroupingFeature,
+        filteredRowModel: createFilteredRowModel(),
+        groupedRowModel: createGroupedRowModel(),
+      }),
+      data: [
+        {
+          team: 'red',
+          name: 'Ann',
+          subRows: [{ team: 'red', name: 'Anna' }],
+        },
+        { team: 'blue', name: 'Bo' },
+      ] as Array<{ team: string; name: string; subRows?: Array<any> }>,
+      columns: [
+        { accessorKey: 'team' },
+        { accessorKey: 'name', filterFn: filterFn_includesString },
+      ],
+      getSubRows: (row) => row.subRows,
+      initialState: { grouping: ['team'] },
+    })
+    const getParentIds = () =>
+      table
+        .getRow('0.0', true)
+        .getParentRows()
+        .map((row) => row.id)
+
+    expect(getParentIds()).toEqual(['team:red', '0'])
+
+    table.setColumnFilters([{ id: 'name', value: 'Ann' }])
+    expect(getParentIds()).toEqual(['team:red', '0'])
+
+    table.setGrouping([])
+    expect(getParentIds()).toEqual(['0'])
+  })
+})
+
+describe('createGroupedRowModel filtered tree data without a grouped column', () => {
+  const team = { accessorKey: 'team' }
+  const name = { accessorKey: 'name', filterFn: filterFn_includesString }
+
+  it.each(['removed', 'unknown'])(
+    'should drop the old group when the grouped column is %s and the filter is cleared',
+    (kind) => {
+      const table = constructTable({
+        features: testFeatures({
+          columnFilteringFeature,
+          columnGroupingFeature,
+          filteredRowModel: createFilteredRowModel(),
+          groupedRowModel: createGroupedRowModel(),
+        }),
+        data: [
+          {
+            team: 'red',
+            name: 'Ann',
+            subRows: [{ team: 'red', name: 'Anna' }],
+          },
+          { team: 'blue', name: 'Bo' },
+        ] as Array<{ team: string; name: string; subRows?: Array<any> }>,
+        columns: [team, name],
+        getSubRows: (row) => row.subRows,
+        initialState: { columnFilters: [{ id: 'name', value: 'Ann' }] },
+      })
+      const getParentIds = () =>
+        table
+          .getRowModel()
+          .rows.map((row) => [row.id, row.getParentRows().map((p) => p.id)])
+
+      table.setGrouping(['team'])
+      table.getRowModel()
+
+      if (kind === 'removed') {
+        table.setOptions((options) => ({ ...options, columns: [name] }))
+      } else {
+        table.setGrouping(['nope'])
+      }
+      expect(getParentIds()).toEqual([['0', []]])
+
+      table.setColumnFilters([])
+      expect(getParentIds()).toEqual([
+        ['0', []],
+        ['1', []],
+      ])
+    },
+  )
 })
 
 describe('createGroupedRowModel manualGrouping', () => {
