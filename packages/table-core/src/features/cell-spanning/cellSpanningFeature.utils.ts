@@ -75,7 +75,7 @@ function getRenderedRows<
  * Read off a rendered row's visible cells rather than re-derived, so the
  * ordering is the renderer's own by construction. `getVisibleCells` only
  * exists when `columnVisibilityFeature` is registered; without it, the columns
- * of `row.getAllCells()` are sorted into their pinned regions.
+ * of `row.getAllCells()` are put in their pinned regions.
  */
 function getRenderedColumns<
   TFeatures extends TableFeatures,
@@ -86,21 +86,23 @@ function getRenderedColumns<
   }
   const visibleCells = visibleRow.getVisibleCells?.()
   const cells = visibleCells ?? firstRow.getAllCells()
-  const columns: Array<Column<TFeatures, TData, unknown>> = new Array(
+  let columns: Array<Column<TFeatures, TData, unknown>> = new Array(
     cells.length,
   )
   for (let i = 0; i < cells.length; i++) columns[i] = cells[i]!.column
 
   const pinning = table.atoms.columnPinning?.get()
   if (pinning && !visibleCells) {
-    const { start, end } = pinning
-    // Negative for start-pinned, 0 for center, positive for end-pinned. A
-    // column pinned to both sides counts once, as start-pinned.
-    const getPosition = (id: string) =>
-      start.includes(id)
-        ? start.indexOf(id) - start.length
-        : end.indexOf(id) + 1
-    columns.sort((a, b) => getPosition(a.id) - getPosition(b.id))
+    const pinned = [...pinning.start, ...pinning.end]
+    // A column pinned twice renders one cell in two places, so no order fits.
+    if (new Set(pinned).size === pinned.length) {
+      const getColumn = (id: string) => columns.find((d) => d.id === id)
+      columns = [
+        ...pinning.start.map(getColumn),
+        ...columns.filter((d) => !pinned.includes(d.id)),
+        ...pinning.end.map(getColumn),
+      ].filter((d) => d !== undefined)
+    }
   }
 
   let centerStart = 0
