@@ -58,6 +58,7 @@ export const rowSortingFeature: TableFeature = {
       },
       column_getAutoSortDir: {
         fn: column_getAutoSortDir,
+        memoDeps: (column) => [column.table.getFilteredRowModel()],
       },
       column_getSortFn: {
         fn: column_getSortFn,
