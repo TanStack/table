@@ -20,6 +20,17 @@ function makeTable(feature: any = {}, options: any = {}): any {
   })
 }
 
+it('constructs a table and reads cells without a process global', () => {
+  vi.stubGlobal('process', undefined)
+  try {
+    const table = makeTable()
+    const row = table.getRowModel().rows[0]
+    expect(row.getVisibleCells()[0].getValue()).toBe('Ada')
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
+
 // Development builds log memos, so they can take another path
 describe.each(['development', 'production'])('memos in %s', (mode) => {
   it('keep their results until a dependency changes', () => {

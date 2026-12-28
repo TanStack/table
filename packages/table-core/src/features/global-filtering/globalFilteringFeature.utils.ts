@@ -1,3 +1,4 @@
+import { canReadNodeEnv } from '../../canReadNodeEnv'
 import { cloneState, isFunction } from '../../utils'
 import { filterFn_includesString } from '../column-filtering/filterFns'
 import type { Column_Internal } from '../../types/Column'
@@ -75,6 +76,7 @@ export function table_getGlobalFilterFn<
       : filterFns?.[globalFilterFn as string]
 
   if (
+    canReadNodeEnv() &&
     process.env.NODE_ENV === 'development' &&
     !filterFn &&
     globalFilterFn != null

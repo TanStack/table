@@ -1,3 +1,4 @@
+import { canReadNodeEnv } from '../../canReadNodeEnv'
 import {
   assignPrototypeAPIs,
   assignTableAPIs,
@@ -72,7 +73,7 @@ export const rowSelectionFeature: TableFeature = {
   assignRowPrototype: (prototype, table) => {
     // Use the standard development diagnostics for both row methods.
     const memoDeps =
-      process.env.NODE_ENV === 'development'
+      canReadNodeEnv() && process.env.NODE_ENV === 'development'
         ? (row: Row<any, any>) => [
             row.subRows,
             row.table.atoms.rowSelection.get(),
@@ -107,7 +108,7 @@ export const rowSelectionFeature: TableFeature = {
         fn: row_getToggleSelectedHandler,
       },
     })
-    if (process.env.NODE_ENV === 'development') {
+    if (canReadNodeEnv() && process.env.NODE_ENV === 'development') {
       // A row without sub-rows never has a partial selection, so it needs no
       // memo and no log
       const { getIsSomeSelected } = prototype

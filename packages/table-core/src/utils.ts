@@ -1,3 +1,4 @@
+import { canReadNodeEnv } from './canReadNodeEnv'
 import type { Table_Internal } from './types/Table'
 import type { TableFeatures } from './types/TableFeatures'
 import type { TableState, TableState_All } from './types/TableState'
@@ -398,7 +399,7 @@ export function tableMemo<
 
   // Everything only the debug logs need stays inside this branch, so that
   // production builds drop it.
-  if (process.env.NODE_ENV === 'development') {
+  if (canReadNodeEnv() && process.env.NODE_ENV === 'development') {
     let beforeCompareTime: number
     let afterCompareTime: number
     let startCalcTime: number
@@ -629,7 +630,7 @@ export function assignPrototypeAPIs<
           const self = this
           // Only development builds log the timings of the debug options
           this[memoKey] =
-            process.env.NODE_ENV === 'development'
+            canReadNodeEnv() && process.env.NODE_ENV === 'development'
               ? tableMemo({
                   memoDeps: (depArgs) => memoDeps(self, depArgs),
                   fn: (...deps) => fn(self, ...deps),
