@@ -46,7 +46,7 @@ export const columnSizingFeature: TableFeature = {
   assignColumnPrototype: (prototype, table) => {
     assignPrototypeAPIs('columnSizingFeature', prototype, table, {
       column_getSize: {
-        fn: (column) => column_getSize(column),
+        fn: column_getSize,
         memoDeps: (column) => [
           table.options.columns,
           table.atoms.columnSizing?.get()?.[column.id], // just this column's size state
@@ -55,13 +55,13 @@ export const columnSizingFeature: TableFeature = {
       // O(1) lookups into the memoized table-level offsets, so no per-column
       // memos here
       column_getStart: {
-        fn: (column, position) => column_getStart(column, position),
+        fn: column_getStart,
       },
       column_getAfter: {
-        fn: (column, position) => column_getAfter(column, position),
+        fn: column_getAfter,
       },
       column_resetSize: {
-        fn: (column) => column_resetSize(column),
+        fn: column_resetSize,
       },
     })
   },
@@ -69,7 +69,7 @@ export const columnSizingFeature: TableFeature = {
   assignHeaderPrototype: (prototype, table) => {
     assignPrototypeAPIs('columnSizingFeature', prototype, table, {
       header_getSize: {
-        fn: (header) => header_getSize(header),
+        fn: header_getSize,
         memoDeps: (header) => [
           table.options.columns,
           header.column.columns.length > 0
@@ -78,7 +78,7 @@ export const columnSizingFeature: TableFeature = {
         ],
       },
       header_getStart: {
-        fn: (header) => header_getStart(header),
+        fn: header_getStart,
         memoDeps: () => [
           table.options.columns,
           table.atoms.columnSizing?.get(),

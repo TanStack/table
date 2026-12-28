@@ -291,6 +291,14 @@ interface MemoOptions<TDeps extends ReadonlyArray<any>, TDepArgs, TResult> {
   onBeforeUpdate?: () => void
 }
 
+function haveDepsChanged(deps?: Array<any>, newDeps?: Array<any>): boolean {
+  if (!newDeps || newDeps.length !== deps?.length) return true
+  for (let i = 0; i < newDeps.length; i++) {
+    if (newDeps[i] !== deps[i]) return true
+  }
+  return false
+}
+
 /**
  * Creates a dependency-tracked memoized function for table internals.
  *
@@ -312,15 +320,7 @@ export const memo = <TDeps extends ReadonlyArray<any>, TDepArgs, TResult>({
   const memoizedFn = (depArgs?: TDepArgs): TResult => {
     onBeforeCompare?.()
     const newDeps = memoDeps?.(depArgs)
-    let depsChanged = !newDeps || newDeps.length !== deps?.length
-    if (!depsChanged && newDeps) {
-      for (let i = 0; i < newDeps.length; i++) {
-        if (newDeps[i] !== deps![i]) {
-          depsChanged = true
-          break
-        }
-      }
-    }
+    const depsChanged = haveDepsChanged(deps, newDeps)
     onAfterCompare?.(depsChanged)
 
     if (!depsChanged) {
@@ -541,7 +541,7 @@ export function assignTableAPIs<
   for (const [staticFnName, { fn, memoDeps }] of Object.entries(apis)) {
     const { fnKey, fnName } = getFunctionNameInfo(staticFnName)
 
-    ;(table as Record<string, any>)[fnKey] = memoDeps
+    const method = memoDeps
       ? tableMemo({
           memoDeps,
           fn,
@@ -550,6 +550,18 @@ export function assignTableAPIs<
           feature,
         })
       : fn
+    if (!(fnKey in table)) {
+      // V8 turns an object into a slow dictionary when code adds this many
+      // properties by assigning them, but not when it defines them first
+      Object.defineProperty(table, fnKey, {
+        configurable: true,
+        enumerable: true,
+        value: undefined,
+        writable: true,
+      })
+    }
+    // Assigning runs setters, and a reactive proxy updates what reads this API
+    ;(table as Record<string, any>)[fnKey] = method
   }
 }
 
@@ -562,6 +574,28 @@ export type PrototypeAPIObject<
   TDeps extends ReadonlyArray<any>,
   TDepArgs,
 > = Record<string, PrototypeAPI<TDeps, TDepArgs>>
+
+/**
+ * Does what `tableMemo` does for an API of one instance when there is nothing to
+ * log, with one closure instead of three. Tables have many instances, so the
+ * closures add up.
+ */
+function instanceMemo(
+  self: any,
+  fn: PrototypeAPI<any, any>['fn'],
+  memoDeps: NonNullable<PrototypeAPI<any, any>['memoDeps']>,
+) {
+  let deps: Array<any> | undefined = []
+  let result: any
+  return (depArgs?: any) => {
+    const newDeps = memoDeps(self, depArgs)
+    if (haveDepsChanged(deps, newDeps)) {
+      deps = newDeps
+      result = fn(self, ...(newDeps ?? []))
+    }
+    return result
+  }
+}
 
 /**
  * Assigns API methods to a prototype object for memory-efficient method sharing.
@@ -589,20 +623,24 @@ export function assignPrototypeAPIs<
       // the memo on first access and stores it on the instance
       const memoKey = `_memo_${fnKey}`
 
-      prototype[fnKey] = function (this: any, ...args: Array<any>) {
+      prototype[fnKey] = function (this: any, depArgs?: any) {
         // Lazily create memo on first access for this instance
         if (!this[memoKey]) {
           const self = this
-          this[memoKey] = tableMemo({
-            memoDeps: (depArgs) => memoDeps(self, depArgs),
-            fn: (...deps) => fn(self, ...deps),
-            fnName,
-            objectId: self.id,
-            table,
-            feature,
-          })
+          // Only development builds log the timings of the debug options
+          this[memoKey] =
+            process.env.NODE_ENV === 'development'
+              ? tableMemo({
+                  memoDeps: (depArgs) => memoDeps(self, depArgs),
+                  fn: (...deps) => fn(self, ...deps),
+                  fnName,
+                  objectId: self.id,
+                  table,
+                  feature,
+                })
+              : instanceMemo(self, fn, memoDeps)
         }
-        return this[memoKey](...args)
+        return this[memoKey](depArgs)
       }
     } else {
       // Non-memoized methods just call the static function with `this`

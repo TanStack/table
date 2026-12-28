@@ -42,11 +42,6 @@ intentionally deferred or need a manual version choice that `ncu` gets wrong.
   stylesheet that the browser rejects when the panel renders inside TanStack
   Devtools ("Sharing constructed stylesheets in multiple documents is not
   allowed"), which fails the Solid Query and Router E2E suites.
-- **`@tanstack/angular-virtual`** — keep `6.2.3` in the Angular examples.
-  `6.2.4` pulls in `@tanstack/virtual-core` 3.22.2, which ignores every scroll
-  element resize when `useCachedMeasurements` is on. The Angular realtime
-  trading example then renders no rows and fails its E2E suite. The other
-  Virtual adapters can take the newer release.
 - **`pnpm-workspace.yaml` overrides** — `csstype` is overridden to one version
   because Octane pins it exactly, and a second copy makes `React.CSSProperties`
   incompatible with MUI `sx` types. Recheck it when Octane updates.

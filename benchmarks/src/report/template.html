@@ -1,0 +1,724 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TanStack Table benchmarks</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --text: var(--foreground, light-dark(#191919, #ededed));
+        --quiet: var(--muted-foreground, light-dark(#666, #a3a3a3));
+        --line: var(--border, light-dark(#ddd, #3a3a3a));
+        --v8: var(--muted-foreground, light-dark(#7a7a7a, #a3a3a3));
+        --v9-first: var(--chart-2, #f47230);
+        --newest: var(--chart-1, light-dark(#257de0, #5aa2f0));
+      }
+      body {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 4px;
+        color: var(--text);
+        font: 13px/1.45 var(--font-sans, system-ui);
+      }
+      h1,
+      h2,
+      h3 {
+        margin: 0 0 2px;
+        font-size: 17px;
+      }
+      h2 {
+        margin-top: 34px;
+      }
+      h3 {
+        margin: 18px 0 8px;
+        font-size: 13px;
+        color: var(--quiet);
+      }
+      p {
+        margin: 0 0 10px;
+        color: var(--quiet);
+      }
+      .tiles,
+      .charts {
+        display: grid;
+        gap: 14px 18px;
+        grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      }
+      .tiles {
+        gap: 10px;
+        margin: 12px 0;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      }
+      .tile {
+        display: grid;
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius, 8px);
+      }
+      .tile span {
+        color: var(--quiet);
+        font-size: 12px;
+      }
+      .tile strong {
+        font-size: 20px;
+        font-weight: 600;
+      }
+      .key {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 16px;
+        align-items: center;
+        margin: 12px 0;
+      }
+      .key i {
+        display: inline-block;
+        width: 18px;
+        height: 3px;
+        margin-right: 6px;
+        border-radius: 2px;
+        vertical-align: middle;
+      }
+      .scale {
+        display: flex;
+        gap: 2px;
+        margin: 0 0 0 auto;
+        padding: 2px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius, 8px);
+      }
+      .scale label {
+        padding: 3px 10px;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      .scale input {
+        position: absolute;
+        opacity: 0;
+      }
+      .scale label:has(:checked) {
+        background: color-mix(in srgb, var(--text) 14%, transparent);
+        font-weight: 600;
+      }
+      .scale label:has(:focus-visible) {
+        outline: 2px solid var(--newest);
+      }
+      figure {
+        margin: 0;
+      }
+      figcaption {
+        font-weight: 600;
+      }
+      svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      svg text {
+        fill: var(--quiet);
+        font-size: 10.5px;
+        font-variant-numeric: tabular-nums;
+      }
+      svg .end {
+        fill: var(--text);
+      }
+      .grid {
+        stroke: var(--line);
+      }
+      .frame {
+        stroke: var(--text);
+        stroke-dasharray: 3 3;
+        opacity: 0.45;
+      }
+      polyline {
+        fill: none;
+        stroke-linejoin: round;
+        stroke-width: 2;
+      }
+      .hit line {
+        stroke: var(--text);
+        opacity: 0;
+      }
+      .hit:hover line {
+        opacity: 0.35;
+      }
+      .bars {
+        margin: 10px 0;
+      }
+      .bar {
+        display: grid;
+        grid-template-columns: 64px 1fr 74px;
+        gap: 8px;
+        align-items: center;
+        margin-top: 3px;
+      }
+      .bar i {
+        height: 12px;
+        border-radius: 0 4px 4px 0;
+      }
+      .bar span:last-child {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      details {
+        margin-top: 12px;
+      }
+      summary {
+        color: var(--quiet);
+        cursor: pointer;
+      }
+      .scroll {
+        overflow-x: auto;
+      }
+      table {
+        margin-top: 6px;
+        border-collapse: collapse;
+        white-space: nowrap;
+      }
+      th,
+      td {
+        padding: 3px 0 3px 16px;
+        border-bottom: 1px solid var(--line);
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      th:first-child,
+      td:first-child {
+        padding-left: 0;
+        text-align: left;
+      }
+      #tip {
+        position: fixed;
+        z-index: 9;
+        display: none;
+        padding: 6px 9px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--popover, light-dark(#fff, #222));
+        font-size: 12px;
+        pointer-events: none;
+        white-space: pre;
+      }
+    </style>
+  </head>
+  <body>
+    <main id="report"></main>
+    <div id="tip"></div>
+    <script type="module">
+      const data = 'RESULTS'
+
+      // Versions
+
+      const roles = data.versions.map(({ role }) => role)
+      const labels = Object.fromEntries(
+        data.versions.map(({ role, label }) => [role, label]),
+      )
+      const color = (role) => `var(--${role})`
+      const at = (scenario, role, index) =>
+        scenario.versions[role]?.[index] ?? null
+
+      // Text
+
+      const escape = (text) =>
+        String(text).replace(
+          /[&<>"]/g,
+          (character) => `&#${character.charCodeAt(0)};`,
+        )
+      const count = (value) => value.toLocaleString('en')
+      const short = (value) =>
+        value >= 1000 ? `${+(value / 1000).toPrecision(3)}k` : String(value)
+      const digits = (value) =>
+        value >= 100
+          ? count(Math.round(value))
+          : String(+value.toPrecision(value >= 10 ? 3 : 2))
+      const time = (ms) => `${digits(ms)} ms`
+      const bytes = (value) =>
+        value >= 1e9
+          ? `${digits(value / 1e9)} GB`
+          : value >= 1e6
+            ? `${digits(value / 1e6)} MB`
+            : `${digits(value / 1e3)} KB`
+
+      const metrics = {
+        ms: { format: time, floor: 0.001, better: 'faster', worse: 'slower' },
+        heap: { format: bytes, floor: 1e3, better: 'less', worse: 'more' },
+      }
+
+      // Comparisons
+
+      const mean = (values) =>
+        Math.exp(
+          values.reduce((sum, value) => sum + Math.log(value), 0) /
+            values.length,
+        )
+      // Below this, heap readings are mostly noise
+      const SMALL_HEAP = 100_000
+      const comparable = (metric, value) =>
+        metric === 'heap' ? Math.max(value, SMALL_HEAP) : value
+
+      /** Both readings, or null if one is missing or their output differs. */
+      const pair = (scenario, base, index) => {
+        const before = at(scenario, base, index)
+        const after = at(scenario, 'newest', index)
+        return before && after && before.hash === after.hash
+          ? { before, after }
+          : null
+      }
+
+      /** How many times better the newest version is, averaged over scenarios. */
+      const improvement = (scenarios, metric, base) => {
+        const ratios = scenarios.flatMap((scenario) => {
+          const last = pair(scenario, base, scenario.sizes.length - 1)
+          return last
+            ? comparable(metric, last.before[metric]) /
+                comparable(metric, last.after[metric])
+            : []
+        })
+        return ratios.length ? mean(ratios) : null
+      }
+      const describe = (ratio, metric) => {
+        if (ratio === null) return 'no result'
+        const { better, worse } = metrics[metric]
+        const times = ratio >= 1 ? ratio : 1 / ratio
+        return times < 1.05
+          ? 'about the same'
+          : `${times.toFixed(times < 10 ? 1 : 0)}x ${ratio >= 1 ? better : worse}`
+      }
+
+      // Charts
+
+      const WIDTH = 340
+      const HEIGHT = 196
+      const box = { left: 52, right: 58, top: 10, bottom: 38 }
+      const plotWidth = WIDTH - box.left - box.right
+      const plotHeight = HEIGHT - box.top - box.bottom
+
+      const niceTicks = (max, target = 4) => {
+        const rough = max / target
+        const power = 10 ** Math.floor(Math.log10(rough))
+        const step = [1, 2, 2.5, 5, 10].find((n) => n * power >= rough) * power
+        const ticks = [0]
+        while (ticks.at(-1) < max * 0.999) ticks.push(ticks.length * step)
+        return ticks
+      }
+      const powersOfTen = (min, max) => {
+        const from = Math.floor(Math.log10(min))
+        const to = Math.max(from + 1, Math.ceil(Math.log10(max)))
+        const every = Math.ceil((to - from) / 6)
+        const ticks = []
+        for (let power = from; power < to + every; power += every) {
+          ticks.push(10 ** power)
+        }
+        return ticks
+      }
+
+      /** Moves labels down until none overlap, then back inside the plot. */
+      const spread = (positions, gap) => {
+        const sorted = positions
+          .map((y, index) => ({ y, index }))
+          .sort((a, b) => a.y - b.y)
+        for (let i = 1; i < sorted.length; i++) {
+          sorted[i].y = Math.max(sorted[i].y, sorted[i - 1].y + gap)
+        }
+        let limit = box.top + plotHeight
+        for (let i = sorted.length - 1; i >= 0; i--) {
+          sorted[i].y = Math.min(sorted[i].y, limit)
+          limit = sorted[i].y - gap
+        }
+        const result = []
+        for (const { y, index } of sorted) result[index] = y
+        return result
+      }
+
+      function chart(scenario, metric, log) {
+        const { sizes, title, unit } = scenario
+        const { format, floor } = metrics[metric]
+        const series = roles
+          .filter((role) => scenario.versions[role])
+          .map((role) => ({
+            role,
+            values: sizes.map((_, index) => {
+              const measured = at(scenario, role, index)
+              return measured && measured[metric]
+            }),
+          }))
+        const all = series.flatMap(({ values }) =>
+          values.filter((value) => value !== null),
+        )
+        if (all.length === 0) {
+          return `<figure><figcaption>${escape(title)}</figcaption><p>No results</p></figure>`
+        }
+
+        // A logarithmic scale has no zero, so tiny readings sit at the floor
+        const max = Math.max(...all, floor)
+        const yTicks = log
+          ? powersOfTen(Math.max(Math.min(...all), floor), max)
+          : niceTicks(max)
+        const xMin = log ? sizes[0] : 0
+        const xMax = sizes.at(-1)
+        // Close sizes would overlap, so the largest ones win
+        const xTicks = log
+          ? sizes.reduceRight(
+              (ticks, size) =>
+                ticks.length && ticks[0] < size * 3 ? ticks : [size, ...ticks],
+              [],
+            )
+          : niceTicks(xMax).filter((tick) => tick <= xMax)
+        const scale = log ? Math.log10 : (value) => value
+        const position = (value, from, to) =>
+          (scale(value) - scale(from)) / (scale(to) - scale(from))
+        const x = (value) => box.left + position(value, xMin, xMax) * plotWidth
+        const y = (value) =>
+          box.top +
+          (1 -
+            position(
+              log ? Math.max(value, floor) : value,
+              yTicks[0],
+              yTicks.at(-1),
+            )) *
+            plotHeight
+
+        const right = WIDTH - box.right
+        const base = box.top + plotHeight
+        let svg = yTicks
+          .map(
+            (tick) =>
+              `<line class="grid" x1="${box.left}" x2="${right}" y1="${y(tick)}" y2="${y(tick)}"/>` +
+              `<text x="${box.left - 6}" y="${y(tick) + 4}" text-anchor="end">${tick === 0 ? 0 : format(tick)}</text>`,
+          )
+          .join('')
+        svg += xTicks
+          .map(
+            (tick) =>
+              `<text x="${x(tick)}" y="${base + 15}" text-anchor="middle">${short(tick)}</text>`,
+          )
+          .join('')
+        svg += `<text x="${box.left + plotWidth / 2}" y="${base + 30}" text-anchor="middle">${escape(unit)}</text>`
+
+        const frame = 1000 / 60
+        if (
+          metric === 'ms' &&
+          frame < yTicks.at(-1) &&
+          base - y(frame) > plotHeight * 0.06
+        ) {
+          svg +=
+            `<line class="frame" x1="${box.left}" x2="${right}" y1="${y(frame)}" y2="${y(frame)}"/>` +
+            `<text x="${box.left + 4}" y="${y(frame) - 4}">one frame</text>`
+        }
+
+        const ends = series.map(({ values }) =>
+          values.findLastIndex((value) => value !== null),
+        )
+        const drawn = series.filter((_, index) => ends[index] >= 0)
+        const labelY = spread(
+          drawn.map(({ values }) =>
+            y(values.findLast((value) => value !== null)),
+          ),
+          12,
+        )
+        drawn.forEach(({ role, values }, index) => {
+          const points = values.flatMap((value, i) =>
+            value === null
+              ? []
+              : [`${x(sizes[i]).toFixed(1)},${y(value).toFixed(1)}`],
+          )
+          svg += `<polyline points="${points.join(' ')}" style="stroke:${color(role)}"/>`
+          svg += points
+            .map((point) => {
+              const [cx, cy] = point.split(',')
+              return `<circle cx="${cx}" cy="${cy}" r="3" style="fill:${color(role)}"/>`
+            })
+            .join('')
+          svg += `<text class="end" x="${right + 8}" y="${labelY[index] + 4}">${escape(labels[role])}</text>`
+        })
+
+        sizes.forEach((size, index) => {
+          const center = x(size)
+          const from = index ? (x(sizes[index - 1]) + center) / 2 : box.left - 6
+          const to =
+            index < sizes.length - 1
+              ? (x(sizes[index + 1]) + center) / 2
+              : right + 6
+          const tip = [
+            `${count(size)} ${unit}`,
+            ...series.map(
+              ({ role, values }) =>
+                `${labels[role]}: ${values[index] === null ? 'no result' : format(values[index])}`,
+            ),
+          ].join('\n')
+          svg +=
+            `<g class="hit" data-tip="${escape(tip)}"><rect x="${from}" y="${box.top}" width="${to - from}" height="${plotHeight}" fill="transparent"/>` +
+            `<line x1="${center}" x2="${center}" y1="${box.top}" y2="${base}"/></g>`
+        })
+        const name = `${title}, ${metric === 'ms' ? 'time' : 'memory'} by ${unit}`
+        return `<figure><figcaption>${escape(title)}</figcaption><svg viewBox="0 0 ${WIDTH} ${HEIGHT}" role="img" aria-label="${escape(name)}">${svg}</svg></figure>`
+      }
+
+      // Tables
+
+      const table = (head, rows) =>
+        `<div class="scroll"><table><tr>${head.map((cell) => `<th>${escape(cell)}</th>`).join('')}</tr>${rows
+          .map(
+            (row) =>
+              `<tr>${row.map((cell) => `<td>${escape(cell)}</td>`).join('')}</tr>`,
+          )
+          .join('')}</table></div>`
+
+      const details = (title, content) =>
+        `<details><summary>${escape(title)}</summary>${content}</details>`
+
+      const fullTable = (scenarios) =>
+        table(
+          [
+            'Scenario',
+            'Size',
+            ...roles.map((role) => `${labels[role]} time`),
+            ...roles.map((role) => `${labels[role]} memory`),
+          ],
+          scenarios.flatMap((scenario) =>
+            scenario.sizes.map((size, index) => [
+              scenario.title,
+              `${count(size)} ${scenario.unit}`,
+              ...Object.keys(metrics).flatMap((metric) =>
+                roles.map((role) => {
+                  if (!scenario.versions[role]) return 'not in v8'
+                  const measured = at(scenario, role, index)
+                  return measured
+                    ? metrics[metric].format(measured[metric])
+                    : 'no result'
+                }),
+              ),
+            ]),
+          ),
+        )
+
+      // Sections
+
+      const { scenarios } = data
+      const newest = labels.newest
+      const older = roles.filter((role) => role !== 'newest')
+
+      const noiseOf = (scenario) => {
+        const first = at(scenario, 'newest', scenario.sizes.length - 1)
+        if (!first || !scenario.repeat) return null
+        const times = [first.ms, scenario.repeat.ms]
+        return Math.max(...times) / Math.min(...times) - 1
+      }
+      const noise = scenarios
+        .map(noiseOf)
+        .filter((value) => value !== null)
+        .sort((a, b) => a - b)
+      const percent = (value) => `${(value * 100).toFixed(1)}%`
+
+      /** A version is not tried again after it fails, so one size is enough. */
+      const failures = scenarios.flatMap((scenario) =>
+        roles.flatMap((role) => {
+          const index = scenario.versions[role]?.indexOf(null) ?? -1
+          return index < 0
+            ? []
+            : `${labels[role]} in ${scenario.title} from ${count(scenario.sizes[index])} ${scenario.unit}`
+        }),
+      )
+      const compared = scenarios.some((scenario) =>
+        scenario.sizes.some(
+          (_, index) =>
+            roles.filter((role) => at(scenario, role, index)).length > 1,
+        ),
+      )
+
+      const mismatches = scenarios.flatMap((scenario) =>
+        scenario.sizes.flatMap((size, index) => {
+          const hashes = roles.flatMap(
+            (role) => at(scenario, role, index)?.hash ?? [],
+          )
+          return new Set(hashes).size > 1
+            ? `${scenario.title} at ${count(size)} ${scenario.unit}`
+            : []
+        }),
+      )
+
+      /** Cases where the newest version lost by more than the noise. */
+      function setbacks(metric) {
+        return scenarios.flatMap((scenario) => {
+          const noise = metric === 'ms' ? noiseOf(scenario) : 0
+          const limit = 1 + Math.max(0.1, noise ?? 0)
+          return older.flatMap((base) => {
+            const worst = scenario.sizes
+              .map((size, index) => {
+                const readings = pair(scenario, base, index)
+                if (!readings) return null
+                const { before, after } = readings
+                const ratio =
+                  comparable(metric, after[metric]) /
+                  comparable(metric, before[metric])
+                return { size, ratio, before, after }
+              })
+              .filter(Boolean)
+              .sort((a, b) => b.ratio - a.ratio)[0]
+            if (!worst || worst.ratio < limit) return []
+            const { format, worse } = metrics[metric]
+            return [
+              [
+                `${data.groups[scenario.group]}: ${scenario.title}`,
+                `${count(worst.size)} ${scenario.unit}`,
+                `${labels[base]}: ${format(worst.before[metric])}`,
+                `${newest}: ${format(worst.after[metric])}`,
+                `${worst.ratio.toFixed(1)}x ${worse}`,
+              ],
+            ]
+          })
+        })
+      }
+
+      const tile = (title, value, note) =>
+        `<div class="tile"><span>${escape(title)}</span><strong>${escape(value)}</strong><span>${escape(note)}</span></div>`
+
+      function summary() {
+        const typical = 'Sort, filter and paginate'
+        const difference = (base) => {
+          const change =
+            data.bundle.newest[typical] - data.bundle[base][typical]
+          return `${change < 0 ? '−' : '+'}${count(Math.abs(change))} B`
+        }
+        const [v8, first] = older
+        const tiles = ['ms', 'heap'].map((metric) =>
+          tile(
+            metric === 'ms' ? 'Speed' : 'Memory',
+            `${describe(improvement(scenarios, metric, v8), metric)}`,
+            `than ${labels[v8]}. Against ${labels[first]}: ${describe(improvement(scenarios, metric, first), metric)}`,
+          ),
+        )
+        tiles.push(
+          tile(
+            'Typical table bundle',
+            `${difference(v8)}`,
+            `against ${labels[v8]}. Against ${labels[first]}: ${difference(first)}`,
+          ),
+          tile(
+            'Noise',
+            noise.length ? percent(noise[noise.length >> 1]) : 'no result',
+            noise.length
+              ? `typical, ${percent(noise.at(-1))} at worst, from measuring ${newest} twice`
+              : `${newest} has no second reading`,
+          ),
+        )
+        const byGroup = table(
+          [
+            `${newest} on average`,
+            ...['Speed', 'Memory'].flatMap((name) =>
+              older.map((role) => `${name} vs ${labels[role]}`),
+            ),
+          ],
+          Object.entries(data.groups).flatMap(([group, name]) => {
+            const members = scenarios.filter((item) => item.group === group)
+            return members.length
+              ? [
+                  [
+                    name,
+                    ...Object.keys(metrics).flatMap((metric) =>
+                      older.map((role) =>
+                        describe(improvement(members, metric, role), metric),
+                      ),
+                    ),
+                  ],
+                ]
+              : []
+          }),
+        )
+        const lost = [...setbacks('ms'), ...setbacks('heap')]
+        const lostTable = lost.length
+          ? table(['Scenario', 'Worst size', 'Before', 'After', 'Change'], lost)
+          : '<p>None.</p>'
+        return `<div class="tiles">${tiles.join('')}</div>
+          <p>Averages use each scenario's largest size. A scenario counts only where both versions have a result and the same output, and memory under 100 KB counts as 100 KB.</p>
+          ${byGroup}
+          ${details(`Where ${newest} is at least 10% slower or uses 10% more memory (${lost.length})`, lostTable)}`
+      }
+
+      function bundle() {
+        const names = Object.keys(data.bundle.newest)
+        const largest = Math.max(
+          ...roles.flatMap((role) => Object.values(data.bundle[role])),
+        )
+        const bars = names
+          .map(
+            (name) =>
+              `<div class="bars"><b>${escape(name)}</b>${roles
+                .map(
+                  (role) =>
+                    `<div class="bar"><span>${escape(labels[role])}</span><i style="width:${(data.bundle[role][name] / largest) * 100}%;background:${color(role)}"></i><span>${count(data.bundle[role][name])} B</span></div>`,
+                )
+                .join('')}</div>`,
+          )
+          .join('')
+        return `<section><h2>Bundle size</h2><p>table-core and its dependencies, minified and Brotli-compressed. v8 includes every feature whether or not you use it.</p>${bars}</section>`
+      }
+
+      function groupSection([group, name], log) {
+        const members = scenarios.filter((item) => item.group === group)
+        if (members.length === 0) return ''
+        const charts = (metric) =>
+          `<div class="charts">${members.map((item) => chart(item, metric, log)).join('')}</div>`
+        return `<section><h2>${escape(name)}</h2>
+          <h3>Speed</h3>${charts('ms')}
+          <h3>Memory</h3>${charts('heap')}
+          ${details('All results', fullTable(members))}</section>`
+      }
+
+      function render(log) {
+        const others = older.map((role) => labels[role]).join(' and ')
+        const progress = data.finishedAt
+          ? ''
+          : ` This run has finished ${scenarios.length} of ${data.planned} scenarios. Reload to see more.`
+        const output = mismatches.length
+          ? `<strong>Versions returned different output:</strong> ${escape(mismatches.join('; '))}.`
+          : compared
+            ? 'Every result that could be compared matched.'
+            : ''
+        const missing = failures.length
+          ? ` <strong>No result:</strong> ${escape(failures.join('; '))}.`
+          : ''
+        const option = (value, text) =>
+          `<label><input type="radio" name="scale" value="${value}" ${(value === 'log') === log ? 'checked' : ''}/>${text}</label>`
+
+        document.getElementById('report').innerHTML = `
+          <h1>TanStack Table ${escape(newest)} against ${escape(others)}</h1>
+          <p>${escape(`${data.startedAt.slice(0, 10)}, ${data.machine}, Chromium ${data.chromium}.`)} ${output}${missing}${progress}</p>
+          ${scenarios.length ? summary() : ''}
+          <div class="key">
+            ${roles.map((role) => `<span><i style="background:${color(role)}"></i>${escape(labels[role])}</span>`).join('')}
+            <span>Lower is better in every chart. Memory is what stays after garbage collection, without your data.</span>
+            <div class="scale" role="radiogroup" aria-label="Chart scale">${option('linear', 'Linear')}${option('log', 'Logarithmic')}</div>
+          </div>
+          ${bundle()}
+          ${Object.entries(data.groups)
+            .map((entry) => groupSection(entry, log))
+            .join('')}`
+      }
+
+      render(false)
+      document.addEventListener('change', ({ target }) => {
+        if (target.name !== 'scale') return
+        const open = [...document.querySelectorAll('details')].map(
+          (element) => element.open,
+        )
+        render(target.value === 'log')
+        document.querySelectorAll('details').forEach((element, index) => {
+          element.open = open[index]
+        })
+        document.querySelector('[name=scale]:checked').focus()
+      })
+
+      const tip = document.getElementById('tip')
+      addEventListener('pointermove', (event) => {
+        const target = event.target.closest?.('[data-tip]')
+        tip.style.display = target ? 'block' : 'none'
+        if (!target) return
+        tip.textContent = target.dataset.tip
+        const below = event.clientY + 14 + tip.offsetHeight < innerHeight
+        tip.style.left = `${Math.min(event.clientX + 14, innerWidth - tip.offsetWidth - 8)}px`
+        tip.style.top = `${below ? event.clientY + 14 : event.clientY - tip.offsetHeight - 10}px`
+      })
+    </script>
+  </body>
+</html>

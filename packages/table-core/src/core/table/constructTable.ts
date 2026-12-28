@@ -10,6 +10,21 @@ import type { TableOptions } from '../../types/TableOptions'
 import type { TableState, TableState_All } from '../../types/TableState'
 import type { RowData } from '../../types/type-utils'
 
+// All tables share this accessor. With one of its own, every table after the
+// first would turn into a slow dictionary in V8. A function returns the store,
+// because `this` can be a reactive proxy, which would unwrap a store.
+const optionsAccessor: PropertyDescriptor &
+  ThisType<{ _getOptionsStore: () => Atom<any> }> = {
+  configurable: true,
+  enumerable: true,
+  get() {
+    return this._getOptionsStore().get()
+  },
+  set(value) {
+    this._getOptionsStore().set(() => value)
+  },
+}
+
 /**
  * Builds the initial table state from registered features and user initial state.
  *
@@ -60,6 +75,7 @@ export function constructTable<
 
   // pre-compute the init functions to make the other constructors faster
   const table = {
+    _getOptionsStore: () => table.optionsStore!,
     _cellInstanceInitFns: [],
     _columnInstanceInitFns: [],
     _features: { ...coreFeatures, ...features },
@@ -109,16 +125,7 @@ export function constructTable<
     table.optionsStore = _reactivity.createWritableAtom<
       TableOptions<TFeatures, TData>
     >(mergedOptions, { debugName: 'table/optionsStore' })
-    Object.defineProperty(table, 'options', {
-      configurable: true,
-      enumerable: true,
-      get() {
-        return table.optionsStore!.get()
-      },
-      set(value) {
-        table.optionsStore!.set(() => value) // or your real update shape
-      },
-    })
+    Object.defineProperty(table, 'options', optionsAccessor)
   } else {
     table.options = mergedOptions
   }

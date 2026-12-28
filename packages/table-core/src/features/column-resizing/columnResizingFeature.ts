@@ -35,10 +35,10 @@ export const columnResizingFeature: TableFeature = {
   assignColumnPrototype: (prototype, table) => {
     assignPrototypeAPIs('columnResizingFeature', prototype, table, {
       column_getCanResize: {
-        fn: (column) => column_getCanResize(column),
+        fn: column_getCanResize,
       },
       column_getIsResizing: {
-        fn: (column) => column_getIsResizing(column),
+        fn: column_getIsResizing,
       },
     })
   },
@@ -46,8 +46,7 @@ export const columnResizingFeature: TableFeature = {
   assignHeaderPrototype: (prototype, table) => {
     assignPrototypeAPIs('columnResizingFeature', prototype, table, {
       header_getResizeHandler: {
-        fn: (header, _contextDocument) =>
-          header_getResizeHandler(header, _contextDocument),
+        fn: header_getResizeHandler,
       },
     })
   },

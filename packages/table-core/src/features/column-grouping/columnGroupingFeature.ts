@@ -42,10 +42,10 @@ export const columnGroupingFeature: TableFeature = {
   assignCellPrototype: (prototype, table) => {
     assignPrototypeAPIs('columnGroupingFeature', prototype, table, {
       cell_getIsGrouped: {
-        fn: (cell) => cell_getIsGrouped(cell),
+        fn: cell_getIsGrouped,
       },
       cell_getIsPlaceholder: {
-        fn: (cell) => cell_getIsPlaceholder(cell),
+        fn: cell_getIsPlaceholder,
       },
     })
   },
@@ -53,19 +53,19 @@ export const columnGroupingFeature: TableFeature = {
   assignColumnPrototype: (prototype, table) => {
     assignPrototypeAPIs('columnGroupingFeature', prototype, table, {
       column_toggleGrouping: {
-        fn: (column) => column_toggleGrouping(column),
+        fn: column_toggleGrouping,
       },
       column_getCanGroup: {
-        fn: (column) => column_getCanGroup(column),
+        fn: column_getCanGroup,
       },
       column_getIsGrouped: {
-        fn: (column) => column_getIsGrouped(column),
+        fn: column_getIsGrouped,
       },
       column_getGroupedIndex: {
-        fn: (column) => column_getGroupedIndex(column),
+        fn: column_getGroupedIndex,
       },
       column_getToggleGroupingHandler: {
-        fn: (column) => column_getToggleGroupingHandler(column),
+        fn: column_getToggleGroupingHandler,
       },
     })
   },
@@ -74,10 +74,10 @@ export const columnGroupingFeature: TableFeature = {
     assignLazyRowValueCache(prototype, '_groupingValuesCache', Symbol())
     assignPrototypeAPIs('columnGroupingFeature', prototype, table, {
       row_getIsGrouped: {
-        fn: (row) => row_getIsGrouped(row),
+        fn: row_getIsGrouped,
       },
       row_getGroupingValue: {
-        fn: (row, columnId) => row_getGroupingValue(row, columnId),
+        fn: row_getGroupingValue,
       },
     })
   },

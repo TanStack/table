@@ -16,7 +16,7 @@
     "@rollup/plugin-replace": "^6.1.0",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@tanstack/svelte-hotkeys": "^1.0.1",
-    "@tanstack/svelte-table": "^9.3.7",
+    "@tanstack/svelte-table": "^9.3.8",
     "@tsconfig/svelte": "^5.0.9",
     "svelte": "^5.62.0",
     "svelte-check": "^4.8.1",

@@ -54,40 +54,40 @@ export const rowSortingFeature: TableFeature = {
   assignColumnPrototype(prototype, table) {
     assignPrototypeAPIs('rowSortingFeature', prototype, table, {
       column_getAutoSortFn: {
-        fn: (column) => column_getAutoSortFn(column),
+        fn: column_getAutoSortFn,
       },
       column_getAutoSortDir: {
-        fn: (column) => column_getAutoSortDir(column),
+        fn: column_getAutoSortDir,
       },
       column_getSortFn: {
-        fn: (column) => column_getSortFn(column),
+        fn: column_getSortFn,
       },
       column_toggleSorting: {
-        fn: (column, desc, multi) => column_toggleSorting(column, desc, multi),
+        fn: column_toggleSorting,
       },
       column_getFirstSortDir: {
-        fn: (column) => column_getFirstSortDir(column),
+        fn: column_getFirstSortDir,
       },
       column_getNextSortingOrder: {
-        fn: (column, multi) => column_getNextSortingOrder(column, multi),
+        fn: column_getNextSortingOrder,
       },
       column_getCanSort: {
-        fn: (column) => column_getCanSort(column),
+        fn: column_getCanSort,
       },
       column_getCanMultiSort: {
-        fn: (column) => column_getCanMultiSort(column),
+        fn: column_getCanMultiSort,
       },
       column_getIsSorted: {
-        fn: (column) => column_getIsSorted(column),
+        fn: column_getIsSorted,
       },
       column_getSortIndex: {
-        fn: (column) => column_getSortIndex(column),
+        fn: column_getSortIndex,
       },
       column_clearSorting: {
-        fn: (column) => column_clearSorting(column),
+        fn: column_clearSorting,
       },
       column_getToggleSortingHandler: {
-        fn: (column) => column_getToggleSortingHandler(column),
+        fn: column_getToggleSortingHandler,
       },
     })
   },

@@ -15,7 +15,7 @@
     "@lucide/vue": "^1.94.0",
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/pacer": "^0.23.1",
-    "@tanstack/vue-table": "^9.3.7",
+    "@tanstack/vue-table": "^9.3.8",
     "@vueuse/core": "^15.1.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

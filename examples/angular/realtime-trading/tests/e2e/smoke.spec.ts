@@ -34,6 +34,12 @@ test('runs the Angular realtime trading workload', async ({ page }) => {
     const table = page.getByTestId('trading-table')
     const instrumentCount = page.getByTestId('instrument-count-select')
     const virtualScrollSelect = page.getByTestId('virtual-scroll-select')
+    const expectVirtualRows = async (total: number) => {
+      const rows = table.locator('tbody tr[data-virtual-index]')
+      await expect(rows.first()).toBeVisible()
+      await expect.poll(() => rows.count()).toBeLessThan(total)
+    }
+
     await expect(table).toBeVisible()
     await expect(instrumentCount).toHaveValue('100')
     await expect(page.locator('.brand')).toHaveText('MARKET MONITOR')
@@ -49,14 +55,14 @@ test('runs the Angular realtime trading workload', async ({ page }) => {
     await instrumentCount.selectOption('250')
     await expect(virtualScrollSelect).toHaveValue('tanstack')
     await expect(virtualScrollSelect).toBeEnabled()
-    await expect.poll(() => table.locator('tbody tr').count()).toBeLessThan(250)
+    await expectVirtualRows(250)
     await expect(page.getByTestId('virtual-scroll-footer')).toBeVisible()
     await instrumentCount.selectOption('100')
     await expect(virtualScrollSelect).toHaveValue('none')
     await expect(table.locator('tbody tr')).toHaveCount(100)
     await expect(page.getByTestId('virtual-scroll-footer')).toHaveCount(0)
     await virtualScrollSelect.selectOption('tanstack')
-    await expect.poll(() => table.locator('tbody tr').count()).toBeLessThan(100)
+    await expectVirtualRows(100)
     await expect(table.locator('tbody tr').first()).toHaveCSS(
       'content-visibility',
       'auto',
@@ -68,9 +74,7 @@ test('runs the Angular realtime trading workload', async ({ page }) => {
     await instrumentCount.selectOption('1500')
     await expect(virtualScrollSelect).toHaveValue('tanstack')
     await expect(virtualScrollSelect).toBeDisabled()
-    await expect
-      .poll(() => table.locator('tbody tr').count())
-      .toBeLessThan(1500)
+    await expectVirtualRows(1500)
     await expect(page.getByTestId('virtual-scroll-footer')).toContainText(
       'Total · 1500 rows · 14 columns',
     )
@@ -201,9 +205,7 @@ test('runs the Angular realtime trading workload', async ({ page }) => {
     await expect(page.getByText('ROW MODEL WORKER ON')).toBeVisible()
     await expect(table.locator('tbody tr')).toHaveCount(100)
     await instrumentCount.selectOption('1500')
-    await expect
-      .poll(() => table.locator('tbody tr').count())
-      .toBeLessThan(1500)
+    await expectVirtualRows(1500)
     await instrumentCount.selectOption('100')
     await expect(table.locator('tbody tr')).toHaveCount(100)
     await page.getByTestId('feed-toggle').click()
@@ -222,9 +224,7 @@ test('runs the Angular realtime trading workload', async ({ page }) => {
 
     await expect(tableWorker).toBeEnabled()
     await instrumentCount.selectOption('1500')
-    await expect
-      .poll(() => table.locator('tbody tr').count())
-      .toBeLessThan(1500)
+    await expectVirtualRows(1500)
     await expect(page.getByTestId('virtual-scroll-footer')).toBeVisible()
     const firstPrice = table.locator('tbody tr').first().getByRole('button')
     const priceBeforeUpdate = await firstPrice.textContent()

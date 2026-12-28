@@ -1,5 +1,10 @@
 import { cloneState, makeObjectMap, setStateSlice } from '../../utils'
-import { isExpandedRowId, isRowExpanded } from './isRowExpanded'
+import {
+  hasExpandedRowId,
+  hasRowIds,
+  isExpandedRowId,
+  isRowExpanded,
+} from './isRowExpanded'
 import type { Row } from '../../types/Row'
 import type { Table_Internal } from '../../types/Table'
 import type { TableFeatures } from '../../types/TableFeatures'
@@ -101,7 +106,7 @@ export function table_toggleAllRowsExpanded<
     if (!table_getCanSomeRowsExpand(table)) return
     table_setExpanded(table, true)
   } else {
-    if (currentExpanded !== true && !Object.keys(currentExpanded).length) return
+    if (currentExpanded !== true && !hasRowIds(table, currentExpanded)) return
     table_setExpanded(table, makeObjectMap())
   }
 }
@@ -189,7 +194,7 @@ export function table_getIsSomeRowsExpanded<
   TData extends RowData,
 >(table: Table_Internal<TFeatures, TData>) {
   const expanded = table.atoms.expanded?.get() ?? {}
-  return expanded === true || Object.values(expanded).some(Boolean)
+  return expanded === true || hasExpandedRowId(table, expanded)
 }
 
 /**
@@ -216,15 +221,17 @@ export function table_getIsAllRowsExpanded<
     return true
   }
 
-  if (!Object.keys(expanded).length) {
+  if (!hasRowIds(table, expanded)) {
     return false
   }
 
-  const expandableRows = table
-    .getRowModel()
-    .flatRows.filter((row) => row_getCanExpand(row))
-
-  return expandableRows.length > 0 && expandableRows.every(row_getIsExpanded)
+  let sawExpandableRow = false
+  for (const row of table.getRowModel().flatRows) {
+    if (!row_getCanExpand(row)) continue
+    if (!row_getIsExpanded(row)) return false
+    sawExpandableRow = true
+  }
+  return sawExpandableRow
 }
 
 /**

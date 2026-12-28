@@ -19,11 +19,11 @@ export const coreColumnsFeature: TableFeature = {
   assignColumnPrototype: (prototype, table) => {
     assignPrototypeAPIs('coreColumnsFeature', prototype, table, {
       column_getFlatColumns: {
-        fn: (column) => column_getFlatColumns(column),
+        fn: column_getFlatColumns,
         memoDeps: (column) => [column.table.options.columns],
       },
       column_getLeafColumns: {
-        fn: (column) => column_getLeafColumns(column),
+        fn: column_getLeafColumns,
         memoDeps: (column) => [
           column.table.atoms.columnOrder?.get(),
           column.table.atoms.grouping?.get(),

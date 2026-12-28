@@ -1,5 +1,5 @@
 import { tableMemo } from '../../utils'
-import { isRowExpanded } from './isRowExpanded'
+import { hasRowIds, isRowExpanded } from './isRowExpanded'
 import type { RowModel } from '../../core/row-models/coreRowModelsFeature.types'
 import type { Row } from '../../types/Row'
 import type { Table, Table_Internal } from '../../types/Table'
@@ -42,7 +42,7 @@ function _createExpandedRowModel<
 
   if (
     !rowModel.rows.length ||
-    (expanded !== true && !Object.keys(expanded ?? {}).length)
+    (expanded !== true && !(expanded && hasRowIds(table, expanded)))
   ) {
     return rowModel
   }

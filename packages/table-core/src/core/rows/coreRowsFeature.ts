@@ -25,34 +25,34 @@ export const coreRowsFeature: TableFeature = {
     assignLazyRowValueCache(prototype, '_uniqueValuesCache', uniqueValuesKey)
     assignPrototypeAPIs('coreRowsFeature', prototype, table, {
       row_getDisplayIndex: {
-        fn: (row) => row_getDisplayIndex(row),
+        fn: row_getDisplayIndex,
       },
       row_getAllCellsByColumnId: {
-        fn: (row) => row_getAllCellsByColumnId(row),
+        fn: row_getAllCellsByColumnId,
         memoDeps: (row) => [row.getAllCells()],
       },
       row_getAllCells: {
-        fn: (row) => row_getAllCells(row),
+        fn: row_getAllCells,
         memoDeps: (row) => [row.table.getAllLeafColumns()],
       },
       row_getLeafRows: {
-        fn: (row) => row_getLeafRows(row),
+        fn: row_getLeafRows,
         memoDeps: (row) => [row.subRows],
       },
       row_getParentRow: {
-        fn: (row) => row_getParentRow(row),
+        fn: row_getParentRow,
       },
       row_getParentRows: {
-        fn: (row) => row_getParentRows(row),
+        fn: row_getParentRows,
       },
       row_getUniqueValues: {
-        fn: (row, columnId) => row_getUniqueValues(row, columnId),
+        fn: row_getUniqueValues,
       },
       row_getValue: {
-        fn: (row, columnId) => row_getValue(row, columnId),
+        fn: row_getValue,
       },
       row_renderValue: {
-        fn: (row, columnId) => row_renderValue(row, columnId),
+        fn: row_renderValue,
       },
     })
     // Save the table-specific core methods before optional features replace them.

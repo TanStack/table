@@ -34,13 +34,13 @@ export const cellSpanningFeature: TableFeature = {
     // lookups each read performs against the table-level span index.
     assignPrototypeAPIs('cellSpanningFeature', prototype, table, {
       cell_getColSpan: {
-        fn: (cell) => cell_getColSpan(cell),
+        fn: cell_getColSpan,
       },
       cell_getIsCovered: {
-        fn: (cell) => cell_getIsCovered(cell),
+        fn: cell_getIsCovered,
       },
       cell_getRowSpan: {
-        fn: (cell) => cell_getRowSpan(cell),
+        fn: cell_getRowSpan,
       },
     })
   },
