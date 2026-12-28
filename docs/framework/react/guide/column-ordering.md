@@ -46,7 +46,9 @@ There are 3 table features that can reorder columns, which happen in the followi
 
 ### Column Order State
 
-If you don't provide a `columnOrder` state, TanStack Table will just use the order of the columns in the `columns` array. However, you can provide an array of string column ids to the `columnOrder` state to specify the order of the columns.
+By default, columns follow the order of the `columns` array. To set a custom order, pass an array of **leaf column IDs** to `columnOrder`. A leaf column has no children. Manual ordering appends any omitted leaf columns in their original order.
+
+For example, suppose the `prices` column has two children, `bid` and `ask`. To keep them together between `symbol` and `volume`, use `['symbol', 'bid', 'ask', 'volume']`. If you use `['symbol', 'prices', 'volume']`, TanStack Table ignores the parent ID `prices` and places `bid` and `ask` after `volume`.
 
 #### Default Column Order
 
