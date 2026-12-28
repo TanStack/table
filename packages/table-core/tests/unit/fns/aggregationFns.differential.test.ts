@@ -360,9 +360,6 @@ describe('built-in aggregation fns agree with reference semantics', () => {
         values[values.length - 1],
       )
       expect(aggregationFn_first.merge!(mergeContext(values))).toBe(values[0])
-      expect(aggregationFn_last.merge!(mergeContext(values))).toBe(
-        values[values.length - 1],
-      )
     }
   })
 
@@ -421,5 +418,6 @@ describe('built-in aggregation fns agree with reference semantics', () => {
     expect(aggregationFn_median.merge).toBeUndefined()
     expect(aggregationFn_unique.merge).toBeUndefined()
     expect(aggregationFn_uniqueCount.merge).toBeUndefined()
+    expect(aggregationFn_last.merge).toBeUndefined()
   })
 })

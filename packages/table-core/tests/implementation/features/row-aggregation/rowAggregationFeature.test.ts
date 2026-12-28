@@ -607,6 +607,34 @@ describe('aggregation and grouping integration', () => {
     )
   })
 
+  it('takes last from the last row when child groups interleave', () => {
+    const features = testFeatures({
+      rowAggregationFeature,
+      aggregationFns,
+      columnGroupingFeature,
+      groupedRowModel: createGroupedRowModel(),
+    })
+    const table = constructTable({
+      features,
+      data: [
+        { region: 'eu', product: 'apple', price: 1 },
+        { region: 'eu', product: 'pear', price: 2 },
+        { region: 'eu', product: 'apple', price: 3 },
+      ],
+      columns: [
+        { accessorKey: 'region' },
+        { accessorKey: 'product' },
+        { accessorKey: 'price', aggregationFn: 'last' },
+      ],
+      initialState: { grouping: ['region', 'product'] },
+    })
+
+    const region = table.getGroupedRowModel().rows[0]!
+
+    expect(region.subRows.map((row) => row.getValue('price'))).toEqual([3, 2])
+    expect(region.getValue('price')).toBe(3)
+  })
+
   it('keeps grouping structural when rowAggregationFeature is absent', () => {
     const features = testFeatures({
       columnGroupingFeature,
