@@ -94,7 +94,8 @@ function getRenderedColumns<
   const pinning = table.atoms.columnPinning?.get()
   if (pinning && !visibleCells) {
     const { start, end } = pinning
-    // Negative for start-pinned, 0 for center, positive for end-pinned.
+    // Negative for start-pinned, 0 for center, positive for end-pinned. A
+    // column pinned to both sides counts once, as start-pinned.
     const getPosition = (id: string) =>
       start.includes(id)
         ? start.indexOf(id) - start.length
