@@ -5,7 +5,6 @@ import type { Row } from '../../types/Row'
 import type { Table_Internal } from '../../types/Table'
 import type { TableFeatures } from '../../types/TableFeatures'
 import type { CellData, RowData } from '../../types/type-utils'
-import type { Row_ColumnPinning } from '../column-pinning/columnPinningFeature.types'
 import type {
   CellSpanIndex,
   ColSpanContext,
@@ -75,32 +74,34 @@ function getRenderedRows<
  *
  * Read off a rendered row's visible cells rather than re-derived, so the
  * ordering is the renderer's own by construction. `getVisibleCells` only
- * exists when `columnVisibilityFeature` is registered; without it, a pinned
- * table renders the row's start, center, and end cells.
+ * exists when `columnVisibilityFeature` is registered; without it, the columns
+ * of `row.getAllCells()` are sorted into their pinned regions.
  */
 function getRenderedColumns<
   TFeatures extends TableFeatures,
   TData extends RowData,
 >(table: Table_Internal<TFeatures, TData>, firstRow: Row<TFeatures, TData>) {
-  const row = firstRow as Row<TFeatures, TData> &
-    Partial<Row_ColumnPinning<TFeatures, TData>> & {
-      getVisibleCells?: () => Array<Cell<TFeatures, TData, unknown>>
-    }
-  const cells =
-    row.getVisibleCells?.() ??
-    (row.getCenterVisibleCells
-      ? [
-          ...row.getStartVisibleCells!(),
-          ...row.getCenterVisibleCells(),
-          ...row.getEndVisibleCells!(),
-        ]
-      : row.getAllCells())
+  const visibleRow = firstRow as Row<TFeatures, TData> & {
+    getVisibleCells?: () => Array<Cell<TFeatures, TData, unknown>>
+  }
+  const visibleCells = visibleRow.getVisibleCells?.()
+  const cells = visibleCells ?? firstRow.getAllCells()
   const columns: Array<Column<TFeatures, TData, unknown>> = new Array(
     cells.length,
   )
   for (let i = 0; i < cells.length; i++) columns[i] = cells[i]!.column
 
   const pinning = table.atoms.columnPinning?.get()
+  if (pinning && !visibleCells) {
+    const { start, end } = pinning
+    // Negative for start-pinned, 0 for center, positive for end-pinned.
+    const getPosition = (id: string) =>
+      start.includes(id)
+        ? start.indexOf(id) - start.length
+        : end.indexOf(id) + 1
+    columns.sort((a, b) => getPosition(a.id) - getPosition(b.id))
+  }
+
   let centerStart = 0
   let centerEnd = columns.length
 
