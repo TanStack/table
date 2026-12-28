@@ -75,7 +75,7 @@ const columns = [
     }
     //...
   }
-]
+];
 //...
 <tr>
   {row.getVisibleCells().map(cell => {

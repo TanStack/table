@@ -95,7 +95,7 @@ const rowVirtualizer = useVirtualizer({
   getScrollElement: () => tableContainerRef.current,
   estimateSize: () => 33,
   overscan: 5,
-})
+});
 
 <tbody
   style={{
