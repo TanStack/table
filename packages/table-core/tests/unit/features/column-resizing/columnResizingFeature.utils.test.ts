@@ -660,6 +660,93 @@ describe('header_getResizeHandler', () => {
 
     removeEventListenerSpy.mockRestore()
   })
+
+  it.each(['onEnd', 'onChange'] as const)(
+    'should not commit columnSizing on a click without dragging in %s mode',
+    (columnResizeMode) => {
+      const table = makeTable(1, { columnResizeMode })
+      const onColumnSizingChange = vi.fn()
+      table.options.onColumnSizingChange = onColumnSizingChange
+
+      const header = createTestResizeHeader(table)
+      const handler = header_getResizeHandler(header as any, document)
+
+      handler({ type: 'mousedown', clientX: 100 })
+      document.dispatchEvent(new MouseEvent('mouseup', { clientX: 100 }))
+
+      expect(onColumnSizingChange).not.toHaveBeenCalled()
+      expect(table.atoms.columnSizing.get()).toEqual({})
+      expect(table.atoms.columnResizing.get().isResizingColumn).toBe(false)
+    },
+  )
+
+  it('should not commit columnSizing in onEnd mode when dragged back to the start position', () => {
+    const table = makeTable(1, { columnResizeMode: 'onEnd' })
+    const onColumnSizingChange = vi.fn()
+    table.options.onColumnSizingChange = onColumnSizingChange
+
+    const header = createTestResizeHeader(table)
+    const handler = header_getResizeHandler(header as any, document)
+
+    handler({ type: 'mousedown', clientX: 100 })
+    document.dispatchEvent(new MouseEvent('mousemove', { clientX: 150 }))
+    document.dispatchEvent(new MouseEvent('mouseup', { clientX: 100 }))
+
+    expect(onColumnSizingChange).not.toHaveBeenCalled()
+    expect(table.atoms.columnSizing.get()).toEqual({})
+    expect(table.atoms.columnResizing.get().isResizingColumn).toBe(false)
+  })
+
+  it('should commit the restored size in onChange mode when dragged back to the start position', () => {
+    const table = makeTable(1, { columnResizeMode: 'onChange' })
+    const sizingUpdates: Array<Record<string, number>> = []
+    table.options.onColumnSizingChange = (updater) => {
+      sizingUpdates.push(
+        typeof updater === 'function'
+          ? updater(table.atoms.columnSizing.get())
+          : updater,
+      )
+    }
+
+    const header = createTestResizeHeader(table)
+    const handler = header_getResizeHandler(header as any, document)
+
+    handler({ type: 'mousedown', clientX: 100 })
+    document.dispatchEvent(new MouseEvent('mousemove', { clientX: 150 }))
+    expect(sizingUpdates).toHaveLength(1)
+    expect(sizingUpdates[0]!['firstName']).toBe(200)
+
+    document.dispatchEvent(new MouseEvent('mouseup', { clientX: 100 }))
+    expect(sizingUpdates).toHaveLength(2)
+    expect(sizingUpdates[1]!['firstName']).toBe(150)
+    expect(table.atoms.columnResizing.get().isResizingColumn).toBe(false)
+  })
+
+  it.each(['onEnd', 'onChange'] as const)(
+    'should not commit columnSizing for a stationary touch with fractional clientX in %s mode',
+    (columnResizeMode) => {
+      const table = makeTable(1, { columnResizeMode })
+      const onColumnSizingChange = vi.fn()
+      table.options.onColumnSizingChange = onColumnSizingChange
+
+      const header = createTestResizeHeader(table)
+      const handler = header_getResizeHandler(header as any, document)
+
+      handler({ type: 'touchstart', touches: [{ clientX: 100.4 }] })
+      document.dispatchEvent(
+        Object.assign(new Event('touchmove'), {
+          touches: [{ clientX: 100.4 }],
+        }),
+      )
+      document.dispatchEvent(
+        Object.assign(new Event('touchend'), { touches: [] }),
+      )
+
+      expect(onColumnSizingChange).not.toHaveBeenCalled()
+      expect(table.atoms.columnSizing.get()).toEqual({})
+      expect(table.atoms.columnResizing.get().isResizingColumn).toBe(false)
+    },
+  )
 })
 
 describe('passiveEventSupported', () => {

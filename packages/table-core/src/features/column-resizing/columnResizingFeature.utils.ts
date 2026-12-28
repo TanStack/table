@@ -122,6 +122,7 @@ export function header_getResizeHandler<
       : (event as MouseEvent).clientX
 
     const newColumnSizing: ColumnSizingState = makeObjectMap()
+    let hasCommitted = false
 
     const updateOffset = (eventType: 'move' | 'end', clientXPos?: number) => {
       if (typeof clientXPos !== 'number') {
@@ -130,7 +131,9 @@ export function header_getResizeHandler<
 
       const table = column.table
       const isCommit =
-        table.options.columnResizeMode === 'onChange' || eventType === 'end'
+        (table.options.columnResizeMode === 'onChange' ||
+          eventType === 'end') &&
+        (clientXPos !== clientX || hasCommitted)
 
       // one notification flush per tick instead of two
       table._reactivity.batch(() => {
@@ -172,6 +175,7 @@ export function header_getResizeHandler<
         })
 
         if (isCommit) {
+          hasCommitted = true
           table_setColumnSizing(table, (old) =>
             Object.assign(makeObjectMap<number>(), old, newColumnSizing),
           )
@@ -257,7 +261,7 @@ export function header_getResizeHandler<
           touchEvent.preventDefault()
           touchEvent.stopPropagation()
         }
-        onMove(touchEvent.touches[0]!.clientX)
+        onMove(Math.round(touchEvent.touches[0]!.clientX))
         return false
       },
       upHandler: (e: TouchEvent) => {
@@ -266,7 +270,7 @@ export function header_getResizeHandler<
           e.preventDefault()
           e.stopPropagation()
         }
-        onEnd(e.touches[0]?.clientX)
+        onEnd(e.touches[0] ? Math.round(e.touches[0].clientX) : undefined)
       },
       // the browser fires touchcancel instead of touchend when it takes over
       // the gesture (system gesture, scroll takeover, tab switch); without
