@@ -1,6 +1,7 @@
 import { cloneState, makeObjectMap } from '../../utils'
 import {
   column_getSize,
+  getDefaultColumnSizingColumnDef,
   header_getSize,
   table_setColumnSizing,
 } from '../column-sizing/columnSizingFeature.utils'
@@ -117,6 +118,23 @@ export function header_getResizeHandler<
         column_getSize(leafHeader.column),
       ])
 
+    const defaultSizes = getDefaultColumnSizingColumnDef()
+    const columnSizingConstraints: Record<
+      string,
+      { minSize: number; maxSize: number }
+    > = {}
+    header.getLeafHeaders().forEach((leafHeader) => {
+      const { columnDef } = leafHeader.column as Column_Internal<
+        TFeatures,
+        TData,
+        unknown
+      >
+      columnSizingConstraints[leafHeader.column.id] = {
+        minSize: columnDef.minSize ?? defaultSizes.minSize,
+        maxSize: columnDef.maxSize ?? defaultSizes.maxSize,
+      }
+    })
+
     const clientX = isTouchStartEvent(event)
       ? Math.round(event.touches[0]!.clientX)
       : (event as MouseEvent).clientX
@@ -152,14 +170,16 @@ export function header_getResizeHandler<
             for (let i = 0; i < columnSizingStart.length; i++) {
               const entry = columnSizingStart[i]!
               const headerSize = entry[1]
+              const rawSize =
+                headerSize > 0
+                  ? headerSize + headerSize * deltaPercentage
+                  : deltaOffset / columnSizingStart.length
+              const constraints = columnSizingConstraints[entry[0]]
+              const minSize = constraints?.minSize ?? 0
+              const maxSize = constraints?.maxSize ?? Number.MAX_SAFE_INTEGER
               newColumnSizing[entry[0]] =
                 Math.round(
-                  Math.max(
-                    headerSize > 0
-                      ? headerSize + headerSize * deltaPercentage
-                      : deltaOffset / columnSizingStart.length,
-                    0,
-                  ) * 100,
+                  Math.min(maxSize, Math.max(minSize, rawSize)) * 100,
                 ) / 100
             }
           }
