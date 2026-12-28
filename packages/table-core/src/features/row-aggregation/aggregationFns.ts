@@ -198,6 +198,12 @@ export const aggregationFn_median = /* @__PURE__ */ constructAggregationFn<
   },
 })
 
+function midpoint(a: number, b: number) {
+  const sum = a + b
+  // Halving first avoids overflow but can round subnormal inputs to zero.
+  return Number.isFinite(sum) ? sum / 2 : a / 2 + b / 2
+}
+
 // Select the upper middle element. Bound the total partition work before
 // falling back to sort for poor pivots.
 function median(values: Array<number>) {
@@ -211,7 +217,7 @@ function median(values: Array<number>) {
       values.sort((a, b) => a - b)
       return values.length % 2
         ? values[mid]
-        : (values[mid - 1]! + values[mid]!) / 2
+        : midpoint(values[mid - 1]!, values[mid]!)
     }
     const pivot = values[Math.floor((left + right) / 2)]!
     let i = left
@@ -236,7 +242,7 @@ function median(values: Array<number>) {
   for (let i = 1; i < mid; i++) {
     if (values[i]! > lower) lower = values[i]!
   }
-  return (lower + values[mid]!) / 2
+  return midpoint(lower, values[mid]!)
 }
 
 function distinct(context: Context) {

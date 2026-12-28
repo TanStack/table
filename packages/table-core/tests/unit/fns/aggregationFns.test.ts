@@ -143,6 +143,20 @@ describe('aggregation function definitions', () => {
     ).toBeUndefined()
   })
 
+  it('averages large median values without losing subnormal precision', () => {
+    const max = Number.MAX_VALUE
+    const min = Number.MIN_VALUE
+    const median = (...values: Array<number>) =>
+      aggregationFn_median.aggregate(context(values))
+
+    expect(median(max, max)).toBe(max)
+    expect(median(-max, -max)).toBe(-max)
+    expect(median(0, max, max / 2, max)).toBe(max / 2 + max / 4)
+    expect(median(-max, max)).toBe(0)
+    expect(median(min, min)).toBe(min)
+    expect(median(-Infinity, Infinity)).toBeNaN()
+  })
+
   it('skips NaN in median regardless of where it sits', () => {
     expect(aggregationFn_median.aggregate(context([5, NaN, 1, 3, 2]))).toBe(2.5)
     expect(aggregationFn_median.aggregate(context([NaN, 5, 1, 3, 2]))).toBe(2.5)
