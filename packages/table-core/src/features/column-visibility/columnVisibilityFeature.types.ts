@@ -32,7 +32,7 @@ export interface Table_ColumnVisibility<
   in out TData extends RowData,
 > {
   /**
-   * Checks whether every leaf column is currently visible.
+   * Checks whether every hideable leaf column is currently visible.
    */
   getIsAllColumnsVisible: () => boolean
   /**

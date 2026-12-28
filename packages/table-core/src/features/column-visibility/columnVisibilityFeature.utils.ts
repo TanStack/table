@@ -303,7 +303,7 @@ export function table_resetColumnVisibility<
 /**
  * Shows or hides every hideable leaf column.
  *
- * Columns that cannot hide stay visible when toggling all columns off.
+ * Columns that cannot hide keep their current visibility.
  *
  * @example
  * ```ts
@@ -316,21 +316,25 @@ export function table_toggleAllColumnsVisible<
 >(table: Table_Internal<TFeatures, TData>, value?: boolean) {
   value = value ?? !table_getIsAllColumnsVisible(table)
 
-  const visibility = makeObjectMap<boolean>()
-  const leafColumns = table.getAllLeafColumns()
-  for (let i = 0; i < leafColumns.length; i++) {
-    const column = leafColumns[i]!
-    visibility[column.id] = !value ? !column_getCanHide(column) : value
-  }
+  table_setColumnVisibility(table, (old) => {
+    const current = Object.assign(makeObjectMap<boolean>(), old)
+    const next = makeObjectMap<boolean>()
+    const leafColumns = table.getAllLeafColumns()
+    for (let i = 0; i < leafColumns.length; i++) {
+      const column = leafColumns[i]!
+      next[column.id] = column_getCanHide(column)
+        ? value
+        : (current[column.id] ?? true)
+    }
 
-  table_setColumnVisibility(table, visibility)
+    return next
+  })
 }
 
 /**
- * Checks whether every leaf column is currently visible.
+ * Checks whether every hideable leaf column is currently visible.
  *
- * Non-hideable columns are naturally visible because missing visibility entries
- * default to `true`.
+ * Columns that cannot hide are ignored for this calculation.
  *
  * @example
  * ```ts
@@ -345,6 +349,7 @@ export function table_getIsAllColumnsVisible<
     .getAllLeafColumns()
     .some(
       (column) =>
+        column_getCanHide(column) &&
         !callMemoOrStaticFn(column, 'getIsVisible', column_getIsVisible),
     )
 }
