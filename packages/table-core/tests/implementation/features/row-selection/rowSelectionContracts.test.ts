@@ -311,6 +311,94 @@ describe('sub-row selection', () => {
     expect(selected(table)).toEqual([])
   })
 
+  it('never selects more than one row with select-all when multi-selection is off', () => {
+    const rows = [{ id: 'a' }, { id: 'b' }, { id: 'c' }]
+    const table = makeTable(rows, {
+      enableMultiRowSelection: false,
+      initialState: { rowSelection: select('b') },
+    })
+
+    table.toggleAllRowsSelected(true)
+    const all = selected(table)
+    table.setRowSelection(select('b'))
+    table.toggleAllPageRowsSelected(true)
+
+    expect(all).toHaveLength(1)
+    expect(all).toEqual(selected(table))
+  })
+
+  it.each(['all', 'page'] as const)(
+    'turns select-all on and off when multi-selection is off (%s rows)',
+    (scope) => {
+      const table = makeTable([{ id: 'a' }, { id: 'b' }, { id: 'c' }], {
+        enableMultiRowSelection: false,
+      })
+      const toggle = () =>
+        scope === 'all'
+          ? table.toggleAllRowsSelected()
+          : table.toggleAllPageRowsSelected()
+      const isAllSelected = () =>
+        scope === 'all'
+          ? table.getIsAllRowsSelected()
+          : table.getIsAllPageRowsSelected()
+
+      expect(isAllSelected()).toBe(false)
+      toggle()
+      expect(selected(table)).toHaveLength(1)
+      expect(isAllSelected()).toBe(true)
+      toggle()
+      expect(selected(table)).toEqual([])
+      expect(isAllSelected()).toBe(false)
+
+      // Whichever row is selected, no further row can be added.
+      table.getRow('a').toggleSelected(true)
+      expect(isAllSelected()).toBe(true)
+      toggle()
+      expect(selected(table)).toEqual([])
+    },
+  )
+
+  it('ignores a selected row that select-all cannot clear when multi-selection is off', () => {
+    const table = makeTable([{ id: 'a' }, { id: 'b' }], {
+      enableMultiRowSelection: false,
+      enableRowSelection: (row) => row.id !== 'a',
+      initialState: { rowSelection: select('a') },
+    })
+    expect(table.getIsAllRowsSelected()).toBe(false)
+    expect(table.getIsAllPageRowsSelected()).toBe(false)
+
+    table.toggleAllRowsSelected()
+    expect(selected(table)).toEqual(['b'])
+    expect(table.getIsAllRowsSelected()).toBe(true)
+  })
+
+  it('looks only at the filtered rows and the current page when multi-selection is off', () => {
+    const table = makeTable([{ id: 'a' }, { id: 'b' }, { id: 'c' }], {
+      enableMultiRowSelection: false,
+      initialState: {
+        pagination: { pageIndex: 0, pageSize: 2 },
+        rowSelection: select('c'),
+      },
+    })
+    expect(table.getIsAllRowsSelected()).toBe(true)
+    expect(table.getIsAllPageRowsSelected()).toBe(false)
+
+    table.setColumnFilters([{ id: 'id', value: 'a' }])
+    expect(table.getIsAllRowsSelected()).toBe(false)
+  })
+
+  it('updates the select-all state when multi-selection is turned off', () => {
+    const table = makeTable([{ id: 'a' }, { id: 'b' }], {
+      initialState: { rowSelection: select('a') },
+    })
+    expect(table.getIsAllRowsSelected()).toBe(false)
+    expect(table.getIsAllPageRowsSelected()).toBe(false)
+
+    table.setOptions((old) => ({ ...old, enableMultiRowSelection: false }))
+    expect(table.getIsAllRowsSelected()).toBe(true)
+    expect(table.getIsAllPageRowsSelected()).toBe(true)
+  })
+
   it('selects the filtered sub-rows of a parent, and reports on those', () => {
     const table = makeTable(tree(), {
       initialState: { columnFilters: [{ id: 'id', value: 'a' }] },

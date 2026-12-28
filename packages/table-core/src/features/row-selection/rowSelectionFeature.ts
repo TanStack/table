@@ -167,6 +167,7 @@ export const rowSelectionFeature: TableFeature = {
           table.getFilteredRowModel(),
           table.options.enableRowSelection,
           table.options.enableSubRowSelection,
+          table.options.enableMultiRowSelection === false,
         ],
       },
       table_getIsAllPageRowsSelected: {
@@ -176,6 +177,7 @@ export const rowSelectionFeature: TableFeature = {
           table.getPaginatedRowModel(),
           table.options.enableRowSelection,
           table.options.enableSubRowSelection,
+          table.options.enableMultiRowSelection === false,
         ],
       },
       table_getIsSomeRowsSelected: {
