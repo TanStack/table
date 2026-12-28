@@ -51,6 +51,7 @@ function getRowConstructor<
       parentId?: string,
     ) {
       this._displayIndexCache = -1
+      this._accessorFnsCache = createRowValueCache()
       this._valuesCache = createRowValueCache()
       this.depth = depth
       this.id = id

@@ -113,6 +113,122 @@ describe('row_getValue', () => {
 
     expect(row_getValue(row, 'not-a-column')).toBeUndefined()
   })
+
+  it('should invalidate the cached value when the column accessor changes', () => {
+    const data = generateTestData(1)
+    const table = constructTable({
+      features,
+      data,
+      columns: [{ id: 'derived', accessorFn: () => 'a' }],
+    })
+    const row = table.getRowModel().rows[0]!
+
+    expect(row_getValue(row, 'derived')).toBe('a')
+
+    // Rows are memoized on `data`, so replacing the column defs keeps the
+    // same row instances; the value cache must still pick up the new accessor.
+    table.setOptions((old) => ({
+      ...old,
+      columns: [{ id: 'derived', accessorFn: () => 'b' }],
+    }))
+
+    expect(row_getValue(row, 'derived')).toBe('b')
+  })
+
+  it('should not recompute the value while the accessor is unchanged', () => {
+    const data = generateTestData(1)
+    let calls = 0
+    const table = constructTable({
+      features,
+      data,
+      columns: [
+        {
+          id: 'derived',
+          accessorFn: () => {
+            calls++
+            return 'a'
+          },
+        },
+      ],
+    })
+    const row = table.getRowModel().rows[0]!
+
+    expect(row_getValue(row, 'derived')).toBe('a')
+    expect(row_getValue(row, 'derived')).toBe('a')
+    expect(calls).toBe(1)
+  })
+
+  it('should preserve an edited value when an unchanged accessorKey column is rebuilt', () => {
+    const data = generateTestData(1)
+    const table = constructTable({
+      features,
+      data,
+      columns: [{ accessorKey: 'firstName' }],
+    })
+    const row = table.getRowModel().rows[0]!
+
+    // An editing UI reads the value, then writes the edit directly to the
+    // cache without touching the recorded accessor identity.
+    expect(row_getValue(row, 'firstName')).toBe(data[0]!.firstName)
+    row._valuesCache['firstName'] = 'Edited'
+
+    // Replacing the column defs rebuilds the column with a new generated
+    // accessor for the same accessorKey; the edit must survive.
+    table.setOptions((old) => ({
+      ...old,
+      columns: [{ accessorKey: 'firstName' }],
+    }))
+
+    expect(row_getValue(row, 'firstName')).toBe('Edited')
+  })
+
+  it('should invalidate the cached value when the accessorKey changes', () => {
+    const data = generateTestData(1)
+    const table = constructTable({
+      features,
+      data,
+      columns: [{ id: 'name', accessorKey: 'firstName' }],
+    })
+    const row = table.getRowModel().rows[0]!
+
+    expect(row_getValue(row, 'name')).toBe(data[0]!.firstName)
+
+    table.setOptions((old) => ({
+      ...old,
+      columns: [{ id: 'name', accessorKey: 'lastName' }],
+    }))
+
+    expect(row_getValue(row, 'name')).toBe(data[0]!.lastName)
+  })
+
+  it('should retry the accessor instead of serving a stale value after it throws', () => {
+    const data = generateTestData(1)
+    const table = constructTable({
+      features,
+      data,
+      columns: [{ id: 'derived', accessorFn: () => 'a' }],
+    })
+    const row = table.getRowModel().rows[0]!
+
+    expect(row_getValue(row, 'derived')).toBe('a')
+
+    let calls = 0
+    const flaky = () => {
+      calls++
+      if (calls === 1) throw new Error('boom')
+      return 'b'
+    }
+    table.setOptions((old) => ({
+      ...old,
+      columns: [{ id: 'derived', accessorFn: flaky }],
+    }))
+
+    expect(() => row_getValue(row, 'derived')).toThrow('boom')
+    // The failed attempt must not poison the cache: the next call retries
+    // the accessor instead of returning the stale 'a'.
+    expect(row_getValue(row, 'derived')).toBe('b')
+    expect(calls).toBe(2)
+  })
 })
 
 describe('row_getUniqueValues', () => {
@@ -135,6 +251,80 @@ describe('row_getUniqueValues', () => {
     const row = table.getRowModel().rows[0]!
 
     expect(row_getUniqueValues(row, 'firstName')).toEqual(['x', 'y'])
+    expect(row_getUniqueValues(row, 'firstName')).toEqual(['x', 'y'])
+    expect(getUniqueValues).toHaveBeenCalledTimes(1)
+  })
+
+  it('should invalidate cached unique values when the accessor changes', () => {
+    const data = generateTestData(1)
+    const table = constructTable({
+      features,
+      data,
+      columns: [{ id: 'derived', accessorFn: () => 'a' }],
+    })
+    const row = table.getRowModel().rows[0]!
+
+    expect(row_getUniqueValues(row, 'derived')).toEqual(['a'])
+
+    table.setOptions((old) => ({
+      ...old,
+      columns: [{ id: 'derived', accessorFn: () => 'b' }],
+    }))
+
+    // Faceting reads through getUniqueValues, so it must agree with
+    // getValue after the accessor is replaced.
+    expect(row_getValue(row, 'derived')).toBe('b')
+    expect(row_getUniqueValues(row, 'derived')).toEqual(['b'])
+  })
+
+  it('should invalidate cached unique values when getUniqueValues changes', () => {
+    const data = generateTestData(1)
+    const table = constructTable({
+      features,
+      data,
+      columns: [
+        {
+          accessorKey: 'firstName',
+          id: 'firstName',
+          getUniqueValues: () => ['x'],
+        },
+      ],
+    })
+    const row = table.getRowModel().rows[0]!
+
+    expect(row_getUniqueValues(row, 'firstName')).toEqual(['x'])
+
+    table.setOptions((old) => ({
+      ...old,
+      columns: [
+        {
+          accessorKey: 'firstName',
+          id: 'firstName',
+          getUniqueValues: () => ['y', 'z'],
+        },
+      ],
+    }))
+
+    expect(row_getUniqueValues(row, 'firstName')).toEqual(['y', 'z'])
+  })
+
+  it('should keep cached unique values when an unchanged accessorKey column is rebuilt', () => {
+    const getUniqueValues = vi.fn(() => ['x', 'y'])
+    const data = generateTestData(1)
+    const table = constructTable({
+      features,
+      data,
+      columns: [{ accessorKey: 'firstName', id: 'firstName', getUniqueValues }],
+    })
+    const row = table.getRowModel().rows[0]!
+
+    expect(row_getUniqueValues(row, 'firstName')).toEqual(['x', 'y'])
+
+    table.setOptions((old) => ({
+      ...old,
+      columns: [{ accessorKey: 'firstName', id: 'firstName', getUniqueValues }],
+    }))
+
     expect(row_getUniqueValues(row, 'firstName')).toEqual(['x', 'y'])
     expect(getUniqueValues).toHaveBeenCalledTimes(1)
   })
