@@ -418,6 +418,52 @@ describe('spanning with column pinning and visibility', () => {
     expect(cells['region'].getIsCovered()).toBe(false)
   })
 
+  it('keeps leaf order for a column pinned twice without columnVisibilityFeature', () => {
+    const pinningOnly = testFeatures({
+      cellSpanningFeature,
+      columnPinningFeature,
+    })
+    const table = constructTable<typeof pinningOnly, TestRow>({
+      features: pinningOnly,
+      data: makeData().slice(0, 1),
+      columns: [
+        { id: 'id', accessorKey: 'id' },
+        { id: 'region', accessorKey: 'region', spanColumns: 2 },
+        { id: 'team', accessorKey: 'team' },
+        { id: 'amount', accessorKey: 'amount' },
+      ] as Array<ColumnDef<typeof pinningOnly, TestRow>>,
+      renderFallbackValue: '',
+      initialState: {
+        columnPinning: {
+          start: ['id', 'region'],
+          end: ['id', 'team', 'amount'],
+        },
+      },
+    })
+
+    const cells = table.getRowModel().rows[0]!.getAllCells()
+    expect(cells.map((c) => c.getColSpan())).toEqual([1, 1, 1, 1])
+  })
+
+  it('ignores saved pins when columnPinningFeature is not registered', () => {
+    const spanningOnly = testFeatures({ cellSpanningFeature })
+    const savedState = { columnPinning: { start: [], end: ['team'] } }
+    const table = constructTable<typeof spanningOnly, TestRow>({
+      features: spanningOnly,
+      data: makeData().slice(0, 1),
+      columns: [
+        { id: 'region', accessorKey: 'region', spanColumns: Infinity },
+        { id: 'team', accessorKey: 'team' },
+        { id: 'amount', accessorKey: 'amount' },
+      ] as Array<ColumnDef<typeof spanningOnly, TestRow>>,
+      renderFallbackValue: '',
+      initialState: savedState as object,
+    })
+
+    const cells = table.getRowModel().rows[0]!.getAllCells()
+    expect(cells.map((c) => c.getColSpan())).toEqual([3, 0, 0])
+  })
+
   it('follows the cell order of a row that overrides getVisibleCells', () => {
     const table = makeTable({
       columns: [

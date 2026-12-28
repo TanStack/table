@@ -75,7 +75,7 @@ function getRenderedRows<
  * Read off a rendered row's visible cells rather than re-derived, so the
  * ordering is the renderer's own by construction. `getVisibleCells` only
  * exists when `columnVisibilityFeature` is registered; without it, the columns
- * of `row.getAllCells()` are put in their pinned regions.
+ * of `row.getAllCells()` are put in the regions `columnPinningFeature` renders.
  */
 function getRenderedColumns<
   TFeatures extends TableFeatures,
@@ -92,14 +92,15 @@ function getRenderedColumns<
   for (let i = 0; i < cells.length; i++) columns[i] = cells[i]!.column
 
   const pinning = table.atoms.columnPinning?.get()
-  if (pinning && !visibleCells) {
-    const pinned = [...pinning.start, ...pinning.end]
+  // State saved by another table can hold pins that this table doesn't render.
+  if (pinning && !visibleCells && table._features.columnPinningFeature) {
+    const pinned = new Set([...pinning.start, ...pinning.end])
     // A column pinned twice renders one cell in two places, so no order fits.
-    if (new Set(pinned).size === pinned.length) {
+    if (pinned.size === pinning.start.length + pinning.end.length) {
       const getColumn = (id: string) => columns.find((d) => d.id === id)
       columns = [
         ...pinning.start.map(getColumn),
-        ...columns.filter((d) => !pinned.includes(d.id)),
+        ...columns.filter((d) => !pinned.has(d.id)),
         ...pinning.end.map(getColumn),
       ].filter((d) => d !== undefined)
     }
