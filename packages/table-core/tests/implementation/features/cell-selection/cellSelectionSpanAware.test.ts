@@ -4,6 +4,8 @@ import {
   cellSpanningFeature,
   columnVisibilityFeature,
   constructTable,
+  createPaginatedRowModel,
+  rowPaginationFeature,
 } from '../../../../src'
 import { testFeatures } from '../../../fixtures/features'
 import type { ColumnDef, Table } from '../../../../src'
@@ -263,6 +265,31 @@ describe('navigation treats a merge as one stop', () => {
     // own merge snaps focus to its anchor.
     const focused = table.getFocusedCell()!
     expect([focused.row.id, focused.column.id]).toEqual(['South-0', 'region'])
+  })
+
+  it('crosses a merge with a single vertical step on a later page', () => {
+    const pageFeatures = testFeatures({
+      cellSelectionFeature,
+      cellSpanningFeature,
+      rowPaginationFeature,
+      paginatedRowModel: createPaginatedRowModel(),
+    })
+    const table = constructTable<typeof pageFeatures, TestRow>({
+      features: pageFeatures,
+      data: makeData(),
+      columns: [{ id: 'region', accessorKey: 'region', spanRows: true }],
+      getRowId: (row) => row.id,
+      initialState: { pagination: { pageIndex: 1, pageSize: 4 } },
+    })
+
+    table.setFocusedCell('South-1', 'region')
+    table.moveCellSelection('down')
+
+    expect(table.getFocusedCell()!.row.id).toBe('East-0')
+
+    table.moveCellSelection('up')
+
+    expect(table.getFocusedCell()!.row.id).toBe('South-1')
   })
 
   it('snaps an entering step to the merge anchor', () => {

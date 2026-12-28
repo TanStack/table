@@ -1,3 +1,4 @@
+import { getIsPlaceholderRow } from '../../core/featureStubs'
 import { cloneState, hasOwn, setStateSlice } from '../../utils'
 import type { Cell } from '../../types/Cell'
 import type { Column_Internal } from '../../types/Column'
@@ -218,6 +219,8 @@ export function row_getGroupingValue<
   if (!column.columnDef.getGroupingValue) {
     return row.getValue(columnId)
   }
+
+  if (getIsPlaceholderRow(row)) return undefined
 
   if (row._groupingValuesCache) {
     row._groupingValuesCache[columnId] = column.columnDef.getGroupingValue(
