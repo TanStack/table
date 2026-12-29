@@ -50,6 +50,7 @@ export const rowPinningFeature: TableFeature = {
         fn: row_getPinnedIndex,
         memoDeps: (row) => [
           row.table.getRowModel().rows,
+          row.table.options.keepPinnedRows,
           row.table.atoms.rowPinning?.get(),
         ],
       },
@@ -74,6 +75,7 @@ export const rowPinningFeature: TableFeature = {
         fn: () => table_getTopRows(table),
         memoDeps: () => [
           table.getRowModel().rows,
+          table.options.keepPinnedRows,
           table.atoms.rowPinning?.get()?.top,
         ],
       },
@@ -81,6 +83,7 @@ export const rowPinningFeature: TableFeature = {
         fn: () => table_getBottomRows(table),
         memoDeps: () => [
           table.getRowModel().rows,
+          table.options.keepPinnedRows,
           table.atoms.rowPinning?.get()?.bottom,
         ],
       },
