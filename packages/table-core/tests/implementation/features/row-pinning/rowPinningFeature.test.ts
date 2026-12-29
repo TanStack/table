@@ -228,6 +228,28 @@ describe('table methods', () => {
     })
   })
 
+  it('refreshes pinned rows and indexes when keepPinnedRows changes', () => {
+    const data = generateTestData(3)
+    const table = constructTable({
+      features: featuresWithPagination,
+      data,
+      columns: generateTestColumnDefs<typeof featuresWithPagination>(data),
+      initialState: {
+        pagination: { pageSize: 1, pageIndex: 0 },
+        rowPinning: { top: [ROW[1]], bottom: [ROW[2]] },
+      },
+    })
+    const row = table.getRow(ROW[1])
+    expect(table.getTopRows()).toHaveLength(1)
+    expect(table.getBottomRows()).toHaveLength(1)
+    expect(row.getPinnedIndex()).toBe(0)
+
+    table.setOptions((prev) => ({ ...prev, keepPinnedRows: false }))
+    expect(table.getTopRows()).toHaveLength(0)
+    expect(table.getBottomRows()).toHaveLength(0)
+    expect(row.getPinnedIndex()).toBe(-1)
+  })
+
   it('should handle keepPinnedRows - true', () => {
     const data = generateTestData(10)
     const columns = generateTestColumnDefs<typeof featuresWithPagination>(data)
