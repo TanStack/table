@@ -351,6 +351,26 @@ describe('table_getPageOptions', () => {
     expect(table_getPageCount(table)).toBe(Infinity)
     expect(table_getPageOptions(table)).toEqual([])
   })
+
+  it('should return an empty array when manualPagination has a non-integer pageCount', () => {
+    const table = makeTable(25, {
+      manualPagination: true,
+      pageCount: 25 / 10,
+    })
+
+    expect(table_getPageCount(table)).toBe(2.5)
+    expect(table_getPageOptions(table)).toEqual([])
+  })
+
+  it('should return an empty array when pageCount reaches 2 ** 32', () => {
+    const table = makeTable(25, {
+      rowCount: 2 ** 32,
+      initialState: { pagination: { pageIndex: 0, pageSize: 1 } },
+    })
+
+    expect(table_getPageCount(table)).toBe(2 ** 32)
+    expect(table_getPageOptions(table)).toEqual([])
+  })
 })
 
 describe('table_getCanPreviousPage', () => {

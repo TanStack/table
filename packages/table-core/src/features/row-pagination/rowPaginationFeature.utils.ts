@@ -217,8 +217,8 @@ export function table_setPageSize<
 /**
  * Builds the zero-based page indexes available for the current page count.
  *
- * Unknown, empty, or non-finite page counts return an empty array; otherwise
- * the result is `[0, 1, ...pageCount - 1]`.
+ * Unknown, empty, non-finite, or otherwise invalid array-length page counts
+ * return an empty array; otherwise the result is `[0, 1, ...pageCount - 1]`.
  *
  * @example
  * ```ts
@@ -231,7 +231,7 @@ export function table_getPageOptions<
 >(table: Table_Internal<TFeatures, TData>) {
   const pageCount = table_getPageCount(table)
   let pageOptions: Array<number> = []
-  if (Number.isFinite(pageCount) && pageCount > 0) {
+  if (Number.isInteger(pageCount) && pageCount > 0 && pageCount < 2 ** 32) {
     pageOptions = [...new Array(pageCount)].fill(null).map((_, i) => i)
   }
   return pageOptions
