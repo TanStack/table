@@ -175,6 +175,18 @@ describe('column_getCanResize', () => {
     expect(column_getCanResize(groupColumn)).toBe(false)
   })
 
+  it('should skip empty slots in a sparse group column', () => {
+    const children = new Array<ColumnDef<typeof features, Person, any>>(2)
+    children[1] = { accessorKey: 'lastName', size: 160 }
+    const table = constructTable({
+      features,
+      data: generateTestData(1),
+      columns: [{ id: 'person', header: 'Person', columns: children }],
+    })
+
+    expect(column_getCanResize(table.getColumn('person')!)).toBe(true)
+  })
+
   it('should return false for a group column that disables resizing directly', () => {
     const columns: Array<ColumnDef<typeof features, Person, any>> = [
       {

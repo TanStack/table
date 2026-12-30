@@ -84,7 +84,9 @@ export function column_getCanResize<
 
   if (column.columns.length) {
     for (let i = 0; i < column.columns.length; i++) {
+      // Sparse column defs leave empty slots in `columns`.
       if (
+        i in column.columns &&
         column_getCanResize(
           column.columns[i] as Column_Internal<TFeatures, TData, TValue>,
         )
