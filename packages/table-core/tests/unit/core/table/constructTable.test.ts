@@ -1,5 +1,10 @@
 import { describe, expect, it, vi } from 'vitest'
-import { constructTable } from '../../../../src'
+import {
+  constructTable,
+  coreFeatures,
+  createSortedRowModel,
+  getInitialTableState,
+} from '../../../../src'
 import { table_mergeOptions } from '../../../../src/static-functions'
 import { testFeatures } from '../../../fixtures/features'
 import type { TableFeature } from '../../../../src'
@@ -277,6 +282,39 @@ describe('constructTable', () => {
     expect(table.options.atoms).toBe(atoms)
     expect(table.options.initialState).toBe(initialState)
   })
+
+  it('treats a feature set to undefined like a feature that is left out', () => {
+    const create = (features: ReturnType<typeof testFeatures>) =>
+      constructTable<any, { id: number }>({
+        features,
+        columns: [{ id: 'id', accessorKey: 'id' }],
+        data: [{ id: 2 }, { id: 1 }],
+      })
+    const leftOut = create(testFeatures({}))
+    const table = create(
+      testFeatures({
+        rowSortingFeature: undefined,
+        sortedRowModel: createSortedRowModel(),
+      }),
+    )
+
+    expect(Object.keys(table._features)).toEqual(Object.keys(leftOut._features))
+    expect(table.initialState).toEqual(leftOut.initialState)
+    expect(table.getRowModel().rows.map((row) => row.original.id)).toEqual([
+      2, 1,
+    ])
+  })
+
+  it('keeps the default core feature when its slot is undefined', () => {
+    const table = constructTable<any, { id: number }>({
+      features: { ...testFeatures({}), coreRowsFeature: undefined },
+      columns: [],
+      data: [{ id: 1 }],
+    })
+
+    expect(table._features.coreRowsFeature).toBe(coreFeatures.coreRowsFeature)
+    expect(table.getRow('0').original.id).toBe(1)
+  })
 })
 
 describe('table_mergeOptions', () => {
@@ -326,5 +364,16 @@ describe('table_mergeOptions', () => {
 
     expect(merged.data).toBe(nextData)
     expect(merged.features).toBe(features)
+  })
+})
+
+describe('getInitialTableState', () => {
+  it('skips undefined slots', () => {
+    expect(
+      getInitialTableState({
+        rowSortingFeature: undefined,
+        filteredRowModel: undefined,
+      }),
+    ).toEqual({})
   })
 })

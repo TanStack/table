@@ -35,7 +35,7 @@ export function getInitialTableState<TFeatures extends TableFeatures>(
   initialState: Partial<TableState<TFeatures>> | undefined = {},
 ): TableState<TFeatures> {
   Object.values(features).forEach((feature) => {
-    initialState = feature.getInitialState?.(initialState) ?? initialState
+    initialState = feature?.getInitialState?.(initialState) ?? initialState
   })
   return cloneState(initialState) as TableState<TFeatures>
 }
@@ -78,7 +78,13 @@ export function constructTable<
     _getOptionsStore: () => table.optionsStore!,
     _cellInstanceInitFns: [],
     _columnInstanceInitFns: [],
-    _features: { ...coreFeatures, ...features },
+    _features: {
+      ...coreFeatures,
+      // An explicitly `undefined` feature counts as left out.
+      ...Object.fromEntries(
+        Object.entries(features).filter(([, feature]) => feature),
+      ),
+    },
     _headerGroupInstanceInitFns: [],
     _headerInstanceInitFns: [],
     _reactivity,
