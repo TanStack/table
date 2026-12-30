@@ -63,6 +63,8 @@ Outside a tracked context, `table.atoms.rowSelection.get()` is simply the curren
 
 > [!NOTE]
 > If you are using `manualPagination`, be aware that the `getSelectedRowModel` API will only return selected rows on the current page because table row models can only generate rows based on the `data` that is passed in. Row selection state, however, can contain row ids that are not present in the `data` array just fine.
+>
+> The same applies to `getIsAllRowsSelected` and `toggleAllRowsSelected`. They only cover the rows in the current `data`, so `getIsAllRowsSelected` can return `true` while rows on other pages are not selected. To select all rows across every page, you need your own flag and logic.
 
 ### Manage Row Selection State
 
