@@ -125,5 +125,38 @@ describe('match-sorter-utils', () => {
         expect(ranking.accessorThreshold).toBe(1)
       })
     })
+
+    describe('diacritics', () => {
+      it.each([
+        ['Viet Nam', 'Việt Nam'],
+        ['Ha Noi', 'Hà Nội'],
+        ['Nguyen Thi My Le', 'Nguyễn Thị Mỹ Lệ'],
+        ['cafe', 'cafe\u0301'],
+        ['aeon', 'ǣon'],
+        ['Αθηνα', 'Αθήνα'],
+        ['елка', 'ёлка'],
+        ['احمد', 'أحمد'],
+        ['اسلام', 'إسلام'],
+        ['محمد', 'مُحَمَّد'],
+        ['שלום', 'שָׁלוֹם'],
+      ])('finds with %s what is stored as %s', (typed, stored) => {
+        expect(rankItem(stored, typed).rank).toBe(rankings.CASE_SENSITIVE_EQUAL)
+      })
+
+      it('keeps the marks that change the letter', () => {
+        expect(rankItem('कूल', 'कल').rank).toBeLessThan(rankings.CONTAINS)
+        expect(rankItem('กี่', 'กา').passed).toBe(false)
+        expect(rankItem('мой', 'мои').passed).toBe(false)
+      })
+
+      it('keeps diacritics when asked to', () => {
+        const options = () => ({ keepDiacritics: true })
+        expect(rankItem('Việt', 'Viet', options()).passed).toBe(false)
+        expect(rankItem('أحمد', 'احمد', options()).passed).toBe(false)
+        expect(rankItem('café', 'cafe\u0301', options()).rank).toBe(
+          rankings.CASE_SENSITIVE_EQUAL,
+        )
+      })
+    })
   })
 })
