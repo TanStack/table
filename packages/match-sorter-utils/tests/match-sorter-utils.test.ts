@@ -133,6 +133,8 @@ describe('match-sorter-utils', () => {
         ['Nguyen Thi My Le', 'Nguyễn Thị Mỹ Lệ'],
         ['cafe', 'cafe\u0301'],
         ['aeon', 'ǣon'],
+        ['Olorun', 'Ọlo\u0323\u0301run'],
+        ['замок', 'за\u0301мок'],
         ['Αθηνα', 'Αθήνα'],
         ['елка', 'ёлка'],
         ['احمد', 'أحمد'],
