@@ -283,8 +283,32 @@ export function compareItems<_TItem>(a: RankingInfo, b: RankingInfo): number {
   return a.rank === b.rank ? 0 : a.rank > b.rank ? -1 : 1
 }
 
+// remove-accents only maps some of the accented Latin letters. The ones left
+// after it (such as the Vietnamese ệ and ỷ), the accented Greek letters, the
+// Russian ё, and the Arabic letters composed with a hamza or a madda (أ إ آ ؤ ئ)
+// are replaced with their base letter, which is the first character of their
+// decomposed (NFD) form.
+const ACCENTED_LETTER_RE =
+  /[\u00C0-\u024F\u0370-\u03FF\u0401\u0451\u0622-\u0626\u06C0\u06C2\u06D3\u1E00-\u1FFF]/g
+
+// The accents that are left because NFC has no composed letter for them (such as
+// the acute in the Yoruba ọ́), and the Arabic and Hebrew vowel marks, which are
+// optional in writing. Marks of other scripts are kept because there they change
+// the letter (e.g. in Hindi).
+const OPTIONAL_MARKS_RE =
+  /[\u0300-\u036F\u064B-\u065F\u0670\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7]/g
+
+const NON_ASCII_RE = /[\u0080-\uFFFF]/
+
+function stripAccent(letter: string): string {
+  const base = letter.normalize('NFD').charAt(0)
+  // the base letter can be one that remove-accents maps (ǣ -> æ -> ae)
+  return base !== letter && NON_ASCII_RE.test(base) ? removeAccents(base) : base
+}
+
 /**
- * Prepares value for comparison by stringifying it, removing diacritics (if specified)
+ * Prepares value for comparison by stringifying it, composing it to Unicode NFC,
+ * and removing diacritics (if specified)
  * @param {String} value - the value to clean
  * @param {Object} options - {keepDiacritics: whether to remove diacritics}
  * @return {String} the prepared value
@@ -296,8 +320,14 @@ function prepareValueForComparison<TItem>(
   // value might not actually be a string at this point (we don't get to choose)
   // so part of preparing the value for comparison is ensuring that it is a string
   value = `${value}` // toString
-  if (!keepDiacritics) {
-    value = removeAccents(value)
+  // checking first keeps this fast for the many values that are plain ASCII
+  if (NON_ASCII_RE.test(value)) {
+    value = value.normalize('NFC')
+    if (!keepDiacritics) {
+      value = removeAccents(value)
+        .replace(ACCENTED_LETTER_RE, stripAccent)
+        .replace(OPTIONAL_MARKS_RE, '')
+    }
   }
   return value
 }
