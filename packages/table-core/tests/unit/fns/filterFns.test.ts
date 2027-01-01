@@ -1248,6 +1248,13 @@ describe('filter fn registry', () => {
     expect(filterFns.equalsStringSensitive).toBe(filterFn_equalsStringSensitive)
   })
 
+  it('registers the comparison filter fns', () => {
+    expect(filterFns.greaterThan).toBe(filterFn_greaterThan)
+    expect(filterFns.greaterThanOrEqualTo).toBe(filterFn_greaterThanOrEqualTo)
+    expect(filterFns.lessThan).toBe(filterFn_lessThan)
+    expect(filterFns.lessThanOrEqualTo).toBe(filterFn_lessThanOrEqualTo)
+  })
+
   it('registers the new built-in filter fns', () => {
     expect(filterFns.startsWith).toBe(filterFn_startsWith)
     expect(filterFns.endsWith).toBe(filterFn_endsWith)
