@@ -54,7 +54,7 @@ const table = useTable({
 ```
 
 > [!NOTE]
-> In some features like grouping and expanding, the `row.id` will have an additional string appended to it.
+> Group rows get IDs made from the grouping column and value, such as `'status:open'`. Nested group IDs are joined with `>`, such as `'status:open>city:Paris'`.
 
 ### Row Numbers and Display Indexes
 
